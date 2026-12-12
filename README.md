@@ -6,11 +6,11 @@ Cinevo réunit aussi les fonctions multimédias d’Elara : Coffre privé, compr
 
 ## 📲 Installation
 
-Cinevo n'est pas sur l'App Store ni sur le Play Store : on l'installe soi-même avec un fichier d'installation, à télécharger dans les [**Releases**](https://github.com/Faxelh/Faxel/releases) du dépôt.
+Cinevo n'est pas sur l'App Store ni sur le Play Store : on l'installe soi-même avec un fichier d'installation, à télécharger dans les [**Releases**](https://github.com/Faxelh/Cinevo/releases) du dépôt.
 
 ### 🤖 Android
 
-1. Sur votre téléphone, ouvrez la page [**Releases**](https://github.com/Faxelh/Faxel/releases) et téléchargez le fichier **`.apk`** de la dernière version.
+1. Sur votre téléphone, ouvrez la page [**Releases**](https://github.com/Faxelh/Cinevo/releases) et téléchargez le fichier **`.apk`** de la dernière version.
 2. Ouvrez le fichier téléchargé (depuis la notification ou l'app *Fichiers*).
 3. Si Android demande une autorisation, activez **« Autoriser depuis cette source »** pour votre navigateur ou votre gestionnaire de fichiers, puis revenez en arrière.
 4. Touchez **Installer**. Si Play Protect affiche un avertissement, choisissez **« Installer quand même »**.
@@ -20,7 +20,7 @@ Cinevo n'est pas sur l'App Store ni sur le Play Store : on l'installe soi-même 
 
 Il faut un ordinateur (Windows ou Mac) pour la première installation, avec **Sideloadly**.
 
-1. Téléchargez le fichier **`.ipa`** de la dernière version dans les [**Releases**](https://github.com/Faxelh/Faxel/releases).
+1. Téléchargez le fichier **`.ipa`** de la dernière version dans les [**Releases**](https://github.com/Faxelh/Cinevo/releases).
 2. Installez [**Sideloadly**](https://sideloadly.io/) sur votre ordinateur.
    *Sous Windows, installez aussi iTunes et iCloud depuis le site d'Apple (pas depuis le Microsoft Store).*
 3. Branchez votre iPhone avec un câble et touchez **Se fier** sur l'iPhone si la question s'affiche.
