@@ -64,7 +64,7 @@ fun CleanupDialog(onClose: () -> Unit) {
                 })
                 Column(Modifier.weight(1f)) {
                     Text(entry.title, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Text(sizeText(entry.filesize ?: 0.0), fontSize = 11.sp, color = Color.White.copy(alpha = 0.6f))
+                    Text(sizeText(entry.filesize ?: 0.0), fontSize = 11.sp, color = Ink.copy(alpha = 0.6f))
                 }
             }
         }

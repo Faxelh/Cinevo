@@ -1076,4 +1076,8 @@ let DE: [String: String] = [
     "Les vidéos et les sons d'un dossier relié apparaissent dans la bibliothèque sans être copiés. Glissez vers la gauche pour délier un dossier : ses fichiers ne sont pas supprimés.": "Videos und Töne eines verknüpften Ordners erscheinen in der Mediathek, ohne kopiert zu werden. Nach links wischen zum Trennen: Die Dateien werden nicht gelöscht.",
     "Ce dossier ne peut pas être relié.": "Dieser Ordner kann nicht verknüpft werden.",
     "« {name} » relié : {count} fichier(s).": "„{name}“ verknüpft: {count} Datei(en).",
+    "Autorisez l'accès à Musique dans Réglages › Cinevo.": "Erlauben Sie den Zugriff auf Musik unter Einstellungen › Cinevo.",
+    "Les morceaux de l'app Musique (achetés ou synchronisés depuis un ordinateur) apparaissent dans la bibliothèque. Ceux d'Apple Music, protégés, ne peuvent pas être lus.": "Titel aus der Musik-App (gekauft oder vom Computer synchronisiert) erscheinen in der Mediathek. Geschützte Apple-Music-Titel können nicht abgespielt werden.",
+    "Musique de l'iPhone": "iPhone-Musik",
+    "Sans titre": "Ohne Titel",
 ]

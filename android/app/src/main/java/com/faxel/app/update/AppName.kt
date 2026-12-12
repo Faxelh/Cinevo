@@ -1,5 +1,7 @@
 package com.faxel.app.update
 
+import com.faxel.app.ui.Ink
+import com.faxel.app.ui.Bg
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
@@ -132,7 +134,7 @@ fun AppNameRow() {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
-            Text(stringResource(R.string.appname_title), color = Color.White, fontSize = 16.sp)
+            Text(stringResource(R.string.appname_title), color = Ink, fontSize = 16.sp)
             Text(current, color = Color.Gray, fontSize = 13.sp)
         }
     }

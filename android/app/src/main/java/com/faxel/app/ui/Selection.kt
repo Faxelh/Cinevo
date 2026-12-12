@@ -180,10 +180,10 @@ fun SelectionCheck(selected: Boolean, modifier: Modifier = Modifier) {
     Box(
         modifier.size(24.dp).clip(CircleShape)
             .background(if (selected) accentColor else Color.Black.copy(alpha = 0.35f))
-            .border(2.dp, if (selected) accentColor else Color.White, CircleShape),
+            .border(2.dp, if (selected) accentColor else Ink, CircleShape),
         contentAlignment = Alignment.Center,
     ) {
-        if (selected) Icon(Icons.Rounded.Check, null, tint = Color.White, modifier = Modifier.size(16.dp))
+        if (selected) Icon(Icons.Rounded.Check, null, tint = Ink, modifier = Modifier.size(16.dp))
     }
 }
 
@@ -210,7 +210,7 @@ fun SelectionBar(count: Int, total: Int, onAll: (Boolean) -> Unit, onDone: () ->
                 val tint = when {
                     !action.enabled -> Color.Gray.copy(alpha = 0.5f)
                     action.destructive -> Color(0xFFFF5252)
-                    else -> Color.White
+                    else -> Ink
                 }
                 Column(
                     Modifier.weight(1f).clip(RoundedCornerShape(12.dp))

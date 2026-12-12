@@ -93,7 +93,7 @@ fun AiSubtitlesDialog(onClose: () -> Unit) {
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 // 1. Langue parlée
-                Text(str(R.string.ai_spoken), fontSize = 13.sp, color = Color.White.copy(alpha = 0.7f))
+                Text(str(R.string.ai_spoken), fontSize = 13.sp, color = Ink.copy(alpha = 0.7f))
                 Box {
                     OutlinedButton(onClick = { languageMenu = true }, enabled = !busy) { Text(languageName(language)) }
                     DropdownMenu(expanded = languageMenu, onDismissRequest = { languageMenu = false }) {
@@ -241,7 +241,7 @@ fun SubtitleLibraryDialog(onClose: () -> Unit) {
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 if (files.isEmpty()) {
-                    Text(str(R.string.ai_library_empty), fontSize = 13.sp, color = Color.White.copy(alpha = 0.7f))
+                    Text(str(R.string.ai_library_empty), fontSize = 13.sp, color = Ink.copy(alpha = 0.7f))
                 }
                 files.forEach { file ->
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -249,7 +249,7 @@ fun SubtitleLibraryDialog(onClose: () -> Unit) {
                             Text(file.nameWithoutExtension, fontSize = 14.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
                             Text(
                                 DateFormat.getMediumDateFormat(context).format(file.lastModified()),
-                                fontSize = 11.sp, color = Color.White.copy(alpha = 0.6f),
+                                fontSize = 11.sp, color = Ink.copy(alpha = 0.6f),
                             )
                         }
                         if (VideoState.current != null) {

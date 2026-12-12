@@ -1076,4 +1076,8 @@ let RU: [String: String] = [
     "Les vidéos et les sons d'un dossier relié apparaissent dans la bibliothèque sans être copiés. Glissez vers la gauche pour délier un dossier : ses fichiers ne sont pas supprimés.": "Видео и звуки из подключённой папки появляются в библиотеке без копирования. Смахните влево, чтобы отключить папку: файлы не удаляются.",
     "Ce dossier ne peut pas être relié.": "Эту папку нельзя подключить.",
     "« {name} » relié : {count} fichier(s).": "«{name}» подключена: файлов {count}.",
+    "Autorisez l'accès à Musique dans Réglages › Cinevo.": "Разрешите доступ к «Музыке» в Настройки › Cinevo.",
+    "Les morceaux de l'app Musique (achetés ou synchronisés depuis un ordinateur) apparaissent dans la bibliothèque. Ceux d'Apple Music, protégés, ne peuvent pas être lus.": "Песни из приложения «Музыка» (купленные или синхронизированные с компьютера) появляются в библиотеке. Защищённые песни Apple Music воспроизвести нельзя.",
+    "Musique de l'iPhone": "Музыка iPhone",
+    "Sans titre": "Без названия",
 ]

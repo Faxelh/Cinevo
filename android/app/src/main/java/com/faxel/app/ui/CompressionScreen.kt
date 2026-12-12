@@ -149,11 +149,11 @@ fun CompressionScreen(onClose: () -> Unit) {
         }
     }
 
-    Column(Modifier.fillMaxSize().background(Color(0xFF0B0B0F)).statusBarsPadding().navigationBarsPadding()) {
+    Column(Modifier.fillMaxSize().background(Bg).statusBarsPadding().navigationBarsPadding()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = { if (!running) onClose() }, enabled = !running) { Icon(Icons.Rounded.ArrowBack, null, tint = Color.White) }
-            Text(stringResource(R.string.home_compress), color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-            if (running) IconButton(onClick = { cancelCompression(); onClose() }) { Icon(Icons.Rounded.Close, null, tint = Color.White) }
+            IconButton(onClick = { if (!running) onClose() }, enabled = !running) { Icon(Icons.Rounded.ArrowBack, null, tint = Ink) }
+            Text(stringResource(R.string.home_compress), color = Ink, fontSize = 20.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+            if (running) IconButton(onClick = { cancelCompression(); onClose() }) { Icon(Icons.Rounded.Close, null, tint = Ink) }
         }
 
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -233,7 +233,7 @@ fun CompressionScreen(onClose: () -> Unit) {
                         ) {
                             Thumb(entry.thumbnail, entry.path, modifier = Modifier.size(width = 112.dp, height = 63.dp).clip(RoundedCornerShape(9.dp)))
                             Column(Modifier.weight(1f).padding(start = 11.dp)) {
-                                Text(entry.title, color = Color.White, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                                Text(entry.title, color = Ink, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
                                 Text(formatSize(File(entry.path).length().toDouble()), color = Muted, fontSize = 12.sp)
                             }
                             if (entry.path == selected?.path) Icon(Icons.Rounded.CheckCircle, null, tint = accent, modifier = Modifier.size(22.dp))
@@ -243,7 +243,7 @@ fun CompressionScreen(onClose: () -> Unit) {
             }
         } else {
             Column(Modifier.weight(1f).fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                Text(str(R.string.cp_done_title), color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                Text(str(R.string.cp_done_title), color = Ink, fontSize = 22.sp, fontWeight = FontWeight.Bold)
                 Text(str(R.string.cp_new_size, formatSize(outputSize.toDouble())), color = Muted)
                 val gain = if (sourceSize > 0) (100 - outputSize * 100 / sourceSize).toInt() else 0
                 Text("Gain : ${gain.coerceAtLeast(0)} %", color = accent, fontWeight = FontWeight.SemiBold)
@@ -269,7 +269,7 @@ private fun CompressionSourceTab(text: String, selected: Boolean, modifier: Modi
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        Text(text, color = Color.White, fontSize = 14.sp, fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+        Text(text, color = Ink, fontSize = 14.sp, fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
             maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }

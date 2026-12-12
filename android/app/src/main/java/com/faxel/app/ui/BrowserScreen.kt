@@ -593,22 +593,22 @@ fun BrowserScreen(onDownload: () -> Unit, visible: Boolean = true) {
 
     @Composable
     fun BackButton() = IconButton(onClick = { Browser.back() }, enabled = canBack) {
-        Icon(Icons.AutoMirrored.Rounded.ArrowBack, null, tint = if (canBack) Color.White else Muted)
+        Icon(Icons.AutoMirrored.Rounded.ArrowBack, null, tint = if (canBack) Ink else Muted)
     }
 
     @Composable
     fun ForwardButton() = IconButton(onClick = { Browser.goForward() }, enabled = Browser.canGoForward) {
-        Icon(Icons.AutoMirrored.Rounded.ArrowForward, null, tint = if (Browser.canGoForward) Color.White else Muted)
+        Icon(Icons.AutoMirrored.Rounded.ArrowForward, null, tint = if (Browser.canGoForward) Ink else Muted)
     }
 
     @Composable
     fun ReloadButton() = IconButton(onClick = { Browser.reload() }, enabled = !Browser.home) {
-        Icon(Icons.Rounded.Refresh, null, tint = if (!Browser.home) Color.White else Muted)
+        Icon(Icons.Rounded.Refresh, null, tint = if (!Browser.home) Ink else Muted)
     }
 
     @Composable
     fun HistoryButton() = IconButton(onClick = { panel = if (panel == null) "history" else null }) {
-        Icon(Icons.Rounded.History, null, tint = if (panel != null) accent else Color.White)
+        Icon(Icons.Rounded.History, null, tint = if (panel != null) accent else Ink)
     }
 
     var finding by remember { mutableStateOf(false) }
@@ -619,16 +619,16 @@ fun BrowserScreen(onDownload: () -> Unit, visible: Boolean = true) {
     @Composable
     fun TabsButton() = IconButton(onClick = { Browser.refreshThumb(); panel = if (panel == "tabs") null else "tabs" }) {
         Box(
-            Modifier.size(24.dp).border(2.dp, if (panel == "tabs") accent else Color.White, RoundedCornerShape(6.dp)),
+            Modifier.size(24.dp).border(2.dp, if (panel == "tabs") accent else Ink, RoundedCornerShape(6.dp)),
             contentAlignment = Alignment.Center,
         ) {
-            Text("${Browser.tabs.size}", color = if (panel == "tabs") accent else Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            Text("${Browser.tabs.size}", color = if (panel == "tabs") accent else Ink, fontSize = 12.sp, fontWeight = FontWeight.Bold)
         }
     }
 
     @Composable
     fun MoreButton() = Box {
-        IconButton(onClick = { moreOpen = true }) { Icon(Icons.Rounded.MoreVert, null, tint = Color.White) }
+        IconButton(onClick = { moreOpen = true }) { Icon(Icons.Rounded.MoreVert, null, tint = Ink) }
         androidx.compose.material3.DropdownMenu(moreOpen, onDismissRequest = { moreOpen = false }) {
             @Composable
             fun Item(text: String, icon: androidx.compose.ui.graphics.vector.ImageVector, enabled: Boolean = true, action: () -> Unit) =
@@ -654,7 +654,7 @@ fun BrowserScreen(onDownload: () -> Unit, visible: Boolean = true) {
             Row(Modifier.padding(horizontal = 8.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 listOf(75, 100, 125, 150).forEach { value ->
                     TextButton(onClick = { Browser.setTextZoom(value) }) {
-                        Text("$value", color = if (Browser.zoom == value) accent else Color.White, fontWeight = if (Browser.zoom == value) FontWeight.Bold else FontWeight.Normal)
+                        Text("$value", color = if (Browser.zoom == value) accent else Ink, fontWeight = if (Browser.zoom == value) FontWeight.Bold else FontWeight.Normal)
                     }
                 }
             }
@@ -691,12 +691,12 @@ fun BrowserScreen(onDownload: () -> Unit, visible: Boolean = true) {
                 }
             },
         contentAlignment = Alignment.Center,
-    ) { Icon(Icons.Rounded.Download, null, tint = if (canDownload) Color.White else Muted) }
+    ) { Icon(Icons.Rounded.Download, null, tint = if (canDownload) Ink else Muted) }
 
     Column(
         Modifier
             .fillMaxSize()
-            .background(Color(0xFF0B0B0F))
+            .background(Bg)
             .windowInsetsPadding(WindowInsets.displayCutout.only(WindowInsetsSides.Horizontal)),
     ) {
         // Barre d'adresse (sur tablette : tous les boutons sont ici, comme Chrome)
@@ -718,7 +718,7 @@ fun BrowserScreen(onDownload: () -> Unit, visible: Boolean = true) {
                 value = if (editing) address else (if (Browser.home) "" else Browser.url),
                 onValueChange = { address = it; editing = true },
                 singleLine = true,
-                textStyle = androidx.compose.ui.text.TextStyle(color = Color.White, fontSize = 15.sp),
+                textStyle = androidx.compose.ui.text.TextStyle(color = Ink, fontSize = 15.sp),
                 cursorBrush = androidx.compose.ui.graphics.SolidColor(accent),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Go),
                 keyboardActions = KeyboardActions(onGo = {
@@ -789,8 +789,8 @@ fun BrowserScreen(onDownload: () -> Unit, visible: Boolean = true) {
                         if (Browser.findMatches > 0) "${Browser.findActive}/${Browser.findMatches}" else "0",
                         color = Muted, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 6.dp),
                     )
-                    IconButton(onClick = { Browser.findNext(false) }) { Icon(Icons.Rounded.KeyboardArrowUp, null, tint = Color.White) }
-                    IconButton(onClick = { Browser.findNext(true) }) { Icon(Icons.Rounded.KeyboardArrowDown, null, tint = Color.White) }
+                    IconButton(onClick = { Browser.findNext(false) }) { Icon(Icons.Rounded.KeyboardArrowUp, null, tint = Ink) }
+                    IconButton(onClick = { Browser.findNext(true) }) { Icon(Icons.Rounded.KeyboardArrowDown, null, tint = Ink) }
                     IconButton(onClick = { finding = false; findText = ""; Browser.clearFind() }) { Icon(Icons.Rounded.Close, null, tint = Muted) }
                 }
             }
@@ -804,7 +804,7 @@ fun BrowserScreen(onDownload: () -> Unit, visible: Boolean = true) {
                 ) {
                     Icon(Icons.Rounded.Download, null, tint = accent)
                     Spacer(Modifier.width(10.dp))
-                    Text(stringResource(R.string.browser_prompt), color = Color.White, fontSize = 14.sp, modifier = Modifier.weight(1f))
+                    Text(stringResource(R.string.browser_prompt), color = Ink, fontSize = 14.sp, modifier = Modifier.weight(1f))
                     TextButton(onClick = { Browser.dismiss() }) { Text(stringResource(R.string.no), color = Muted) }
                     Button(onClick = { queue(prompt) }) { Text(stringResource(R.string.yes)) }
                 }
@@ -831,7 +831,7 @@ fun BrowserScreen(onDownload: () -> Unit, visible: Boolean = true) {
 @Composable
 private fun BrowserHome(onOpen: (String) -> Unit) {
     val wide = Layout.wide
-    Box(Modifier.fillMaxSize().background(Color(0xFF0B0B0F)).blockTouches(), contentAlignment = Alignment.TopCenter) {
+    Box(Modifier.fillMaxSize().background(Bg).blockTouches(), contentAlignment = Alignment.TopCenter) {
         LazyVerticalGrid(
             GridCells.Adaptive(if (wide) 104.dp else 78.dp),
             Modifier.fillMaxHeight().widthIn(max = 960.dp).fillMaxWidth(),
@@ -840,7 +840,7 @@ private fun BrowserHome(onOpen: (String) -> Unit) {
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             item(span = { GridItemSpan(maxLineSpan) }) {
-                Text(stringResource(R.string.favorite_sites), color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.favorite_sites), color = Ink, fontSize = 18.sp, fontWeight = FontWeight.Bold)
             }
             items(sites, key = { it.name }) { site ->
                 Column(
@@ -854,7 +854,7 @@ private fun BrowserHome(onOpen: (String) -> Unit) {
                         Text(site.name.take(1), color = Color.White, fontSize = if (wide) 26.sp else 22.sp, fontWeight = FontWeight.Black)
                     }
                     Spacer(Modifier.height(6.dp))
-                    Text(site.name, color = Color.White, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(site.name, color = Ink, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
             val bookmarks = Prefs.bookmarks.value
@@ -864,11 +864,11 @@ private fun BrowserHome(onOpen: (String) -> Unit) {
                 item(span = { GridItemSpan(maxLineSpan) }) {
                     Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text(stringResource(R.string.bookmarks), color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                            Text(stringResource(R.string.bookmarks), color = Ink, fontSize = 18.sp, fontWeight = FontWeight.Bold)
                             bookmarks.take(10).forEach { link -> LinkRow(link, onOpen) { Prefs.removeBookmark(link.url) } }
                         }
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text(stringResource(R.string.recent_pages), color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                            Text(stringResource(R.string.recent_pages), color = Ink, fontSize = 18.sp, fontWeight = FontWeight.Bold)
                             recent.forEach { link -> LinkRow(link, onOpen, null) }
                         }
                     }
@@ -876,13 +876,13 @@ private fun BrowserHome(onOpen: (String) -> Unit) {
             } else {
                 if (bookmarks.isNotEmpty()) {
                     item(span = { GridItemSpan(maxLineSpan) }) {
-                        Text(stringResource(R.string.bookmarks), color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 8.dp))
+                        Text(stringResource(R.string.bookmarks), color = Ink, fontSize = 18.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 8.dp))
                     }
                     items(bookmarks, key = { "b-" + it.url }, span = { GridItemSpan(maxLineSpan) }) { link -> LinkRow(link, onOpen) { Prefs.removeBookmark(link.url) } }
                 }
                 if (recent.isNotEmpty()) {
                     item(span = { GridItemSpan(maxLineSpan) }) {
-                        Text(stringResource(R.string.recent_pages), color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 8.dp))
+                        Text(stringResource(R.string.recent_pages), color = Ink, fontSize = 18.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 8.dp))
                     }
                     items(recent, key = { "h-" + it.url }, span = { GridItemSpan(maxLineSpan) }) { link -> LinkRow(link, onOpen, null) }
                 }
@@ -904,7 +904,7 @@ private fun LinkRow(link: WebLink, onOpen: (String) -> Unit, onRemove: (() -> Un
         ) { Text(siteLetter(host), color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold) }
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
-            Text(link.title, color = Color.White, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(link.title, color = Ink, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(link.url, color = Muted, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         if (onRemove != null) IconButton(onClick = onRemove) { Icon(Icons.Rounded.Close, null, tint = Muted) }
@@ -914,7 +914,7 @@ private fun LinkRow(link: WebLink, onOpen: (String) -> Unit, onRemove: (() -> Un
 @Composable
 private fun LinkPanel(kind: String, onOpen: (String) -> Unit, onClose: () -> Unit) {
     var showing by remember { mutableStateOf(kind) }
-    Column(Modifier.fillMaxSize().background(Color(0xFF0B0B0F)).blockTouches()) {
+    Column(Modifier.fillMaxSize().background(Bg).blockTouches()) {
         Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
             Chip(stringResource(R.string.history), showing == "history") { showing = "history" }
             Spacer(Modifier.width(8.dp))
@@ -951,9 +951,9 @@ private fun LinkPanel(kind: String, onOpen: (String) -> Unit, onClose: () -> Uni
 /** Vue des onglets : grille d'aperçus, comme Chrome ou Safari. */
 @Composable
 private fun TabsPanel(onClose: () -> Unit) {
-    Column(Modifier.fillMaxSize().background(Color(0xFF0B0B0F)).blockTouches()) {
+    Column(Modifier.fillMaxSize().background(Bg).blockTouches()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(R.string.tabs_count, Browser.tabs.size), color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+            Text(stringResource(R.string.tabs_count, Browser.tabs.size), color = Ink, fontSize = 17.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
             TextButton(onClick = { Browser.closeAllTabs(); onClose() }) { Text(stringResource(R.string.close_all_tabs), color = Color(0xFFFF596C)) }
             IconButton(onClick = { Browser.newTab(); onClose() }) { Icon(Icons.Rounded.Add, null, tint = accent) }
             IconButton(onClick = onClose) { Icon(Icons.Rounded.Close, null, tint = Muted) }
@@ -999,7 +999,7 @@ private fun TabsPanel(onClose: () -> Unit) {
                     Spacer(Modifier.height(6.dp))
                     Text(
                         tab.title.ifBlank { host.ifBlank { stringResource(R.string.new_tab) } },
-                        color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        color = Ink, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis,
                     )
                     if (host.isNotBlank()) Text(host, color = Muted, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }

@@ -27,9 +27,67 @@ object LinkedFolders {
     var entries by mutableStateOf<List<Entry>>(emptyList())
         private set
 
+    /** Source « Musique du téléphone » : tous les sons connus d'Android (comme l'app Music). */
+    var phoneMusic by mutableStateOf(false)
+        private set
+    var phoneCount by mutableStateOf(0)
+        private set
+
     fun load() {
         folders = Prefs.prefs.getString(KEY, "").orEmpty().split('\n').filter { it.isNotBlank() }
+        phoneMusic = Prefs.prefs.getBoolean("phoneMusic", false)
     }
+
+    suspend fun setPhoneMusic(on: Boolean) {
+        phoneMusic = on
+        Prefs.prefs.edit().putBoolean("phoneMusic", on).apply()
+        scan()
+    }
+
+    /** Sons du téléphone d'après Android (dossier Music, téléchargements, carte SD…). */
+    private fun phoneSongs(format: SimpleDateFormat, skip: Set<String>): List<Entry> {
+        val context = Prefs.appContext
+        val result = ArrayList<Entry>()
+        val musicName = context.getString(com.faxel.app.R.string.src_phone_music)
+        val projection = arrayOf(
+            android.provider.MediaStore.Audio.Media.DATA,
+            android.provider.MediaStore.Audio.Media.TITLE,
+            android.provider.MediaStore.Audio.Media.ARTIST,
+            android.provider.MediaStore.Audio.Media.DURATION,
+            android.provider.MediaStore.Audio.Media.SIZE,
+            android.provider.MediaStore.Audio.Media.DATE_ADDED,
+        )
+        runCatching {
+            context.contentResolver.query(
+                android.provider.MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, projection,
+                android.provider.MediaStore.Audio.Media.IS_MUSIC + " != 0", null, null,
+            )?.use { cursor ->
+                while (cursor.moveToNext() && result.size < 10000) {
+                    val path = cursor.getString(0) ?: continue
+                    if (path in skip || !File(path).canRead()) continue
+                    val artist = cursor.getString(2).orEmpty().takeIf { it != "<unknown>" }.orEmpty()
+                    result += Entry(
+                        uid = "",
+                        path = path,
+                        title = cursor.getString(1).orEmpty().ifBlank { File(path).nameWithoutExtension },
+                        duration = cursor.getLong(3).takeIf { it > 0 }?.let { it / 1000.0 },
+                        filesize = cursor.getLong(4).toDouble(),
+                        thumbnail = null,
+                        date = format.format(Date(cursor.getLong(5) * 1000)),
+                        uploader = artist,
+                        platformName = musicName,
+                        sourceUrl = "",
+                        mediaType = "audio",
+                        isFolder = false,
+                        exists = true,
+                    )
+                }
+            }
+        }
+        return result
+    }
+
+    const val PHONE_MUSIC = "phone-music"
 
     private fun save() {
         Prefs.prefs.edit().putString(KEY, folders.joinToString("\n")).apply()
@@ -73,7 +131,7 @@ object LinkedFolders {
 
     /** Relit les dossiers au plus toutes les 30 secondes (la bibliothèque est rafraîchie souvent). */
     suspend fun scanIfStale(force: Boolean = false) {
-        if (folders.isEmpty()) { if (entries.isNotEmpty()) entries = emptyList(); return }
+        if (folders.isEmpty() && !phoneMusic) { if (entries.isNotEmpty()) entries = emptyList(); return }
         if (!force && System.currentTimeMillis() - lastScan < 30_000) return
         scan()
     }
@@ -82,8 +140,9 @@ object LinkedFolders {
     suspend fun scan() {
         lastScan = System.currentTimeMillis()
         val list = folders
-        if (list.isEmpty()) {
+        if (list.isEmpty() && !phoneMusic) {
             entries = emptyList()
+            phoneCount = 0
             return
         }
         val found = withContext(Dispatchers.IO) {
@@ -117,7 +176,9 @@ object LinkedFolders {
                         )
                     }
             }
-            result.sortedBy { it.title.lowercase() }
+            val phone = if (phoneMusic) phoneSongs(format, result.mapTo(HashSet()) { it.path }) else emptyList()
+            phoneCount = phone.size
+            (result + phone).sortedBy { it.title.lowercase() }
         }
         entries = found
     }

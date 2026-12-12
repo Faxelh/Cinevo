@@ -136,7 +136,9 @@ final class LinkedFolders: ObservableObject {
 struct SourcesView: View {
     @EnvironmentObject var model: AppModel
     @ObservedObject private var linked = LinkedFolders.shared
+    @ObservedObject private var ipod = IPodLibrary.shared
     @State private var linking = false
+    @State private var ipodOn = IPodLibrary.shared.enabled
 
     var body: some View {
         List {
@@ -144,9 +146,31 @@ struct SourcesView: View {
                 HStack {
                     SettingsLabel(title: L("Dossier de Cinevo"), icon: "folder.fill", color: .blue)
                     Spacer()
-                    Text("\(model.tracks.filter { $0.exists && !$0.isFolder }.count - linked.tracks.count)")
+                    Text("\(model.tracks.filter { $0.exists && !$0.isFolder }.count - linked.tracks.count - ipod.tracks.count)")
                         .foregroundColor(.secondary)
                 }
+            }
+            Section {
+                Toggle(isOn: Binding(get: { ipodOn }, set: { on in
+                    ipodOn = on
+                    ipod.setEnabled(on) {
+                        ipodOn = ipod.enabled
+                        model.refreshLibrary()
+                        if on && !ipod.enabled {
+                            model.show(L("Autorisez l'accès à Musique dans Réglages › Cinevo."), .warn)
+                        }
+                    }
+                })) {
+                    HStack {
+                        SettingsLabel(title: L("Musique de l'iPhone"), icon: "music.note", color: .red)
+                        if ipodOn {
+                            Spacer()
+                            Text("\(ipod.tracks.count)").foregroundColor(.secondary)
+                        }
+                    }
+                }
+            } footer: {
+                Text(L("Les morceaux de l'app Musique (achetés ou synchronisés depuis un ordinateur) apparaissent dans la bibliothèque. Ceux d'Apple Music, protégés, ne peuvent pas être lus."))
             }
             Section {
                 ForEach(linked.folders) { folder in

@@ -96,7 +96,7 @@ fun Thumb(
                 audio -> Icons.Rounded.MusicNote
                 else -> Icons.Rounded.Movie
             },
-            null, tint = Color.White.copy(alpha = 0.85f), modifier = Modifier.size(28.dp),
+            null, tint = Ink.copy(alpha = 0.85f), modifier = Modifier.size(28.dp),
         )
         val model: Any? = when {
             !url.isNullOrBlank() -> url
@@ -115,14 +115,14 @@ fun ScreenTitle(text: String, modifier: Modifier = Modifier, trailing: @Composab
         modifier.fillMaxWidth().statusBarsPadding().padding(start = 16.dp, end = 8.dp, top = 12.dp, bottom = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(text, color = Color.White, fontSize = 28.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+        Text(text, color = Ink, fontSize = 28.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
         trailing()
     }
 }
 
 @Composable
 fun SectionTitle(text: String, modifier: Modifier = Modifier) {
-    Text(text, color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Bold, modifier = modifier.padding(horizontal = 16.dp, vertical = 10.dp))
+    Text(text, color = Ink, fontSize = 19.sp, fontWeight = FontWeight.Bold, modifier = modifier.padding(horizontal = 16.dp, vertical = 10.dp))
 }
 
 @Composable
@@ -130,7 +130,7 @@ fun EmptyState(title: String, subtitle: String = "", icon: androidx.compose.ui.g
     Column(Modifier.fillMaxWidth().padding(36.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Icon(icon, null, tint = Muted, modifier = Modifier.size(52.dp))
         Spacer(Modifier.size(12.dp))
-        Text(title, color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 18.sp)
+        Text(title, color = Ink, fontWeight = FontWeight.SemiBold, fontSize = 18.sp)
         if (subtitle.isNotBlank()) {
             Spacer(Modifier.size(6.dp))
             Text(subtitle, color = Muted, fontSize = 14.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
@@ -142,7 +142,7 @@ fun EmptyState(title: String, subtitle: String = "", icon: androidx.compose.ui.g
 fun Chip(text: String, selected: Boolean, onClick: () -> Unit) {
     Text(
         text,
-        color = if (selected) Color.White else Color.White.copy(alpha = 0.8f),
+        color = if (selected) Ink else Ink.copy(alpha = 0.8f),
         fontSize = 14.sp,
         fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
         modifier = Modifier

@@ -1076,4 +1076,8 @@ let EN: [String: String] = [
     "Les vidéos et les sons d'un dossier relié apparaissent dans la bibliothèque sans être copiés. Glissez vers la gauche pour délier un dossier : ses fichiers ne sont pas supprimés.": "Videos and sounds in a linked folder appear in the library without being copied. Swipe left to unlink a folder: its files are not deleted.",
     "Ce dossier ne peut pas être relié.": "This folder can't be linked.",
     "« {name} » relié : {count} fichier(s).": "“{name}” linked: {count} file(s).",
+    "Autorisez l'accès à Musique dans Réglages › Cinevo.": "Allow access to Music in Settings › Cinevo.",
+    "Les morceaux de l'app Musique (achetés ou synchronisés depuis un ordinateur) apparaissent dans la bibliothèque. Ceux d'Apple Music, protégés, ne peuvent pas être lus.": "Songs from the Music app (purchased or synced from a computer) appear in the library. Protected Apple Music songs can't be played.",
+    "Musique de l'iPhone": "iPhone music",
+    "Sans titre": "Untitled",
 ]

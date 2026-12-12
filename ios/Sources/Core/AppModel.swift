@@ -145,6 +145,7 @@ final class AppModel: ObservableObject {
                 self.refreshLibrary()
                 // Dossiers reliés : lus en arrière-plan, puis ajoutés à la bibliothèque.
                 LinkedFolders.shared.scan { [weak self] in self?.refreshLibrary() }
+                IPodLibrary.shared.scan { [weak self] in self?.refreshLibrary() }
                 self.startPolling()
                 if !self.linkText.isEmpty && self.analysis == nil && !self.analyzing {
                     self.analyzeLinks()
@@ -270,6 +271,7 @@ final class AppModel: ObservableObject {
             // Dossiers reliés (Réglages › Sources) : leurs fichiers rejoignent la bibliothèque.
             let known = Set(engineEntries.map { $0.path })
             let entries = engineEntries + LinkedFolders.shared.tracks.filter { !known.contains($0.path) }
+                + IPodLibrary.shared.tracks
             if entries != self.tracks {
                 let gone = Set(self.tracks.map { $0.path }).subtracting(entries.map { $0.path })
                 for path in gone where !FileManager.default.fileExists(atPath: path) {

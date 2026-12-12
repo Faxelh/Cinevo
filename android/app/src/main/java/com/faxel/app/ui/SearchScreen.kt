@@ -83,7 +83,7 @@ fun SearchScreen(onClose: () -> Unit) {
     val requester = remember { FocusRequester() }
     LaunchedEffect(Unit) { if (model.results.isEmpty()) runCatching { requester.requestFocus() } }
 
-    Column(Modifier.fillMaxSize().background(Color(0xFF0B0B0F)).blockTouches()) {
+    Column(Modifier.fillMaxSize().background(Bg).blockTouches()) {
         Row(Modifier.fillMaxWidth().statusBarsPadding().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onClose) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, null, tint = accent) }
             OutlinedTextField(
@@ -130,14 +130,14 @@ private fun ResultRow(result: SearchResult, sent: Boolean, onOpen: () -> Unit, o
         Box {
             Thumb(result.thumbnail, null, modifier = Modifier.width(150.dp).aspectRatio(16f / 9f))
             result.duration?.takeIf { it > 0 }?.let {
-                Text(formatTime(it), color = Color.White, fontSize = 11.sp,
+                Text(formatTime(it), color = Ink, fontSize = 11.sp,
                     modifier = Modifier.align(Alignment.BottomEnd).padding(4.dp).clip(RoundedCornerShape(5.dp))
                         .background(Color.Black.copy(alpha = 0.7f)).padding(horizontal = 5.dp, vertical = 1.dp))
             }
         }
         Spacer(Modifier.width(10.dp))
         Column(Modifier.weight(1f)) {
-            Text(result.title, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Medium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(result.title, color = Ink, fontSize = 14.sp, fontWeight = FontWeight.Medium, maxLines = 2, overflow = TextOverflow.Ellipsis)
             Text(result.uploader, color = Muted, fontSize = 12.sp, maxLines = 1)
         }
         IconButton(onClick = onDownload, enabled = !sent) {

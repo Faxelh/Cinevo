@@ -13,9 +13,16 @@ fun colorFromHex(hex: String): Color {
 
 val accent: Color get() = colorFromHex(Prefs.accent.value)
 
-val Surface1 = Color(0xFF15151B)
-val Surface2 = Color(0xFF1E1E26)
-val Muted = Color(0xFF9A9AA8)
+/** Mode clair ou sombre (Réglages › Thème), mis à jour par FaxelTheme. */
+var isLightTheme by androidx.compose.runtime.mutableStateOf(false)
+
+val Surface1: Color get() = if (isLightTheme) Color(0xFFFFFFFF) else Color(0xFF15151B)
+val Surface2: Color get() = if (isLightTheme) Color(0xFFEDEDF2) else Color(0xFF1E1E26)
+val Muted: Color get() = if (isLightTheme) Color(0xFF6B6B76) else Color(0xFF9A9AA8)
+/** Couleur du texte principal. */
+val Ink: Color get() = if (isLightTheme) Color(0xFF111116) else Color.White
+/** Fond des écrans. */
+val Bg: Color get() = if (isLightTheme) Color(0xFFF4F4F8) else Color(0xFF0B0B0F)
 
 val gradients = listOf(
     listOf(Color(0xFF0EA5E9), Color(0xFF00C7BE)),
@@ -30,6 +37,21 @@ fun gradientFor(seed: String): List<Color> = gradients[(seed.hashCode() and 0x7f
 @Composable
 fun FaxelTheme(content: @Composable () -> Unit) {
     val main = accent
+    val light = when (Prefs.theme.value) {
+        "light" -> true
+        "system" -> !androidx.compose.foundation.isSystemInDarkTheme()
+        else -> false
+    }
+    if (isLightTheme != light) isLightTheme = light
+    val view = androidx.compose.ui.platform.LocalView.current
+    if (!view.isInEditMode) {
+        androidx.compose.runtime.SideEffect {
+            val window = (view.context as? android.app.Activity)?.window ?: return@SideEffect
+            val bars = androidx.core.view.WindowCompat.getInsetsController(window, view)
+            bars.isAppearanceLightStatusBars = light
+            bars.isAppearanceLightNavigationBars = light
+        }
+    }
     val density = androidx.compose.ui.platform.LocalDensity.current
     val scale = com.faxel.app.data.Prefs.textScale.value.coerceIn(0.8f, 1.4f)
     androidx.compose.runtime.CompositionLocalProvider(
@@ -37,20 +59,37 @@ fun FaxelTheme(content: @Composable () -> Unit) {
     ) {
     MaterialTheme(
         typography = appTypography(com.faxel.app.data.Prefs.appFont.value),
-        colorScheme = darkColorScheme(
-            primary = main,
-            secondary = main,
-            tertiary = main,
-            background = Color(0xFF0B0B0F),
-            surface = Surface1,
-            surfaceVariant = Surface2,
-            surfaceContainer = Surface1,
-            surfaceContainerHigh = Surface2,
-            surfaceContainerHighest = Color(0xFF26262F),
-            onBackground = Color.White,
-            onSurface = Color.White,
-            onPrimary = Color.White,
-        ),
+        colorScheme = if (light) {
+            androidx.compose.material3.lightColorScheme(
+                primary = main,
+                secondary = main,
+                tertiary = main,
+                background = Bg,
+                surface = Surface1,
+                surfaceVariant = Surface2,
+                surfaceContainer = Surface1,
+                surfaceContainerHigh = Surface2,
+                surfaceContainerHighest = Color(0xFFE2E2E8),
+                onBackground = Ink,
+                onSurface = Ink,
+                onPrimary = Color.White,
+            )
+        } else {
+            darkColorScheme(
+                primary = main,
+                secondary = main,
+                tertiary = main,
+                background = Color(0xFF0B0B0F),
+                surface = Surface1,
+                surfaceVariant = Surface2,
+                surfaceContainer = Surface1,
+                surfaceContainerHigh = Surface2,
+                surfaceContainerHighest = Color(0xFF26262F),
+                onBackground = Color.White,
+                onSurface = Color.White,
+                onPrimary = Color.White,
+            )
+        },
         content = content,
     )
     }

@@ -338,7 +338,7 @@ private fun Header(context: Context, canSelect: Boolean) {
                     Icon(Icons.AutoMirrored.Rounded.ArrowBack, null, tint = accent)
                 }
             }
-            Text(title, color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis,
+            Text(title, color = Ink, fontSize = 26.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f).padding(start = 4.dp))
             IconButton(onClick = { model.searching = !model.searching; if (!model.searching) model.query = "" }) {
                 Icon(Icons.Rounded.Search, null, tint = accent)
@@ -374,14 +374,14 @@ private fun Header(context: Context, canSelect: Boolean) {
         }
     }
     if (layoutMenu) {
-        ModalBottomSheet(onDismissRequest = { layoutMenu = false }, containerColor = Color(0xFF17171B)) {
+        ModalBottomSheet(onDismissRequest = { layoutMenu = false }, containerColor = Surface1) {
             Column(Modifier.fillMaxWidth().heightIn(max = 560.dp).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
-                Text(str(R.string.lb_sort_by), color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(vertical = 8.dp))
+                Text(str(R.string.lb_sort_by), color = Ink, fontSize = 19.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(vertical = 8.dp))
                 listOf("recent" to str(R.string.lb_recent), "title" to "Titre", "size" to "Taille", "duration" to str(R.string.lb_duration)).forEach { (sort, label) ->
-                    Text("${if (model.videoSort == sort) "✓  " else "    "}$label", color = if (model.videoSort == sort) accent else Color.White,
+                    Text("${if (model.videoSort == sort) "✓  " else "    "}$label", color = if (model.videoSort == sort) accent else Ink,
                         fontSize = 16.sp, modifier = Modifier.fillMaxWidth().clickable { model.videoSort = sort; layoutMenu = false }.padding(vertical = 15.dp))
                 }
-                Text("Affichage", color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 12.dp, bottom = 8.dp))
+                Text("Affichage", color = Ink, fontSize = 19.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 12.dp, bottom = 8.dp))
                 listOf("grid2", "grid4", "grid6", "list", "detail").forEach { mode ->
                     val label = when (mode) {
                         "grid4" -> stringResource(R.string.layout_grid4)
@@ -390,7 +390,7 @@ private fun Header(context: Context, canSelect: Boolean) {
                         "detail" -> stringResource(R.string.layout_detail)
                         else -> stringResource(R.string.layout_grid2)
                     }
-                    Text("${if (model.videoLayout == mode) "✓  " else "    "}$label", color = if (model.videoLayout == mode) accent else Color.White,
+                    Text("${if (model.videoLayout == mode) "✓  " else "    "}$label", color = if (model.videoLayout == mode) accent else Ink,
                         fontSize = 16.sp, modifier = Modifier.fillMaxWidth().clickable { model.videoLayout = mode; layoutMenu = false }.padding(vertical = 15.dp))
                 }
             }
@@ -480,12 +480,12 @@ private fun LazyGridScope.series(all: List<Entry>, context: Context) {
                     ) {
                         Text(
                             stringResourceSafe(R.string.episodes_count, group.episodes.size),
-                            color = Color.White, fontSize = 12.sp,
+                            color = Ink, fontSize = 12.sp,
                         )
                     }
                 }
                 Spacer(Modifier.height(6.dp))
-                Text(group.name, color = Color.White, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(group.name, color = Ink, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
         }
         return
@@ -500,7 +500,7 @@ private fun LazyGridScope.series(all: List<Entry>, context: Context) {
         Column(Modifier.fillMaxWidth()) {
             Thumb(preview.thumbnail, preview.path, modifier = Modifier.fillMaxWidth().aspectRatio(16f / 9f))
             Spacer(Modifier.height(8.dp))
-            Text(preview.title, color = Color.White, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(preview.title, color = Ink, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
             IntroRow(open.name, open.episodes.map { File(it.entry.path) })
             if (seasons.size > 1) {
                 Spacer(Modifier.height(8.dp))
@@ -509,10 +509,10 @@ private fun LazyGridScope.series(all: List<Entry>, context: Context) {
                         val on = value == season
                         Text(
                             stringResourceSafe(R.string.season_number, value),
-                            color = if (on) Color.White else Muted,
+                            color = if (on) Ink else Muted,
                             fontSize = 13.sp,
                             modifier = Modifier.clip(RoundedCornerShape(50))
-                                .background(if (on) accent else Color.White.copy(alpha = 0.10f))
+                                .background(if (on) accent else Ink.copy(alpha = 0.10f))
                                 .clickable {
                                     season = value
                                     open.episodes(value).firstOrNull()?.let { preview = it.entry }
@@ -551,14 +551,14 @@ private fun LazyGridScope.series(all: List<Entry>, context: Context) {
                     )
                     Text(
                         episode.entry.title,
-                        color = if (seen) Muted else Color.White,
+                        color = if (seen) Muted else Ink,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f),
                     )
                     if (fresh) {
                         Text(
-                            str(R.string.sr_new), color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.Bold,
+                            str(R.string.sr_new), color = Ink, fontSize = 10.sp, fontWeight = FontWeight.Bold,
                             modifier = Modifier.padding(end = 6.dp).clip(RoundedCornerShape(50))
                                 .background(Color(0xFFE53935)).padding(horizontal = 6.dp, vertical = 2.dp),
                         )
@@ -568,7 +568,7 @@ private fun LazyGridScope.series(all: List<Entry>, context: Context) {
                         color = accent,
                         fontSize = 13.sp,
                         modifier = Modifier.clip(RoundedCornerShape(50))
-                            .background(Color.White.copy(alpha = 0.10f))
+                            .background(Ink.copy(alpha = 0.10f))
                             .clickable {
                                 SeriesStore.markWatched(episode.entry.path)
                                 openEntry(context, episode.entry, open.episodes(season).map { it.entry }) {}
@@ -603,13 +603,13 @@ private fun LazyGridScope.videos(all: List<Entry>, context: Context) {
                             .padding(horizontal = 8.dp, vertical = 3.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Icon(Icons.Rounded.Folder, null, tint = Color.White, modifier = Modifier.size(14.dp))
+                        Icon(Icons.Rounded.Folder, null, tint = Ink, modifier = Modifier.size(14.dp))
                         Spacer(Modifier.width(4.dp))
-                        Text("${list.size}", color = Color.White, fontSize = 12.sp)
+                        Text("${list.size}", color = Ink, fontSize = 12.sp)
                     }
                 }
                 Spacer(Modifier.height(6.dp))
-                Text(File(path).name, color = Color.White, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(File(path).name, color = Ink, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
         return
@@ -644,7 +644,7 @@ private fun VideoCard(entry: Entry, list: List<Entry>, context: Context) {
                     if (selection.active) SelectionCheck(selection.isSelected(entry.path), Modifier.align(Alignment.TopStart).padding(5.dp))
                 }
                 Column(Modifier.weight(1f).padding(start = 10.dp)) {
-                    Text(entry.title, color = Color.White, fontSize = 14.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    Text(entry.title, color = Ink, fontSize = 14.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     Text(listOf(entry.platformName, formatSize(entry.filesize)).filter { it.isNotBlank() }.joinToString(" · "), color = Muted, fontSize = 12.sp, maxLines = 1)
                     if (LibraryModel.videoLayout == "detail") Text(entry.path, color = Muted, fontSize = 11.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 }
@@ -661,7 +661,7 @@ private fun VideoCard(entry: Entry, list: List<Entry>, context: Context) {
             }
             entry.duration?.takeIf { it > 0 }?.let {
                 Text(
-                    formatTime(it), color = Color.White, fontSize = 11.sp,
+                    formatTime(it), color = Ink, fontSize = 11.sp,
                     modifier = Modifier.align(Alignment.BottomEnd).padding(6.dp).clip(RoundedCornerShape(6.dp))
                         .background(Color.Black.copy(alpha = 0.65f)).padding(horizontal = 6.dp, vertical = 2.dp),
                 )
@@ -672,7 +672,7 @@ private fun VideoCard(entry: Entry, list: List<Entry>, context: Context) {
         }
         Row(verticalAlignment = Alignment.Top) {
             Column(Modifier.weight(1f).padding(top = 6.dp)) {
-                Text(entry.title, color = Color.White, fontSize = 14.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(entry.title, color = Ink, fontSize = 14.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 val sub = listOf(entry.platformName, formatSize(entry.filesize)).filter { it.isNotBlank() }.joinToString(" · ")
                 if (sub.isNotBlank()) Text(sub, color = Muted, fontSize = 12.sp, maxLines = 1)
             }
@@ -732,7 +732,7 @@ private fun EntryRow(entry: Entry, list: List<Entry>, context: Context, onAudio:
         Thumb(entry.thumbnail, entry.path, modifier = Modifier.width(if (entry.isAudio) 52.dp else 92.dp).aspectRatio(if (entry.isAudio) 1f else 16f / 9f), audio = entry.isAudio)
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
-            Text(entry.title, color = if (playing) accent else Color.White, fontWeight = if (playing) FontWeight.Bold else FontWeight.Medium,
+            Text(entry.title, color = if (playing) accent else Ink, fontWeight = if (playing) FontWeight.Bold else FontWeight.Medium,
                 maxLines = 1, overflow = TextOverflow.Ellipsis)
             val sub = listOf(entry.uploader, entry.duration?.takeIf { it > 0 }?.let { formatTime(it) } ?: "", formatSize(entry.filesize))
                 .filter { it.isNotBlank() }.joinToString(" · ")
@@ -771,9 +771,9 @@ private fun EntryMenu(entry: Entry, open: Boolean, playlistId: String? = null, o
         }
     }
     if (open) {
-        ModalBottomSheet(onDismissRequest = onClose, containerColor = Color(0xFF17171B)) {
+        ModalBottomSheet(onDismissRequest = onClose, containerColor = Surface1) {
             Column(Modifier.fillMaxWidth().heightIn(max = 560.dp).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
-                Text(entry.title, color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold, maxLines = 2,
+                Text(entry.title, color = Ink, fontSize = 18.sp, fontWeight = FontWeight.Bold, maxLines = 2,
                     overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(bottom = 8.dp))
                 if (entry.isAudio) MenuAction(stringResource(R.string.play_next)) { AudioConnection.playNext(entry); onClose() }
                 if (entry.isAudio) MenuAction(str(R.string.lb_edit_audio)) { editRequested = true; onClose() }
@@ -805,7 +805,7 @@ private fun EntryMenu(entry: Entry, open: Boolean, playlistId: String? = null, o
 }
 
 @Composable
-private fun MenuAction(label: String, color: Color = Color.White, action: () -> Unit) {
+private fun MenuAction(label: String, color: Color = Ink, action: () -> Unit) {
     Text(label, color = color, fontSize = 16.sp, modifier = Modifier.fillMaxWidth().clickable(onClick = action).padding(vertical = 16.dp))
 }
 
@@ -862,7 +862,7 @@ private fun LazyGridScope.playlists(all: List<Entry>, context: Context, onAudio:
         Column(Modifier.clip(RoundedCornerShape(14.dp)).clickable { model.playlist = list.id }) {
             Thumb(first?.thumbnail, first?.path, modifier = Modifier.fillMaxWidth().aspectRatio(1f), audio = first?.isAudio ?: true)
             Spacer(Modifier.height(6.dp))
-            Text(list.name, color = Color.White, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(list.name, color = Ink, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(stringResourceSafe(R.string.n_items, list.paths.size), color = Muted, fontSize = 12.sp)
         }
     }
@@ -913,7 +913,7 @@ private fun LazyGridScope.photos(all: List<Entry>) {
                 }
             }
             Spacer(Modifier.height(6.dp))
-            Text(entry.title, color = Color.White, fontSize = 14.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(entry.title, color = Ink, fontSize = 14.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
     }
 }
@@ -927,7 +927,7 @@ private fun Gallery(path: String, onClose: () -> Unit) {
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.statusBarsPadding().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onClose) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, null, tint = accent) }
-            Text(File(path).name, color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(File(path).name, color = Ink, fontSize = 20.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         LazyVerticalGrid(GridCells.Adaptive(120.dp), contentPadding = PaddingValues(8.dp),
             horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {

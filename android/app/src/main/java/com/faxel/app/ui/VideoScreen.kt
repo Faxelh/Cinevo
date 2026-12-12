@@ -450,6 +450,28 @@ fun VideoScreen(onClose: () -> Unit) {
             },
         )
 
+        // Deuxième langue : en haut de l'image, en jaune, pour ne jamais chevaucher la première.
+        if (VideoState.secondSubtitle != null) {
+            var second by remember { mutableStateOf<String?>(null) }
+            LaunchedEffect(VideoState.secondSubtitle) {
+                while (true) {
+                    second = VideoState.secondText()
+                    kotlinx.coroutines.delay(200)
+                }
+            }
+            second?.let { line ->
+                Text(
+                    line,
+                    color = Color(0xFFFFDB73),
+                    fontSize = (Prefs.subtitleTextSize.value * 0.86f).sp,
+                    fontStyle = androidx.compose.ui.text.font.FontStyle.Italic,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                    modifier = Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 56.dp, start = 24.dp, end = 24.dp)
+                        .background(Color.Black.copy(alpha = 0.45f), RoundedCornerShape(8.dp)).padding(horizontal = 10.dp, vertical = 4.dp),
+                )
+            }
+        }
+
         // Mode nuit : voile noir par-dessus l'image, sans gêner les gestes.
         if (nightLevel > 0.01f) {
             Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = minOf(0.85f, nightLevel))))
@@ -1104,6 +1126,22 @@ private fun TrackMenu(open: Boolean, type: Int, allowOff: Boolean, onAi: () -> U
             )
         }
         if (type == C.TRACK_TYPE_TEXT && VideoState.current != null) {
+            // Deuxième langue : un autre fichier de sous-titres, affiché en haut de l'image.
+            val others = remember(version, open) { VideoState.current?.let { Subtitles.find(it) }.orEmpty() }
+            if (others.isNotEmpty()) {
+                HorizontalDivider()
+                Text(str(R.string.v_second_language), color = Muted, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp))
+                DropdownMenuItem(
+                    text = { Text((if (VideoState.secondSubtitle == null) "✓ " else "") + stringResource(R.string.v_subs_off)) },
+                    onClick = { VideoState.setSecondSubtitle(null); onClose() },
+                )
+                others.forEach { sub ->
+                    DropdownMenuItem(
+                        text = { Text((if (VideoState.secondSubtitle == sub.file) "✓ " else "") + sub.label) },
+                        onClick = { VideoState.setSecondSubtitle(sub.file); onClose() },
+                    )
+                }
+            }
             HorizontalDivider()
             DropdownMenuItem(text = { Text(str(R.string.ai_menu)) }, onClick = { onClose(); onAi() })
             DropdownMenuItem(text = { Text(str(R.string.ai_my_subtitles)) }, onClick = { onClose(); onLibrary() })

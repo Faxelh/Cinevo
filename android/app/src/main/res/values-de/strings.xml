@@ -534,4 +534,10 @@
     <string name="src_linked">„%1$s“ verknüpft: %2$d Datei(en).</string>
     <string name="src_failed">Dieser Ordner kann nicht verknüpft werden.</string>
     <string name="src_need_access">Erlauben Sie zuerst den Zugriff auf alle Dateien und verknüpfen Sie dann den Ordner.</string>
+    <string name="src_phone_music">Musik des Telefons</string>
+    <string name="theme_title">Design</string>
+    <string name="theme_dark">Dunkel</string>
+    <string name="theme_light">Hell</string>
+    <string name="theme_system">Wie das Telefon</string>
+    <string name="v_second_language">Zweite Sprache (oben)</string>
 </resources>

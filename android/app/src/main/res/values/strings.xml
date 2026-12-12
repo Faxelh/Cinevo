@@ -536,4 +536,10 @@
     <string name="src_linked">« %1$s » relié : %2$d fichier(s).</string>
     <string name="src_failed">Ce dossier ne peut pas être relié.</string>
     <string name="src_need_access">Autorisez d\'abord l\'accès à tous les fichiers, puis revenez relier le dossier.</string>
+    <string name="src_phone_music">Musique du téléphone</string>
+    <string name="theme_title">Thème</string>
+    <string name="theme_dark">Sombre</string>
+    <string name="theme_light">Clair</string>
+    <string name="theme_system">Comme le téléphone</string>
+    <string name="v_second_language">Deuxième langue (en haut)</string>
 </resources>

@@ -593,6 +593,19 @@ final class AudioPlayer: NSObject, ObservableObject {
         cancelFade()
         AudioLog.add("Chargement · lecture=\(play) · t=\(Int(time))s · n°\(index + 1)")
         guard let track = current else { return }
+        // Morceau de l'app Musique de l'iPhone : copié en cache à la première lecture.
+        if IPodLibrary.isIPod(track) && !FileManager.default.fileExists(atPath: track.path) {
+            let wanted = index
+            IPodLibrary.shared.prepare(track) { [weak self] ok in
+                guard let self, self.index == wanted else { return }
+                if ok {
+                    self.load(play: play, at: time)
+                } else {
+                    self.onMessage?(L("Lecture impossible : « {title} ».", ["title": track.title]))
+                }
+            }
+            return
+        }
         guard FileManager.default.fileExists(atPath: track.path) else {
             onMessage?(L("Fichier introuvable (supprimé ou déplacé)."))
             if index + 1 < queue.count {

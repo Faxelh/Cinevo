@@ -219,9 +219,9 @@ private fun LinkCard(onPaste: () -> String) {
                 contentAlignment = Alignment.Center,
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Rounded.Download, null, tint = Color.White)
+                    Icon(Icons.Rounded.Download, null, tint = Ink)
                     Spacer(Modifier.width(6.dp))
-                    Text(stringResource(R.string.paste_download), color = Color.White, fontWeight = FontWeight.Bold, maxLines = 1)
+                    Text(stringResource(R.string.paste_download), color = Ink, fontWeight = FontWeight.Bold, maxLines = 1)
                 }
             }
             OutlinedButton(
@@ -266,7 +266,7 @@ private fun AnalyzingCard() {
         Row(verticalAlignment = Alignment.CenterVertically) {
             CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp)
             Spacer(Modifier.width(12.dp))
-            Text(stringResource(R.string.analyzing), color = Color.White)
+            Text(stringResource(R.string.analyzing), color = Ink)
         }
     }
 }
@@ -297,7 +297,7 @@ private fun AnalysisCard(info: Analysis) {
                 Thumb(info.thumbnail, null, modifier = Modifier.width(132.dp).aspectRatio(16f / 9f))
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
-                    Text(info.title.ifBlank { info.url }, color = Color.White, fontWeight = FontWeight.SemiBold, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                    Text(info.title.ifBlank { info.url }, color = Ink, fontWeight = FontWeight.SemiBold, maxLines = 3, overflow = TextOverflow.Ellipsis)
                     val details = listOfNotNull(
                         info.platformName.ifBlank { null },
                         info.uploader.ifBlank { null },
@@ -387,7 +387,7 @@ private fun JobRow(job: Job) {
         Thumb(job.thumbnail, job.filepath.ifBlank { null }, modifier = Modifier.width(96.dp).aspectRatio(16f / 9f), audio = job.mediaType == "audio")
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
-            Text(job.title, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Medium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(job.title, color = Ink, fontSize = 15.sp, fontWeight = FontWeight.Medium, maxLines = 2, overflow = TextOverflow.Ellipsis)
             val status = buildList {
                 add(job.label.ifBlank { job.status })
                 if (job.active) {

@@ -9,6 +9,30 @@
     "items": [
       {
         "plateforme": "tous",
+        "texte": "Sources : « Musique de l'iPhone » (iPhone) et « Musique du téléphone » (Android) ajoutent vos morceaux à la bibliothèque de Cinevo, comme dans Music.",
+        "en": "Sources: “iPhone music” (iPhone) and “Phone music” (Android) add your songs to the Cinevo library, as in Music.",
+        "es": "Fuentes: «Música del iPhone» (iPhone) y «Música del teléfono» (Android) añaden tus canciones a la biblioteca de Cinevo, como en Music.",
+        "de": "Quellen: „iPhone-Musik“ (iPhone) und „Telefonmusik“ (Android) fügen Ihre Titel der Cinevo-Mediathek hinzu, wie in Music.",
+        "ru": "Источники: «Музыка iPhone» (iPhone) и «Музыка телефона» (Android) добавляют ваши песни в библиотеку Cinevo, как в Music."
+      },
+      {
+        "plateforme": "android",
+        "texte": "Android : mode clair, mode sombre ou comme le téléphone (Réglages › Thème).",
+        "en": "Android: light mode, dark mode or same as the phone (Settings › Theme).",
+        "es": "Android: modo claro, oscuro o como el teléfono (Ajustes › Tema).",
+        "de": "Android: heller Modus, dunkler Modus oder wie das Telefon (Einstellungen › Design).",
+        "ru": "Android: светлая, тёмная тема или как в телефоне (Настройки › Тема)."
+      },
+      {
+        "plateforme": "android",
+        "texte": "Android : deuxième langue de sous-titres, affichée en haut de l'image en jaune, pour ne jamais chevaucher la première.",
+        "en": "Android: second subtitle language, shown in yellow at the top of the picture so it never overlaps the first.",
+        "es": "Android: segundo idioma de subtítulos, en amarillo arriba de la imagen, para no tapar el primero.",
+        "de": "Android: zweite Untertitelsprache, gelb oben im Bild, damit sie die erste nie überdeckt.",
+        "ru": "Android: второй язык субтитров — жёлтым вверху кадра, чтобы не перекрывать первый."
+      },
+      {
+        "plateforme": "tous",
         "texte": "Sources : reliez des dossiers (app Fichiers sur iPhone, téléphone ou carte SD sur Android). Leurs vidéos et leurs sons apparaissent dans la bibliothèque sans être copiés. Réglages › Sources (iPhone) ou Réglages › Stockage (Android).",
         "en": "Sources: link folders (Files app on iPhone, phone or SD card on Android). Their videos and sounds appear in the library without being copied. Settings › Sources (iPhone) or Settings › Storage (Android).",
         "es": "Fuentes: vincula carpetas (app Archivos en iPhone, teléfono o tarjeta SD en Android). Sus vídeos y sonidos aparecen en la biblioteca sin copiarse. Ajustes › Fuentes (iPhone) o Ajustes › Almacenamiento (Android).",

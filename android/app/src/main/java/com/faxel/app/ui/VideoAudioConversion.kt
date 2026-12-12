@@ -54,13 +54,13 @@ fun AudioEdit(entry: Entry, onClose: () -> Unit) {
     var error by remember { mutableStateOf<String?>(null) }
     var result by remember { mutableStateOf<File?>(null) }
 
-    ModalBottomSheet(onDismissRequest = { if (!working) onClose() }, containerColor = Color(0xFF17171B)) {
+    ModalBottomSheet(onDismissRequest = { if (!working) onClose() }, containerColor = Surface1) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 22.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(str(R.string.va_edit_audio), color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+            Text(str(R.string.va_edit_audio), color = Ink, fontSize = 20.sp, fontWeight = FontWeight.Bold)
             Text(entry.title, color = Color.LightGray, fontSize = 14.sp)
             Text("L'original reste intact. Le montage sans perte accepte les fichiers MP3 et AAC/M4A.", color = accent, fontSize = 13.sp)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                Text(if (removePart) str(R.string.va_remove_part) else str(R.string.va_keep_part), color = Color.White)
+                Text(if (removePart) str(R.string.va_remove_part) else str(R.string.va_keep_part), color = Ink)
                 Switch(checked = removePart, onCheckedChange = { removePart = it })
             }
             Text(if (removePart) str(R.string.va_remove_desc) else str(R.string.va_keep_desc), color = Color.LightGray, fontSize = 13.sp)
@@ -200,13 +200,13 @@ fun VideoAudioConversion(entry: Entry, onClose: () -> Unit) {
     var error by remember { mutableStateOf<String?>(null) }
     var result by remember { mutableStateOf<File?>(null) }
 
-    ModalBottomSheet(onDismissRequest = { if (!working) onClose() }, containerColor = Color(0xFF17171B)) {
+    ModalBottomSheet(onDismissRequest = { if (!working) onClose() }, containerColor = Surface1) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 22.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(str(R.string.va_convert), color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+            Text(str(R.string.va_convert), color = Ink, fontSize = 20.sp, fontWeight = FontWeight.Bold)
             Text(entry.title, color = Color.LightGray, fontSize = 14.sp)
             Text("Sortie : M4A (AAC, audio MP4)", color = accent, fontSize = 13.sp)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text(str(R.string.va_whole_video), color = Color.White)
+                Text(str(R.string.va_whole_video), color = Ink)
                 Switch(checked = whole, onCheckedChange = { whole = it })
             }
             if (!whole) {

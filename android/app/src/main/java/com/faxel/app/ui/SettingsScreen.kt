@@ -109,14 +109,14 @@ fun SettingsScreen() {
             }
             item {
                 Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
-                    Text(stringResource(R.string.accent_color), color = Color.White, fontSize = 16.sp)
+                    Text(stringResource(R.string.accent_color), color = Ink, fontSize = 16.sp)
                     Spacer(Modifier.size(10.dp))
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         items(Prefs.accents) { hex ->
                             val selected = Prefs.accent.value.equals(hex, true)
                             Box(
                                 Modifier.size(36.dp).clip(CircleShape).background(colorFromHex(hex))
-                                    .border(if (selected) 3.dp else 0.dp, Color.White, CircleShape)
+                                    .border(if (selected) 3.dp else 0.dp, Ink, CircleShape)
                                     .clickable { Prefs.accent.value = hex },
                             )
                         }
@@ -160,6 +160,17 @@ fun SettingsScreen() {
             item { Toggle(stringResource(R.string.sch_charge), "", Prefs.downloadChargeOnly.value) { Prefs.downloadChargeOnly.value = it } }
             item { Toggle(stringResource(R.string.sch_night), "", Prefs.downloadNightOnly.value) { Prefs.downloadNightOnly.value = it } }
             item { Toggle(stringResource(R.string.browser_cookies), stringResource(R.string.browser_cookies_hint), engine.optBoolean("use_browser_cookies", false)) { Engine.setSetting("use_browser_cookies", it) } }
+            item {
+                ChoiceText(
+                    stringResource(R.string.theme_title),
+                    listOf(
+                        "dark" to stringResource(R.string.theme_dark),
+                        "light" to stringResource(R.string.theme_light),
+                        "system" to stringResource(R.string.theme_system),
+                    ),
+                    Prefs.theme.value,
+                ) { Prefs.theme.value = it }
+            }
             item {
                 ChoiceText(
                     stringResource(R.string.font_title),
@@ -238,7 +249,7 @@ fun SettingsScreen() {
             item {
                 val full = Storage.hasFullAccess(context)
                 Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
-                    Text(stringResource(R.string.storage_folder), color = Color.White, fontSize = 16.sp)
+                    Text(stringResource(R.string.storage_folder), color = Ink, fontSize = 16.sp)
                     Text(Engine.root?.absolutePath ?: "—", color = Muted, fontSize = 13.sp)
                     if (!full) {
                         Text(
@@ -265,7 +276,7 @@ fun SettingsScreen() {
             item { com.faxel.app.update.UpdateSettingsRow() }
             item {
                 Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
-                    Text(com.faxel.app.update.AppName.get(androidx.compose.ui.platform.LocalContext.current) + " " + com.faxel.app.update.Updater.currentVersion, color = Color.White, fontSize = 16.sp)
+                    Text(com.faxel.app.update.AppName.get(androidx.compose.ui.platform.LocalContext.current) + " " + com.faxel.app.update.Updater.currentVersion, color = Ink, fontSize = 16.sp)
                     Text(stringResource(R.string.by_author), color = Muted, fontSize = 13.sp)
                     Text("Python ${Engine.python} · yt-dlp ${Engine.ytdlp}", color = Muted, fontSize = 13.sp)
                     Text(
@@ -296,12 +307,12 @@ private fun ProfileSection(onRemovePhoto: () -> Unit, onChoosePhoto: () -> Unit)
             Box(Modifier.size(74.dp).clip(CircleShape).background(Surface2), contentAlignment = Alignment.Center) {
                 if (photo.isNotBlank()) AsyncImage(photo, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
                 else Icon(Icons.Rounded.Person, null, tint = Muted, modifier = Modifier.size(42.dp))
-                Icon(Icons.Rounded.AddAPhoto, null, tint = Color.White, modifier = Modifier.align(Alignment.BottomEnd)
+                Icon(Icons.Rounded.AddAPhoto, null, tint = Ink, modifier = Modifier.align(Alignment.BottomEnd)
                     .clip(CircleShape).background(accent).padding(5.dp).size(20.dp))
             }
             Spacer(Modifier.size(14.dp))
             Column(Modifier.weight(1f)) {
-                Text(Prefs.profileName.value, color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                Text(Prefs.profileName.value, color = Ink, fontSize = 18.sp, fontWeight = FontWeight.Bold)
                 Text(stringResource(R.string.profile_stats, count, formatTime(duration), formatSize(size)), color = Muted, fontSize = 12.sp)
             }
         }
@@ -315,7 +326,7 @@ private fun ProfileSection(onRemovePhoto: () -> Unit, onChoosePhoto: () -> Unit)
         // Taille du titre de l'accueil, comme sur iPhone.
         Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp)) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.home_title_size), color = Color.White, fontSize = 15.sp, modifier = Modifier.weight(1f))
+                Text(stringResource(R.string.home_title_size), color = Ink, fontSize = 15.sp, modifier = Modifier.weight(1f))
                 Text("${Prefs.homeTitleSize.value.toInt()}", color = Muted, fontSize = 15.sp)
             }
             Slider(
@@ -349,7 +360,7 @@ private fun Group(title: String) {
 @Composable
 private fun Row2(title: String, value: String, onClick: () -> Unit) {
     Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(title, color = Color.White, fontSize = 16.sp, modifier = Modifier.weight(1f))
+        Text(title, color = Ink, fontSize = 16.sp, modifier = Modifier.weight(1f))
         Text(value, color = Muted, fontSize = 15.sp)
         Spacer(Modifier.width(6.dp))
         Text("›", color = Muted, fontSize = 20.sp)
@@ -359,7 +370,7 @@ private fun Row2(title: String, value: String, onClick: () -> Unit) {
 @Composable
 private fun Toggle(title: String, hint: String, value: Boolean, onChange: (Boolean) -> Unit) {
     Row(Modifier.fillMaxWidth().clickable { onChange(!value) }.padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(title, color = Color.White, fontSize = 16.sp, modifier = Modifier.weight(1f))
+        Text(title, color = Ink, fontSize = 16.sp, modifier = Modifier.weight(1f))
         Spacer(Modifier.width(8.dp))
         Switch(value, onChange)
     }
@@ -397,8 +408,8 @@ fun SizeSlider(
 ) {
     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text(title, color = Color.White, fontSize = 15.sp, modifier = Modifier.weight(1f))
-            Text(label(value), color = Color.White.copy(alpha = 0.6f), fontSize = 15.sp)
+            Text(title, color = Ink, fontSize = 15.sp, modifier = Modifier.weight(1f))
+            Text(label(value), color = Ink.copy(alpha = 0.6f), fontSize = 15.sp)
         }
         Slider(value = value.coerceIn(range.start, range.endInclusive), onValueChange = onChange, valueRange = range)
         if (kotlin.math.abs(value - default) > 0.01f) {
@@ -433,12 +444,34 @@ private fun LinkedFoldersSection() {
         }
     }
     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
-        Text(stringResource(R.string.src_title), color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+        Text(stringResource(R.string.src_title), color = Ink, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
         Text(stringResource(R.string.src_hint), color = Muted, fontSize = 13.sp)
+        Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(R.string.src_phone_music), color = Ink, fontSize = 15.sp)
+                if (com.faxel.app.data.LinkedFolders.phoneMusic) {
+                    Text(stringResource(R.string.src_count, com.faxel.app.data.LinkedFolders.phoneCount), color = Muted, fontSize = 12.sp)
+                }
+            }
+            androidx.compose.material3.Switch(
+                checked = com.faxel.app.data.LinkedFolders.phoneMusic,
+                onCheckedChange = { on ->
+                    if (on && !Storage.hasFullAccess(context)) {
+                        android.widget.Toast.makeText(context, needAccess, android.widget.Toast.LENGTH_LONG).show()
+                        Storage.accessIntent(context)?.let { runCatching { context.startActivity(it) } }
+                    } else {
+                        scope.launch {
+                            com.faxel.app.data.LinkedFolders.setPhoneMusic(on)
+                            Engine.refreshLibrary(force = true)
+                        }
+                    }
+                },
+            )
+        }
         com.faxel.app.data.LinkedFolders.folders.forEach { path ->
             Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text(java.io.File(path).name, color = Color.White, fontSize = 15.sp, maxLines = 1)
+                    Text(java.io.File(path).name, color = Ink, fontSize = 15.sp, maxLines = 1)
                     Text(
                         stringResource(R.string.src_count, com.faxel.app.data.LinkedFolders.count(path)) + " · " + path,
                         color = Muted, fontSize = 12.sp, maxLines = 1,

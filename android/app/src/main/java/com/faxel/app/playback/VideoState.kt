@@ -68,6 +68,23 @@ object VideoState {
     var notice by mutableStateOf<String?>(null)
 
     val current: File? get() = files.getOrNull(index)
+
+    // --- Deuxième langue de sous-titres (affichée en haut, en jaune) -------------------------
+    var secondSubtitle by mutableStateOf<File?>(null)
+        private set
+    private var secondCues: List<com.faxel.app.data.SubtitleFormat.Cue> = emptyList()
+
+    fun setSecondSubtitle(file: File?) {
+        secondSubtitle = file
+        secondCues = file?.let { runCatching { com.faxel.app.data.SubtitleFormat.parse(it.readText()) }.getOrNull() }.orEmpty()
+    }
+
+    /** Texte de la deuxième langue à l'instant donné. */
+    fun secondText(): String? {
+        if (secondCues.isEmpty()) return null
+        val position = player?.currentPosition ?: return null
+        return secondCues.firstOrNull { position >= it.start && position <= it.end }?.text
+    }
     val hasNext: Boolean get() = index + 1 < files.size
 
     private val handler = android.os.Handler(android.os.Looper.getMainLooper())
@@ -207,6 +224,7 @@ object VideoState {
             title = mediaItem?.mediaMetadata?.title?.toString() ?: ""
             index = player?.currentMediaItemIndex ?: index
             if (reason != Player.MEDIA_ITEM_TRANSITION_REASON_REPEAT) {
+                setSecondSubtitle(null)
                 handler.removeCallbacks(countdownTick)
                 nextCountdown = null
                 cancelAutoNext = false

@@ -154,7 +154,7 @@ fun FaxelRoot() {
         }
     }
 
-    BoxWithConstraints(Modifier.fillMaxSize().background(Color(0xFF0B0B0F))) {
+    BoxWithConstraints(Modifier.fillMaxSize().background(Bg)) {
         val wide = maxWidth >= 600.dp
         LaunchedEffect(wide) { Layout.wide = wide }
         val content: @Composable (Modifier) -> Unit = { modifier ->
@@ -163,7 +163,7 @@ fun FaxelRoot() {
                 // onglets s'affichent par-dessus.
                 BrowserScreen(onDownload = { tab = Tab.Download }, visible = tab == Tab.Browser && !searchOpen)
                 if (tab != Tab.Browser) {
-                    Box(Modifier.fillMaxSize().background(Color(0xFF0B0B0F)).blockTouches()) {
+                    Box(Modifier.fillMaxSize().background(Bg).blockTouches()) {
                         when (tab) {
                             Tab.Home -> HomeScreen(
                                 onNavigate = { tab = it },
@@ -204,7 +204,7 @@ fun FaxelRoot() {
             }
         } else {
             Scaffold(
-                containerColor = Color(0xFF0B0B0F),
+                containerColor = Bg,
                 contentWindowInsets = WindowInsets(0, 0, 0, 0),
                 bottomBar = {
                     Column(Modifier.fillMaxWidth().navigationBarsPadding()) {
@@ -225,7 +225,7 @@ fun FaxelRoot() {
                             val itemWidth = maxWidth / 5f
                             val indicatorX by animateDpAsState(itemWidth * selectedDockIndex.toFloat() + 2.dp, label = "dockSelection")
                             Box(Modifier.align(Alignment.CenterStart).offset(x = indicatorX).width(itemWidth - 3.dp).height(40.dp)
-                                .clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = 0.12f)))
+                                .clip(RoundedCornerShape(50)).background(Ink.copy(alpha = 0.12f)))
                             Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
                                 DockIcon(Icons.Rounded.Home, tab == Tab.Home && !compressionOpen, stringResource(R.string.tab_home), Modifier.weight(1f)) { compressionOpen = false; tab = Tab.Home; searchOpen = false }
                                 DockIcon(Icons.Rounded.SmartDisplay, tab == Tab.Library && !compressionOpen, stringResource(R.string.tab_library), Modifier.weight(1f)) { compressionOpen = false; tab = Tab.Library; searchOpen = false }
@@ -271,7 +271,7 @@ fun FaxelRoot() {
                 snackbarData = data,
                 shape = RoundedCornerShape(18.dp),
                 containerColor = Surface2,
-                contentColor = Color.White,
+                contentColor = Ink,
                 actionColor = accent,
                 dismissActionContentColor = Muted,
             )
@@ -311,7 +311,7 @@ private fun DockIcon(icon: ImageVector, selected: Boolean, label: String, modifi
         .clickable(onClick = onClick), contentAlignment = Alignment.Center) {
         if (photo.isNotBlank()) AsyncImage(photo, label, contentScale = androidx.compose.ui.layout.ContentScale.Crop,
             modifier = Modifier.size(30.dp).clip(androidx.compose.foundation.shape.CircleShape))
-        else Icon(icon, label, tint = Color.White, modifier = Modifier.size(if (selected) 25.dp else 24.dp).graphicsLayer {
+        else Icon(icon, label, tint = Ink, modifier = Modifier.size(if (selected) 25.dp else 24.dp).graphicsLayer {
             val scale = if (selected) 1.04f else 1f
             scaleX = scale; scaleY = scale
         })
@@ -361,14 +361,14 @@ fun MiniPlayer(onOpen: () -> Unit, modifier: Modifier = Modifier) {
         Thumb(entry.thumbnail, entry.path, 44.dp, audio = true)
         Spacer(Modifier.width(10.dp))
         Column(Modifier.weight(1f)) {
-            Text(entry.title, color = Color.White, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(entry.title, color = Ink, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (entry.uploader.isNotBlank()) Text(entry.uploader, color = Muted, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         IconButton(onClick = { AudioConnection.toggle() }) {
-            Icon(if (AudioConnection.isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, null, tint = Color.White, modifier = Modifier.size(30.dp))
+            Icon(if (AudioConnection.isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, null, tint = Ink, modifier = Modifier.size(30.dp))
         }
         IconButton(onClick = { AudioConnection.next() }) {
-            Icon(Icons.Rounded.SkipNext, null, tint = Color.White)
+            Icon(Icons.Rounded.SkipNext, null, tint = Ink)
         }
     }
 }

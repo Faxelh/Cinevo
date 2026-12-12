@@ -118,7 +118,7 @@ fun HomeScreen(onNavigate: (Tab) -> Unit, onSearch: () -> Unit, onCompression: (
                     val size = Prefs.homeTitleSize.value
                     Text(
                         if (displayName.isBlank()) greeting else "$greeting, $displayName",
-                        color = androidx.compose.ui.graphics.Color.White,
+                        color = Ink,
                         fontSize = size.sp,
                         lineHeight = (size * 1.2f).sp,
                         fontWeight = FontWeight.Bold,
@@ -127,7 +127,7 @@ fun HomeScreen(onNavigate: (Tab) -> Unit, onSearch: () -> Unit, onCompression: (
                         modifier = Modifier.weight(1f).padding(end = 8.dp),
                     )
                     IconButton(onClick = onSearch, modifier = Modifier.size(44.dp).clip(CircleShape).background(Surface2)) {
-                        Icon(Icons.Rounded.Search, stringResource(R.string.search_title), tint = androidx.compose.ui.graphics.Color.White, modifier = Modifier.size(22.dp))
+                        Icon(Icons.Rounded.Search, stringResource(R.string.search_title), tint = Ink, modifier = Modifier.size(22.dp))
                     }
                     Spacer(Modifier.size(8.dp))
                     Box(Modifier.size(44.dp).clip(CircleShape).background(Surface2).clickable { onNavigate(Tab.Settings) }, contentAlignment = Alignment.Center) {
@@ -221,7 +221,7 @@ fun HomeScreen(onNavigate: (Tab) -> Unit, onSearch: () -> Unit, onCompression: (
                                     ) {
                                         Icon(Icons.Rounded.VideoLibrary, null, tint = accent, modifier = Modifier.padding(end = 10.dp))
                                         Column(Modifier.weight(1f)) {
-                                            Text(entry.title, color = androidx.compose.ui.graphics.Color.White, fontWeight = FontWeight.SemiBold, maxLines = 2)
+                                            Text(entry.title, color = Ink, fontWeight = FontWeight.SemiBold, maxLines = 2)
                                             Text(File(entry.path).name, color = Muted, fontSize = 12.sp, maxLines = 1)
                                         }
                                     }
