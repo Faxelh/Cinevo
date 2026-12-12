@@ -9,6 +9,14 @@
     "items": [
       {
         "plateforme": "tous",
+        "texte": "Sources : reliez des dossiers (app Fichiers sur iPhone, téléphone ou carte SD sur Android). Leurs vidéos et leurs sons apparaissent dans la bibliothèque sans être copiés. Réglages › Sources (iPhone) ou Réglages › Stockage (Android).",
+        "en": "Sources: link folders (Files app on iPhone, phone or SD card on Android). Their videos and sounds appear in the library without being copied. Settings › Sources (iPhone) or Settings › Storage (Android).",
+        "es": "Fuentes: vincula carpetas (app Archivos en iPhone, teléfono o tarjeta SD en Android). Sus vídeos y sonidos aparecen en la biblioteca sin copiarse. Ajustes › Fuentes (iPhone) o Ajustes › Almacenamiento (Android).",
+        "de": "Quellen: Ordner verknüpfen (Dateien-App auf dem iPhone, Telefon oder SD-Karte auf Android). Ihre Videos und Töne erscheinen in der Mediathek, ohne kopiert zu werden. Einstellungen › Quellen (iPhone) oder Einstellungen › Speicher (Android).",
+        "ru": "Источники: подключайте папки (приложение «Файлы» на iPhone, телефон или SD-карта на Android). Их видео и звуки появляются в библиотеке без копирования. Настройки › Источники (iPhone) или Настройки › Хранилище (Android)."
+      },
+      {
+        "plateforme": "tous",
         "texte": "Navigateur : nouvelle vue des onglets en grille, avec un aperçu de chaque page, son titre et son site. Sur Android, les onglets arrivent dans le navigateur.",
         "en": "Browser: new grid tab view, with a preview of each page, its title and site. Tabs now come to the Android browser.",
         "es": "Navegador: nueva vista de pestañas en cuadrícula, con vista previa de cada página, su título y su sitio. Las pestañas llegan al navegador de Android.",

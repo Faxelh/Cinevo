@@ -1069,4 +1069,11 @@ let EN: [String: String] = [
     "Privée": "Private",
     "Dupliquer l'onglet": "Duplicate tab",
     "Chercher dans les signets et l'historique": "Search bookmarks and history",
+    "Sources": "Sources",
+    "Dossier de Cinevo": "Cinevo folder",
+    "Dossiers liés": "Linked folders",
+    "Relier un dossier…": "Link a folder…",
+    "Les vidéos et les sons d'un dossier relié apparaissent dans la bibliothèque sans être copiés. Glissez vers la gauche pour délier un dossier : ses fichiers ne sont pas supprimés.": "Videos and sounds in a linked folder appear in the library without being copied. Swipe left to unlink a folder: its files are not deleted.",
+    "Ce dossier ne peut pas être relié.": "This folder can't be linked.",
+    "« {name} » relié : {count} fichier(s).": "“{name}” linked: {count} file(s).",
 ]

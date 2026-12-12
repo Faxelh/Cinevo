@@ -300,9 +300,15 @@ object Engine {
             val result = call("library")
             if (result.has("error")) return@launch
             val rev = result.optInt("rev", -1)
-            if (!force && rev == libraryRev && entries.isNotEmpty()) return@launch
+            val linkedBefore = com.faxel.app.data.LinkedFolders.entries
+            com.faxel.app.data.LinkedFolders.scanIfStale(force)
+            val linkedChanged = linkedBefore != com.faxel.app.data.LinkedFolders.entries
+            if (!force && !linkedChanged && rev == libraryRev && entries.isNotEmpty()) return@launch
             libraryRev = rev
-            entries = result.optJSONArray("entries").objects().map { Entry.from(it) }.filter { it.path.isNotBlank() }
+            // Dossiers reliés (Réglages › Sources) : leurs fichiers rejoignent la bibliothèque.
+            entries = com.faxel.app.data.LinkedFolders.merge(
+                result.optJSONArray("entries").objects().map { Entry.from(it) }.filter { it.path.isNotBlank() },
+            )
             val favs = result.optJSONArray("favorites")
             favorites = if (favs == null) emptySet() else (0 until favs.length()).map { favs.optString(it) }.toSet()
             playlists = result.optJSONArray("playlists").objects().map { Playlist.from(it) }

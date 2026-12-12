@@ -1,5 +1,8 @@
 package com.faxel.app.ui
 
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
+import androidx.compose.material3.TextButton
 import kotlin.math.roundToInt
 import androidx.compose.material3.MaterialTheme
 import androidx.appcompat.app.AppCompatDelegate
@@ -249,6 +252,7 @@ fun SettingsScreen() {
                     }
                 }
             }
+            item { LinkedFoldersSection() }
             item {
                 Row2(stringResource(R.string.rescan), rescanned?.let { stringResource(R.string.n_added, it) } ?: "") {
                     Engine.rescan { rescanned = it }
@@ -403,5 +407,62 @@ fun SizeSlider(
                 modifier = Modifier.clickable { onChange(default) }.padding(vertical = 6.dp),
             )
         }
+    }
+}
+
+/** Sources : dossiers du téléphone reliés à la bibliothèque (sans copie). */
+@Composable
+private fun LinkedFoldersSection() {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val linkedText = stringResource(R.string.src_linked)
+    val failedText = stringResource(R.string.src_failed)
+    val needAccess = stringResource(R.string.src_need_access)
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { tree ->
+        if (tree == null) return@rememberLauncherForActivityResult
+        val path = com.faxel.app.data.LinkedFolders.pathFromTree(tree)
+        if (path == null) {
+            android.widget.Toast.makeText(context, failedText, android.widget.Toast.LENGTH_LONG).show()
+            return@rememberLauncherForActivityResult
+        }
+        scope.launch {
+            val count = com.faxel.app.data.LinkedFolders.link(path)
+            Engine.refreshLibrary(force = true)
+            val text = if (count < 0) failedText else linkedText.format(java.io.File(path).name, count)
+            android.widget.Toast.makeText(context, text, android.widget.Toast.LENGTH_LONG).show()
+        }
+    }
+    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
+        Text(stringResource(R.string.src_title), color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+        Text(stringResource(R.string.src_hint), color = Muted, fontSize = 13.sp)
+        com.faxel.app.data.LinkedFolders.folders.forEach { path ->
+            Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(java.io.File(path).name, color = Color.White, fontSize = 15.sp, maxLines = 1)
+                    Text(
+                        stringResource(R.string.src_count, com.faxel.app.data.LinkedFolders.count(path)) + " · " + path,
+                        color = Muted, fontSize = 12.sp, maxLines = 1,
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                    )
+                }
+                TextButton(onClick = {
+                    scope.launch {
+                        com.faxel.app.data.LinkedFolders.unlink(path)
+                        Engine.refreshLibrary(force = true)
+                    }
+                }) { Text(stringResource(R.string.src_unlink), color = Color(0xFFFF596C)) }
+            }
+        }
+        Text(
+            stringResource(R.string.src_link), color = accent, fontWeight = FontWeight.SemiBold,
+            modifier = Modifier.padding(top = 10.dp).clickable {
+                if (!Storage.hasFullAccess(context)) {
+                    android.widget.Toast.makeText(context, needAccess, android.widget.Toast.LENGTH_LONG).show()
+                    Storage.accessIntent(context)?.let { runCatching { context.startActivity(it) } }
+                } else {
+                    picker.launch(null)
+                }
+            },
+        )
     }
 }

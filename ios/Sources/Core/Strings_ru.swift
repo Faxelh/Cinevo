@@ -1069,4 +1069,11 @@ let RU: [String: String] = [
     "Privée": "Приватно",
     "Dupliquer l'onglet": "Дублировать вкладку",
     "Chercher dans les signets et l'historique": "Поиск по закладкам и истории",
+    "Sources": "Источники",
+    "Dossier de Cinevo": "Папка Cinevo",
+    "Dossiers liés": "Подключённые папки",
+    "Relier un dossier…": "Подключить папку…",
+    "Les vidéos et les sons d'un dossier relié apparaissent dans la bibliothèque sans être copiés. Glissez vers la gauche pour délier un dossier : ses fichiers ne sont pas supprimés.": "Видео и звуки из подключённой папки появляются в библиотеке без копирования. Смахните влево, чтобы отключить папку: файлы не удаляются.",
+    "Ce dossier ne peut pas être relié.": "Эту папку нельзя подключить.",
+    "« {name} » relié : {count} fichier(s).": "«{name}» подключена: файлов {count}.",
 ]

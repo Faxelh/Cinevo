@@ -528,4 +528,12 @@
     <string name="tabs_count">%1$d onglet(s)</string>
     <string name="close_all_tabs">Tout fermer</string>
     <string name="search_bookmarks_history">Chercher dans les signets et l\'historique</string>
+    <string name="src_title">Sources</string>
+    <string name="src_hint">Reliez des dossiers du téléphone ou de la carte SD : leurs vidéos et leurs sons apparaissent dans la bibliothèque sans être copiés.</string>
+    <string name="src_link">+ Relier un dossier</string>
+    <string name="src_unlink">Délier</string>
+    <string name="src_count">%1$d fichier(s)</string>
+    <string name="src_linked">« %1$s » relié : %2$d fichier(s).</string>
+    <string name="src_failed">Ce dossier ne peut pas être relié.</string>
+    <string name="src_need_access">Autorisez d\'abord l\'accès à tous les fichiers, puis revenez relier le dossier.</string>
 </resources>

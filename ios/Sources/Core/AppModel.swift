@@ -143,6 +143,8 @@ final class AppModel: ObservableObject {
                 self.watchNetwork()
                 self.applyEngineSettings()
                 self.refreshLibrary()
+                // Dossiers reliés : lus en arrière-plan, puis ajoutés à la bibliothèque.
+                LinkedFolders.shared.scan { [weak self] in self?.refreshLibrary() }
                 self.startPolling()
                 if !self.linkText.isEmpty && self.analysis == nil && !self.analyzing {
                     self.analyzeLinks()
@@ -264,7 +266,10 @@ final class AppModel: ObservableObject {
         engine.run("library") { [weak self] result in
             guard let self = self, result["error"] == nil else { return }
             self.libraryRev = Int(jsonDouble(result["rev"]) ?? 0)
-            let entries = (result["entries"] as? [[String: Any]] ?? []).map { Track($0) }
+            let engineEntries = (result["entries"] as? [[String: Any]] ?? []).map { Track($0) }
+            // Dossiers reliés (Réglages › Sources) : leurs fichiers rejoignent la bibliothèque.
+            let known = Set(engineEntries.map { $0.path })
+            let entries = engineEntries + LinkedFolders.shared.tracks.filter { !known.contains($0.path) }
             if entries != self.tracks {
                 let gone = Set(self.tracks.map { $0.path }).subtracting(entries.map { $0.path })
                 for path in gone where !FileManager.default.fileExists(atPath: path) {
@@ -305,8 +310,10 @@ final class AppModel: ObservableObject {
             if added > 0 {
                 self.show(L("{count} fichier(s) ajouté(s) à la bibliothèque.", ["count": "\(added)"]), .ok)
             }
-            self.refreshLibrary()
-            completion?()
+            LinkedFolders.shared.scan {
+                self.refreshLibrary()
+                completion?()
+            }
         }
     }
 

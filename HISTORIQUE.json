@@ -1,5 +1,15 @@
 [
   {
+    "date": "2026-12-13T00:20:00Z",
+    "titre": "Sources / fenêtre ronde",
+    "items": [
+      {
+        "plateforme": "tous",
+        "texte": "Sources : LinkedFolders iOS (marque-pages sécurisés, Réglages › Sources) et Android (OpenDocumentTree → chemin réel, accès à tous les fichiers, fusion dans Engine.refreshLibrary, relecture toutes les 30 s)."
+      }
+    ]
+  },
+  {
     "date": "2026-12-12T23:30:00Z",
     "titre": "Navigateur : onglets, menu Plus, recherche",
     "items": [

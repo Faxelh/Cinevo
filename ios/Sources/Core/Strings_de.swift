@@ -1069,4 +1069,11 @@ let DE: [String: String] = [
     "Privée": "Privat",
     "Dupliquer l'onglet": "Tab duplizieren",
     "Chercher dans les signets et l'historique": "Lesezeichen und Verlauf durchsuchen",
+    "Sources": "Quellen",
+    "Dossier de Cinevo": "Cinevo-Ordner",
+    "Dossiers liés": "Verknüpfte Ordner",
+    "Relier un dossier…": "Ordner verknüpfen…",
+    "Les vidéos et les sons d'un dossier relié apparaissent dans la bibliothèque sans être copiés. Glissez vers la gauche pour délier un dossier : ses fichiers ne sont pas supprimés.": "Videos und Töne eines verknüpften Ordners erscheinen in der Mediathek, ohne kopiert zu werden. Nach links wischen zum Trennen: Die Dateien werden nicht gelöscht.",
+    "Ce dossier ne peut pas être relié.": "Dieser Ordner kann nicht verknüpft werden.",
+    "« {name} » relié : {count} fichier(s).": "„{name}“ verknüpft: {count} Datei(en).",
 ]

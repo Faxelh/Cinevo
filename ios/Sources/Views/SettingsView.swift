@@ -377,6 +377,15 @@ struct SettingsView: View {
                 }
 
                 Section {
+                    NavigationLink {
+                        SourcesView()
+                    } label: {
+                        HStack {
+                            SettingsLabel(title: L("Sources"), icon: "externaldrive.connected.to.line.below.fill", color: .orange)
+                            Spacer()
+                            Text("\(LinkedFolders.shared.folders.count + 1)").foregroundColor(.secondary)
+                        }
+                    }
                     Button {
                         model.openInFiles()
                     } label: {

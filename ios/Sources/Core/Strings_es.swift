@@ -1068,4 +1068,11 @@ let ES: [String: String] = [
     "Privée": "Privada",
     "Dupliquer l'onglet": "Duplicar pestaña",
     "Chercher dans les signets et l'historique": "Buscar en marcadores e historial",
+    "Sources": "Fuentes",
+    "Dossier de Cinevo": "Carpeta de Cinevo",
+    "Dossiers liés": "Carpetas vinculadas",
+    "Relier un dossier…": "Vincular una carpeta…",
+    "Les vidéos et les sons d'un dossier relié apparaissent dans la bibliothèque sans être copiés. Glissez vers la gauche pour délier un dossier : ses fichiers ne sont pas supprimés.": "Los vídeos y sonidos de una carpeta vinculada aparecen en la biblioteca sin copiarse. Desliza a la izquierda para desvincular: sus archivos no se borran.",
+    "Ce dossier ne peut pas être relié.": "Esta carpeta no se puede vincular.",
+    "« {name} » relié : {count} fichier(s).": "«{name}» vinculada: {count} archivo(s).",
 ]
