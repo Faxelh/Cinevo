@@ -41,6 +41,7 @@ struct FaxelApp: App {
                 .environmentObject(browser)
                 .environmentObject(model.jobStore)
                 .tint(Color.hex(accentHex))
+                .appFont()
                 .preferredColorScheme(scheme)
                 .id(language + accentHex)
                 .onAppear {

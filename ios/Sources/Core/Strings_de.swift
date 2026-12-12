@@ -1050,4 +1050,13 @@ let DE: [String: String] = [
     "Ajouté à la file.": "Zur Warteschlange hinzugefügt.",
     "Seulement en charge": "Nur beim Laden",
     "Seulement la nuit (22 h – 7 h)": "Nur nachts (22–7 Uhr)",
+    "Garder ce passage": "Diesen Teil behalten",
+    "Supprimer ce passage": "Diesen Teil entfernen",
+    "Normale": "Normal",
+    "Miroir": "Spiegeln",
+    "Police": "Schriftart",
+    "Standard": "Standard",
+    "Arrondie": "Abgerundet",
+    "Élégante (serif)": "Elegant (Serif)",
+    "Machine à écrire": "Schreibmaschine",
 ]

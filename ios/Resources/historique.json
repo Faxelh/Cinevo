@@ -1,5 +1,41 @@
 [
   {
+    "date": "2026-12-12T20:48:07Z",
+    "titre": "Choix de la police",
+    "titre_en": "Font choice",
+    "titre_es": "Elección de fuente",
+    "titre_de": "Schriftauswahl",
+    "titre_ru": "Выбор шрифта",
+    "items": [
+      {
+        "plateforme": "tous",
+        "texte": "Nouveau réglage « Police » : choisissez la police de toute l'app. Sur iPhone : Standard, Arrondie, Élégante (serif) ou Machine à écrire. Sur Android : Standard, Étroite, Élégante, Machine à écrire ou Manuscrite.",
+        "en": "New “Font” setting: choose the font for the whole app. On iPhone: Standard, Rounded, Elegant (serif) or Typewriter. On Android: Standard, Condensed, Elegant, Typewriter or Handwritten.",
+        "es": "Nuevo ajuste «Fuente»: elige la fuente de toda la app. En iPhone: Estándar, Redondeada, Elegante (serif) o Máquina de escribir. En Android: Estándar, Estrecha, Elegante, Máquina de escribir o Manuscrita.",
+        "de": "Neue Einstellung „Schriftart“: Wählen Sie die Schrift der ganzen App. Auf dem iPhone: Standard, Abgerundet, Elegant (Serif) oder Schreibmaschine. Auf Android: Standard, Schmal, Elegant, Schreibmaschine oder Handschrift.",
+        "ru": "Новая настройка «Шрифт»: выберите шрифт всего приложения. На iPhone: Стандартный, Округлый, Элегантный (с засечками) или Пишущая машинка. На Android: Стандартный, Узкий, Элегантный, Пишущая машинка или Рукописный."
+      }
+    ]
+  },
+  {
+    "date": "2026-12-12T20:35:22Z",
+    "titre": "Couper et rogner : supprimer un passage, vitesse, miroir",
+    "titre_en": "Cut and crop: remove a part, speed, mirror",
+    "titre_es": "Cortar y recortar: eliminar una parte, velocidad, espejo",
+    "titre_de": "Schneiden und zuschneiden: Teil entfernen, Tempo, Spiegeln",
+    "titre_ru": "Обрезка: удаление фрагмента, скорость, зеркало",
+    "items": [
+      {
+        "plateforme": "tous",
+        "texte": "« Couper et rogner » sait maintenant supprimer un passage au milieu d'une vidéo et recoller le reste, changer la vitesse (0,5× à 2×, le son garde sa hauteur) et retourner l'image en miroir. Tout se combine avec le recadrage, la rotation et le son coupé.",
+        "en": "“Cut and crop” can now remove a part in the middle of a video and join the rest, change the speed (0.5× to 2×, the sound keeps its pitch) and mirror the picture. Everything combines with reframing, rotation and muted sound.",
+        "es": "«Cortar y recortar» ahora puede eliminar una parte en medio de un vídeo y unir el resto, cambiar la velocidad (0,5× a 2×, el sonido conserva su tono) y reflejar la imagen. Todo se combina con el reencuadre, la rotación y el sonido quitado.",
+        "de": "„Schneiden und zuschneiden“ kann jetzt einen Teil mitten im Video entfernen und den Rest zusammenfügen, das Tempo ändern (0,5× bis 2×, der Ton behält seine Tonhöhe) und das Bild spiegeln. Alles lässt sich mit Zuschnitt, Drehung und stummem Ton kombinieren.",
+        "ru": "«Обрезать и кадрировать» теперь умеет удалять фрагмент из середины видео и склеивать остальное, менять скорость (0,5×–2×, высота звука сохраняется) и отражать изображение. Всё сочетается с кадрированием, поворотом и отключением звука."
+      }
+    ]
+  },
+  {
     "date": "2026-12-12T19:57:58Z",
     "titre": "Menu du bon élément dans « Ajoutés récemment »",
     "titre_en": "The right item's menu in “Recently added”",

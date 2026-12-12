@@ -492,4 +492,15 @@
     <string name="sch_wait_wifi">La cola espera el Wi-Fi.</string>
     <string name="sch_wait_charge">La cola espera a que el teléfono se esté cargando.</string>
     <string name="sch_wait_night">La cola espera la noche (22 h – 7 h).</string>
+    <string name="ve_keep_part">Conservar esta parte</string>
+    <string name="ve_remove_part">Eliminar esta parte</string>
+    <string name="ve_speed">Velocidad</string>
+    <string name="ve_normal">Normal</string>
+    <string name="ve_mirror">Espejo</string>
+    <string name="font_title">Fuente</string>
+    <string name="font_default">Estándar</string>
+    <string name="font_condensed">Estrecha</string>
+    <string name="font_serif">Elegante (serif)</string>
+    <string name="font_mono">Máquina de escribir</string>
+    <string name="font_cursive">Manuscrita</string>
 </resources>

@@ -44,6 +44,10 @@ struct ClipView: View {
     /// Rotation en quarts de tour (0, 1, 2, 3).
     @State private var quarter = 0
     @State private var mute = false
+    /// Faux : garder le passage choisi. Vrai : le retirer et recoller le reste.
+    @State private var removePart = false
+    @State private var speed: Double = 1
+    @State private var mirror = false
 
     private var length: Double { max(0, to - from) }
 
@@ -193,6 +197,18 @@ struct ClipView: View {
     /// Rogner, tourner, couper le son.
     private var framing: some View {
         VStack(alignment: .leading, spacing: 10) {
+            Picker("", selection: $removePart) {
+                Text(L("Garder ce passage")).tag(false)
+                Text(L("Supprimer ce passage")).tag(true)
+            }
+            .pickerStyle(.segmented)
+            Text(L("Vitesse")).font(.system(size: 13, weight: .semibold))
+            Picker("", selection: $speed) {
+                ForEach([0.5, 0.75, 1.0, 1.5, 2.0], id: \.self) { value in
+                    Text(value == 1 ? L("Normale") : String(format: "%g×", value)).tag(value)
+                }
+            }
+            .pickerStyle(.segmented)
             Text(L("Cadre")).font(.system(size: 13, weight: .semibold))
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
@@ -222,6 +238,11 @@ struct ClipView: View {
                 .buttonStyle(.bordered)
                 Toggle(isOn: $mute) {
                     Label(L("Sans le son"), systemImage: "speaker.slash")
+                }
+                .toggleStyle(.button)
+                .buttonStyle(.bordered)
+                Toggle(isOn: $mirror) {
+                    Label(L("Miroir"), systemImage: "arrow.left.and.right.righttriangle.left.righttriangle.right")
                 }
                 .toggleStyle(.button)
                 .buttonStyle(.bordered)
@@ -269,7 +290,8 @@ struct ClipView: View {
                 Button {
                     note = nil
                     exporter.export(source: track.fileURL, from: from, to: to,
-                                    ratio: ratio, quarter: quarter, mute: mute)
+                                    ratio: ratio, quarter: quarter, mute: mute,
+                                    removePart: removePart, speed: speed, mirror: mirror)
                 } label: {
                     Label(L("Créer l'extrait"), systemImage: "scissors")
                         .font(.system(size: 16, weight: .semibold))
@@ -342,18 +364,43 @@ final class ClipExporter: ObservableObject {
 
     /// Copie avec rognage, rotation et son coupé : composition + transformation de l'image.
     private static func edited(_ asset: AVURLAsset, from: Double, to: Double, ratio: Double,
-                               quarter: Int, mute: Bool) -> (AVAsset, AVVideoComposition?)? {
+                               quarter: Int, mute: Bool, removePart: Bool = false, speed: Double = 1,
+                               mirror: Bool = false) -> (AVAsset, AVVideoComposition?)? {
         guard let source = asset.tracks(withMediaType: .video).first else { return nil }
-        let range = CMTimeRange(start: CMTime(seconds: from, preferredTimescale: 600),
-                                duration: CMTime(seconds: to - from, preferredTimescale: 600))
+        func span(_ a: Double, _ b: Double) -> CMTimeRange {
+            CMTimeRange(start: CMTime(seconds: a, preferredTimescale: 600), duration: CMTime(seconds: b - a, preferredTimescale: 600))
+        }
+        // « Garder » : seulement le passage. « Supprimer » : tout sauf le passage, recollé sans coupure.
+        let total = asset.duration.seconds
+        var ranges = [span(from, to)]
+        if removePart {
+            ranges = []
+            if from > 0.1 { ranges.append(span(0, from)) }
+            if total.isFinite, to < total - 0.1 { ranges.append(span(to, total)) }
+            if ranges.isEmpty { return nil }
+        }
         let composition = AVMutableComposition()
-        guard let video = composition.addMutableTrack(withMediaType: .video, preferredTrackID: kCMPersistentTrackID_Invalid),
-              (try? video.insertTimeRange(range, of: source, at: .zero)) != nil else { return nil }
+        guard let video = composition.addMutableTrack(withMediaType: .video, preferredTrackID: kCMPersistentTrackID_Invalid)
+        else { return nil }
+        var cursor = CMTime.zero
+        for range in ranges {
+            guard (try? video.insertTimeRange(range, of: source, at: cursor)) != nil else { return nil }
+            cursor = cursor + range.duration
+        }
         if !mute {
             for audio in asset.tracks(withMediaType: .audio) {
                 let track = composition.addMutableTrack(withMediaType: .audio, preferredTrackID: kCMPersistentTrackID_Invalid)
-                try? track?.insertTimeRange(range, of: audio, at: .zero)
+                var at = CMTime.zero
+                for range in ranges {
+                    try? track?.insertTimeRange(range, of: audio, at: at)
+                    at = at + range.duration
+                }
             }
+        }
+        // Vitesse : ralenti ou accéléré (le son garde sa hauteur grâce à l'export).
+        if abs(speed - 1) > 0.01 {
+            let whole = CMTimeRange(start: .zero, duration: composition.duration)
+            composition.scaleTimeRange(whole, toDuration: CMTimeMultiplyByFloat64(composition.duration, multiplier: 1 / speed))
         }
         // Image redressée (orientation de la prise de vue), puis tournée de quarter × 90°.
         func normalized(_ transform: CGAffineTransform, size: CGSize) -> (CGAffineTransform, CGSize) {
@@ -380,6 +427,11 @@ final class ClipExporter: ObservableObject {
         }
         transform = transform.concatenating(CGAffineTransform(translationX: -crop.minX, y: -crop.minY))
         let render = CGSize(width: max(2, (crop.width / 2).rounded() * 2), height: max(2, (crop.height / 2).rounded() * 2))
+        // Miroir : l'image est retournée de gauche à droite.
+        if mirror {
+            transform = transform.concatenating(CGAffineTransform(scaleX: -1, y: 1))
+                .concatenating(CGAffineTransform(translationX: render.width, y: 0))
+        }
         let layer = AVMutableVideoCompositionLayerInstruction(assetTrack: video)
         layer.setTransform(transform, at: .zero)
         let instruction = AVMutableVideoCompositionInstruction()
@@ -393,18 +445,20 @@ final class ClipExporter: ObservableObject {
         return (composition, settings)
     }
 
-    func export(source: URL, from: Double, to: Double, ratio: Double = 0, quarter: Int = 0, mute: Bool = false) {
+    func export(source: URL, from: Double, to: Double, ratio: Double = 0, quarter: Int = 0, mute: Bool = false,
+                removePart: Bool = false, speed: Double = 1, mirror: Bool = false) {
         guard !running, to > from else { return }
         running = true
         progress = 0
         result = nil
         failed = nil
         let asset = AVURLAsset(url: source)
-        let reframed = ratio > 0 || quarter % 4 != 0
+        let reframed = ratio > 0 || quarter % 4 != 0 || mirror
         var exportAsset: AVAsset = asset
         var composition: AVVideoComposition?
-        if reframed || mute {
-            guard let made = ClipExporter.edited(asset, from: from, to: to, ratio: ratio, quarter: quarter, mute: mute) else {
+        if reframed || mute || removePart || abs(speed - 1) > 0.01 {
+            guard let made = ClipExporter.edited(asset, from: from, to: to, ratio: ratio, quarter: quarter, mute: mute,
+                                                 removePart: removePart, speed: speed, mirror: mirror) else {
                 running = false
                 failed = L("Extrait impossible pour cette vidéo.")
                 return
@@ -425,6 +479,7 @@ final class ClipExporter: ObservableObject {
         if let composition = composition {
             export.videoComposition = composition
         }
+        export.audioTimePitchAlgorithm = .spectral
         if exportAsset === asset {
             export.timeRange = CMTimeRange(
                 start: CMTime(seconds: from, preferredTimescale: 600),

@@ -60,6 +60,7 @@ object Prefs {
     val defaultMedia = StringPref("defaultMedia", "video")
     val defaultQuality = StringPref("defaultQuality", "Meilleure")
     val accent = StringPref("accent", "0EA5E9")
+    val appFont = StringPref("appFont", "default")
     val askDownload = BoolPref("askDownload", true)
     /** Téléchargement programmé : la file attend le Wi-Fi, la charge ou la nuit (22 h – 7 h). */
     val downloadWifiOnly = BoolPref("downloadWifiOnly", false)
@@ -106,7 +107,7 @@ object Prefs {
         if (prefs.getString("accent", null)?.uppercase()?.let { it in setOf("7C5CFF", "BF5AF2", "5E5CE6", "1D4ED8") } == true) {
             prefs.edit().putString("accent", "0EA5E9").apply()
         }
-        listOf(defaultMedia, defaultQuality, accent, homePage, searchEngine, playerCover, playerBackground,
+        listOf(defaultMedia, defaultQuality, accent, appFont, homePage, searchEngine, playerCover, playerBackground,
             playerBackgroundPhoto, visualizerStyle, profilePhoto, profileName).forEach { it.load(prefs) }
         homeTitleSize.load(prefs)
         listOf(askDownload, downloadWifiOnly, downloadChargeOnly, downloadNightOnly, oneTapShare, autoSubtitles, subtitleSounds, autoPip, askedStorage, playerAnimations, dimPlayerBackground, visualizerPermissionAsked).forEach { it.load(prefs) }

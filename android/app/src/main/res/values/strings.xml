@@ -494,4 +494,15 @@
     <string name="sch_wait_wifi">La file attend le Wi-Fi.</string>
     <string name="sch_wait_charge">La file attend que le téléphone soit en charge.</string>
     <string name="sch_wait_night">La file attend la nuit (22 h – 7 h).</string>
+    <string name="ve_keep_part">Garder ce passage</string>
+    <string name="ve_remove_part">Supprimer ce passage</string>
+    <string name="ve_speed">Vitesse</string>
+    <string name="ve_normal">Normale</string>
+    <string name="ve_mirror">Miroir</string>
+    <string name="font_title">Police</string>
+    <string name="font_default">Standard</string>
+    <string name="font_condensed">Étroite</string>
+    <string name="font_serif">Élégante (serif)</string>
+    <string name="font_mono">Machine à écrire</string>
+    <string name="font_cursive">Manuscrite</string>
 </resources>

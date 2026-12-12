@@ -87,6 +87,9 @@ fun VideoEditDialog(file: File? = VideoState.current, onClose: () -> Unit) {
     var ratio by remember { mutableFloatStateOf(0f) }
     var quarter by remember { mutableIntStateOf(0) }
     var mute by remember { mutableStateOf(false) }
+    var removePart by remember { mutableStateOf(false) }
+    var speed by remember { mutableFloatStateOf(1f) }
+    var mirror by remember { mutableStateOf(false) }
     var transformer by remember { mutableStateOf<Transformer?>(null) }
     var progress by remember { mutableFloatStateOf(0f) }
     var done by remember { mutableStateOf<File?>(null) }
@@ -118,6 +121,18 @@ fun VideoEditDialog(file: File? = VideoState.current, onClose: () -> Unit) {
                     valueRange = 0f..total.toFloat(),
                     enabled = !running,
                 )
+                // Garder le passage, ou le supprimer et recoller le reste.
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf(false to str(R.string.ve_keep_part), true to str(R.string.ve_remove_part)).forEach { (value, label) ->
+                        Pill(label, removePart == value, !running) { removePart = value }
+                    }
+                }
+                Text(str(R.string.ve_speed), fontSize = 13.sp)
+                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf(0.5f, 0.75f, 1f, 1.5f, 2f).forEach { value ->
+                        Pill(if (value == 1f) str(R.string.ve_normal) else "${value}×".replace(".0×", "×"), speed == value, !running) { speed = value }
+                    }
+                }
                 Text(str(R.string.ve_frame), fontSize = 13.sp)
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     ratios.forEach { (label, value) ->
@@ -138,6 +153,10 @@ fun VideoEditDialog(file: File? = VideoState.current, onClose: () -> Unit) {
                     }
                     Text(str(R.string.ve_mute), fontSize = 13.sp, modifier = Modifier.weight(1f))
                     Switch(checked = mute, onCheckedChange = { mute = it }, enabled = !running)
+                }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(str(R.string.ve_mirror), fontSize = 13.sp, modifier = Modifier.weight(1f))
+                    Switch(checked = mirror, onCheckedChange = { mirror = it }, enabled = !running)
                 }
                 if (running) {
                     LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth(), color = accent)
@@ -162,20 +181,39 @@ fun VideoEditDialog(file: File? = VideoState.current, onClose: () -> Unit) {
                     while (output.exists()) output = File(input.parentFile, "$stem ${n++}.mp4")
                     val target = output
                     try {
-                        val clipping = MediaItem.ClippingConfiguration.Builder()
-                            .setStartPositionMs(range.start.toLong())
-                            .setEndPositionMs(range.endInclusive.toLong())
+                        fun clip(from: Long, to: Long): MediaItem = MediaItem.Builder()
+                            .setUri(Uri.fromFile(input))
+                            .setClippingConfiguration(
+                                MediaItem.ClippingConfiguration.Builder().setStartPositionMs(from).setEndPositionMs(to).build(),
+                            )
                             .build()
-                        val item = MediaItem.Builder().setUri(Uri.fromFile(input)).setClippingConfiguration(clipping).build()
+                        val start = range.start.toLong()
+                        val end = range.endInclusive.toLong()
+                        // « Supprimer ce passage » : ce qui précède et ce qui suit, recollés.
+                        val parts = if (!removePart) listOf(clip(start, end)) else buildList {
+                            if (start > 100) add(clip(0, start))
+                            if (end < total - 100) add(clip(end, total))
+                        }
+                        require(parts.isNotEmpty()) { str(R.string.ve_failed) }
                         val effects = mutableListOf<Effect>()
+                        if (mirror) effects += ScaleAndRotateTransformation.Builder().setScale(-1f, 1f).build()
+                        val audio = mutableListOf<androidx.media3.common.audio.AudioProcessor>()
+                        if (speed != 1f) {
+                            // Vitesse : image accélérée ou ralentie, son ajusté sans changer de hauteur.
+                            effects += androidx.media3.effect.SpeedChangeEffect(speed)
+                            audio += androidx.media3.common.audio.SonicAudioProcessor().apply { setSpeed(speed); setPitch(1f) }
+                        }
                         // Media3 tourne dans le sens inverse des aiguilles d'une montre.
                         if (quarter != 0) effects += ScaleAndRotateTransformation.Builder()
                             .setRotationDegrees((360 - quarter * 90).toFloat()).build()
                         if (ratio > 0f) effects += Presentation.createForAspectRatio(ratio, Presentation.LAYOUT_SCALE_TO_FIT_WITH_CROP)
-                        val edited = EditedMediaItem.Builder(item)
-                            .setRemoveAudio(mute)
-                            .setEffects(Effects(emptyList(), effects))
-                            .build()
+                        val edited = parts.map { part ->
+                            EditedMediaItem.Builder(part)
+                                .setRemoveAudio(mute)
+                                .setEffects(Effects(audio.toList(), effects.toList()))
+                                .build()
+                        }
+                        val composition = Composition.Builder(listOf(androidx.media3.transformer.EditedMediaItemSequence(edited))).build()
                         val built = Transformer.Builder(context)
                             .setVideoMimeType(MimeTypes.VIDEO_H264)
                             .setAudioMimeType(MimeTypes.AUDIO_AAC)
@@ -193,7 +231,7 @@ fun VideoEditDialog(file: File? = VideoState.current, onClose: () -> Unit) {
                             })
                             .build()
                         transformer = built
-                        built.start(edited, target.absolutePath)
+                        built.start(composition, target.absolutePath)
                     } catch (failure: Exception) {
                         transformer = null
                         target.delete()
@@ -203,5 +241,19 @@ fun VideoEditDialog(file: File? = VideoState.current, onClose: () -> Unit) {
             }
         },
         dismissButton = { TextButton(enabled = !running, onClick = onClose) { Text(str(R.string.ai_close)) } },
+    )
+}
+
+
+@Composable
+private fun Pill(label: String, on: Boolean, enabled: Boolean, onClick: () -> Unit) {
+    Text(
+        label,
+        fontSize = 13.sp,
+        color = if (on) Color.White else Color.White.copy(alpha = 0.8f),
+        modifier = Modifier
+            .background(if (on) accent else Color.White.copy(alpha = 0.1f), RoundedCornerShape(50))
+            .clickable(enabled = enabled, onClick = onClick)
+            .padding(horizontal = 12.dp, vertical = 7.dp),
     )
 }

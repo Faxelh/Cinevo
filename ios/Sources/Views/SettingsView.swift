@@ -4,6 +4,7 @@ import UIKit
 
 /// Onglet Réglages, organisé comme les Réglages d'iOS.
 struct SettingsView: View {
+    @AppStorage("appFont") private var appFont = AppFont.standard.rawValue
     @EnvironmentObject var model: AppModel
     @EnvironmentObject var browser: BrowserModel
     @AppStorage("language") private var language = "system"
@@ -187,6 +188,14 @@ struct SettingsView: View {
                         Text(L("Sombre")).tag("dark")
                     } label: {
                         SettingsLabel(title: L("Thème"), icon: "moon.fill", color: .indigo)
+                    }
+                    .pickerStyle(.navigationLink)
+                    Picker(selection: $appFont) {
+                        ForEach(AppFont.allCases) { font in
+                            Text(font.name).font(.system(.body, design: font.design)).tag(font.rawValue)
+                        }
+                    } label: {
+                        SettingsLabel(title: L("Police"), icon: "textformat", color: .pink)
                     }
                     .pickerStyle(.navigationLink)
                 } header: {

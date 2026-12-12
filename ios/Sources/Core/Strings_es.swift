@@ -1049,4 +1049,13 @@ let ES: [String: String] = [
     "Ajouté à la file.": "Añadido a la cola.",
     "Seulement en charge": "Solo mientras carga",
     "Seulement la nuit (22 h – 7 h)": "Solo de noche (22 h – 7 h)",
+    "Garder ce passage": "Conservar esta parte",
+    "Supprimer ce passage": "Eliminar esta parte",
+    "Normale": "Normal",
+    "Miroir": "Espejo",
+    "Police": "Fuente",
+    "Standard": "Estándar",
+    "Arrondie": "Redondeada",
+    "Élégante (serif)": "Elegante (serif)",
+    "Machine à écrire": "Máquina de escribir",
 ]

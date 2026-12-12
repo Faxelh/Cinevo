@@ -1050,4 +1050,13 @@ let RU: [String: String] = [
     "Ajouté à la file.": "Добавлено в очередь.",
     "Seulement en charge": "Только при зарядке",
     "Seulement la nuit (22 h – 7 h)": "Только ночью (22:00–7:00)",
+    "Garder ce passage": "Оставить фрагмент",
+    "Supprimer ce passage": "Удалить фрагмент",
+    "Normale": "Обычная",
+    "Miroir": "Зеркало",
+    "Police": "Шрифт",
+    "Standard": "Стандартный",
+    "Arrondie": "Округлый",
+    "Élégante (serif)": "Элегантный (с засечками)",
+    "Machine à écrire": "Пишущая машинка",
 ]

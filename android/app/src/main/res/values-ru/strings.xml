@@ -492,4 +492,15 @@
     <string name="sch_wait_wifi">Очередь ждёт Wi-Fi.</string>
     <string name="sch_wait_charge">Очередь ждёт зарядки.</string>
     <string name="sch_wait_night">Очередь ждёт ночи (22:00–7:00).</string>
+    <string name="ve_keep_part">Оставить фрагмент</string>
+    <string name="ve_remove_part">Удалить фрагмент</string>
+    <string name="ve_speed">Скорость</string>
+    <string name="ve_normal">Обычная</string>
+    <string name="ve_mirror">Зеркало</string>
+    <string name="font_title">Шрифт</string>
+    <string name="font_default">Стандартный</string>
+    <string name="font_condensed">Узкий</string>
+    <string name="font_serif">Элегантный (с засечками)</string>
+    <string name="font_mono">Пишущая машинка</string>
+    <string name="font_cursive">Рукописный</string>
 </resources>

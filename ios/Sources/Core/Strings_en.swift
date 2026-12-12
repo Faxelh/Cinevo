@@ -1050,4 +1050,13 @@ let EN: [String: String] = [
     "Ajouté à la file.": "Added to the queue.",
     "Seulement en charge": "Only while charging",
     "Seulement la nuit (22 h – 7 h)": "Only at night (10 pm – 7 am)",
+    "Garder ce passage": "Keep this part",
+    "Supprimer ce passage": "Remove this part",
+    "Normale": "Normal",
+    "Miroir": "Mirror",
+    "Police": "Font",
+    "Standard": "Standard",
+    "Arrondie": "Rounded",
+    "Élégante (serif)": "Elegant (serif)",
+    "Machine à écrire": "Typewriter",
 ]

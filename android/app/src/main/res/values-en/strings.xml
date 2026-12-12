@@ -492,4 +492,15 @@
     <string name="sch_wait_wifi">The queue waits for Wi-Fi.</string>
     <string name="sch_wait_charge">The queue waits for the phone to be charging.</string>
     <string name="sch_wait_night">The queue waits for the night (10 pm – 7 am).</string>
+    <string name="ve_keep_part">Keep this part</string>
+    <string name="ve_remove_part">Remove this part</string>
+    <string name="ve_speed">Speed</string>
+    <string name="ve_normal">Normal</string>
+    <string name="ve_mirror">Mirror</string>
+    <string name="font_title">Font</string>
+    <string name="font_default">Standard</string>
+    <string name="font_condensed">Condensed</string>
+    <string name="font_serif">Elegant (serif)</string>
+    <string name="font_mono">Typewriter</string>
+    <string name="font_cursive">Handwritten</string>
 </resources>

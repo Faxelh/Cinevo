@@ -492,4 +492,15 @@
     <string name="sch_wait_wifi">Die Warteschlange wartet auf WLAN.</string>
     <string name="sch_wait_charge">Die Warteschlange wartet, bis das Telefon lädt.</string>
     <string name="sch_wait_night">Die Warteschlange wartet auf die Nacht (22–7 Uhr).</string>
+    <string name="ve_keep_part">Diesen Teil behalten</string>
+    <string name="ve_remove_part">Diesen Teil entfernen</string>
+    <string name="ve_speed">Geschwindigkeit</string>
+    <string name="ve_normal">Normal</string>
+    <string name="ve_mirror">Spiegeln</string>
+    <string name="font_title">Schriftart</string>
+    <string name="font_default">Standard</string>
+    <string name="font_condensed">Schmal</string>
+    <string name="font_serif">Elegant (Serif)</string>
+    <string name="font_mono">Schreibmaschine</string>
+    <string name="font_cursive">Handschrift</string>
 </resources>

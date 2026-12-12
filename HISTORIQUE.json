@@ -1,5 +1,29 @@
 [
   {
+    "date": "2026-12-12T20:48:07Z",
+    "titre": "Police de l'app",
+    "items": [
+      {
+        "plateforme": "tous",
+        "texte": "iOS : AppFont + modificateur .appFont() (fontDesign, iOS 16.1+) à la racine, sélecteur dans Réglages › Général. Android : Prefs.appFont, appTypography() (15 styles Material 3) dans FaxelTheme, choix dans les Réglages."
+      }
+    ]
+  },
+  {
+    "date": "2026-12-12T20:35:22Z",
+    "titre": "Éditeur : supprimer un passage, vitesse, miroir",
+    "items": [
+      {
+        "plateforme": "ios",
+        "texte": "ClipExporter.edited : plages multiples (avant/après), scaleTimeRange pour la vitesse, transform miroir ; audioTimePitchAlgorithm .spectral."
+      },
+      {
+        "plateforme": "android",
+        "texte": "VideoEditDialog : EditedMediaItemSequence de deux extraits, SpeedChangeEffect + SonicAudioProcessor (hauteur 1), ScaleAndRotateTransformation.setScale(-1, 1), Transformer.start(Composition)."
+      }
+    ]
+  },
+  {
     "date": "2026-12-12T19:57:58Z",
     "titre": "Grille récente : Menu(primaryAction:) au lieu de contextMenu ; dépôt renommé",
     "items": [

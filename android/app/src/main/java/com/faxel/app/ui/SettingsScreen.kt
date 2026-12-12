@@ -157,6 +157,19 @@ fun SettingsScreen() {
             item { Toggle(stringResource(R.string.browser_cookies), stringResource(R.string.browser_cookies_hint), engine.optBoolean("use_browser_cookies", false)) { Engine.setSetting("use_browser_cookies", it) } }
             item {
                 ChoiceText(
+                    stringResource(R.string.font_title),
+                    listOf(
+                        "default" to stringResource(R.string.font_default),
+                        "condensed" to stringResource(R.string.font_condensed),
+                        "serif" to stringResource(R.string.font_serif),
+                        "mono" to stringResource(R.string.font_mono),
+                        "cursive" to stringResource(R.string.font_cursive),
+                    ),
+                    Prefs.appFont.value,
+                ) { Prefs.appFont.value = it }
+            }
+            item {
+                ChoiceText(
                     stringResource(R.string.search_engine),
                     listOf("google" to "Google", "duckduckgo" to "DuckDuckGo", "bing" to "Bing", "youtube" to "YouTube"),
                     Prefs.searchEngine.value,
