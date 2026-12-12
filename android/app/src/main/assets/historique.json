@@ -1,48 +1,33 @@
 [
   {
-    "date": "2026-12-12T20:48:07Z",
-    "titre": "Choix de la police",
-    "titre_en": "Font choice",
-    "titre_es": "Elección de fuente",
-    "titre_de": "Schriftauswahl",
-    "titre_ru": "Выбор шрифта",
+    "date": "2026-12-12T21:03:12Z",
+    "titre": "Nouveautés du 12 décembre",
+    "titre_en": "What's new — December 12",
+    "titre_es": "Novedades del 12 de diciembre",
+    "titre_de": "Neu am 12. Dezember",
+    "titre_ru": "Новое 12 декабря",
     "items": [
       {
-        "plateforme": "tous",
+        "texte": "L'historique des nouveautés était incomplet : beaucoup de lignes n'apparaissaient pas, surtout sur iPhone. Il montre maintenant tout, regroupé par jour, et la prochaine version annonce ses vraies nouveautés au lieu des notes techniques.",
+        "en": "The “What's new” history was incomplete: many lines did not show, especially on iPhone. It now shows everything, grouped by day, and the next version announces its real changes instead of technical notes.",
+        "es": "El historial de novedades estaba incompleto: muchas líneas no aparecían, sobre todo en iPhone. Ahora lo muestra todo, agrupado por día, y la próxima versión anuncia sus verdaderas novedades en lugar de notas técnicas.",
+        "de": "Der Verlauf der Neuerungen war unvollständig: Viele Zeilen fehlten, vor allem auf dem iPhone. Jetzt wird alles angezeigt, nach Tagen gruppiert, und die nächste Version kündigt ihre echten Neuerungen an statt technischer Notizen.",
+        "ru": "История обновлений была неполной: многие строки не показывались, особенно на iPhone. Теперь видно всё, по дням, а следующая версия показывает настоящие новшества, а не технические заметки."
+      },
+      {
         "texte": "Nouveau réglage « Police » : choisissez la police de toute l'app. Sur iPhone : Standard, Arrondie, Élégante (serif) ou Machine à écrire. Sur Android : Standard, Étroite, Élégante, Machine à écrire ou Manuscrite.",
         "en": "New “Font” setting: choose the font for the whole app. On iPhone: Standard, Rounded, Elegant (serif) or Typewriter. On Android: Standard, Condensed, Elegant, Typewriter or Handwritten.",
         "es": "Nuevo ajuste «Fuente»: elige la fuente de toda la app. En iPhone: Estándar, Redondeada, Elegante (serif) o Máquina de escribir. En Android: Estándar, Estrecha, Elegante, Máquina de escribir o Manuscrita.",
         "de": "Neue Einstellung „Schriftart“: Wählen Sie die Schrift der ganzen App. Auf dem iPhone: Standard, Abgerundet, Elegant (Serif) oder Schreibmaschine. Auf Android: Standard, Schmal, Elegant, Schreibmaschine oder Handschrift.",
         "ru": "Новая настройка «Шрифт»: выберите шрифт всего приложения. На iPhone: Стандартный, Округлый, Элегантный (с засечками) или Пишущая машинка. На Android: Стандартный, Узкий, Элегантный, Пишущая машинка или Рукописный."
-      }
-    ]
-  },
-  {
-    "date": "2026-12-12T20:35:22Z",
-    "titre": "Couper et rogner : supprimer un passage, vitesse, miroir",
-    "titre_en": "Cut and crop: remove a part, speed, mirror",
-    "titre_es": "Cortar y recortar: eliminar una parte, velocidad, espejo",
-    "titre_de": "Schneiden und zuschneiden: Teil entfernen, Tempo, Spiegeln",
-    "titre_ru": "Обрезка: удаление фрагмента, скорость, зеркало",
-    "items": [
+      },
       {
-        "plateforme": "tous",
         "texte": "« Couper et rogner » sait maintenant supprimer un passage au milieu d'une vidéo et recoller le reste, changer la vitesse (0,5× à 2×, le son garde sa hauteur) et retourner l'image en miroir. Tout se combine avec le recadrage, la rotation et le son coupé.",
         "en": "“Cut and crop” can now remove a part in the middle of a video and join the rest, change the speed (0.5× to 2×, the sound keeps its pitch) and mirror the picture. Everything combines with reframing, rotation and muted sound.",
         "es": "«Cortar y recortar» ahora puede eliminar una parte en medio de un vídeo y unir el resto, cambiar la velocidad (0,5× a 2×, el sonido conserva su tono) y reflejar la imagen. Todo se combina con el reencuadre, la rotación y el sonido quitado.",
         "de": "„Schneiden und zuschneiden“ kann jetzt einen Teil mitten im Video entfernen und den Rest zusammenfügen, das Tempo ändern (0,5× bis 2×, der Ton behält seine Tonhöhe) und das Bild spiegeln. Alles lässt sich mit Zuschnitt, Drehung und stummem Ton kombinieren.",
         "ru": "«Обрезать и кадрировать» теперь умеет удалять фрагмент из середины видео и склеивать остальное, менять скорость (0,5×–2×, высота звука сохраняется) и отражать изображение. Всё сочетается с кадрированием, поворотом и отключением звука."
-      }
-    ]
-  },
-  {
-    "date": "2026-12-12T19:57:58Z",
-    "titre": "Menu du bon élément dans « Ajoutés récemment »",
-    "titre_en": "The right item's menu in “Recently added”",
-    "titre_es": "El menú del elemento correcto en «Añadidos recientemente»",
-    "titre_de": "Das Menü des richtigen Elements unter „Zuletzt hinzugefügt“",
-    "titre_ru": "Меню нужного элемента в «Недавно добавленных»",
-    "items": [
+      },
       {
         "plateforme": "ios",
         "texte": "« Ajoutés récemment » : maintenir un élément ouvre maintenant le menu de cet élément-là, juste à côté de lui. Avant, l'aperçu montrait toujours le premier élément de la grille.",
@@ -50,24 +35,6 @@
         "es": "«Añadidos recientemente»: mantener pulsado un elemento abre ahora el menú de ese elemento, justo a su lado. Antes, la vista previa mostraba siempre el primer elemento de la cuadrícula.",
         "de": "„Zuletzt hinzugefügt“: Langes Drücken öffnet jetzt das Menü genau dieses Elements direkt daneben. Vorher zeigte die Vorschau immer das erste Element des Rasters.",
         "ru": "«Недавно добавленные»: долгое нажатие теперь открывает меню именно этого элемента рядом с ним. Раньше предпросмотр всегда показывал первый элемент сетки."
-      }
-    ]
-  },
-  {
-    "date": "2026-12-12T13:59:42Z",
-    "titre": "Appui long corrigé, icône à jour dans « À propos »",
-    "titre_en": "Long press fixed, up-to-date icon in “About”",
-    "titre_es": "Pulsación larga corregida, icono actualizado en «Acerca de»",
-    "titre_de": "Langes Drücken korrigiert, aktuelles Symbol unter „Über“",
-    "titre_ru": "Исправлено долгое нажатие, актуальный значок в «О приложении»",
-    "items": [
-      {
-        "plateforme": "ios",
-        "texte": "Appui long dans « Ajoutés récemment » : seul l'élément touché s'affiche en grand au-dessus du menu, au lieu de toute la grille.",
-        "en": "Long press in “Recently added”: only the touched item appears enlarged above the menu, instead of the whole grid.",
-        "es": "Pulsación larga en «Añadidos recientemente»: solo el elemento tocado aparece ampliado sobre el menú, en lugar de toda la cuadrícula.",
-        "de": "Langes Drücken in „Zuletzt hinzugefügt“: Nur das berührte Element erscheint vergrößert über dem Menü statt des ganzen Rasters.",
-        "ru": "Долгое нажатие в «Недавно добавленных»: над меню крупно показывается только выбранный элемент, а не вся сетка."
       },
       {
         "plateforme": "ios",
@@ -76,19 +43,8 @@
         "es": "«Acerca de» muestra ahora el icono que elegiste, y no el logo antiguo.",
         "de": "„Über“ zeigt jetzt das von Ihnen gewählte Symbol statt des alten Logos.",
         "ru": "«О приложении» теперь показывает выбранный вами значок, а не старый логотип."
-      }
-    ]
-  },
-  {
-    "date": "2026-12-12T13:51:44Z",
-    "titre": "Téléchargement programmé et nettoyage intelligent",
-    "titre_en": "Scheduled downloads and smart cleanup",
-    "titre_es": "Descargas programadas y limpieza inteligente",
-    "titre_de": "Geplante Downloads und intelligentes Aufräumen",
-    "titre_ru": "Загрузки по расписанию и умная очистка",
-    "items": [
+      },
       {
-        "plateforme": "tous",
         "texte": "Téléchargement programmé : dans les Réglages, la file peut attendre le Wi-Fi, que le téléphone soit en charge, ou la nuit (22 h – 7 h). Elle repart toute seule dès que les conditions sont réunies.",
         "en": "Scheduled downloads: in Settings, the queue can wait for Wi-Fi, for the phone to be charging, or for the night (10 pm – 7 am). It restarts on its own as soon as the conditions are met.",
         "es": "Descargas programadas: en Ajustes, la cola puede esperar el Wi-Fi, a que el teléfono se esté cargando o la noche (22 h – 7 h). Se reanuda sola en cuanto se cumplen las condiciones.",
@@ -96,84 +52,32 @@
         "ru": "Загрузки по расписанию: в настройках очередь может ждать Wi-Fi, зарядки телефона или ночи (22:00–7:00). Она возобновляется сама, как только условия выполнены."
       },
       {
-        "plateforme": "tous",
         "texte": "Nettoyage intelligent : « Libérer de l'espace » montre les vidéos déjà vues, les copies en double et les fichiers vides, avec la place gagnée. Rien n'est effacé sans confirmation.",
         "en": "Smart cleanup: “Free up space” shows already watched videos, duplicate copies and empty files, with the space you would gain. Nothing is erased without confirmation.",
         "es": "Limpieza inteligente: «Liberar espacio» muestra los vídeos ya vistos, las copias duplicadas y los archivos vacíos, con el espacio que se gana. No se borra nada sin confirmación.",
         "de": "Intelligentes Aufräumen: „Speicher freigeben“ zeigt bereits gesehene Videos, doppelte Kopien und leere Dateien mit dem gewonnenen Platz. Nichts wird ohne Bestätigung gelöscht.",
         "ru": "Умная очистка: «Освободить место» показывает уже просмотренные видео, дубликаты и пустые файлы с объёмом, который освободится. Ничего не удаляется без подтверждения."
-      }
-    ]
-  },
-  {
-    "date": "2026-12-12T13:37:11Z",
-    "titre": "Suivi des séries",
-    "titre_en": "Series tracking",
-    "titre_es": "Seguimiento de series",
-    "titre_de": "Serien-Fortschritt",
-    "titre_ru": "Отслеживание сериалов",
-    "items": [
+      },
       {
-        "plateforme": "tous",
         "texte": "Dans une série, Cinevo affiche ce qu'il reste à voir dans la saison : nombre d'épisodes et temps total pour la finir. Les épisodes arrivés depuis moins de trois jours et pas encore vus portent un badge « Nouveau ».",
         "en": "In a series, Cinevo shows what's left to watch in the season: number of episodes and total time to finish it. Episodes added less than three days ago and not yet watched carry a “New” badge.",
         "es": "En una serie, Cinevo muestra lo que queda por ver en la temporada: número de episodios y tiempo total para terminarla. Los episodios llegados hace menos de tres días y aún no vistos llevan la etiqueta «Nuevo».",
         "de": "In einer Serie zeigt Cinevo, was in der Staffel noch offen ist: Anzahl der Folgen und Gesamtzeit bis zum Ende. Folgen, die vor weniger als drei Tagen hinzukamen und noch nicht gesehen wurden, tragen das Abzeichen „Neu“.",
         "ru": "В сериале Cinevo показывает, что осталось посмотреть в сезоне: число серий и общее время до конца. Серии, добавленные меньше трёх дней назад и ещё не просмотренные, отмечены значком «Новое»."
-      }
-    ]
-  },
-  {
-    "date": "2026-12-12T13:18:47Z",
-    "titre": "Couper et rogner depuis la bibliothèque",
-    "titre_en": "Cut and crop from the library",
-    "titre_es": "Cortar y recortar desde la biblioteca",
-    "titre_de": "Schneiden und zuschneiden aus der Mediathek",
-    "titre_ru": "Обрезка и кадрирование из библиотеки",
-    "items": [
+      },
       {
-        "plateforme": "tous",
         "texte": "« Couper et rogner » s'ouvre aussi depuis la bibliothèque : maintenez une vidéo, puis choisissez « Couper et rogner… », sans avoir à la lancer.",
         "en": "“Cut and crop” also opens from the library: hold a video, then choose “Cut and crop…”, without having to play it.",
         "es": "«Cortar y recortar» también se abre desde la biblioteca: mantén pulsado un vídeo y elige «Cortar y recortar…», sin tener que reproducirlo.",
         "de": "„Schneiden und zuschneiden“ öffnet sich auch aus der Mediathek: Video gedrückt halten und „Schneiden und zuschneiden…“ wählen, ohne es abzuspielen.",
         "ru": "«Обрезать и кадрировать» открывается и из библиотеки: удерживайте видео и выберите «Обрезать и кадрировать…», не запуская его."
-      }
-    ]
-  },
-  {
-    "date": "2026-12-12T12:21:26Z",
-    "titre": "YouTube : analyse plus rapide sur les téléphones bloqués",
-    "titre_en": "YouTube: faster analysis on blocked phones",
-    "titre_es": "YouTube: análisis más rápido en teléfonos bloqueados",
-    "titre_de": "YouTube: schnellere Analyse auf blockierten Telefonen",
-    "titre_ru": "YouTube: быстрее анализ на заблокированных телефонах",
-    "items": [
+      },
       {
-        "plateforme": "tous",
         "texte": "Cinevo retient la façon de lire YouTube qui a marché sur ce téléphone et l'essaie en premier la fois suivante. Sur un téléphone que YouTube freine, l'analyse ne refait plus plusieurs essais d'une minute avant de trouver la bonne.",
         "en": "Cinevo remembers the way of reading YouTube that worked on this phone and tries it first next time. On a phone YouTube slows down, the analysis no longer goes through several one-minute attempts before finding the right one.",
         "es": "Cinevo recuerda la forma de leer YouTube que funcionó en este teléfono y la prueba primero la próxima vez. En un teléfono que YouTube frena, el análisis ya no hace varios intentos de un minuto antes de dar con la buena.",
         "de": "Cinevo merkt sich, wie YouTube auf diesem Telefon gelesen werden konnte, und probiert es beim nächsten Mal zuerst. Auf einem Telefon, das YouTube ausbremst, macht die Analyse keine mehreren einminütigen Versuche mehr.",
         "ru": "Cinevo запоминает способ чтения YouTube, который сработал на этом телефоне, и в следующий раз пробует его первым. На телефоне, который YouTube притормаживает, анализ больше не делает несколько минутных попыток."
-      }
-    ]
-  },
-  {
-    "date": "2026-12-12T10:20:06Z",
-    "titre": "Appui long plus précis, écran Télécharger épuré",
-    "titre_en": "More precise long press, cleaner Download screen",
-    "titre_es": "Pulsación larga más precisa, pantalla Descargar más limpia",
-    "titre_de": "Präziseres langes Drücken, aufgeräumter Download-Bildschirm",
-    "titre_ru": "Точнее долгое нажатие, чище экран загрузки",
-    "items": [
-      {
-        "plateforme": "ios",
-        "texte": "En maintenant le doigt sur un élément, seul cet élément ressort pour afficher son menu, au lieu de toute la page qui rétrécissait.",
-        "en": "When you hold your finger on an item, only that item lifts to show its menu, instead of the whole page shrinking.",
-        "es": "Al mantener el dedo sobre un elemento, solo ese elemento se destaca para mostrar su menú, en lugar de encogerse toda la página.",
-        "de": "Wenn Sie den Finger auf einem Element halten, hebt sich nur dieses Element mit seinem Menü ab, statt dass die ganze Seite schrumpft.",
-        "ru": "При долгом нажатии выделяется только этот элемент с его меню, а не уменьшается вся страница."
       },
       {
         "plateforme": "ios",
@@ -182,17 +86,7 @@
         "es": "Se quita la explicación bajo el botón Descargar.",
         "de": "Die Erklärung unter der Download-Taste wurde entfernt.",
         "ru": "Пояснение под кнопкой «Скачать» убрано."
-      }
-    ]
-  },
-  {
-    "date": "2026-12-12T10:05:09Z",
-    "titre": "Sous-titres intégrés fiables, intro passée toute seule, couper et rogner",
-    "titre_en": "Reliable built-in subtitles, intro skipped automatically, cut and crop",
-    "titre_es": "Subtítulos integrados fiables, intro saltada sola, cortar y recortar",
-    "titre_de": "Zuverlässige eingebettete Untertitel, Intro automatisch, Schneiden und Zuschneiden",
-    "titre_ru": "Надёжные встроенные субтитры, автопропуск заставки, обрезка и кадрирование",
-    "items": [
+      },
       {
         "plateforme": "ios",
         "texte": "Sous-titres intégrés à la vidéo : en changeant de langue, plus rien ne s'affichait. Cinevo les lit maintenant lui-même et les affiche avec votre style (taille, fond). Les pistes « forcées » sont nommées « passages étrangers seulement », car elles ne montrent presque rien, et la piste complète est choisie en premier.",
@@ -202,7 +96,6 @@
         "ru": "Встроенные субтитры: после смены языка ничего не показывалось. Теперь Cinevo читает их сам и показывает в вашем стиле (размер, фон). «Принудительные» дорожки подписаны «только иностранные фрагменты», так как почти ничего не показывают, и первой выбирается полная дорожка."
       },
       {
-        "plateforme": "tous",
         "texte": "« Passer l'intro » fonctionne tout seul : à l'ouverture d'un épisode, Cinevo compare le son avec un épisode voisin, repère le générique commun et affiche le bouton pour toute la série, sans rien régler.",
         "en": "“Skip intro” works on its own: when an episode opens, Cinevo compares its sound with a neighbouring episode, finds the shared opening and shows the button for the whole series, with nothing to set up.",
         "es": "«Saltar intro» funciona solo: al abrir un episodio, Cinevo compara el sonido con un episodio vecino, encuentra la intro común y muestra el botón para toda la serie, sin configurar nada.",
@@ -210,23 +103,12 @@
         "ru": "«Пропустить заставку» работает само: при открытии серии Cinevo сравнивает звук с соседней серией, находит общую заставку и показывает кнопку для всего сериала без настроек."
       },
       {
-        "plateforme": "tous",
         "texte": "Nouveau « Couper et rogner » dans le lecteur : gardez un passage, recadrez en story 9:16, carré, 4:5 ou 16:9, tournez l'image et retirez le son si besoin. Une copie est créée à côté de la vidéo, l'original n'est pas touché.",
         "en": "New “Cut and crop” in the player: keep a part, reframe to 9:16 story, square, 4:5 or 16:9, rotate the picture and remove the sound if needed. A copy is created next to the video; the original is untouched.",
         "es": "Nuevo «Cortar y recortar» en el reproductor: conserva una parte, reencuadra en historia 9:16, cuadrado, 4:5 o 16:9, gira la imagen y quita el sonido si hace falta. Se crea una copia junto al vídeo; el original no se toca.",
         "de": "Neu im Player: „Schneiden und zuschneiden“: Teil behalten, auf 9:16-Story, quadratisch, 4:5 oder 16:9 zuschneiden, Bild drehen und bei Bedarf den Ton entfernen. Eine Kopie wird neben dem Video erstellt, das Original bleibt unberührt.",
         "ru": "Новое в плеере — «Обрезать и кадрировать»: оставьте фрагмент, перекадрируйте в 9:16 (сторис), квадрат, 4:5 или 16:9, поверните картинку и при желании уберите звук. Копия создаётся рядом с видео, оригинал не трогается."
-      }
-    ]
-  },
-  {
-    "date": "2026-12-12T09:20:39Z",
-    "titre": "Plus léger : moins de mémoire, moins de batterie",
-    "titre_en": "Lighter: less memory, less battery",
-    "titre_es": "Más ligera: menos memoria, menos batería",
-    "titre_de": "Leichter: weniger Speicher, weniger Akku",
-    "titre_ru": "Легче: меньше памяти и батареи",
-    "items": [
+      },
       {
         "plateforme": "ios",
         "texte": "Les vignettes et affiches sont maintenant réduites à la taille de l'écran avant d'être gardées en mémoire : la bibliothèque défile plus vite et l'app est moins souvent fermée par iOS faute de mémoire. Au repos, Cinevo interroge son moteur de téléchargement quatre fois moins souvent, ce qui économise la batterie.",
@@ -234,17 +116,7 @@
         "es": "Las miniaturas y carteles se reducen ahora al tamaño de la pantalla antes de guardarse en memoria: la biblioteca se desplaza más rápido e iOS cierra la app menos a menudo por falta de memoria. En reposo, Cinevo consulta su motor de descargas cuatro veces menos, lo que ahorra batería.",
         "de": "Vorschaubilder und Poster werden jetzt vor dem Speichern auf Bildschirmgröße verkleinert: Die Mediathek scrollt flüssiger, und iOS beendet die App seltener wegen Speichermangels. Im Leerlauf fragt Cinevo seine Download-Engine viermal seltener ab, das spart Akku.",
         "ru": "Миниатюры и постеры теперь уменьшаются до размера экрана перед сохранением в памяти: библиотека листается быстрее, и iOS реже закрывает приложение из-за нехватки памяти. В простое Cinevo опрашивает движок загрузок в четыре раза реже, экономя батарею."
-      }
-    ]
-  },
-  {
-    "date": "2026-12-12T08:58:30Z",
-    "titre": "Séries : la bonne image pour chaque épisode, barre d'onglets plus fine",
-    "titre_en": "Series: the right picture for each episode, slimmer tab bar",
-    "titre_es": "Series: la imagen correcta para cada episodio, barra de pestañas más fina",
-    "titre_de": "Serien: das richtige Bild für jede Folge, schlankere Tableiste",
-    "titre_ru": "Сериалы: правильная картинка у каждой серии, более тонкая панель вкладок",
-    "items": [
+      },
       {
         "plateforme": "ios",
         "texte": "Dans une série, l'image de l'épisode 1 pouvait s'afficher sur l'épisode 2 et inversement : une image encore en chargement venait remplacer la nouvelle. Chaque épisode garde maintenant sa propre image, en haut comme dans la liste.",
@@ -260,37 +132,15 @@
         "es": "La barra de pestañas inferior es más fina y discreta: menos alta, más estrecha, iconos y textos más pequeños, sombra más ligera.",
         "de": "Die Tableiste unten ist schlanker und dezenter: niedriger, schmaler, kleinere Symbole und Texte, leichterer Schatten.",
         "ru": "Нижняя панель вкладок стала тоньше и аккуратнее: ниже, уже, значки и подписи меньше, тень легче."
-      }
-    ]
-  },
-  {
-    "date": "2026-12-12T08:22:12Z",
-    "titre": "YouTube : plus de « qualité inexistante » à tort",
-    "titre_en": "YouTube: no more false “quality doesn't exist”",
-    "titre_es": "YouTube: se acabó la falsa «calidad inexistente»",
-    "titre_de": "YouTube: kein falsches „Qualität gibt es nicht“ mehr",
-    "titre_ru": "YouTube: больше никакого ложного «качества нет»",
-    "items": [
+      },
       {
-        "plateforme": "tous",
         "texte": "Sur certains téléphones, YouTube répondait sans aucun format vidéo et Cinevo affichait « La qualité demandée n'existe pas », même en « Meilleure ». Cinevo essaie maintenant six façons de lire la vidéo au lieu de quatre, et si YouTube refuse vraiment, il le dit clairement et explique quoi faire (se connecter à YouTube dans le navigateur de Cinevo).",
         "en": "On some phones, YouTube answered with no video format at all and Cinevo showed “The requested quality doesn't exist”, even on “Best”. Cinevo now tries six ways to read the video instead of four, and if YouTube really refuses, it says so clearly and explains what to do (sign in to YouTube in Cinevo's browser).",
         "es": "En algunos teléfonos, YouTube respondía sin ningún formato de vídeo y Cinevo mostraba «La calidad pedida no existe», incluso en «Mejor». Cinevo prueba ahora seis maneras de leer el vídeo en lugar de cuatro y, si YouTube se niega de verdad, lo dice claramente y explica qué hacer (iniciar sesión en YouTube en el navegador de Cinevo).",
         "de": "Auf manchen Telefonen antwortete YouTube ohne jedes Videoformat, und Cinevo zeigte „Die gewünschte Qualität gibt es nicht“, selbst bei „Beste“. Cinevo probiert jetzt sechs statt vier Wege, das Video zu lesen, und wenn YouTube wirklich ablehnt, sagt es das klar und erklärt, was zu tun ist (im Browser von Cinevo bei YouTube anmelden).",
         "ru": "На некоторых телефонах YouTube отвечал вообще без видеоформатов, и Cinevo показывал «Нужного качества нет» даже при «Лучшее». Теперь Cinevo пробует шесть способов вместо четырёх, а если YouTube действительно отказывает, честно об этом сообщает и объясняет, что делать (войти в YouTube в браузере Cinevo)."
-      }
-    ]
-  },
-  {
-    "date": "2026-12-12T07:10:56Z",
-    "titre": "Doublage : voix IA naturelles et meilleures voix du téléphone",
-    "titre_en": "Dubbing: natural AI voices and the phone's best voices",
-    "titre_es": "Doblaje: voces IA naturales y las mejores voces del teléfono",
-    "titre_de": "Synchronisation: natürliche KI-Stimmen und die besten Stimmen des Telefons",
-    "titre_ru": "Озвучка: естественные голоса ИИ и лучшие голоса телефона",
-    "items": [
+      },
       {
-        "plateforme": "tous",
         "texte": "Nouveau : voix IA naturelles pour le doublage, proches d'une vraie voix de film, avec une voix pour la personne principale et une autre pour celle qui répond. Elles demandent une clé du service OpenAI (payant à l'usage) à coller dans les réglages du doublage. Les répliques sont préparées à l'avance et accélérées légèrement si besoin pour suivre l'image.",
         "en": "New: natural AI voices for dubbing, close to a real film voice, with one voice for the main speaker and another for the one replying. They need an OpenAI key (pay as you go) pasted into the dubbing settings. Lines are prepared ahead and slightly sped up if needed to follow the picture.",
         "es": "Nuevo: voces IA naturales para el doblaje, cercanas a una voz de película real, con una voz para la persona principal y otra para quien responde. Necesitan una clave de OpenAI (de pago por uso) que se pega en los ajustes del doblaje. Las frases se preparan con antelación y se aceleran un poco si hace falta para seguir la imagen.",
@@ -298,25 +148,13 @@
         "ru": "Новое: естественные голоса ИИ для озвучки, близкие к настоящему киноголосу, с одним голосом для главного собеседника и другим для отвечающего. Нужен ключ OpenAI (оплата по факту), который вставляется в настройках озвучки. Реплики готовятся заранее и при необходимости слегка ускоряются, чтобы успевать за картинкой."
       },
       {
-        "plateforme": "tous",
         "texte": "Sans clé, Cinevo prend la meilleure voix installée (Premium ou Améliorée sur iPhone), une voix de l'autre genre pour la personne qui répond, et accélère moins pour garder un son naturel. Les sons de la scène ([Acclamations]…) ne sont plus lus à voix haute.",
         "en": "Without a key, Cinevo uses the best installed voice (Premium or Enhanced on iPhone), a voice of the other gender for the person replying, and speeds up less to keep it natural. Scene sounds ([Cheering]…) are no longer read aloud.",
         "es": "Sin clave, Cinevo usa la mejor voz instalada (Premium o Mejorada en iPhone), una voz del otro género para quien responde, y acelera menos para que suene natural. Los sonidos de la escena ([Ovación]…) ya no se leen en voz alta.",
         "de": "Ohne Schlüssel nimmt Cinevo die beste installierte Stimme (Premium oder Erweitert auf dem iPhone), eine Stimme des anderen Geschlechts für die antwortende Person, und beschleunigt weniger, damit es natürlich klingt. Geräusche der Szene ([Jubel]…) werden nicht mehr vorgelesen.",
         "ru": "Без ключа Cinevo берёт лучший установленный голос (Premium или Улучшенный на iPhone), голос другого пола для отвечающего и меньше ускоряет речь, чтобы звучало естественно. Звуки сцены ([Ликование]…) больше не зачитываются."
-      }
-    ]
-  },
-  {
-    "date": "2026-12-12T07:02:08Z",
-    "titre": "Sous-titres IA : sons de la scène, deux langues lisibles, dossier « Mes sous-titres »",
-    "titre_en": "AI subtitles: scene sounds, readable dual languages, “My subtitles” folder",
-    "titre_es": "Subtítulos IA: sonidos de la escena, dos idiomas legibles, carpeta «Mis subtítulos»",
-    "titre_de": "KI-Untertitel: Geräusche der Szene, lesbare zwei Sprachen, Ordner „Meine Untertitel“",
-    "titre_ru": "Субтитры ИИ: звуки сцены, понятные две строки, папка «Мои субтитры»",
-    "items": [
+      },
       {
-        "plateforme": "tous",
         "texte": "Les sous-titres générés décrivent maintenant les sons de la scène, comme sur Netflix : [Acclamations], [Applaudissements], [Rires], [Musique]… Ils sont écrits dans la langue de la vidéo, et traduits avec le reste. Réglage « Décrire les sons » pour les retirer.",
         "en": "Generated subtitles now describe scene sounds, like on Netflix: [Cheering], [Applause], [Laughter], [Music]… They are written in the video's language and translated with the rest. A “Describe sounds” setting turns them off.",
         "es": "Los subtítulos generados describen ahora los sonidos de la escena, como en Netflix: [Ovación], [Aplausos], [Risas], [Música]… Se escriben en el idioma del vídeo y se traducen con el resto. El ajuste «Describir los sonidos» los quita.",
@@ -332,7 +170,6 @@
         "ru": "Субтитры на двух языках: второй язык на отдельной строке, мельче, курсивом и мягким жёлтым, чтобы сразу различать. В портретном режиме субтитры стоят прямо под картинкой, а не внизу экрана."
       },
       {
-        "plateforme": "tous",
         "texte": "Nouveau dossier « Mes sous-titres » : chaque sous-titre généré ou traduit y est rangé, avec un nom clair (« Espagnol · IA »). Vous pouvez le réutiliser, le partager ou le supprimer. Sur iPhone, il est aussi dans l'app Fichiers : Sur mon iPhone › Cinevo › Sous-titres.",
         "en": "New “My subtitles” folder: every generated or translated subtitle is kept there with a clear name (“Spanish · AI”). You can reuse, share or delete it. On iPhone it is also in the Files app: On My iPhone › Cinevo › Sous-titres.",
         "es": "Nueva carpeta «Mis subtítulos»: cada subtítulo generado o traducido se guarda allí con un nombre claro («Español · IA»). Puedes reutilizarlo, compartirlo o borrarlo. En iPhone también está en la app Archivos: En mi iPhone › Cinevo › Sous-titres.",
@@ -351,30 +188,20 @@
   },
   {
     "date": "2026-12-11T19:30:10Z",
-    "titre": "L'historique suit la langue choisie dans l'app",
-    "titre_en": "The changelog follows the language chosen in the app",
-    "titre_es": "El historial sigue el idioma elegido en la app",
-    "titre_de": "Der Verlauf folgt der in der App gewählten Sprache",
-    "titre_ru": "История следует языку, выбранному в приложении",
+    "titre": "Nouveautés du 11 décembre",
+    "titre_en": "What's new — December 11",
+    "titre_es": "Novedades del 11 de diciembre",
+    "titre_de": "Neu am 11. Dezember",
+    "titre_ru": "Новое 11 декабря",
     "items": [
       {
+        "plateforme": "android",
         "texte": "Sur Android, les nouveautés suivaient la langue du téléphone et non celle choisie dans l'app : en mettant l'app en allemand, le contenu restait en anglais. Elles suivent désormais le choix fait dans les Réglages.",
         "en": "On Android, the changelog followed the phone's language rather than the one chosen in the app: setting the app to German left the content in English. It now follows the choice made in Settings.",
         "es": "En Android, las novedades seguían el idioma del teléfono y no el elegido en la app: al poner la app en alemán, el contenido se quedaba en inglés. Ahora siguen la elección hecha en los Ajustes.",
         "de": "Unter Android folgten die Neuerungen der Telefonsprache statt der in der App gewählten: bei Deutsch blieb der Inhalt auf Englisch. Jetzt folgen sie der Wahl in den Einstellungen.",
-        "ru": "На Android новости следовали языку телефона, а не выбранному в приложении: при немецком содержимое оставалось английским. Теперь они следуют выбору в настройках.",
-        "plateforme": "android"
-      }
-    ]
-  },
-  {
-    "date": "2026-12-11T18:53:40Z",
-    "titre": "L'historique parle votre langue",
-    "titre_en": "The changelog speaks your language",
-    "titre_es": "El historial habla tu idioma",
-    "titre_de": "Der Verlauf spricht Ihre Sprache",
-    "titre_ru": "История говорит на вашем языке",
-    "items": [
+        "ru": "На Android новости следовали языку телефона, а не выбранному в приложении: при немецком содержимое оставалось английским. Теперь они следуют выбору в настройках."
+      },
       {
         "texte": "Les nouveautés étaient écrites en français même quand l'app est dans une autre langue. Elles s'affichent désormais dans la langue choisie.",
         "en": "The changelog entries were written in French even when the app is in another language. They now appear in the chosen language.",
@@ -388,13 +215,7 @@
         "es": "Las entradas más recientes están traducidas al inglés, español, alemán y ruso. Las más antiguas siguen en francés.",
         "de": "Die neuesten Einträge sind ins Englische, Spanische, Deutsche und Russische übersetzt. Ältere bleiben auf Französisch.",
         "ru": "Самые свежие записи переведены на английский, испанский, немецкий и русский. Более старые остаются на французском."
-      }
-    ]
-  },
-  {
-    "date": "2026-12-11T18:27:58Z",
-    "titre": "Lecteur façon plateforme, et transcription qui s'explique",
-    "items": [
+      },
       {
         "texte": "Sous la barre de progression, des pastilles donnent les langues audio et les sous-titres d'un seul toucher, comme sur les grandes plateformes. En haut, le nom de la série et le numéro d'épisode s'affichent.",
         "en": "Below the progress bar, chips give the audio languages and the subtitles in one tap, like the big platforms. At the top, the series name and episode number are shown.",
@@ -415,17 +236,7 @@
         "es": "Cuando falla, la app dice ahora por qué: idioma no descargado, sonido ilegible o reconocimiento sin conexión ausente del teléfono, con los pasos a seguir.",
         "de": "Wenn es fehlschlägt, sagt die App jetzt warum: Sprache nicht geladen, Ton nicht lesbar oder keine Offline-Erkennung auf dem Telefon, samt Vorgehen.",
         "ru": "При неудаче приложение теперь говорит почему: язык не загружен, звук нечитаем или на телефоне нет офлайн-распознавания, и что делать."
-      }
-    ],
-    "titre_en": "Streaming-style player, and transcription that explains itself",
-    "titre_es": "Reproductor estilo plataforma y transcripción que se explica",
-    "titre_de": "Player im Plattform-Stil und Transkription, die sich erklärt",
-    "titre_ru": "Плеер как у платформ и расшифровка, которая объясняет себя"
-  },
-  {
-    "date": "2026-12-11T18:23:12Z",
-    "titre": "Traductions complètes",
-    "items": [
+      },
       {
         "texte": "Les petites lignes qui restaient en français quand l'app est dans une autre langue sont désormais traduites : messages d'erreur, boutons de la conversion audio, de la compression, du doublage et de la traduction des sous-titres.",
         "en": "The small lines that stayed in French when the app is in another language are now translated: error messages, and the buttons of audio conversion, compression, dubbing and subtitle translation.",
@@ -439,17 +250,7 @@
         "es": "Solo los nombres de idiomas, los nombres de carpetas y dos mensajes técnicos quedan igual.",
         "de": "Nur Sprachnamen, Ordnernamen und zwei technische Meldungen bleiben unverändert.",
         "ru": "Без изменений остаются только названия языков, имена папок и два технических сообщения."
-      }
-    ],
-    "titre_en": "Full translations",
-    "titre_es": "Traducciones completas",
-    "titre_de": "Vollständige Übersetzungen",
-    "titre_ru": "Полные переводы"
-  },
-  {
-    "date": "2026-12-11T16:50:14Z",
-    "titre": "Accueil Android : nouveau design",
-    "items": [
+      },
       {
         "texte": "La date a maintenant sa propre ligne, plus rien ne la serre, et le titre tient sur une ligne avec votre prénom.",
         "en": "The date now has its own line with nothing crowding it, and the title fits on one line with your first name.",
@@ -470,17 +271,7 @@
         "es": "El título es más pequeño por defecto y sigue siendo ajustable en los Ajustes.",
         "de": "Der Titel ist standardmäßig kleiner und bleibt in den Einstellungen anpassbar.",
         "ru": "Заголовок по умолчанию меньше и по-прежнему настраивается в настройках."
-      }
-    ],
-    "titre_en": "Android home: a new design",
-    "titre_es": "Inicio de Android: nuevo diseño",
-    "titre_de": "Android-Start: neues Design",
-    "titre_ru": "Главный экран Android: новый дизайн"
-  },
-  {
-    "date": "2026-12-11T16:33:25Z",
-    "titre": "Écrans allégés et taille du titre réglable",
-    "items": [
+      },
       {
         "texte": "Les petites lignes d'explication sous les titres et sous les réglages sont retirées partout, sur iPhone comme sur Android. Les explications restent ici, dans l'historique des nouveautés.",
         "en": "The small explanation lines under the titles and under the settings are removed everywhere, on iPhone and on Android. The explanations stay here, in the changelog.",
@@ -501,17 +292,7 @@
         "es": "En tableta y en horizontal, el contenido se queda en una columna centrada en vez de estirarse por todo el ancho.",
         "de": "Auf dem Tablet und im Querformat bleibt der Inhalt in einer zentrierten Spalte, statt über die ganze Breite gezogen zu werden.",
         "ru": "На планшете и в альбомной ориентации содержимое остаётся в центральной колонке, а не растягивается на всю ширину."
-      }
-    ],
-    "titre_en": "Lighter screens and an adjustable title size",
-    "titre_es": "Pantallas más limpias y tamaño del título ajustable",
-    "titre_de": "Schlankere Bildschirme und einstellbare Titelgröße",
-    "titre_ru": "Более лёгкие экраны и настраиваемый размер заголовка"
-  },
-  {
-    "date": "2026-12-11T16:22:22Z",
-    "titre": "Sous-titres : la génération qui ne donnait rien est réparée",
-    "items": [
+      },
       {
         "texte": "La génération pouvait tourner longtemps puis ne rien produire : l'app n'arrivait plus à lire le son de la vidéo. La lecture du son est corrigée, et un second chemin prend le relais si un fichier résiste.",
         "en": "Generation could run for a long time and then produce nothing: the app could no longer read the video's sound. Sound reading is fixed, and a second path takes over if a file resists.",
@@ -532,17 +313,7 @@
         "es": "Cuando no se encuentra nada, el mensaje dice por qué: idioma a comprobar, sonido tomado por música o sonido ilegible. También propone la transcripción más precisa por Internet.",
         "de": "Wird nichts gefunden, sagt die Meldung warum: Sprache prüfen, Ton für Musik gehalten oder Ton nicht lesbar. Sie bietet auch die genauere Transkription über das Internet an.",
         "ru": "Если ничего не найдено, сообщение говорит почему: проверить язык, звук принят за музыку или звук нечитаем. Также предлагается более точная расшифровка через интернет."
-      }
-    ],
-    "titre_en": "Subtitles: the generation that produced nothing is fixed",
-    "titre_es": "Subtítulos: se ha reparado la generación que no daba nada",
-    "titre_de": "Untertitel: die Erzeugung, die nichts ergab, ist repariert",
-    "titre_ru": "Субтитры: исправлено создание, которое ничего не давало"
-  },
-  {
-    "date": "2026-12-11T16:17:35Z",
-    "titre": "Passer l'intro des séries, trouvée toute seule",
-    "items": [
+      },
       {
         "texte": "Dans une série, un bouton « Chercher l'intro automatiquement » compare deux épisodes et repère le générique commun. Pendant la lecture, « Passer l'intro » apparaît alors au bon moment, comme sur les grandes plateformes.",
         "en": "In a series, a “Find the intro automatically” button compares two episodes and spots the shared opening. During playback, “Skip intro” then appears at the right moment, like on the big platforms.",
@@ -563,17 +334,7 @@
         "es": "Una intro encontrada se guarda para toda la serie, y un botón permite olvidarla.",
         "de": "Ein gefundenes Intro gilt für die ganze Serie, und eine Schaltfläche verwirft es wieder.",
         "ru": "Найденное вступление сохраняется для всего сериала, а кнопка позволяет его забыть."
-      }
-    ],
-    "titre_en": "Skip the series intro, found on its own",
-    "titre_es": "Saltar la intro de la serie, encontrada sola",
-    "titre_de": "Serien-Intro überspringen, von selbst gefunden",
-    "titre_ru": "Пропуск вступления сериала, найденного автоматически"
-  },
-  {
-    "date": "2026-12-11T11:53:10Z",
-    "titre": "Sous-titres : le son est nettoyé avant d'être écouté",
-    "items": [
+      },
       {
         "texte": "Avant de transcrire, l'app ramène le son à la fréquence que la reconnaissance préfère, coupe les graves de la musique et le souffle des aigus, et remonte le niveau pour que les dialogues faibles soient bien audibles. C'est ce qui change le plus la justesse du texte.",
         "en": "Before transcribing, the app brings the sound to the frequency recognition prefers, cuts the bass of the music and the hiss of the highs, and raises the level so quiet dialogue is clearly audible. This is what changes the accuracy of the text the most.",
@@ -582,49 +343,29 @@
         "ru": "Перед расшифровкой приложение приводит звук к частоте, удобной для распознавания, срезает басы музыки и шипение верхов и поднимает уровень, чтобы тихие диалоги были слышны. Это сильнее всего влияет на точность текста."
       },
       {
+        "plateforme": "ios",
         "texte": "Le titre du film et les mots qui viennent d'être dits sont donnés en contexte : les noms propres et les phrases à cheval sur deux passages sont bien mieux reconnus.",
-        "plateforme": "iOS",
         "en": "The film title and the words just spoken are given as context: proper nouns and sentences spanning two passages are recognised much better.",
         "es": "El título de la película y las palabras recién dichas se dan como contexto: los nombres propios y las frases a caballo entre dos pasajes se reconocen mucho mejor.",
         "de": "Der Filmtitel und die zuletzt gesprochenen Wörter werden als Kontext mitgegeben: Eigennamen und Sätze über zwei Abschnitte hinweg werden viel besser erkannt.",
         "ru": "Название фильма и только что сказанные слова передаются как контекст: имена собственные и фразы на стыке двух отрывков распознаются намного лучше."
       },
       {
+        "plateforme": "ios",
         "texte": "Quand plusieurs écritures sont possibles, l'app garde celle dont les mots sont les plus sûrs.",
-        "plateforme": "iOS",
         "en": "When several spellings are possible, the app keeps the one whose words are the most certain.",
         "es": "Cuando hay varias escrituras posibles, la app conserva aquella cuyas palabras son más seguras.",
         "de": "Wenn mehrere Schreibweisen möglich sind, behält die App jene, deren Wörter am sichersten sind.",
         "ru": "Когда возможны несколько вариантов записи, приложение оставляет тот, где слова наиболее достоверны."
-      }
-    ],
-    "titre_en": "Subtitles: the sound is cleaned before it is heard",
-    "titre_es": "Subtítulos: el sonido se limpia antes de escucharlo",
-    "titre_de": "Untertitel: der Ton wird vor dem Anhören gesäubert",
-    "titre_ru": "Субтитры: звук очищается перед прослушиванием"
-  },
-  {
-    "date": "2026-12-11T07:20:58Z",
-    "titre": "Correction : l'app qui ne s'ouvrait plus",
-    "items": [
+      },
       {
+        "plateforme": "ios",
         "texte": "Une optimisation de la compilation réutilisait le moteur Python d'un build à l'autre. Repris incomplet, il empêchait l'app de démarrer. L'optimisation est retirée et la compilation vérifie maintenant que le moteur est complet avant de fabriquer l'app.",
-        "plateforme": "iOS",
         "en": "A build optimisation reused the Python engine from one build to the next. Taken back incomplete, it stopped the app from starting. The optimisation is removed and the build now checks that the engine is complete before making the app.",
         "es": "Una optimización de la compilación reutilizaba el motor Python de una compilación a otra. Recuperado incompleto, impedía que la app arrancara. La optimización se ha quitado y la compilación comprueba ahora que el motor esté completo antes de crear la app.",
         "de": "Eine Build-Optimierung nutzte die Python-Engine von einem Build zum nächsten wieder. Unvollständig übernommen, verhinderte sie den Start der App. Die Optimierung ist entfernt, und der Build prüft jetzt vor dem Erstellen, ob die Engine vollständig ist.",
         "ru": "Оптимизация сборки повторно использовала движок Python от сборки к сборке. Восстановленный неполностью, он мешал приложению запускаться. Оптимизация убрана, и сборка теперь проверяет полноту движка перед созданием приложения."
-      }
-    ],
-    "titre_en": "Fix: the app that would no longer open",
-    "titre_es": "Corrección: la app que ya no se abría",
-    "titre_de": "Behoben: die App, die sich nicht mehr öffnen ließ",
-    "titre_ru": "Исправлено: приложение, которое больше не открывалось"
-  },
-  {
-    "date": "2026-12-11T07:02:13Z",
-    "titre": "Corrections",
-    "items": [
+      },
       {
         "texte": "L'écran À propos affichait « Faxel par Cinevo » : c'est maintenant « Cinevo » et « par Faxel Kwadio ».",
         "en": "The About screen showed “Faxel by Cinevo”: it now reads “Cinevo” and “by Faxel Kwadio”.",
@@ -633,23 +374,13 @@
         "ru": "Экран «О программе» показывал «Faxel от Cinevo»: теперь там «Cinevo» и «от Faxel Kwadio»."
       },
       {
+        "plateforme": "ios",
         "texte": "Si une icône choisie dans une version précédente n'existe plus, l'app revient à l'icône d'origine au lieu de refuser de s'ouvrir.",
-        "plateforme": "iOS",
         "en": "If an icon chosen in an earlier version no longer exists, the app falls back to the original icon instead of refusing to open.",
         "es": "Si un icono elegido en una versión anterior ya no existe, la app vuelve al icono original en vez de negarse a abrir.",
         "de": "Existiert ein in einer früheren Version gewähltes Symbol nicht mehr, kehrt die App zum Originalsymbol zurück, statt sich zu verweigern.",
         "ru": "Если значок, выбранный в прежней версии, больше не существует, приложение возвращается к исходному вместо отказа открыться."
-      }
-    ],
-    "titre_en": "Fixes",
-    "titre_es": "Correcciones",
-    "titre_de": "Korrekturen",
-    "titre_ru": "Исправления"
-  },
-  {
-    "date": "2026-12-11T05:38:36Z",
-    "titre": "Des icônes vraiment différentes",
-    "items": [
+      },
       {
         "texte": "Les 16 icônes sont redessinées, chacune avec son propre dessin : clap de cinéma, bobine, caméra, pellicule, écran, avance rapide, téléchargement, néon, contour… au lieu du même triangle en seize couleurs.",
         "en": "The 16 icons are redrawn, each with its own design: clapperboard, reel, camera, film strip, screen, fast forward, download, neon, outline… instead of the same triangle in sixteen colours.",
@@ -663,17 +394,7 @@
         "es": "La elección se hace en Ajustes › Icono de la aplicación, en iPhone y en Android.",
         "de": "Die Auswahl erfolgt in Einstellungen › App-Symbol, auf iPhone wie auf Android.",
         "ru": "Выбор делается в «Настройки › Значок приложения», на iPhone и на Android."
-      }
-    ],
-    "titre_en": "Truly different icons",
-    "titre_es": "Iconos realmente distintos",
-    "titre_de": "Wirklich unterschiedliche Symbole",
-    "titre_ru": "По-настоящему разные значки"
-  },
-  {
-    "date": "2026-12-11T05:31:54Z",
-    "titre": "Des chapitres qui portent un nom",
-    "items": [
+      },
       {
         "texte": "Chaque chapitre affiche la première réplique de la scène, au lieu d'un simple numéro : on retrouve le passage voulu d'un coup d'œil.",
         "en": "Each chapter shows the first line of the scene instead of a plain number: you find the passage you want at a glance.",
@@ -682,34 +403,24 @@
         "ru": "Каждая глава показывает первую реплику сцены вместо простого номера: нужное место находится с первого взгляда."
       },
       {
+        "plateforme": "android",
         "texte": "Android : « Chercher une phrase » retrouve n'importe quelle réplique du film et y saute directement.",
-        "plateforme": "Android",
         "en": "Android: “Search for a line” finds any line of the film and jumps straight to it.",
         "es": "Android: «Buscar una frase» encuentra cualquier réplica de la película y salta directamente a ella.",
         "de": "Android: „Nach einem Satz suchen“ findet jede Zeile des Films und springt direkt dorthin.",
         "ru": "Android: «Найти фразу» находит любую реплику фильма и сразу переходит к ней."
-      }
-    ],
-    "titre_en": "Chapters that carry a name",
-    "titre_es": "Capítulos con nombre",
-    "titre_de": "Kapitel mit Namen",
-    "titre_ru": "Главы с названиями"
-  },
-  {
-    "date": "2026-12-11T05:14:06Z",
-    "titre": "Android transcrit la voix, et le doublage parle à deux voix",
-    "items": [
+      },
       {
+        "plateforme": "android",
         "texte": "Android sait enfin écrire les sous-titres à partir de la voix de la vidéo, sur le téléphone. L'app découpe le film réplique par réplique, aux silences, puis fait reconnaître chacune : le minutage tombe juste, phrase par phrase.",
-        "plateforme": "Android",
         "en": "Android can finally write subtitles from the video's speech, on the phone. The app cuts the film line by line at the silences, then has each one recognised: the timing lands right, sentence by sentence.",
         "es": "Android por fin sabe escribir subtítulos a partir de la voz del vídeo, en el teléfono. La app corta la película réplica a réplica en los silencios y hace reconocer cada una: los tiempos caen justos, frase a frase.",
         "de": "Android kann Untertitel endlich aus der Stimme des Videos schreiben, auf dem Telefon. Die App zerlegt den Film Zeile für Zeile an den Stillen und lässt jede erkennen: das Timing sitzt, Satz für Satz.",
         "ru": "Android наконец умеет писать субтитры по речи видео, прямо на телефоне. Приложение режет фильм по репликам на паузах и распознаёт каждую: тайминг попадает точно, фраза за фразой."
       },
       {
+        "plateforme": "android",
         "texte": "La fenêtre Doublage le propose quand aucun fichier de sous-titres n'existe : plus besoin d'apporter un .srt.",
-        "plateforme": "Android",
         "en": "The Dubbing window offers it when no subtitle file exists: no need to bring a .srt any more.",
         "es": "La ventana Doblaje lo propone cuando no existe archivo de subtítulos: ya no hace falta aportar un .srt.",
         "de": "Das Synchronisations-Fenster bietet es an, wenn keine Untertiteldatei vorhanden ist: eine .srt mitzubringen ist nicht mehr nötig.",
@@ -721,54 +432,34 @@
         "es": "Doblaje a dos voces: cuando un subtítulo empieza por un guion, habla otra persona y la voz cambia. Los diálogos se siguen bien.",
         "de": "Zweistimmige Synchronisation: beginnt ein Untertitel mit einem Gedankenstrich, spricht jemand anderes, und die Stimme wechselt. Dialoge lassen sich verfolgen.",
         "ru": "Дубляж двумя голосами: если субтитр начинается с тире, говорит другой человек, и голос меняется. За диалогами становится легко следить."
-      }
-    ],
-    "titre_en": "Android transcribes speech, and dubbing speaks with two voices",
-    "titre_es": "Android transcribe la voz y el doblaje habla a dos voces",
-    "titre_de": "Android transkribiert die Stimme, und die Synchronisation spricht zweistimmig",
-    "titre_ru": "Android расшифровывает речь, а дубляж говорит двумя голосами"
-  },
-  {
-    "date": "2026-12-11T04:48:15Z",
-    "titre": "Sous-titres générés : plus justes et plus rapides",
-    "items": [
+      },
       {
+        "plateforme": "ios",
         "texte": "L'app écoute d'abord le film pour repérer les silences, puis découpe la transcription entre deux répliques : plus de mot coupé en deux ni de phrase perdue à la jointure.",
-        "plateforme": "iOS",
         "en": "The app first listens to the film to spot the silences, then cuts the transcription between two lines: no more word split in two or sentence lost at the join.",
         "es": "La app escucha primero la película para detectar los silencios y luego corta la transcripción entre dos réplicas: ya no hay palabras partidas ni frases perdidas en la unión.",
         "de": "Die App hört den Film zuerst ab, um die Stillen zu finden, und schneidet die Transkription dann zwischen zwei Zeilen: kein geteiltes Wort und kein an der Naht verlorener Satz mehr.",
         "ru": "Приложение сначала слушает фильм, находя паузы, а затем режет расшифровку между репликами: слова больше не рвутся, а фразы не теряются на стыке."
       },
       {
+        "plateforme": "ios",
         "texte": "Les passages de musique ou de silence sont sautés, ce qui raccourcit nettement la transcription d'un long film.",
-        "plateforme": "iOS",
         "en": "Passages of music or silence are skipped, which shortens the transcription of a long film considerably.",
         "es": "Los pasajes de música o silencio se saltan, lo que acorta mucho la transcripción de una película larga.",
         "de": "Passagen mit Musik oder Stille werden übersprungen, was die Transkription eines langen Films deutlich verkürzt.",
         "ru": "Участки с музыкой или тишиной пропускаются, что заметно сокращает расшифровку длинного фильма."
       },
       {
+        "plateforme": "ios",
         "texte": "Les mots que la reconnaissance comprend mal ne sont plus écrits à l'écran.",
-        "plateforme": "iOS",
         "en": "Words the recognition understands poorly are no longer written on screen.",
         "es": "Las palabras que el reconocimiento entiende mal ya no se escriben en pantalla.",
         "de": "Wörter, die die Erkennung schlecht versteht, werden nicht mehr angezeigt.",
         "ru": "Слова, которые распознавание понимает плохо, больше не выводятся на экран."
-      }
-    ],
-    "titre_en": "Generated subtitles: more accurate and faster",
-    "titre_es": "Subtítulos generados: más precisos y más rápidos",
-    "titre_de": "Erzeugte Untertitel: genauer und schneller",
-    "titre_ru": "Созданные субтитры: точнее и быстрее"
-  },
-  {
-    "date": "2026-12-11T04:44:17Z",
-    "titre": "Séries et « Passer l'intro »",
-    "items": [
+      },
       {
+        "plateforme": "android",
         "texte": "L'onglet Séries arrive sur Android : vos épisodes sont regroupés par série et par saison, un toucher affiche l'épisode, un appui long le marque comme vu.",
-        "plateforme": "Android",
         "en": "The Series tab arrives on Android: your episodes are grouped by series and season, a tap shows the episode, a long press marks it as watched.",
         "es": "La pestaña Series llega a Android: tus episodios se agrupan por serie y temporada, un toque muestra el episodio y una pulsación larga lo marca como visto.",
         "de": "Der Serien-Tab kommt auf Android: Ihre Folgen werden nach Serie und Staffel gruppiert, ein Tippen zeigt die Folge, langes Drücken markiert sie als gesehen.",
@@ -782,23 +473,13 @@
         "ru": "«Пропустить вступление»: один раз покажите приложению, где начинается и кончается заставка сериала, и кнопка сама появится в следующих сериях."
       },
       {
+        "plateforme": "android",
         "texte": "Les épisodes d'une série n'encombrent plus l'onglet Vidéos.",
-        "plateforme": "Android",
         "en": "A series' episodes no longer clutter the Videos tab.",
         "es": "Los episodios de una serie ya no llenan la pestaña Vídeos.",
         "de": "Die Folgen einer Serie überfüllen den Video-Tab nicht mehr.",
         "ru": "Серии сериала больше не загромождают вкладку «Видео»."
-      }
-    ],
-    "titre_en": "Series and “Skip intro”",
-    "titre_es": "Series y «Saltar intro»",
-    "titre_de": "Serien und „Intro überspringen“",
-    "titre_ru": "Сериалы и «Пропустить вступление»"
-  },
-  {
-    "date": "2026-12-11T04:38:02Z",
-    "titre": "Le lecteur vidéo",
-    "items": [
+      },
       {
         "texte": "Pendant que vous déplacez la barre, l'image de l'endroit visé s'affiche : plus besoin de lâcher pour savoir où vous êtes.",
         "en": "While you move the bar, the image of the point you are aiming at is shown: no need to let go to know where you are.",
@@ -821,16 +502,16 @@
         "ru": "Два пальца увеличивают и перемещают изображение, а ночной режим затемняет экран ниже минимума телефона."
       },
       {
+        "plateforme": "ios",
         "texte": "Le son continue quand l'écran s'éteint ou que vous quittez l'app, avec les commandes sur l'écran verrouillé.",
-        "plateforme": "iOS",
         "en": "Sound continues when the screen turns off or you leave the app, with controls on the lock screen.",
         "es": "El sonido continúa cuando la pantalla se apaga o sales de la app, con los controles en la pantalla bloqueada.",
         "de": "Der Ton läuft weiter, wenn der Bildschirm ausgeht oder Sie die App verlassen, mit Bedienelementen auf dem Sperrbildschirm.",
         "ru": "Звук продолжается, когда экран гаснет или вы выходите из приложения, с управлением на экране блокировки."
       },
       {
+        "plateforme": "ios",
         "texte": "Marque-pages dans une vidéo, capture de l'image affichée, et découpe d'un extrait à enregistrer ou partager.",
-        "plateforme": "iOS",
         "en": "Bookmarks inside a video, capture of the displayed frame, and cutting an excerpt to save or share.",
         "es": "Marcadores dentro de un vídeo, captura de la imagen mostrada y recorte de un fragmento para guardar o compartir.",
         "de": "Lesezeichen in einem Video, Aufnahme des angezeigten Bildes und Ausschneiden eines Ausschnitts zum Sichern oder Teilen.",
@@ -843,15 +524,15 @@
         "de": "Die senkrechte Geste regelt rechts die Telefonlautstärke und links die Helligkeit; die Ausrichtung wird bei Rückkehr in die App wiederhergestellt.",
         "ru": "Вертикальный жест справа меняет громкость телефона, слева — яркость; ориентация восстанавливается при возврате в приложение."
       }
-    ],
-    "titre_en": "The video player",
-    "titre_es": "El reproductor de vídeo",
-    "titre_de": "Der Videoplayer",
-    "titre_ru": "Видеоплеер"
+    ]
   },
   {
     "date": "2026-12-10T12:00:00Z",
-    "titre": "Sous-titres et doublage",
+    "titre": "Nouveautés du 10 décembre",
+    "titre_en": "What's new — December 10",
+    "titre_es": "Novedades del 10 de diciembre",
+    "titre_de": "Neu am 10. Dezember",
+    "titre_ru": "Новое 10 декабря",
     "items": [
       {
         "texte": "Tous les sous-titres sont maintenant mis en forme, pas seulement ceux générés par l'app : deux lignes équilibrées, ponctuation à la française et durée adaptée à la vitesse de lecture, sur iPhone comme sur Android. Vos fichiers d'origine ne sont pas modifiés, et le réglage se coupe dans les Réglages.",
@@ -861,24 +542,24 @@
         "ru": "Теперь оформляются все субтитры, а не только созданные приложением: две сбалансированные строки, французская пунктуация и длительность по скорости чтения — на iPhone и на Android. Исходные файлы не меняются, а параметр отключается в настройках."
       },
       {
+        "plateforme": "ios",
         "texte": "Génération des sous-titres par reconnaissance de la voix, en neuf langues, avec détection automatique de la langue parlée.",
-        "plateforme": "iOS",
         "en": "Subtitle generation by speech recognition, in nine languages, with automatic detection of the spoken language.",
         "es": "Generación de subtítulos por reconocimiento de voz, en nueve idiomas, con detección automática del idioma hablado.",
         "de": "Untertitel-Erzeugung per Spracherkennung in neun Sprachen, mit automatischer Erkennung der gesprochenen Sprache.",
         "ru": "Создание субтитров распознаванием речи на девяти языках с автоопределением языка."
       },
       {
+        "plateforme": "ios",
         "texte": "Sur un long film, le travail est gardé en route : vous pouvez arrêter et reprendre là où vous en étiez sans rien perdre.",
-        "plateforme": "iOS",
         "en": "On a long film the work is kept as it goes: you can stop and resume where you left off without losing anything.",
         "es": "En una película larga el trabajo se guarda sobre la marcha: puedes parar y retomar donde lo dejaste sin perder nada.",
         "de": "Bei einem langen Film wird die Arbeit laufend gesichert: Sie können anhalten und dort weitermachen, wo Sie waren, ohne etwas zu verlieren.",
         "ru": "В длинном фильме работа сохраняется по ходу: можно остановиться и продолжить с того же места, ничего не потеряв."
       },
       {
+        "plateforme": "ios",
         "texte": "Minutage de qualité cinéma : chaque sous-titre reste le temps d'être lu, deux lignes au maximum, ponctuation ajoutée et hésitations retirées.",
-        "plateforme": "iOS",
         "en": "Cinema-grade timing: each subtitle stays long enough to be read, two lines at most, punctuation added and hesitations removed.",
         "es": "Tiempos de calidad cine: cada subtítulo permanece el tiempo de leerse, dos líneas como máximo, puntuación añadida y vacilaciones quitadas.",
         "de": "Timing in Kinoqualität: jeder Untertitel bleibt lange genug zum Lesen, höchstens zwei Zeilen, Zeichensetzung ergänzt und Verzögerungslaute entfernt.",
@@ -899,23 +580,13 @@
         "ru": "Показ двух языков сразу, настраиваемое смещение и выбор размера субтитров."
       },
       {
+        "plateforme": "ios",
         "texte": "Mise en forme soignée : deux lignes équilibrées coupées au bon endroit, espaces et apostrophes à la française, majuscules en début de phrase, et plus de sous-titre d'un mot qui clignote.",
-        "plateforme": "iOS",
         "en": "Careful formatting: two balanced lines cut in the right place, French spacing and apostrophes, capitals at the start of sentences, and no more one-word subtitle flashing by.",
         "es": "Formato cuidado: dos líneas equilibradas cortadas en el lugar correcto, espacios y apóstrofos a la francesa, mayúsculas al inicio de frase y ningún subtítulo de una palabra que parpadea.",
         "de": "Sorgfältige Formatierung: zwei ausgewogene, an der richtigen Stelle getrennte Zeilen, französische Abstände und Apostrophe, Großbuchstaben am Satzanfang und keine aufblitzenden Ein-Wort-Untertitel mehr.",
         "ru": "Аккуратное оформление: две сбалансированные строки с правильным переносом, французские пробелы и апострофы, заглавные в начале предложения и никаких мелькающих однословных субтитров."
-      }
-    ],
-    "titre_en": "Subtitles and dubbing",
-    "titre_es": "Subtítulos y doblaje",
-    "titre_de": "Untertitel und Synchronisation",
-    "titre_ru": "Субтитры и дубляж"
-  },
-  {
-    "date": "2026-12-10T12:00:00Z",
-    "titre": "Cinevo : nouveau nom, nouvelles icônes",
-    "items": [
+      },
       {
         "texte": "L'application s'appelle désormais Cinevo, dans l'app comme dans SideStore.",
         "en": "The application is now called Cinevo, in the app and in SideStore.",
@@ -936,17 +607,7 @@
         "es": "El nombre que aparece bajo el icono se puede cambiar cuando quieras.",
         "de": "Der unter dem Symbol angezeigte Name lässt sich jederzeit ändern.",
         "ru": "Имя под значком можно изменить в любой момент."
-      }
-    ],
-    "titre_en": "Cinevo: new name, new icons",
-    "titre_es": "Cinevo: nuevo nombre, nuevos iconos",
-    "titre_de": "Cinevo: neuer Name, neue Symbole",
-    "titre_ru": "Cinevo: новое имя, новые значки"
-  },
-  {
-    "date": "2026-12-10T12:00:00Z",
-    "titre": "Navigateur plus sûr et plus rapide",
-    "items": [
+      },
       {
         "texte": "Bloqueur de publicités et de traqueurs : les requêtes vers une cinquantaine de régies ne partent jamais, les pages se chargent plus vite.",
         "en": "Ad and tracker blocker: requests to about fifty ad networks never leave, and pages load faster.",
@@ -962,8 +623,8 @@
         "ru": "Приватный просмотр и удаление cookie, кэша и истории одним жестом."
       },
       {
+        "plateforme": "ios",
         "texte": "Quand le verrouillage est actif, le contenu de l'app n'apparaît plus dans le sélecteur d'applications.",
-        "plateforme": "iOS",
         "en": "When the lock is on, the app's content no longer appears in the app switcher.",
         "es": "Cuando el bloqueo está activo, el contenido de la app ya no aparece en el selector de aplicaciones.",
         "de": "Bei aktiver Sperre erscheint der Inhalt der App nicht mehr in der App-Übersicht.",
@@ -975,17 +636,7 @@
         "es": "Los reels de Facebook e Instagram están mejor encuadrados y el botón de descarga apunta al vídeo en curso.",
         "de": "Reels von Facebook und Instagram sind besser gerahmt, und die Download-Schaltfläche zielt auf das laufende Video.",
         "ru": "Reels из Facebook и Instagram кадрируются лучше, а кнопка загрузки нацелена на текущее видео."
-      }
-    ],
-    "titre_en": "A safer, faster browser",
-    "titre_es": "Navegador más seguro y más rápido",
-    "titre_de": "Sichererer und schnellerer Browser",
-    "titre_ru": "Браузер безопаснее и быстрее"
-  },
-  {
-    "date": "2026-12-10T12:00:00Z",
-    "titre": "Retirer un filigrane",
-    "items": [
+      },
       {
         "texte": "Jusqu'à trois zones déplaçables, avec un aperçu en direct et un début et une fin pour chacune.",
         "en": "Up to three movable areas, with a live preview and a start and end for each.",
@@ -1013,17 +664,7 @@
         "es": "Zonas predefinidas para TikTok, Instagram, Facebook, YouTube Shorts, Snapchat, CapCut, Kwai, Pinterest y los banners de canal.",
         "de": "Vorgaben für TikTok, Instagram, Facebook, YouTube Shorts, Snapchat, CapCut, Kwai, Pinterest und Kanal-Banner.",
         "ru": "Готовые зоны для TikTok, Instagram, Facebook, YouTube Shorts, Snapchat, CapCut, Kwai, Pinterest и баннеров каналов."
-      }
-    ],
-    "titre_en": "Removing a watermark",
-    "titre_es": "Quitar una marca de agua",
-    "titre_de": "Ein Wasserzeichen entfernen",
-    "titre_ru": "Удаление водяного знака"
-  },
-  {
-    "date": "2026-12-10T12:00:00Z",
-    "titre": "Téléchargements",
-    "items": [
+      },
       {
         "texte": "Téléchargement depuis le navigateur intégré : un toucher ajoute la vidéo à la file et vous continuez à défiler.",
         "en": "Downloading from the built-in browser: one tap adds the video to the queue and you keep scrolling.",
@@ -1039,8 +680,8 @@
         "ru": "Меньше отказов «формат недоступен»: приложение переходит к лучшему из реально предложенных форматов."
       },
       {
+        "plateforme": "ios",
         "texte": "Option « seulement en Wi-Fi » : la file se met en pause en données mobiles et repart au retour du Wi-Fi.",
-        "plateforme": "iOS",
         "en": "“Wi-Fi only” option: the queue pauses on mobile data and resumes when Wi-Fi is back.",
         "es": "Opción «solo con Wi-Fi»: la cola se pausa con datos móviles y se reanuda al volver el Wi-Fi.",
         "de": "Option „nur über WLAN“: die Warteschlange pausiert bei Mobilfunk und läuft weiter, sobald WLAN da ist.",
@@ -1053,19 +694,19 @@
         "de": "Direkte Links zu einer Videodatei und eine Warteschlange mit globaler Pause.",
         "ru": "Прямые ссылки на видеофайл и очередь с общей паузой."
       }
-    ],
-    "titre_en": "Downloads",
-    "titre_es": "Descargas",
-    "titre_de": "Downloads",
-    "titre_ru": "Загрузки"
+    ]
   },
   {
     "date": "2026-12-09T12:00:00Z",
-    "titre": "Bibliothèque",
+    "titre": "Nouveautés du 9 décembre",
+    "titre_en": "What's new — December 9",
+    "titre_es": "Novedades del 9 de diciembre",
+    "titre_de": "Neu am 9. Dezember",
+    "titre_ru": "Новое 9 декабря",
     "items": [
       {
+        "plateforme": "ios",
         "texte": "Les séries sont reconnues au nom du fichier et rangées par saison et par épisode.",
-        "plateforme": "iOS",
         "en": "Series are recognised from the file name and sorted by season and episode.",
         "es": "Las series se reconocen por el nombre del archivo y se ordenan por temporada y episodio.",
         "de": "Serien werden am Dateinamen erkannt und nach Staffel und Folge geordnet.",
@@ -1086,31 +727,21 @@
         "ru": "Выбор нескольких видео, звуков или фото, чтобы отправить их в галерею, в «Файлы», поделиться или удалить."
       },
       {
+        "plateforme": "ios",
         "texte": "Ménage : doublons, fichiers vides ou abîmés et gros fichiers jamais ouverts, avec la place récupérée.",
-        "plateforme": "iOS",
         "en": "Clean-up: duplicates, empty or damaged files and large files never opened, with the space recovered.",
         "es": "Limpieza: duplicados, archivos vacíos o dañados y archivos grandes nunca abiertos, con el espacio recuperado.",
         "de": "Aufräumen: Duplikate, leere oder beschädigte Dateien und nie geöffnete große Dateien, samt zurückgewonnenem Speicher.",
         "ru": "Уборка: дубликаты, пустые или повреждённые файлы и большие файлы, которые ни разу не открывали, с указанием освобождённого места."
       },
       {
+        "plateforme": "ios",
         "texte": "Recherche d'une phrase dans les sous-titres de toute la bibliothèque.",
-        "plateforme": "iOS",
         "en": "Searching for a line in the subtitles of the whole library.",
         "es": "Búsqueda de una frase en los subtítulos de toda la biblioteca.",
         "de": "Suche nach einem Satz in den Untertiteln der gesamten Mediathek.",
         "ru": "Поиск фразы в субтитрах всей библиотеки."
-      }
-    ],
-    "titre_en": "Library",
-    "titre_es": "Biblioteca",
-    "titre_de": "Mediathek",
-    "titre_ru": "Библиотека"
-  },
-  {
-    "date": "2026-12-09T12:00:00Z",
-    "titre": "Apparence",
-    "items": [
+      },
       {
         "texte": "Fond bleu ciel par défaut, mode clair revu partout, et barre du bas en verre où l'on glisse le doigt d'un onglet à l'autre.",
         "en": "Sky-blue background by default, light mode revised throughout, and a glass bottom bar you slide your finger along from tab to tab.",
@@ -1125,11 +756,7 @@
         "de": "Angepasster Abstand unter der schwebenden Leiste, damit das letzte Element jeder Liste erreichbar bleibt.",
         "ru": "Отступ под плавающей панелью подобран так, чтобы последний элемент каждого списка оставался доступным."
       }
-    ],
-    "titre_en": "Appearance",
-    "titre_es": "Apariencia",
-    "titre_de": "Erscheinungsbild",
-    "titre_ru": "Оформление"
+    ]
   },
   {
     "date": "2026-11-17T12:00:00Z",
