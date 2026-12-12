@@ -1,6 +1,28 @@
 import AVFoundation
 import SwiftUI
 
+/// Ouvre « Couper et rogner » depuis la bibliothèque (menu d'une vidéo), hors du lecteur.
+final class ClipCenter: ObservableObject {
+    static let shared = ClipCenter()
+    @Published var track: Track?
+}
+
+struct ClipPresenter: ViewModifier {
+    @ObservedObject private var center = ClipCenter.shared
+    let model: AppModel
+
+    func body(content: Content) -> some View {
+        content.sheet(item: $center.track) { track in
+            ClipView(track: track, start: 0)
+                .environmentObject(model)
+        }
+    }
+}
+
+extension View {
+    func clipEditor(_ model: AppModel) -> some View { modifier(ClipPresenter(model: model)) }
+}
+
 /// Couper un extrait d'une vidéo : on choisit le début et la fin, on écoute,
 /// puis on enregistre une copie. La vidéo d'origine n'est pas touchée.
 struct ClipView: View {

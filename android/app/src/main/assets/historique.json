@@ -1,5 +1,23 @@
 [
   {
+    "date": "2026-12-12T13:18:47Z",
+    "titre": "Couper et rogner depuis la bibliothèque",
+    "titre_en": "Cut and crop from the library",
+    "titre_es": "Cortar y recortar desde la biblioteca",
+    "titre_de": "Schneiden und zuschneiden aus der Mediathek",
+    "titre_ru": "Обрезка и кадрирование из библиотеки",
+    "items": [
+      {
+        "plateforme": "tous",
+        "texte": "« Couper et rogner » s'ouvre aussi depuis la bibliothèque : maintenez une vidéo, puis choisissez « Couper et rogner… », sans avoir à la lancer.",
+        "en": "“Cut and crop” also opens from the library: hold a video, then choose “Cut and crop…”, without having to play it.",
+        "es": "«Cortar y recortar» también se abre desde la biblioteca: mantén pulsado un vídeo y elige «Cortar y recortar…», sin tener que reproducirlo.",
+        "de": "„Schneiden und zuschneiden“ öffnet sich auch aus der Mediathek: Video gedrückt halten und „Schneiden und zuschneiden…“ wählen, ohne es abzuspielen.",
+        "ru": "«Обрезать и кадрировать» открывается и из библиотеки: удерживайте видео и выберите «Обрезать и кадрировать…», не запуская его."
+      }
+    ]
+  },
+  {
     "date": "2026-12-12T12:21:26Z",
     "titre": "YouTube : analyse plus rapide sur les téléphones bloqués",
     "titre_en": "YouTube: faster analysis on blocked phones",

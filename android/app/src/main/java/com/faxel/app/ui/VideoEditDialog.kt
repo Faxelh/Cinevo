@@ -66,11 +66,23 @@ private fun clock(ms: Long): String {
  */
 @OptIn(UnstableApi::class)
 @Composable
-fun VideoEditDialog(onClose: () -> Unit) {
+fun VideoEditDialog(file: File? = VideoState.current, onClose: () -> Unit) {
     val context = LocalContext.current
-    val file = VideoState.current
-    val total = (VideoState.player?.duration ?: 0L).coerceAtLeast(1_000L)
-    val now = (VideoState.player?.currentPosition ?: 0L).coerceIn(0L, total)
+    // Depuis le lecteur : durée et position de la lecture. Depuis la bibliothèque : lue dans le fichier.
+    val fromPlayer = file != null && file.absolutePath == VideoState.current?.absolutePath && VideoState.player != null
+    val total = remember(file) {
+        val measured = if (fromPlayer) VideoState.player?.duration ?: 0L else runCatching {
+            val retriever = android.media.MediaMetadataRetriever()
+            try {
+                retriever.setDataSource(file?.absolutePath)
+                retriever.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull() ?: 0L
+            } finally {
+                retriever.release()
+            }
+        }.getOrDefault(0L)
+        measured.coerceAtLeast(1_000L)
+    }
+    val now = if (fromPlayer) (VideoState.player?.currentPosition ?: 0L).coerceIn(0L, total) else 0L
     var range by remember { mutableStateOf(now.toFloat()..minOf(total, now + 30_000L).toFloat()) }
     var ratio by remember { mutableFloatStateOf(0f) }
     var quarter by remember { mutableIntStateOf(0) }

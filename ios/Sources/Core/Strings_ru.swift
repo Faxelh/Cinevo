@@ -1037,4 +1037,5 @@ let RU: [String: String] = [
     "Tourner": "Повернуть",
     "Tourné de {deg}°": "Повёрнуто на {deg}°",
     "Sans le son": "Без звука",
+    "Couper et rogner…": "Обрезать и кадрировать…",
 ]

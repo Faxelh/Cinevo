@@ -286,6 +286,11 @@ struct TrackActions: View {
             CoverMenuItems(track: track)
             if track.isVideo {
                 Button {
+                    ClipCenter.shared.track = track
+                } label: {
+                    Label(L("Couper et rogner…"), systemImage: "crop")
+                }
+                Button {
                     WatermarkCenter.shared.track = track
                 } label: {
                     Label(L("Retirer un filigrane…"), systemImage: "wand.and.stars")

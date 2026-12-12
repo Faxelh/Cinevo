@@ -1,5 +1,15 @@
 [
   {
+    "date": "2026-12-12T13:18:47Z",
+    "titre": "Couper et rogner depuis la bibliothèque",
+    "items": [
+      {
+        "plateforme": "tous",
+        "texte": "iOS : ClipCenter + ClipPresenter (.clipEditor dans FaxelApp), entrée « Couper et rogner… » dans le menu des vidéos. Android : VideoEditDialog(file:) avec durée lue par MediaMetadataRetriever hors lecteur, LibraryModel.clipEdit, entrée dans le menu de la bibliothèque."
+      }
+    ]
+  },
+  {
     "date": "2026-12-12T12:21:26Z",
     "titre": "Client YouTube retenu (_LAST_GOOD_CLIENT)",
     "items": [

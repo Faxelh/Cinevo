@@ -204,6 +204,7 @@ struct RootView: View {
         }
         .coverEditor()
         .watermarkEditor(model)
+        .clipEditor(model)
         .onChange(of: model.tab) { tab in
             if tab != .library {
                 model.lockVault()

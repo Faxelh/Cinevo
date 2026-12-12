@@ -115,6 +115,7 @@ object LibraryModel {
     var playlist by mutableStateOf<String?>(null)
     var gallery by mutableStateOf<String?>(null)
     var watermark by mutableStateOf<String?>(null)
+    var clipEdit by mutableStateOf<String?>(null)
     var query by mutableStateOf("")
     var searching by mutableStateOf(false)
     var videoLayout by mutableStateOf("grid2")
@@ -183,6 +184,9 @@ fun LibraryScreen(onOpenAudio: () -> Unit) {
     model.gallery?.let { path ->
         Gallery(path) { model.gallery = null }
         return
+    }
+    model.clipEdit?.let { path ->
+        VideoEditDialog(file = File(path)) { model.clipEdit = null }
     }
     model.watermark?.let { path ->
         WatermarkScreen(File(path)) { model.watermark = null }
@@ -760,6 +764,7 @@ private fun EntryMenu(entry: Entry, open: Boolean, playlistId: String? = null, o
                 if (playlistId != null) MenuAction(stringResource(R.string.remove_from_playlist)) { Engine.removeFromPlaylist(playlistId, entry.path); onClose() }
                 MenuAction(stringResource(R.string.share)) { share(context, entry); onClose() }
                 if (entry.isVideo) MenuAction(str(R.string.lb_to_audio)) { convertRequested = true; onClose() }
+                if (entry.isVideo) MenuAction(str(R.string.ve_title) + "…") { LibraryModel.clipEdit = entry.path; onClose() }
                 if (entry.isVideo) MenuAction(stringResource(R.string.wm_title) + "…") { LibraryModel.watermark = entry.path; onClose() }
                 MenuAction(stringResource(R.string.delete), Color(0xFFFF6B6B)) { deleting = true; onClose() }
                 Spacer(Modifier.height(18.dp))
