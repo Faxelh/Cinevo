@@ -59,7 +59,7 @@ data class NewVersion(val number: Int, val title: String, val apkUrl: String, va
  * L'app compare ce numéro au sien, télécharge l'APK et ouvre l'installateur d'Android.
  */
 object Updater {
-    const val REPO = "Faxelh/Faxel"
+    const val REPO = "Faxelh/Cinevo"
 
     var available by mutableStateOf<NewVersion?>(null); private set
     var checking by mutableStateOf(false); private set

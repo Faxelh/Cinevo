@@ -88,18 +88,19 @@ struct LibraryView: View {
                         LazyVGrid(columns: [GridItem(.flexible(), spacing: 14), GridItem(.flexible(), spacing: 14)],
                                   alignment: .leading, spacing: 18) {
                             ForEach(Array(recent.enumerated()), id: \.element.id) { index, track in
-                                Button {
-                                    model.play(recent, start: index)
+                                // Menu plutôt que menu contextuel : dans une liste, iOS prenait toute la
+                                // grille comme aperçu (et toujours la première vidéo). Toucher = lire,
+                                // maintenir = le menu de CETTE vidéo, ouvert juste à côté d'elle.
+                                Menu {
+                                    TrackActions(track: track, picking: $picking, deleting: $deleting)
                                 } label: {
                                     RecentTile(track: track)
+                                } primaryAction: {
+                                    model.play(recent, start: index)
                                 }
+                                .menuStyle(.button)
                                 .buttonStyle(.plain)
-                                // Aperçu dédié : dans une liste, iOS soulèverait sinon toute la grille.
-                                .contextMenu {
-                                    TrackActions(track: track, picking: $picking, deleting: $deleting)
-                                } preview: {
-                                    VideoPreview(track: track)
-                                }
+                                .tint(.primary)
                             }
                         }
                         .padding(.vertical, 6)

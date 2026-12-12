@@ -1,5 +1,19 @@
 [
   {
+    "date": "2026-12-12T19:57:58Z",
+    "titre": "Grille récente : Menu(primaryAction:) au lieu de contextMenu ; dépôt renommé",
+    "items": [
+      {
+        "plateforme": "ios",
+        "texte": "Dans une List, contextMenu sur des cellules d'une même ligne prend l'aperçu de la première cellule. Remplacé par Menu { TrackActions } label: { RecentTile } primaryAction: { lecture }."
+      },
+      {
+        "plateforme": "tous",
+        "texte": "Dépôt renommé Faxelh/Cinevo : Updater.REPO, Updates.repo et README mis à jour (GitHub redirige l'ancien nom)."
+      }
+    ]
+  },
+  {
     "date": "2026-12-12T13:59:42Z",
     "titre": "contextMenu avec preview ; icône courante dans À propos",
     "items": [

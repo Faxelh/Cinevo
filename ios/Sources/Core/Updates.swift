@@ -17,7 +17,7 @@ struct AvailableVersion: Identifiable, Equatable {
 /// elle s'installe directement, sinon on télécharge l'IPA pour Sideloadly.
 final class Updater: ObservableObject {
     static let shared = Updater()
-    static let repo = "Faxelh/Faxel"
+    static let repo = "Faxelh/Cinevo"
     static let appName = "Faxel"
     /// Nom montré à l'utilisateur (le nom de fichier de l'IPA reste « Faxel »).
     static let displayName = "Cinevo"
