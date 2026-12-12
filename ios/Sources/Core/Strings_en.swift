@@ -1038,4 +1038,7 @@ let EN: [String: String] = [
     "Tourné de {deg}°": "Rotated {deg}°",
     "Sans le son": "No sound",
     "Couper et rogner…": "Cut and crop…",
+    "Saison terminée": "Season finished",
+    "{n} épisode(s) à voir · {time} pour finir la saison": "{n} episode(s) left · {time} to finish the season",
+    "Nouveau": "New",
 ]

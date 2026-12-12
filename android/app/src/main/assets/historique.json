@@ -1,5 +1,23 @@
 [
   {
+    "date": "2026-12-12T13:37:11Z",
+    "titre": "Suivi des séries",
+    "titre_en": "Series tracking",
+    "titre_es": "Seguimiento de series",
+    "titre_de": "Serien-Fortschritt",
+    "titre_ru": "Отслеживание сериалов",
+    "items": [
+      {
+        "plateforme": "tous",
+        "texte": "Dans une série, Cinevo affiche ce qu'il reste à voir dans la saison : nombre d'épisodes et temps total pour la finir. Les épisodes arrivés depuis moins de trois jours et pas encore vus portent un badge « Nouveau ».",
+        "en": "In a series, Cinevo shows what's left to watch in the season: number of episodes and total time to finish it. Episodes added less than three days ago and not yet watched carry a “New” badge.",
+        "es": "En una serie, Cinevo muestra lo que queda por ver en la temporada: número de episodios y tiempo total para terminarla. Los episodios llegados hace menos de tres días y aún no vistos llevan la etiqueta «Nuevo».",
+        "de": "In einer Serie zeigt Cinevo, was in der Staffel noch offen ist: Anzahl der Folgen und Gesamtzeit bis zum Ende. Folgen, die vor weniger als drei Tagen hinzukamen und noch nicht gesehen wurden, tragen das Abzeichen „Neu“.",
+        "ru": "В сериале Cinevo показывает, что осталось посмотреть в сезоне: число серий и общее время до конца. Серии, добавленные меньше трёх дней назад и ещё не просмотренные, отмечены значком «Новое»."
+      }
+    ]
+  },
+  {
     "date": "2026-12-12T13:18:47Z",
     "titre": "Couper et rogner depuis la bibliothèque",
     "titre_en": "Cut and crop from the library",

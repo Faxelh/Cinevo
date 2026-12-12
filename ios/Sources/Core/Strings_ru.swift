@@ -1038,4 +1038,7 @@ let RU: [String: String] = [
     "Tourné de {deg}°": "Повёрнуто на {deg}°",
     "Sans le son": "Без звука",
     "Couper et rogner…": "Обрезать и кадрировать…",
+    "Saison terminée": "Сезон просмотрен",
+    "{n} épisode(s) à voir · {time} pour finir la saison": "Осталось серий: {n} · {time} до конца сезона",
+    "Nouveau": "Новое",
 ]

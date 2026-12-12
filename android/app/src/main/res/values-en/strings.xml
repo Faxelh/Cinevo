@@ -474,4 +474,7 @@
     <string name="ve_failed">This video could not be edited.</string>
     <string name="ve_create">Create the copy</string>
     <string name="ve_suffix">edit</string>
+    <string name="sr_done">Season finished</string>
+    <string name="sr_left">%1$d episode(s) left · %2$s to finish the season</string>
+    <string name="sr_new">New</string>
 </resources>

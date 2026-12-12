@@ -474,4 +474,7 @@
     <string name="ve_failed">Dieses Video konnte nicht bearbeitet werden.</string>
     <string name="ve_create">Kopie erstellen</string>
     <string name="ve_suffix">Schnitt</string>
+    <string name="sr_done">Staffel beendet</string>
+    <string name="sr_left">%1$d Folge(n) offen · %2$s bis zum Staffelende</string>
+    <string name="sr_new">Neu</string>
 </resources>

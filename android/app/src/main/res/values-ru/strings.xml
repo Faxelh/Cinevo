@@ -474,4 +474,7 @@
     <string name="ve_failed">Не удалось изменить это видео.</string>
     <string name="ve_create">Создать копию</string>
     <string name="ve_suffix">монтаж</string>
+    <string name="sr_done">Сезон просмотрен</string>
+    <string name="sr_left">Осталось серий: %1$d · %2$s до конца сезона</string>
+    <string name="sr_new">Новое</string>
 </resources>

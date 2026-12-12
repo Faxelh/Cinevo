@@ -405,6 +405,30 @@ struct SeriesDetailView: View {
         return min(1, position / total)
     }
 
+    /// Ce qu'il reste à voir dans une saison : nombre d'épisodes et temps total
+    /// (un épisode commencé ne compte que pour ce qu'il en reste).
+    private func remaining(_ episodes: [SeriesEpisode]) -> (count: Int, seconds: Double) {
+        var count = 0
+        var seconds = 0.0
+        for entry in episodes where !store.isWatched(entry.track) {
+            count += 1
+            let total = library.duration(entry.track) ?? 0
+            seconds += total * (1 - (positionFraction(entry.track) ?? 0))
+        }
+        return (count, seconds)
+    }
+
+    /// Épisode arrivé depuis moins de trois jours et pas encore regardé.
+    private func isNew(_ entry: SeriesEpisode) -> Bool {
+        !store.isWatched(entry.track) && positionFraction(entry.track) == nil
+            && Date().timeIntervalSince(entry.track.addedDate) < 3 * 86_400
+    }
+
+    private static func hours(_ seconds: Double) -> String {
+        let minutes = Int(seconds / 60)
+        return minutes >= 60 ? "\(minutes / 60) h \(String(format: "%02d", minutes % 60))" : "\(max(1, minutes)) min"
+    }
+
     /// Le prochain épisode à regarder : celui en cours, sinon le premier pas encore vu.
     private func nextEpisode(_ group: SeriesGroup) -> Int {
         if let index = group.episodes.firstIndex(where: { positionFraction($0.track) != nil }) { return index }
@@ -450,6 +474,19 @@ struct SeriesDetailView: View {
                            ["seasons": "\(seasons.count)", "episodes": "\(group.episodes.count)"]))
                         .font(.system(size: 13))
                         .foregroundColor(.secondary)
+                    // Suivi : ce qu'il reste dans la saison affichée.
+                    let left = remaining(shown)
+                    if left.count == 0 {
+                        Label(L("Saison terminée"), systemImage: "checkmark.seal.fill")
+                            .font(.system(size: 13, weight: .semibold))
+                            .foregroundColor(Color.brand)
+                    } else {
+                        Label(L("{n} épisode(s) à voir · {time} pour finir la saison",
+                                ["n": "\(left.count)", "time": Self.hours(left.seconds)]),
+                              systemImage: "hourglass")
+                            .font(.system(size: 13, weight: .semibold))
+                            .foregroundColor(Color.brand)
+                    }
                 }
                 .listRowSeparator(.hidden)
             }
@@ -559,9 +596,19 @@ struct SeriesDetailView: View {
                 HStack(spacing: 12) {
                     TrackArtwork(track: entry.track, width: 96, height: 54, radius: 8)
                     VStack(alignment: .leading, spacing: 3) {
-                        Text(entry.episode > 0 ? L("Épisode {n}", ["n": "\(entry.episode)"]) : L("Épisode"))
-                            .font(.system(size: 12, weight: .semibold))
-                            .foregroundColor(isSelected ? Color.brand : .secondary)
+                        HStack(spacing: 6) {
+                            Text(entry.episode > 0 ? L("Épisode {n}", ["n": "\(entry.episode)"]) : L("Épisode"))
+                                .font(.system(size: 12, weight: .semibold))
+                                .foregroundColor(isSelected ? Color.brand : .secondary)
+                            if isNew(entry) {
+                                Text(L("Nouveau"))
+                                    .font(.system(size: 10, weight: .bold))
+                                    .foregroundColor(.white)
+                                    .padding(.horizontal, 6)
+                                    .padding(.vertical, 2)
+                                    .background(Capsule().fill(Color.red))
+                            }
+                        }
                         Text(library.title(entry.track))
                             .font(.system(size: 14, weight: .semibold))
                             .foregroundColor(.primary)

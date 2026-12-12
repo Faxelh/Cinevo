@@ -474,4 +474,7 @@
     <string name="ve_failed">No se pudo editar este vídeo.</string>
     <string name="ve_create">Crear la copia</string>
     <string name="ve_suffix">edición</string>
+    <string name="sr_done">Temporada terminada</string>
+    <string name="sr_left">%1$d episodio(s) por ver · %2$s para terminar la temporada</string>
+    <string name="sr_new">Nuevo</string>
 </resources>

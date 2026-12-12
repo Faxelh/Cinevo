@@ -1038,4 +1038,7 @@ let DE: [String: String] = [
     "Tourné de {deg}°": "Um {deg}° gedreht",
     "Sans le son": "Ohne Ton",
     "Couper et rogner…": "Schneiden und zuschneiden…",
+    "Saison terminée": "Staffel beendet",
+    "{n} épisode(s) à voir · {time} pour finir la saison": "{n} Folge(n) offen · {time} bis zum Staffelende",
+    "Nouveau": "Neu",
 ]

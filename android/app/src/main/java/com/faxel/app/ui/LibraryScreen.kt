@@ -520,9 +520,19 @@ private fun LazyGridScope.series(all: List<Entry>, context: Context) {
                     }
                 }
             }
+            // Suivi : ce qu'il reste à voir dans la saison affichée.
+            val left = open.episodes(season).filter { it.entry.path !in SeriesStore.watched }
+            val leftSeconds = left.sumOf { it.entry.duration ?: 0.0 }
+            Spacer(Modifier.height(8.dp))
+            Text(
+                if (left.isEmpty()) str(R.string.sr_done)
+                else str(R.string.sr_left, left.size, seriesHours(leftSeconds)),
+                color = accent, fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
+            )
             Spacer(Modifier.height(10.dp))
             open.episodes(season).forEach { episode ->
                 val seen = episode.entry.path in SeriesStore.watched
+                val fresh = !seen && isRecent(episode.entry.date)
                 Row(
                     // Un seul toucher montre l'épisode ; le bouton Lire le lance.
                     Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
@@ -544,6 +554,13 @@ private fun LazyGridScope.series(all: List<Entry>, context: Context) {
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f),
                     )
+                    if (fresh) {
+                        Text(
+                            str(R.string.sr_new), color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.Bold,
+                            modifier = Modifier.padding(end = 6.dp).clip(RoundedCornerShape(50))
+                                .background(Color(0xFFE53935)).padding(horizontal = 6.dp, vertical = 2.dp),
+                        )
+                    }
                     Text(
                         stringResourceSafe(R.string.v_play),
                         color = accent,
@@ -928,3 +945,16 @@ private fun Gallery(path: String, onClose: () -> Unit) {
 /** stringResource utilisable depuis les constructeurs de grilles (appelé dans un item composable). */
 @Composable
 fun stringResourceSafe(id: Int, vararg args: Any): String = stringResource(id, *args)
+
+
+/** « 2 h 05 » ou « 45 min ». */
+private fun seriesHours(seconds: Double): String {
+    val minutes = (seconds / 60).toInt()
+    return if (minutes >= 60) "${minutes / 60} h %02d".format(minutes % 60) else "${maxOf(1, minutes)} min"
+}
+
+/** Vrai si la date (« 2026-12-12 … ») date de moins de trois jours. */
+private fun isRecent(date: String): Boolean = runCatching {
+    val day = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).parse(date.take(10)) ?: return false
+    System.currentTimeMillis() - day.time < 3L * 86_400_000L
+}.getOrDefault(false)
