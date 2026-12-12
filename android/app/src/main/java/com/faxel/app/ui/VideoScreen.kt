@@ -432,6 +432,10 @@ fun VideoScreen(onClose: () -> Unit) {
             },
             update = { playerView ->
                 if (playerView.player !== VideoState.player) playerView.player = VideoState.player
+                playerView.subtitleView?.setFixedTextSize(
+                    android.util.TypedValue.COMPLEX_UNIT_SP,
+                    Prefs.subtitleTextSize.value.coerceIn(10f, 36f),
+                )
                 playerView.resizeMode = when (VideoState.resize) {
                     1 -> AspectRatioFrameLayout.RESIZE_MODE_ZOOM
                     2 -> AspectRatioFrameLayout.RESIZE_MODE_FILL

@@ -1,5 +1,7 @@
 package com.faxel.app.ui
 
+import kotlin.math.roundToInt
+import androidx.compose.material3.MaterialTheme
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -178,6 +180,11 @@ fun SettingsScreen() {
                 ) { Prefs.appFont.value = it }
             }
             item {
+                SizeSlider(stringResource(R.string.text_size), Prefs.textScale.value, 0.8f..1.4f, 1f, { "${(it * 100).toInt()} %" }) {
+                    Prefs.textScale.value = (it * 20).roundToInt() / 20f
+                }
+            }
+            item {
                 ChoiceText(
                     stringResource(R.string.search_engine),
                     listOf("google" to "Google", "duckduckgo" to "DuckDuckGo", "bing" to "Bing", "youtube" to "YouTube"),
@@ -216,6 +223,11 @@ fun SettingsScreen() {
             }
             item { Toggle(stringResource(R.string.dim_player_background), "", Prefs.dimPlayerBackground.value) { Prefs.dimPlayerBackground.value = it } }
             item { Toggle(stringResource(R.string.auto_subtitles), stringResource(R.string.auto_subtitles_hint), Prefs.autoSubtitles.value) { Prefs.autoSubtitles.value = it } }
+            item {
+                SizeSlider(stringResource(R.string.subtitle_text_size), Prefs.subtitleTextSize.value, 10f..36f, 18f, { "${it.roundToInt()}" }) {
+                    Prefs.subtitleTextSize.value = it.roundToInt().toFloat()
+                }
+            }
             item { Toggle(stringResource(R.string.subtitle_polish), stringResource(R.string.subtitle_polish_hint), Prefs.subtitlePolish.value) { Prefs.subtitlePolish.value = it } }
             item { Toggle(stringResource(R.string.auto_pip), "", Prefs.autoPip.value) { Prefs.autoPip.value = it } }
 
@@ -305,8 +317,8 @@ private fun ProfileSection(onRemovePhoto: () -> Unit, onChoosePhoto: () -> Unit)
             Slider(
                 value = Prefs.homeTitleSize.value,
                 onValueChange = { Prefs.homeTitleSize.value = it },
-                valueRange = 18f..40f,
-                steps = 21,
+                valueRange = 10f..40f,
+                steps = 29,
             )
             if (Prefs.homeTitleSize.value != 22f) {
                 Text(
@@ -364,6 +376,32 @@ private fun ChoiceText(title: String, options: List<Pair<String, String>>, selec
             options.forEach { (key, text) ->
                 DropdownMenuItem(text = { Text((if (key == selected) "✓ " else "") + text) }, onClick = { onSelect(key); open = false })
             }
+        }
+    }
+}
+
+
+/** Curseur de taille : titre, valeur affichée et remise à zéro. */
+@Composable
+fun SizeSlider(
+    title: String,
+    value: Float,
+    range: ClosedFloatingPointRange<Float>,
+    default: Float,
+    label: (Float) -> String,
+    onChange: (Float) -> Unit,
+) {
+    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp)) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text(title, color = Color.White, fontSize = 15.sp, modifier = Modifier.weight(1f))
+            Text(label(value), color = Color.White.copy(alpha = 0.6f), fontSize = 15.sp)
+        }
+        Slider(value = value.coerceIn(range.start, range.endInclusive), onValueChange = onChange, valueRange = range)
+        if (kotlin.math.abs(value - default) > 0.01f) {
+            Text(
+                stringResource(R.string.size_reset), color = MaterialTheme.colorScheme.primary, fontSize = 14.sp,
+                modifier = Modifier.clickable { onChange(default) }.padding(vertical = 6.dp),
+            )
         }
     }
 }

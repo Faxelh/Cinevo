@@ -39,7 +39,7 @@ struct SettingsView: View {
     @State private var backgroundPicker: PhotosPickerItem?
     @AppStorage("askDownload") private var askDownload = true
     @AppStorage("allowAV1") private var allowAV1 = true
-    @AppStorage("subtitleSize") private var subtitleSize = 2
+    @AppStorage("subtitlePoints") private var subtitlePoints = 15.0
     @AppStorage("subtitlePolish") private var subtitlePolish = true
     @State private var storage = ""
     @State private var confirmRestore = false
@@ -115,7 +115,7 @@ struct SettingsView: View {
                                 .foregroundColor(.secondary)
                                 .monospacedDigit()
                         }
-                        Slider(value: $homeTitleSize, in: 20...42, step: 1)
+                        Slider(value: $homeTitleSize, in: 10...42, step: 1)
                         Text(L("Bonjour,") + " Cinevo")
                             .font(.system(size: CGFloat(homeTitleSize), weight: .bold, design: .rounded))
                             .lineLimit(1)
@@ -198,6 +198,7 @@ struct SettingsView: View {
                         SettingsLabel(title: L("Police"), icon: "textformat", color: .pink)
                     }
                     .pickerStyle(.navigationLink)
+                    FontScaleSlider()
                 } header: {
                     Text(L("Général"))
                 }
@@ -213,14 +214,13 @@ struct SettingsView: View {
                     Toggle(isOn: $autoSubtitles) {
                         SettingsLabel(title: L("Sous-titres automatiques"), icon: "captions.bubble.fill", color: .blue)
                     }
-                    Picker(selection: $subtitleSize) {
-                        Text(L("Très petit")).tag(0)
-                        Text(L("Petit")).tag(1)
-                        Text(L("Moyen")).tag(2)
-                        Text(L("Grand")).tag(3)
-                        Text(L("Très grand")).tag(4)
-                    } label: {
-                        SettingsLabel(title: L("Taille des sous-titres"), icon: "textformat.size", color: .indigo)
+                    VStack(alignment: .leading, spacing: 6) {
+                        HStack {
+                            SettingsLabel(title: L("Taille des sous-titres"), icon: "textformat.size", color: .indigo)
+                            Spacer()
+                            Text("\(Int(subtitlePoints))").foregroundColor(.secondary).monospacedDigit()
+                        }
+                        Slider(value: $subtitlePoints, in: 10...36, step: 1)
                     }
                     Toggle(isOn: $subtitlePolish) {
                         SettingsLabel(title: L("Sous-titres soignés"), icon: "text.alignleft", color: .indigo)

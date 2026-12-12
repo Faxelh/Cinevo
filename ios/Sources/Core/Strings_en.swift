@@ -1059,4 +1059,5 @@ let EN: [String: String] = [
     "Arrondie": "Rounded",
     "Élégante (serif)": "Elegant (serif)",
     "Machine à écrire": "Typewriter",
+    "Aperçu du texte": "Text preview",
 ]

@@ -30,6 +30,11 @@ fun gradientFor(seed: String): List<Color> = gradients[(seed.hashCode() and 0x7f
 @Composable
 fun FaxelTheme(content: @Composable () -> Unit) {
     val main = accent
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    val scale = com.faxel.app.data.Prefs.textScale.value.coerceIn(0.8f, 1.4f)
+    androidx.compose.runtime.CompositionLocalProvider(
+        androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(density.density, density.fontScale * scale),
+    ) {
     MaterialTheme(
         typography = appTypography(com.faxel.app.data.Prefs.appFont.value),
         colorScheme = darkColorScheme(
@@ -48,6 +53,7 @@ fun FaxelTheme(content: @Composable () -> Unit) {
         ),
         content = content,
     )
+    }
 }
 
 /** Police choisie dans les Réglages, appliquée à tous les textes de l'app. */

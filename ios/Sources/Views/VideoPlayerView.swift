@@ -17,7 +17,7 @@ struct VideoPlayerView: View {
     @ObservedObject private var library = MediaLibrary.shared
     let session: VideoSession
 
-    @AppStorage("subtitleSize") private var subtitleSize = 2
+    @AppStorage("subtitlePoints") private var subtitlePoints = 15.0
     @AppStorage("subtitleBackground") private var subtitleBackground = true
     @AppStorage("videoSpeechLanguage") private var videoSpeechLanguage = "fr-FR"
     @AppStorage("subtitleTargetLanguage") private var subtitleTargetLanguage = "fr"
@@ -976,15 +976,7 @@ struct VideoPlayerView: View {
 
     // MARK: - Sous-titres
 
-    private var subtitleFont: CGFloat {
-        switch subtitleSize {
-        case 0: return 11
-        case 1: return 13
-        case 3: return 19
-        case 4: return 24
-        default: return 15
-        }
-    }
+    private var subtitleFont: CGFloat { CGFloat(min(max(subtitlePoints, 10), 36)) }
 
     /// Couleur de la deuxième langue : jaune doux, pour la distinguer d'un coup d'œil.
     private static let secondLanguageColor = Color(red: 1.0, green: 0.86, blue: 0.45)
@@ -1264,8 +1256,13 @@ struct VideoPlayerView: View {
                     Text(L("Mode nuit"))
                 }
                 Section(L("Apparence")) {
-                    Picker(L("Taille du texte"), selection: $subtitleSize) {
-                        ForEach([0, 1, 2, 3, 4], id: \.self) { size in Text(sizeName(size)).tag(size) }
+                    VStack(alignment: .leading, spacing: 6) {
+                        HStack {
+                            Text(L("Taille du texte"))
+                            Spacer()
+                            Text("\(Int(subtitlePoints))").foregroundColor(.secondary).monospacedDigit()
+                        }
+                        Slider(value: $subtitlePoints, in: 10...36, step: 1)
                     }
                     Toggle(L("Fond sombre"), isOn: $subtitleBackground)
                     if video.selectedExternal != nil {

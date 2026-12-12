@@ -87,6 +87,8 @@ object Prefs {
     val visualizerPermissionAsked = BoolPref("visualizerPermissionAsked", false)
     /** Taille du titre de l'accueil, réglable comme sur iPhone. */
     val homeTitleSize = FloatPref("homeTitleSize", 22f)
+    val textScale = FloatPref("textScale", 1f)
+    val subtitleTextSize = FloatPref("subtitleTextSize", 18f)
 
     /** Mode nuit du lecteur vidéo : 0 = normal, jusqu'à 0,85 = très sombre. */
     fun videoNight(): Float = prefs.getFloat("videoNight", 0f)
@@ -110,6 +112,8 @@ object Prefs {
         listOf(defaultMedia, defaultQuality, accent, appFont, homePage, searchEngine, playerCover, playerBackground,
             playerBackgroundPhoto, visualizerStyle, profilePhoto, profileName).forEach { it.load(prefs) }
         homeTitleSize.load(prefs)
+        textScale.load(prefs)
+        subtitleTextSize.load(prefs)
         listOf(askDownload, downloadWifiOnly, downloadChargeOnly, downloadNightOnly, oneTapShare, autoSubtitles, subtitleSounds, autoPip, askedStorage, playerAnimations, dimPlayerBackground, visualizerPermissionAsked).forEach { it.load(prefs) }
         bookmarks.value = readLinks("bookmarks")
         history.value = readLinks("history")

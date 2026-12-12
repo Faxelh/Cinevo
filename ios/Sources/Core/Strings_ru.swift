@@ -1059,4 +1059,5 @@ let RU: [String: String] = [
     "Arrondie": "Округлый",
     "Élégante (serif)": "Элегантный (с засечками)",
     "Machine à écrire": "Пишущая машинка",
+    "Aperçu du texte": "Предпросмотр текста",
 ]
