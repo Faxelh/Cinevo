@@ -112,5 +112,5 @@ Développeur autodidacte, je crée des applications utiles pour mon quotidien et
 
 ## Deux historiques
 
-- `HISTORIQUE.json` (racine) : journal **technique**, tout ce qui a été touché, pour le développeur.
+- `HISTORIQUE.json` (racine) : journal **technique**, tout ce qui a été touché, par le développeur.
 - `ios/Resources/historique.json` et `android/app/src/main/assets/historique.json` : historique **affiché dans l'app**, en langage clair, seulement ce que l'utilisateur voit changer.
