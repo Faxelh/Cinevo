@@ -20,6 +20,8 @@ if not support.REAL_YTDLP:
 @unittest.skipIf(support.REAL_YTDLP, "tests réservés au faux yt-dlp")
 class FallbackTest(unittest.TestCase):
     def setUp(self):
+        from faxel.engine import downloader
+        downloader._LAST_GOOD_CLIENT = None
         self.cfg = support.TempConfig().__enter__()
         from faxel.core import storage
         self.history = storage.get_history()
@@ -158,3 +160,19 @@ class TikTokVideoParseTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ClientOrderTest(unittest.TestCase):
+    def tearDown(self):
+        from faxel.engine import downloader
+        downloader._LAST_GOOD_CLIENT = None
+
+    def test_last_good_client_comes_first(self):
+        from faxel.engine import downloader
+        downloader._LAST_GOOD_CLIENT = None
+        self.assertEqual(downloader._client_order("youtube"), downloader.YOUTUBE_CLIENTS)
+        downloader._remember_client("youtube", ["android_vr"])
+        order = downloader._client_order("youtube")
+        self.assertEqual(order[0], ["android_vr"])
+        self.assertEqual(len(order), len(downloader.YOUTUBE_CLIENTS))
+        self.assertEqual(downloader._client_order("tiktok"), [None])

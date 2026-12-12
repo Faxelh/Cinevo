@@ -267,7 +267,7 @@ def _analyze_info(real_url, playlist=True):
     """Lit les infos du lien. YouTube : si un essai échoue (défi JavaScript, réponse
     inattendue…), on réessaie avec d'autres « clients », comme pour le téléchargement."""
     platform = platforms.detect_platform(real_url)
-    clients = YOUTUBE_CLIENTS if platform == "youtube" else [None]
+    clients = _client_order(platform)
     last_error = None
     for attempt, client in enumerate(clients):
         logger = _Logger()
@@ -289,6 +289,7 @@ def _analyze_info(real_url, playlist=True):
                     raise FaxelError("faxel:ytnoformats")
                 if single:
                     _remember_info(info, real_url, info.get("webpage_url"))
+                _remember_client(platform, client)
                 return info
         except Exception as error:  # noqa: BLE001 — on tente le client suivant
             last_error = error
@@ -497,6 +498,24 @@ def _moov_first(path):
 # None = choix automatique de yt-dlp.
 YOUTUBE_CLIENTS = [None, ["tv", "web_safari"], ["android_vr"], ["tv_simply"], ["web_embedded"], ["ios", "mweb"]]
 
+# Dernier « client » YouTube qui a marché sur ce téléphone : essayé en premier la fois suivante.
+# Sur un téléphone que YouTube bloque, l'analyse ne refait plus cinq essais d'une minute.
+_LAST_GOOD_CLIENT = None
+
+
+def _client_order(platform):
+    if platform != "youtube":
+        return [None]
+    if _LAST_GOOD_CLIENT is None or _LAST_GOOD_CLIENT not in YOUTUBE_CLIENTS:
+        return list(YOUTUBE_CLIENTS)
+    return [_LAST_GOOD_CLIENT] + [c for c in YOUTUBE_CLIENTS if c != _LAST_GOOD_CLIENT]
+
+
+def _remember_client(platform, client):
+    global _LAST_GOOD_CLIENT
+    if platform == "youtube":
+        _LAST_GOOD_CLIENT = client
+
 
 def _playable_formats(info):
     """Formats réellement lisibles (sans les planches d'images « storyboard »)."""
@@ -616,7 +635,7 @@ def download(job, emit, stop, history=None):
 
     _apply_codec_settings()
     platform = platforms.detect_platform(real_url)
-    clients = YOUTUBE_CLIENTS if platform == "youtube" else [None]
+    clients = _client_order(platform)
     last_error = None
     category = None
     low_quality = False
@@ -628,8 +647,10 @@ def download(job, emit, stop, history=None):
             _clear(work_dir)
             emit("phase", {"phase": "starting", "label": "Nouvel essai…"})
         try:
-            return _download_once(job, emit, stop, history, real_url, settings, work_dir, client,
-                                  want_better=platform == "youtube" and attempt < len(clients) - 1)
+            result = _download_once(job, emit, stop, history, real_url, settings, work_dir, client,
+                                    want_better=platform == "youtube" and attempt < len(clients) - 1)
+            _remember_client(platform, client)
+            return result
         except LowQuality:
             # YouTube n'a proposé qu'une petite qualité à ce « client » : on en essaie un autre.
             low_quality = True

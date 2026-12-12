@@ -1,5 +1,23 @@
 [
   {
+    "date": "2026-12-12T12:21:26Z",
+    "titre": "YouTube : analyse plus rapide sur les téléphones bloqués",
+    "titre_en": "YouTube: faster analysis on blocked phones",
+    "titre_es": "YouTube: análisis más rápido en teléfonos bloqueados",
+    "titre_de": "YouTube: schnellere Analyse auf blockierten Telefonen",
+    "titre_ru": "YouTube: быстрее анализ на заблокированных телефонах",
+    "items": [
+      {
+        "plateforme": "tous",
+        "texte": "Cinevo retient la façon de lire YouTube qui a marché sur ce téléphone et l'essaie en premier la fois suivante. Sur un téléphone que YouTube freine, l'analyse ne refait plus plusieurs essais d'une minute avant de trouver la bonne.",
+        "en": "Cinevo remembers the way of reading YouTube that worked on this phone and tries it first next time. On a phone YouTube slows down, the analysis no longer goes through several one-minute attempts before finding the right one.",
+        "es": "Cinevo recuerda la forma de leer YouTube que funcionó en este teléfono y la prueba primero la próxima vez. En un teléfono que YouTube frena, el análisis ya no hace varios intentos de un minuto antes de dar con la buena.",
+        "de": "Cinevo merkt sich, wie YouTube auf diesem Telefon gelesen werden konnte, und probiert es beim nächsten Mal zuerst. Auf einem Telefon, das YouTube ausbremst, macht die Analyse keine mehreren einminütigen Versuche mehr.",
+        "ru": "Cinevo запоминает способ чтения YouTube, который сработал на этом телефоне, и в следующий раз пробует его первым. На телефоне, который YouTube притормаживает, анализ больше не делает несколько минутных попыток."
+      }
+    ]
+  },
+  {
     "date": "2026-12-12T10:20:06Z",
     "titre": "Appui long plus précis, écran Télécharger épuré",
     "titre_en": "More precise long press, cleaner Download screen",

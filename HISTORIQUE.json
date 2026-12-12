@@ -1,5 +1,15 @@
 [
   {
+    "date": "2026-12-12T12:21:26Z",
+    "titre": "Client YouTube retenu (_LAST_GOOD_CLIENT)",
+    "items": [
+      {
+        "plateforme": "tous",
+        "texte": "_client_order() place en tête le dernier client qui a réussi (analyse ou téléchargement) ; _remember_client() après succès. Test ClientOrderTest ; reset dans setUp de test_fallbacks."
+      }
+    ]
+  },
+  {
     "date": "2026-12-12T10:20:06Z",
     "titre": "Correctif build #96 + aperçu de menu contextuel",
     "items": [
