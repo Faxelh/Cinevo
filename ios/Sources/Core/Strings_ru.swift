@@ -1060,4 +1060,13 @@ let RU: [String: String] = [
     "Élégante (serif)": "Элегантный (с засечками)",
     "Machine à écrire": "Пишущая машинка",
     "Aperçu du texte": "Предпросмотр текста",
+    "Rechercher dans la page": "Найти на странице",
+    "Version mobile du site": "Мобильная версия",
+    "Version ordinateur du site": "Версия для ПК",
+    "Retirer des signets": "Удалить из закладок",
+    "Ajouter aux signets": "Добавить в закладки",
+    "Chercher dans les onglets": "Поиск по вкладкам",
+    "Privée": "Приватно",
+    "Dupliquer l'onglet": "Дублировать вкладку",
+    "Chercher dans les signets et l'historique": "Поиск по закладкам и истории",
 ]

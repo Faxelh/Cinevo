@@ -515,4 +515,15 @@
     <string name="text_size">Размер текста</string>
     <string name="subtitle_text_size">Размер субтитров</string>
     <string name="size_reset">Вернуть размер по умолчанию</string>
+    <string name="new_tab">Новая вкладка</string>
+    <string name="reload_page">Обновить страницу</string>
+    <string name="bookmarks_history">Закладки и история</string>
+    <string name="find_in_page">Найти на странице</string>
+    <string name="desktop_site">Версия для ПК</string>
+    <string name="mobile_site">Мобильная версия</string>
+    <string name="link_copied">Ссылка скопирована.</string>
+    <string name="copy_link">Копировать ссылку</string>
+    <string name="tabs_count">Вкладок: %1$d</string>
+    <string name="close_all_tabs">Закрыть все</string>
+    <string name="search_bookmarks_history">Поиск по закладкам и истории</string>
 </resources>

@@ -515,4 +515,15 @@
     <string name="text_size">Tamaño del texto</string>
     <string name="subtitle_text_size">Tamaño de los subtítulos</string>
     <string name="size_reset">Restablecer el tamaño predeterminado</string>
+    <string name="new_tab">Nueva pestaña</string>
+    <string name="reload_page">Recargar la página</string>
+    <string name="bookmarks_history">Marcadores e historial</string>
+    <string name="find_in_page">Buscar en la página</string>
+    <string name="desktop_site">Versión de escritorio</string>
+    <string name="mobile_site">Versión móvil</string>
+    <string name="link_copied">Enlace copiado.</string>
+    <string name="copy_link">Copiar enlace</string>
+    <string name="tabs_count">%1$d pestaña(s)</string>
+    <string name="close_all_tabs">Cerrar todo</string>
+    <string name="search_bookmarks_history">Buscar en marcadores e historial</string>
 </resources>

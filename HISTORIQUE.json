@@ -1,5 +1,19 @@
 [
   {
+    "date": "2026-12-12T23:30:00Z",
+    "titre": "Navigateur : onglets, menu Plus, recherche",
+    "items": [
+      {
+        "plateforme": "ios",
+        "texte": "BrowserTabsView en LazyVGrid 2 colonnes + recherche ; SiteBadge ; aperçu capturé à didFinish et au changement d'onglet ; pageMenu (ShareLink, findInteraction, agent bureau, pageZoom, signet) ; .searchable dans signets/historique."
+      },
+      {
+        "plateforme": "android",
+        "texte": "Browser : onglets (WebTab, une seule WebView, clearHistory au changement, aperçu par draw), DESKTOP_AGENT, textZoom, findAllAsync ; TabsPanel, MoreButton, barre de recherche ; recherche et pastilles dans LinkPanel."
+      }
+    ]
+  },
+  {
     "date": "2026-12-12T22:30:00Z",
     "titre": "Taille du texte, curseurs à partir de 10, guide SideStore",
     "items": [

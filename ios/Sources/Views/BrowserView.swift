@@ -43,6 +43,10 @@ final class BrowserTab: Identifiable {
     let id = UUID()
     let webView: WKWebView
     var snapshot: UIImage?
+    /// Version ordinateur du site demandée pour cet onglet.
+    var desktop = false
+    /// Zoom du texte de la page (1 = normal).
+    var zoom: CGFloat = 1
     /// Adresse à charger quand l'onglet sera affiché (onglets retrouvés au lancement).
     var pending: URL?
 
@@ -431,11 +435,43 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
         let view = WKWebView(frame: .zero, configuration: configuration)
         view.allowsBackForwardNavigationGestures = true
         view.scrollView.contentInsetAdjustmentBehavior = .never
-        view.customUserAgent = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 "
-            + "(KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1"
+        view.customUserAgent = BrowserModel.mobileAgent
         view.navigationDelegate = self
         view.uiDelegate = self
         return view
+    }
+
+    static let mobileAgent = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 "
+        + "(KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1"
+    static let desktopAgent = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 "
+        + "(KHTML, like Gecko) Version/17.5 Safari/605.1.15"
+
+    @Published private(set) var desktopMode = false
+    @Published private(set) var pageZoom: CGFloat = 1
+
+    /// Version ordinateur ↔ version mobile du site, pour l'onglet affiché.
+    func toggleDesktopSite() {
+        let tab = currentTab
+        tab.desktop.toggle()
+        tab.webView.customUserAgent = tab.desktop ? Self.desktopAgent : Self.mobileAgent
+        desktopMode = tab.desktop
+        if tab.webView.url != nil { tab.webView.reload() }
+    }
+
+    /// Taille du texte de la page (75 % à 150 %).
+    func setPageZoom(_ value: CGFloat) {
+        let tab = currentTab
+        tab.zoom = min(max(value, 0.5), 2)
+        tab.webView.pageZoom = tab.zoom
+        pageZoom = tab.zoom
+    }
+
+    /// Barre « Rechercher dans la page » d'iOS.
+    func findInPage() {
+        if #available(iOS 16.0, *) {
+            webView.isFindInteractionEnabled = true
+            webView.findInteraction?.presentFindNavigator(showingReplace: false)
+        }
     }
 
     /// Suit l'onglet affiché (adresse, progression, retour…).
@@ -465,6 +501,8 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
         sync(view)
         progress = view.estimatedProgress
         loading = view.isLoading
+        desktopMode = currentTab.desktop
+        pageZoom = currentTab.zoom
     }
 
     private func sync(_ view: WKWebView) {
@@ -523,6 +561,7 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
 
     func select(_ id: UUID) {
         guard let index = tabs.firstIndex(where: { $0.id == id }) else { return }
+        if index != currentIndex { captureSnapshot() }
         currentIndex = index
         bind()
         loadPendingIfNeeded()
@@ -817,6 +856,13 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
         remember(webView)
         saveTabs()
         scheduleCookieExport()
+        // Aperçu à jour pour la vue des onglets, une fois la page dessinée.
+        if webView === self.webView {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { [weak self] in
+                guard let self, webView === self.webView else { return }
+                self.captureSnapshot()
+            }
+        }
     }
 
     func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
@@ -1107,10 +1153,15 @@ struct BrowserView: View {
             editing = false
         } label: {
             HStack(spacing: 12) {
-                Image(systemName: icon)
-                    .font(.ui(size: 14))
-                    .foregroundColor(icon == "star.fill" ? .yellow : .brand)
-                    .frame(width: 22)
+                SiteBadge(host: entry.host, size: 30)
+                    .overlay(alignment: .bottomTrailing) {
+                        if icon == "star.fill" {
+                            Image(systemName: "star.fill")
+                                .font(.system(size: 9))
+                                .foregroundColor(.yellow)
+                                .offset(x: 3, y: 3)
+                        }
+                    }
                 VStack(alignment: .leading, spacing: 2) {
                     Text(entry.title)
                         .font(.ui(size: 15))
@@ -1246,15 +1297,7 @@ struct BrowserView: View {
             Spacer()
             toolButton("chevron.right", enabled: browser.canGoForward) { browser.goForward() }
             Spacer()
-            if let url = URL(string: browser.currentURL), !browser.currentURL.isEmpty {
-                ShareLink(item: url) {
-                    Image(systemName: "square.and.arrow.up")
-                        .font(.ui(size: 20))
-                        .frame(width: 44, height: 40)
-                }
-            } else {
-                toolButton("square.and.arrow.up", enabled: false) {}
-            }
+            pageMenu
             Spacer()
             toolButton("book", enabled: true) { showBookmarks = true }
             Spacer()
@@ -1312,6 +1355,70 @@ struct BrowserView: View {
         .background(.bar)
     }
 
+    /// Menu « Plus » : partage, recherche dans la page, version ordinateur, taille du texte…
+    private var pageMenu: some View {
+        let url = URL(string: browser.currentURL)
+        let hasPage = url != nil && !browser.currentURL.isEmpty && !browser.currentURL.hasPrefix("about:")
+        return Menu {
+            if let url, hasPage {
+                ShareLink(item: url) {
+                    Label(L("Partager"), systemImage: "square.and.arrow.up")
+                }
+                Button {
+                    UIPasteboard.general.string = url.absoluteString
+                    model.show(L("Lien copié."), .ok)
+                } label: {
+                    Label(L("Copier le lien"), systemImage: "doc.on.doc")
+                }
+            }
+            Button {
+                browser.findInPage()
+            } label: {
+                Label(L("Rechercher dans la page"), systemImage: "doc.text.magnifyingglass")
+            }
+            .disabled(!hasPage)
+            Button {
+                browser.toggleDesktopSite()
+            } label: {
+                Label(browser.desktopMode ? L("Version mobile du site") : L("Version ordinateur du site"),
+                      systemImage: browser.desktopMode ? "iphone" : "desktopcomputer")
+            }
+            .disabled(!hasPage)
+            Menu {
+                ForEach([0.75, 0.9, 1.0, 1.15, 1.3, 1.5], id: \.self) { value in
+                    Button {
+                        browser.setPageZoom(CGFloat(value))
+                    } label: {
+                        if abs(browser.pageZoom - CGFloat(value)) < 0.01 {
+                            Label("\(Int(value * 100)) %", systemImage: "checkmark")
+                        } else {
+                            Text("\(Int(value * 100)) %")
+                        }
+                    }
+                }
+            } label: {
+                Label(L("Taille du texte") + " · \(Int((browser.pageZoom * 100).rounded())) %", systemImage: "textformat.size")
+            }
+            Divider()
+            Button {
+                browser.toggleBookmark()
+            } label: {
+                Label(browser.isBookmarked ? L("Retirer des signets") : L("Ajouter aux signets"),
+                      systemImage: browser.isBookmarked ? "star.slash" : "star")
+            }
+            .disabled(!hasPage)
+            Button {
+                browser.newTab()
+            } label: {
+                Label(L("Nouvel onglet"), systemImage: "plus.square.on.square")
+            }
+        } label: {
+            Image(systemName: "ellipsis.circle")
+                .font(.ui(size: 20))
+                .frame(width: 44, height: 40)
+        }
+    }
+
     private func toolButton(_ icon: String, enabled: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: icon)
@@ -1357,128 +1464,179 @@ struct BrowserTabsView: View {
     @EnvironmentObject var browser: BrowserModel
     @Environment(\.dismiss) private var dismiss
     @State private var confirmCloseAll = false
+    @State private var query = ""
+
+    private var shown: [BrowserTab] {
+        let text = query.trimmingCharacters(in: .whitespaces).lowercased()
+        guard !text.isEmpty else { return browser.tabs }
+        return browser.tabs.filter { $0.title.lowercased().contains(text) || $0.link.lowercased().contains(text) }
+    }
 
     var body: some View {
-        ZStack {
-            Color.black.opacity(0.92).ignoresSafeArea()
-            VStack(spacing: 0) {
-                HStack {
-                    Text(L("{count} onglet(s)", ["count": "\(browser.tabs.count)"]))
-                        .font(.ui(size: 17, weight: .semibold))
-                        .foregroundColor(.white)
-                    Spacer()
+        NavigationStack {
+            ScrollViewReader { proxy in
+                ScrollView {
+                    LazyVGrid(columns: [GridItem(.flexible(), spacing: 14), GridItem(.flexible(), spacing: 14)],
+                              spacing: 18) {
+                        ForEach(shown) { tab in
+                            card(tab).id(tab.id)
+                        }
+                    }
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 12)
+                    .padding(.bottom, 20)
+                }
+                .onAppear { proxy.scrollTo(browser.currentTab.id, anchor: .center) }
+            }
+            .background(Color(.systemGroupedBackground).ignoresSafeArea())
+            .searchable(text: $query, prompt: L("Chercher dans les onglets"))
+            .navigationTitle(L("{count} onglet(s)", ["count": "\(browser.tabs.count)"]))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .navigationBarLeading) {
                     Button(L("Tout fermer")) { confirmCloseAll = true }
                         .foregroundColor(.red)
                 }
-                .padding(.horizontal, 20)
-                .padding(.top, 12)
-
-                ScrollViewReader { proxy in
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(spacing: 18) {
-                            ForEach(browser.tabs) { tab in
-                                card(tab)
-                                    .id(tab.id)
-                            }
-                        }
-                        .padding(.horizontal, 40)
-                        .padding(.vertical, 30)
-                    }
-                    .onAppear {
-                        proxy.scrollTo(browser.currentTab.id, anchor: .center)
-                    }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(L("OK")) { dismiss() }
                 }
-                .frame(maxHeight: .infinity)
-
-                Text(browser.currentTab.title)
-                    .font(.ui(size: 16, weight: .semibold))
-                    .foregroundColor(.white)
-                    .lineLimit(1)
-                    .padding(.horizontal, 30)
-                HStack {
+                ToolbarItemGroup(placement: .bottomBar) {
+                    Button {
+                        browser.setPrivateMode(!browser.privateMode)
+                    } label: {
+                        Image(systemName: browser.privateMode ? "eye.slash.fill" : "eye.slash")
+                            .font(.ui(size: 18))
+                    }
                     Spacer()
                     Button {
                         browser.newTab()
                         dismiss()
                     } label: {
-                        Image(systemName: "plus")
-                            .font(.ui(size: 26, weight: .semibold))
-                            .foregroundColor(.brand)
-                            .frame(width: 60, height: 50)
+                        Image(systemName: "plus.circle.fill").font(.ui(size: 30))
                     }
                     Spacer()
+                    Text(browser.privateMode ? L("Privée") : " ")
+                        .font(.ui(.footnote))
+                        .foregroundColor(.secondary)
                 }
-                .overlay(alignment: .trailing) {
-                    Button(L("OK")) { dismiss() }
-                        .font(.ui(size: 18, weight: .semibold))
-                        .foregroundColor(.brand)
-                        .padding(.trailing, 22)
-                }
-                .padding(.vertical, 10)
-                .background(Color.white.opacity(0.06))
             }
-        }
-        .confirmationDialog(L("Fermer tous les onglets ?"), isPresented: $confirmCloseAll, titleVisibility: .visible) {
-            Button(L("Tout fermer"), role: .destructive) {
-                browser.closeAllTabs()
-                dismiss()
+            .confirmationDialog(L("Fermer tous les onglets ?"), isPresented: $confirmCloseAll, titleVisibility: .visible) {
+                Button(L("Tout fermer"), role: .destructive) {
+                    browser.closeAllTabs()
+                    dismiss()
+                }
             }
         }
     }
 
     private func card(_ tab: BrowserTab) -> some View {
         let isCurrent = tab.id == browser.currentTab.id
-        return Button {
-            browser.select(tab.id)
-            dismiss()
-        } label: {
+        let host = URL(string: tab.link)?.host ?? ""
+        return VStack(alignment: .leading, spacing: 6) {
             ZStack(alignment: .topTrailing) {
-                Group {
-                    if let image = tab.snapshot {
-                        Image(uiImage: image)
-                            .resizable()
-                            .scaledToFill()
-                    } else {
-                        ZStack {
-                            Color(.systemBackground)
-                            VStack(spacing: 8) {
-                                Image(systemName: "globe")
-                                    .font(.ui(size: 34))
-                                    .foregroundColor(.brand)
-                                Text(tab.title)
-                                    .font(.ui(size: 13))
-                                    .foregroundColor(.secondary)
-                                    .lineLimit(2)
-                                    .multilineTextAlignment(.center)
-                                    .padding(.horizontal, 10)
+                Button {
+                    browser.select(tab.id)
+                    dismiss()
+                } label: {
+                    Group {
+                        if let image = tab.snapshot {
+                            Image(uiImage: image).resizable().scaledToFill()
+                        } else {
+                            ZStack {
+                                LinearGradient(colors: SiteBadge.colors(for: host).map { $0.opacity(0.35) },
+                                               startPoint: .topLeading, endPoint: .bottomTrailing)
+                                SiteBadge(host: host, size: 54)
                             }
                         }
                     }
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 230, alignment: .top)
+                    .clipped()
+                    .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 16, style: .continuous)
+                            .stroke(isCurrent ? Color.brand : Color.primary.opacity(0.12), lineWidth: isCurrent ? 3 : 1)
+                    )
                 }
-                .frame(width: 210, height: 380, alignment: .top)
-                .clipped()
-                .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-                .overlay(
-                    RoundedRectangle(cornerRadius: 18, style: .continuous)
-                        .stroke(isCurrent ? Color.brand : Color.white.opacity(0.15), lineWidth: isCurrent ? 3 : 1)
-                )
+                .buttonStyle(.plain)
                 Button {
                     withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) {
                         browser.close(tab.id)
                     }
                 } label: {
                     Image(systemName: "xmark")
-                        .font(.ui(size: 14, weight: .bold))
-                        .foregroundColor(.black)
-                        .frame(width: 32, height: 32)
-                        .background(Circle().fill(Color.white.opacity(0.9)))
-                        .shadow(radius: 3)
+                        .font(.ui(size: 11, weight: .bold))
+                        .foregroundColor(.white)
+                        .frame(width: 26, height: 26)
+                        .background(Circle().fill(Color.black.opacity(0.65)))
                 }
-                .offset(x: 8, y: -8)
+                .padding(8)
             }
-            .scaleEffect(isCurrent ? 1 : 0.94)
+            HStack(spacing: 6) {
+                SiteBadge(host: host, size: 18)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(tab.title)
+                        .font(.ui(size: 13, weight: .semibold))
+                        .lineLimit(1)
+                    if !host.isEmpty {
+                        Text(host)
+                            .font(.ui(size: 11))
+                            .foregroundColor(.secondary)
+                            .lineLimit(1)
+                    }
+                }
+            }
+            .padding(.horizontal, 2)
         }
-        .buttonStyle(.plain)
+        .contextMenu {
+            Button {
+                UIPasteboard.general.string = tab.link
+            } label: {
+                Label(L("Copier le lien"), systemImage: "doc.on.doc")
+            }
+            Button {
+                browser.newTab(tab.link)
+            } label: {
+                Label(L("Dupliquer l'onglet"), systemImage: "plus.square.on.square")
+            }
+            Button(role: .destructive) {
+                browser.close(tab.id)
+            } label: {
+                Label(L("Fermer cet onglet"), systemImage: "xmark")
+            }
+        }
+    }
+}
+
+/// Pastille d'un site : initiale sur une couleur propre au site (sans rien télécharger).
+struct SiteBadge: View {
+    let host: String
+    var size: CGFloat = 28
+
+    static func colors(for host: String) -> [Color] {
+        let palette: [[Color]] = [[.red, .orange], [.blue, .cyan], [.purple, .pink], [.green, .mint],
+                                  [.indigo, .blue], [.orange, .yellow], [.teal, .green], [.pink, .red]]
+        let seed = host.unicodeScalars.reduce(0) { ($0 &* 31 &+ Int($1.value)) & 0x7fffffff }
+        return palette[seed % palette.count]
+    }
+
+    private var letter: String {
+        var clean = host
+        for prefix in ["www.", "m.", "mobile."] where clean.hasPrefix(prefix) {
+            clean = String(clean.dropFirst(prefix.count))
+        }
+        return clean.first.map { String($0).uppercased() } ?? "•"
+    }
+
+    var body: some View {
+        Text(letter)
+            .font(.system(size: size * 0.5, weight: .bold, design: .rounded))
+            .foregroundColor(.white)
+            .frame(width: size, height: size)
+            .background(
+                RoundedRectangle(cornerRadius: size * 0.28, style: .continuous)
+                    .fill(LinearGradient(colors: Self.colors(for: host), startPoint: .topLeading, endPoint: .bottomTrailing))
+            )
     }
 }
 
@@ -1489,6 +1647,12 @@ struct BookmarksHistoryView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var section = "bookmarks"
     @State private var confirmClear = false
+    @State private var query = ""
+
+    private func matches(_ entry: BrowserEntry) -> Bool {
+        let text = query.trimmingCharacters(in: .whitespaces).lowercased()
+        return text.isEmpty || entry.title.lowercased().contains(text) || entry.url.lowercased().contains(text)
+    }
 
     var body: some View {
         NavigationStack {
@@ -1506,6 +1670,8 @@ struct BookmarksHistoryView: View {
                     historyList
                 }
             }
+            .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always),
+                        prompt: L("Chercher dans les signets et l'historique"))
             .navigationTitle(L("Signets et historique"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -1548,11 +1714,17 @@ struct BookmarksHistoryView: View {
             }
         } else {
             List {
-                ForEach(browser.bookmarks) { entry in
-                    row(entry, icon: "star.fill")
+                if query.isEmpty {
+                    ForEach(browser.bookmarks) { entry in
+                        row(entry, icon: "star.fill")
+                    }
+                    .onDelete { browser.removeBookmarks(at: $0) }
+                    .onMove { browser.moveBookmarks(from: $0, to: $1) }
+                } else {
+                    ForEach(browser.bookmarks.filter(matches)) { entry in
+                        row(entry, icon: "star.fill")
+                    }
                 }
-                .onDelete { browser.removeBookmarks(at: $0) }
-                .onMove { browser.moveBookmarks(from: $0, to: $1) }
             }
             .listStyle(.plain)
         }
@@ -1573,7 +1745,7 @@ struct BookmarksHistoryView: View {
                 Spacer()
             }
         } else {
-            let groups = grouped(browser.history)
+            let groups = grouped(browser.history.filter(matches))
             List {
                 ForEach(groups, id: \.title) { group in
                     Section(group.title) {
@@ -1622,10 +1794,15 @@ struct BookmarksHistoryView: View {
             dismiss()
         } label: {
             HStack(spacing: 12) {
-                Image(systemName: icon)
-                    .font(.ui(size: 14))
-                    .foregroundColor(icon == "star.fill" ? .yellow : .brand)
-                    .frame(width: 22)
+                SiteBadge(host: entry.host, size: 30)
+                    .overlay(alignment: .bottomTrailing) {
+                        if icon == "star.fill" {
+                            Image(systemName: "star.fill")
+                                .font(.system(size: 9))
+                                .foregroundColor(.yellow)
+                                .offset(x: 3, y: 3)
+                        }
+                    }
                 VStack(alignment: .leading, spacing: 2) {
                     Text(entry.title)
                         .font(.ui(size: 15))

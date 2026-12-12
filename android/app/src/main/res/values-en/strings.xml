@@ -515,4 +515,15 @@
     <string name="text_size">Text size</string>
     <string name="subtitle_text_size">Subtitle size</string>
     <string name="size_reset">Reset to default size</string>
+    <string name="new_tab">New tab</string>
+    <string name="reload_page">Reload page</string>
+    <string name="bookmarks_history">Bookmarks and history</string>
+    <string name="find_in_page">Find in page</string>
+    <string name="desktop_site">Desktop site</string>
+    <string name="mobile_site">Mobile site</string>
+    <string name="link_copied">Link copied.</string>
+    <string name="copy_link">Copy link</string>
+    <string name="tabs_count">%1$d tab(s)</string>
+    <string name="close_all_tabs">Close all</string>
+    <string name="search_bookmarks_history">Search bookmarks and history</string>
 </resources>

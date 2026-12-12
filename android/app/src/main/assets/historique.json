@@ -9,6 +9,38 @@
     "items": [
       {
         "plateforme": "tous",
+        "texte": "Navigateur : nouvelle vue des onglets en grille, avec un aperçu de chaque page, son titre et son site. Sur Android, les onglets arrivent dans le navigateur.",
+        "en": "Browser: new grid tab view, with a preview of each page, its title and site. Tabs now come to the Android browser.",
+        "es": "Navegador: nueva vista de pestañas en cuadrícula, con vista previa de cada página, su título y su sitio. Las pestañas llegan al navegador de Android.",
+        "de": "Browser: neue Tab-Übersicht als Raster mit Vorschau jeder Seite, Titel und Website. Tabs gibt es jetzt auch im Android-Browser.",
+        "ru": "Браузер: новая сетка вкладок с превью каждой страницы, её заголовком и сайтом. Вкладки появились и в браузере Android."
+      },
+      {
+        "plateforme": "tous",
+        "texte": "Navigateur : menu « Plus » avec recherche dans la page, version ordinateur du site, taille du texte de la page, partage et copie du lien.",
+        "en": "Browser: “More” menu with find in page, desktop site, page text size, sharing and copying the link.",
+        "es": "Navegador: menú «Más» con búsqueda en la página, versión de escritorio, tamaño del texto, compartir y copiar el enlace.",
+        "de": "Browser: „Mehr“-Menü mit Suche auf der Seite, Desktop-Version, Textgröße, Teilen und Link kopieren.",
+        "ru": "Браузер: меню «Ещё» с поиском на странице, версией для ПК, размером текста, отправкой и копированием ссылки."
+      },
+      {
+        "plateforme": "tous",
+        "texte": "Signets et historique : recherche, et une pastille de couleur pour reconnaître chaque site d'un coup d'œil.",
+        "en": "Bookmarks and history: search, and a colored badge to recognize each site at a glance.",
+        "es": "Marcadores e historial: búsqueda y una insignia de color para reconocer cada sitio de un vistazo.",
+        "de": "Lesezeichen und Verlauf: Suche und ein farbiges Symbol, um jede Website auf einen Blick zu erkennen.",
+        "ru": "Закладки и история: поиск и цветной значок, чтобы сразу узнавать каждый сайт."
+      },
+      {
+        "plateforme": "ios",
+        "texte": "Onglets : les pages qui n'avaient pas d'aperçu ne s'affichent plus en noir.",
+        "en": "Tabs: pages without a preview no longer show up black.",
+        "es": "Pestañas: las páginas sin vista previa ya no aparecen en negro.",
+        "de": "Tabs: Seiten ohne Vorschau erscheinen nicht mehr schwarz.",
+        "ru": "Вкладки: страницы без превью больше не отображаются чёрными."
+      },
+      {
+        "plateforme": "tous",
         "texte": "Taille du texte réglable pour toute l'application (de 80 % à 140 %), en plus du choix de la police.",
         "en": "Adjustable text size for the whole app (80% to 140%), in addition to the font choice.",
         "es": "Tamaño de texto ajustable para toda la app (del 80 % al 140 %), además de la elección de fuente.",

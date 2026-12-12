@@ -1060,4 +1060,13 @@ let DE: [String: String] = [
     "Élégante (serif)": "Elegant (Serif)",
     "Machine à écrire": "Schreibmaschine",
     "Aperçu du texte": "Textvorschau",
+    "Rechercher dans la page": "Auf der Seite suchen",
+    "Version mobile du site": "Mobile Version",
+    "Version ordinateur du site": "Desktop-Version",
+    "Retirer des signets": "Aus Lesezeichen entfernen",
+    "Ajouter aux signets": "Zu Lesezeichen hinzufügen",
+    "Chercher dans les onglets": "Tabs durchsuchen",
+    "Privée": "Privat",
+    "Dupliquer l'onglet": "Tab duplizieren",
+    "Chercher dans les signets et l'historique": "Lesezeichen und Verlauf durchsuchen",
 ]

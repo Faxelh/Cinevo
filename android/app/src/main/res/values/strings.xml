@@ -517,4 +517,15 @@
     <string name="text_size">Taille du texte</string>
     <string name="subtitle_text_size">Taille des sous-titres</string>
     <string name="size_reset">Rétablir la taille par défaut</string>
+    <string name="new_tab">Nouvel onglet</string>
+    <string name="reload_page">Actualiser la page</string>
+    <string name="bookmarks_history">Signets et historique</string>
+    <string name="find_in_page">Rechercher dans la page</string>
+    <string name="desktop_site">Version ordinateur du site</string>
+    <string name="mobile_site">Version mobile du site</string>
+    <string name="link_copied">Lien copié.</string>
+    <string name="copy_link">Copier le lien</string>
+    <string name="tabs_count">%1$d onglet(s)</string>
+    <string name="close_all_tabs">Tout fermer</string>
+    <string name="search_bookmarks_history">Chercher dans les signets et l\'historique</string>
 </resources>

@@ -515,4 +515,15 @@
     <string name="text_size">Textgröße</string>
     <string name="subtitle_text_size">Untertitelgröße</string>
     <string name="size_reset">Standardgröße wiederherstellen</string>
+    <string name="new_tab">Neuer Tab</string>
+    <string name="reload_page">Seite neu laden</string>
+    <string name="bookmarks_history">Lesezeichen und Verlauf</string>
+    <string name="find_in_page">Auf der Seite suchen</string>
+    <string name="desktop_site">Desktop-Version</string>
+    <string name="mobile_site">Mobile Version</string>
+    <string name="link_copied">Link kopiert.</string>
+    <string name="copy_link">Link kopieren</string>
+    <string name="tabs_count">%1$d Tab(s)</string>
+    <string name="close_all_tabs">Alle schließen</string>
+    <string name="search_bookmarks_history">Lesezeichen und Verlauf durchsuchen</string>
 </resources>

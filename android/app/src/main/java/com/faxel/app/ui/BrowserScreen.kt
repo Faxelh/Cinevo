@@ -69,9 +69,20 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.border
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
+import androidx.compose.material.icons.rounded.KeyboardArrowUp
+import androidx.compose.material.icons.rounded.PhoneAndroid
+import androidx.compose.material.icons.rounded.Computer
+import androidx.compose.material.icons.rounded.ContentCopy
+import androidx.compose.material.icons.rounded.Share
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.MoreVert
+import androidx.compose.material.icons.rounded.Add
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -242,6 +253,121 @@ object Browser {
     var prompt by mutableStateOf<String?>(null)
     private val dismissed = HashSet<String>()
 
+    // --- Onglets -----------------------------------------------------------------------------
+    /** Un onglet : son adresse, son titre et un aperçu (une seule WebView est partagée). */
+    data class WebTab(val id: Long, val url: String = "", val title: String = "", val thumb: androidx.compose.ui.graphics.ImageBitmap? = null)
+
+    val tabs = androidx.compose.runtime.mutableStateListOf(WebTab(System.nanoTime()))
+    var current by mutableIntStateOf(0)
+        private set
+    /** Après un changement d'onglet, l'historique Retour de l'onglet précédent est effacé. */
+    private var clearHistoryOnLoad = false
+
+    private fun storeCurrent(withThumb: Boolean) {
+        val index = current.coerceIn(0, tabs.lastIndex)
+        val tab = tabs[index]
+        val thumb = if (withThumb && !home) capture() else if (home) null else tab.thumb
+        tabs[index] = tab.copy(url = if (home) "" else url, title = if (home) "" else title, thumb = thumb)
+    }
+
+    /** Petite image de la page affichée, pour la vue des onglets. */
+    private fun capture(): androidx.compose.ui.graphics.ImageBitmap? {
+        val web = view ?: return null
+        if (web.width <= 0 || web.height <= 0) return null
+        return runCatching {
+            val scale = 0.35f
+            val bitmap = Bitmap.createBitmap((web.width * scale).toInt().coerceAtLeast(1), (web.height * scale).toInt().coerceAtLeast(1), Bitmap.Config.RGB_565)
+            val canvas = android.graphics.Canvas(bitmap)
+            canvas.scale(scale, scale)
+            canvas.translate(-web.scrollX.toFloat(), -web.scrollY.toFloat())
+            web.draw(canvas)
+            bitmap.asImageBitmap()
+        }.getOrNull()
+    }
+
+    fun refreshThumb() { if (!home) storeCurrent(true) }
+
+    fun newTab(link: String? = null) {
+        storeCurrent(true)
+        tabs.add(WebTab(System.nanoTime()))
+        current = tabs.lastIndex
+        clearHistoryOnLoad = true
+        if (link.isNullOrBlank()) { home = true; url = ""; title = "" } else load(link)
+    }
+
+    fun selectTab(index: Int) {
+        if (index !in tabs.indices) return
+        if (index == current) return
+        storeCurrent(true)
+        current = index
+        val tab = tabs[index]
+        clearHistoryOnLoad = true
+        if (tab.url.isBlank()) { home = true; url = ""; title = "" } else load(tab.url)
+    }
+
+    fun closeTab(index: Int) {
+        if (index !in tabs.indices) return
+        if (tabs.size == 1) { tabs[0] = WebTab(System.nanoTime()); current = 0; home = true; url = ""; title = ""; return }
+        val wasCurrent = index == current
+        if (!wasCurrent) storeCurrent(false)
+        tabs.removeAt(index)
+        if (index < current) current -= 1
+        if (wasCurrent) {
+            current = current.coerceIn(0, tabs.lastIndex)
+            val tab = tabs[current]
+            clearHistoryOnLoad = true
+            if (tab.url.isBlank()) { home = true; url = ""; title = "" } else load(tab.url)
+        }
+    }
+
+    fun closeAllTabs() {
+        tabs.clear()
+        tabs.add(WebTab(System.nanoTime()))
+        current = 0
+        home = true; url = ""; title = ""
+        clearHistoryOnLoad = true
+    }
+
+    // --- Version ordinateur, taille du texte, recherche dans la page -----------------------
+    private const val DESKTOP_AGENT = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"
+    var desktop by mutableStateOf(false)
+        private set
+    var zoom by mutableIntStateOf(100)
+        private set
+    var findMatches by mutableIntStateOf(0)
+        private set
+    var findActive by mutableIntStateOf(0)
+        private set
+
+    fun toggleDesktop() {
+        desktop = !desktop
+        view?.let {
+            it.settings.userAgentString = if (desktop) DESKTOP_AGENT else null
+            it.settings.loadWithOverviewMode = true
+            it.settings.useWideViewPort = true
+            if (!home) it.reload()
+        }
+    }
+
+    fun setTextZoom(value: Int) {
+        zoom = value.coerceIn(50, 200)
+        view?.settings?.textZoom = zoom
+    }
+
+    fun find(text: String) {
+        val web = view ?: return
+        if (text.isBlank()) { web.clearMatches(); findMatches = 0; findActive = 0; return }
+        web.findAllAsync(text)
+    }
+
+    fun findNext(forward: Boolean) { view?.findNext(forward) }
+
+    fun clearFind() {
+        view?.clearMatches()
+        findMatches = 0
+        findActive = 0
+    }
+
     /** État (historique, page) gardé quand la WebView est recréée (rotation, tablette ↔ téléphone). */
     private var saved: Bundle? = null
 
@@ -266,6 +392,12 @@ object Browser {
             setSupportMultipleWindows(false)
         }
         web.addJavascriptInterface(AwakeBridge(web), "FaxelAwake")
+        if (desktop) web.settings.userAgentString = DESKTOP_AGENT
+        web.settings.textZoom = zoom
+        web.setFindListener { active, count, _ ->
+            findActive = if (count > 0) active + 1 else 0
+            findMatches = count
+        }
         CookieManager.getInstance().setAcceptCookie(true)
         CookieManager.getInstance().setAcceptThirdPartyCookies(web, true)
         web.webViewClient = object : WebViewClient() {
@@ -285,6 +417,13 @@ object Browser {
                 view.evaluateJavascript(REEL_FIT, null)
                 update(view)
                 Prefs.visit(url, view.title ?: "")
+                if (clearHistoryOnLoad) {
+                    view.clearHistory()
+                    clearHistoryOnLoad = false
+                    update(view)
+                }
+                // Aperçu de l'onglet une fois la page dessinée.
+                view.postDelayed({ if (view === this@Browser.view) refreshThumb() }, 800)
             }
 
             override fun doUpdateVisitedHistory(view: WebView, url: String, isReload: Boolean) = update(view)
@@ -358,6 +497,10 @@ object Browser {
         title = web.title ?: ""
         canGoBack = web.canGoBack()
         canGoForward = web.canGoForward()
+        val index = this@Browser.current
+        tabs.getOrNull(index)?.let { tab ->
+            if (tab.url != current || tab.title != title) tabs[index] = tab.copy(url = current, title = title)
+        }
         prompt = if (Prefs.askDownload.value && isMediaPage(current) && current !in dismissed) current else null
     }
 
@@ -468,6 +611,69 @@ fun BrowserScreen(onDownload: () -> Unit, visible: Boolean = true) {
         Icon(Icons.Rounded.History, null, tint = if (panel != null) accent else Color.White)
     }
 
+    var finding by remember { mutableStateOf(false) }
+    var findText by remember { mutableStateOf("") }
+    var moreOpen by remember { mutableStateOf(false) }
+    val copiedText = stringResource(R.string.link_copied)
+
+    @Composable
+    fun TabsButton() = IconButton(onClick = { Browser.refreshThumb(); panel = if (panel == "tabs") null else "tabs" }) {
+        Box(
+            Modifier.size(24.dp).border(2.dp, if (panel == "tabs") accent else Color.White, RoundedCornerShape(6.dp)),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text("${Browser.tabs.size}", color = if (panel == "tabs") accent else Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+        }
+    }
+
+    @Composable
+    fun MoreButton() = Box {
+        IconButton(onClick = { moreOpen = true }) { Icon(Icons.Rounded.MoreVert, null, tint = Color.White) }
+        androidx.compose.material3.DropdownMenu(moreOpen, onDismissRequest = { moreOpen = false }) {
+            @Composable
+            fun Item(text: String, icon: androidx.compose.ui.graphics.vector.ImageVector, enabled: Boolean = true, action: () -> Unit) =
+                androidx.compose.material3.DropdownMenuItem(
+                    text = { Text(text) },
+                    leadingIcon = { Icon(icon, null) },
+                    enabled = enabled,
+                    onClick = { moreOpen = false; action() },
+                )
+            Item(stringResource(R.string.new_tab), Icons.Rounded.Add) { Browser.newTab(); panel = null }
+            Item(stringResource(R.string.reload_page), Icons.Rounded.Refresh, !Browser.home) { Browser.reload() }
+            Item(stringResource(R.string.bookmarks_history), Icons.Rounded.History) { panel = "history" }
+            Item(stringResource(R.string.find_in_page), Icons.Rounded.Search, !Browser.home) { finding = true; panel = null }
+            Item(
+                stringResource(if (Browser.desktop) R.string.mobile_site else R.string.desktop_site),
+                if (Browser.desktop) Icons.Rounded.PhoneAndroid else Icons.Rounded.Computer,
+            ) { Browser.toggleDesktop() }
+            androidx.compose.material3.HorizontalDivider()
+            Text(
+                stringResource(R.string.text_size) + " · ${Browser.zoom} %",
+                color = Muted, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
+            )
+            Row(Modifier.padding(horizontal = 8.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                listOf(75, 100, 125, 150).forEach { value ->
+                    TextButton(onClick = { Browser.setTextZoom(value) }) {
+                        Text("$value", color = if (Browser.zoom == value) accent else Color.White, fontWeight = if (Browser.zoom == value) FontWeight.Bold else FontWeight.Normal)
+                    }
+                }
+            }
+            androidx.compose.material3.HorizontalDivider()
+            Item(stringResource(R.string.share), Icons.Rounded.Share, !Browser.home) {
+                val send = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
+                    type = "text/plain"
+                    putExtra(android.content.Intent.EXTRA_TEXT, Browser.url)
+                }
+                context.startActivity(android.content.Intent.createChooser(send, null))
+            }
+            Item(stringResource(R.string.copy_link), Icons.Rounded.ContentCopy, !Browser.home) {
+                val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+                clipboard.setPrimaryClip(android.content.ClipData.newPlainText("link", Browser.url))
+                android.widget.Toast.makeText(context, copiedText, android.widget.Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
     @Composable
     fun DownloadButton(size: Int) = Box(
         Modifier.padding(vertical = 6.dp).size(size.dp).clip(CircleShape)
@@ -541,7 +747,8 @@ fun BrowserScreen(onDownload: () -> Unit, visible: Boolean = true) {
                 }
             }
             if (wide) {
-                HistoryButton()
+                TabsButton()
+                MoreButton()
                 Spacer(Modifier.width(4.dp))
                 DownloadButton(40)
             }
@@ -560,7 +767,32 @@ fun BrowserScreen(onDownload: () -> Unit, visible: Boolean = true) {
                 BrowserHome(onOpen = { Browser.load(it); panel = null })
             }
             panel?.let { kind ->
-                LinkPanel(kind, onOpen = { Browser.load(it); panel = null }, onClose = { panel = null })
+                if (kind == "tabs") {
+                    TabsPanel(onClose = { panel = null })
+                } else {
+                    LinkPanel(kind, onOpen = { Browser.load(it); panel = null }, onClose = { panel = null })
+                }
+            }
+            if (finding && !Browser.home && panel == null) {
+                Row(
+                    Modifier.align(Alignment.TopCenter).fillMaxWidth().background(Surface1).padding(horizontal = 8.dp, vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    androidx.compose.material3.OutlinedTextField(
+                        value = findText,
+                        onValueChange = { findText = it; Browser.find(it) },
+                        singleLine = true,
+                        placeholder = { Text(stringResource(R.string.find_in_page)) },
+                        modifier = Modifier.weight(1f),
+                    )
+                    Text(
+                        if (Browser.findMatches > 0) "${Browser.findActive}/${Browser.findMatches}" else "0",
+                        color = Muted, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 6.dp),
+                    )
+                    IconButton(onClick = { Browser.findNext(false) }) { Icon(Icons.Rounded.KeyboardArrowUp, null, tint = Color.White) }
+                    IconButton(onClick = { Browser.findNext(true) }) { Icon(Icons.Rounded.KeyboardArrowDown, null, tint = Color.White) }
+                    IconButton(onClick = { finding = false; findText = ""; Browser.clearFind() }) { Icon(Icons.Rounded.Close, null, tint = Muted) }
+                }
             }
             // « Voulez-vous télécharger ce contenu ? »
             val prompt = Browser.prompt
@@ -589,8 +821,8 @@ fun BrowserScreen(onDownload: () -> Unit, visible: Boolean = true) {
                 BackButton()
                 ForwardButton()
                 DownloadButton(44)
-                ReloadButton()
-                HistoryButton()
+                TabsButton()
+                MoreButton()
             }
         }
     }
@@ -665,6 +897,12 @@ private fun LinkRow(link: WebLink, onOpen: (String) -> Unit, onRemove: (() -> Un
         Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable { onOpen(link.url) }.background(Surface1).padding(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        val host = runCatching { android.net.Uri.parse(link.url).host }.getOrNull().orEmpty()
+        Box(
+            Modifier.size(32.dp).clip(RoundedCornerShape(9.dp)).background(Brush.linearGradient(siteColors(host))),
+            contentAlignment = Alignment.Center,
+        ) { Text(siteLetter(host), color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold) }
+        Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Text(link.title, color = Color.White, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(link.url, color = Muted, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -685,7 +923,19 @@ private fun LinkPanel(kind: String, onOpen: (String) -> Unit, onClose: () -> Uni
             if (showing == "history") TextButton(onClick = { Prefs.clearHistory() }) { Text(stringResource(R.string.clear)) }
             IconButton(onClick = onClose) { Icon(Icons.Rounded.Close, null, tint = Muted) }
         }
-        val links = if (showing == "history") Prefs.history.value else Prefs.bookmarks.value
+        var query by remember { mutableStateOf("") }
+        androidx.compose.material3.OutlinedTextField(
+            value = query,
+            onValueChange = { query = it },
+            singleLine = true,
+            leadingIcon = { Icon(Icons.Rounded.Search, null, tint = Muted) },
+            placeholder = { Text(stringResource(R.string.search_bookmarks_history)) },
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp),
+        )
+        val all = if (showing == "history") Prefs.history.value else Prefs.bookmarks.value
+        val links = if (query.isBlank()) all else all.filter {
+            it.title.contains(query, ignoreCase = true) || it.url.contains(query, ignoreCase = true)
+        }
         if (links.isEmpty()) EmptyState(stringResource(R.string.nothing_here))
         androidx.compose.foundation.lazy.LazyColumn(
             contentPadding = PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -696,4 +946,80 @@ private fun LinkPanel(kind: String, onOpen: (String) -> Unit, onClose: () -> Uni
             }
         }
     }
+}
+
+/** Vue des onglets : grille d'aperçus, comme Chrome ou Safari. */
+@Composable
+private fun TabsPanel(onClose: () -> Unit) {
+    Column(Modifier.fillMaxSize().background(Color(0xFF0B0B0F)).blockTouches()) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(R.string.tabs_count, Browser.tabs.size), color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+            TextButton(onClick = { Browser.closeAllTabs(); onClose() }) { Text(stringResource(R.string.close_all_tabs), color = Color(0xFFFF596C)) }
+            IconButton(onClick = { Browser.newTab(); onClose() }) { Icon(Icons.Rounded.Add, null, tint = accent) }
+            IconButton(onClick = onClose) { Icon(Icons.Rounded.Close, null, tint = Muted) }
+        }
+        LazyVerticalGrid(
+            GridCells.Adaptive(150.dp),
+            contentPadding = PaddingValues(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            items(Browser.tabs.size, key = { Browser.tabs[it].id }) { index ->
+                val tab = Browser.tabs[index]
+                val selected = index == Browser.current
+                val host = runCatching { android.net.Uri.parse(tab.url).host }.getOrNull().orEmpty()
+                Column(Modifier.clickable { Browser.selectTab(index); onClose() }) {
+                    Box(
+                        Modifier.fillMaxWidth().height(210.dp).clip(RoundedCornerShape(16.dp))
+                            .background(Brush.linearGradient(siteColors(host))),
+                    ) {
+                        val thumb = tab.thumb
+                        if (thumb != null) {
+                            androidx.compose.foundation.Image(
+                                thumb, null,
+                                contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                                alignment = Alignment.TopCenter,
+                                modifier = Modifier.fillMaxSize(),
+                            )
+                        } else {
+                            Text(
+                                siteLetter(host), color = Color.White, fontSize = 40.sp, fontWeight = FontWeight.Black,
+                                modifier = Modifier.align(Alignment.Center),
+                            )
+                        }
+                        if (selected) {
+                            Box(Modifier.matchParentSize().border(3.dp, accent, RoundedCornerShape(16.dp)))
+                        }
+                        Box(
+                            Modifier.align(Alignment.TopEnd).padding(6.dp).size(28.dp).clip(CircleShape)
+                                .background(Color.Black.copy(alpha = 0.6f)).clickable { Browser.closeTab(index) },
+                            contentAlignment = Alignment.Center,
+                        ) { Icon(Icons.Rounded.Close, null, tint = Color.White, modifier = Modifier.size(16.dp)) }
+                    }
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        tab.title.ifBlank { host.ifBlank { stringResource(R.string.new_tab) } },
+                        color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    )
+                    if (host.isNotBlank()) Text(host, color = Muted, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+            }
+        }
+    }
+}
+
+private fun siteLetter(host: String): String {
+    var clean = host
+    listOf("www.", "m.", "mobile.").forEach { if (clean.startsWith(it)) clean = clean.removePrefix(it) }
+    return clean.firstOrNull()?.uppercase() ?: "+"
+}
+
+private fun siteColors(host: String): List<Color> {
+    val palette = listOf(
+        listOf(Color(0xFFFF453A), Color(0xFFFF9F0A)), listOf(Color(0xFF0A84FF), Color(0xFF64D2FF)),
+        listOf(Color(0xFFBF5AF2), Color(0xFFFF375F)), listOf(Color(0xFF30D158), Color(0xFF66D4CF)),
+        listOf(Color(0xFF5E5CE6), Color(0xFF0A84FF)), listOf(Color(0xFFFF9F0A), Color(0xFFFFD60A)),
+    )
+    if (host.isBlank()) return listOf(Surface2, Surface1)
+    return palette[(host.hashCode() and 0x7fffffff) % palette.size]
 }

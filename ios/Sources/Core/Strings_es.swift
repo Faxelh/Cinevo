@@ -1059,4 +1059,13 @@ let ES: [String: String] = [
     "Élégante (serif)": "Elegante (serif)",
     "Machine à écrire": "Máquina de escribir",
     "Aperçu du texte": "Vista previa del texto",
+    "Rechercher dans la page": "Buscar en la página",
+    "Version mobile du site": "Versión móvil",
+    "Version ordinateur du site": "Versión de escritorio",
+    "Retirer des signets": "Quitar de marcadores",
+    "Ajouter aux signets": "Añadir a marcadores",
+    "Chercher dans les onglets": "Buscar en las pestañas",
+    "Privée": "Privada",
+    "Dupliquer l'onglet": "Duplicar pestaña",
+    "Chercher dans les signets et l'historique": "Buscar en marcadores e historial",
 ]
