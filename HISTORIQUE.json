@@ -1,5 +1,15 @@
 [
   {
+    "date": "2026-12-12T21:20:00Z",
+    "titre": "yt-dlp 2026.12.6",
+    "items": [
+      {
+        "plateforme": "tous",
+        "texte": "yt-dlp passe de 2026.8.19 à >=2026.12.6 et yt-dlp-ejs n'est plus figé (iOS : faxel.yml, Android : build.gradle.kts). Cause probable de « aucun format » sur iPhone 17."
+      }
+    ]
+  },
+  {
     "date": "2026-12-12T21:03:12Z",
     "titre": "Historique : filtre de plateforme et source distante corrigés",
     "items": [

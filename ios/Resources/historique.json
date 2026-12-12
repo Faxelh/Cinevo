@@ -8,6 +8,14 @@
     "titre_ru": "Новое 12 декабря",
     "items": [
       {
+        "plateforme": "tous",
+        "texte": "YouTube : moteur de téléchargement mis à jour (version de décembre), pour retrouver les formats que YouTube refusait sur certains iPhone.",
+        "en": "YouTube: download engine updated (December version) to get back the formats YouTube refused on some iPhones.",
+        "es": "YouTube: motor de descarga actualizado (versión de diciembre) para recuperar los formatos que YouTube rechazaba en algunos iPhone.",
+        "de": "YouTube: Download-Engine aktualisiert (Dezember-Version), damit die Formate wiederkommen, die YouTube auf manchen iPhones verweigerte.",
+        "ru": "YouTube: движок загрузки обновлён (декабрьская версия), чтобы вернуть форматы, которые YouTube не отдавал на некоторых iPhone."
+      },
+      {
         "texte": "L'historique des nouveautés était incomplet : beaucoup de lignes n'apparaissaient pas, surtout sur iPhone. Il montre maintenant tout, regroupé par jour, et la prochaine version annonce ses vraies nouveautés au lieu des notes techniques.",
         "en": "The “What's new” history was incomplete: many lines did not show, especially on iPhone. It now shows everything, grouped by day, and the next version announces its real changes instead of technical notes.",
         "es": "El historial de novedades estaba incompleto: muchas líneas no aparecían, sobre todo en iPhone. Ahora lo muestra todo, agrupado por día, y la próxima versión anuncia sus verdaderas novedades en lugar de notas técnicas.",

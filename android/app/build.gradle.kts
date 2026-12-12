@@ -71,8 +71,8 @@ chaquopy {
     defaultConfig {
         version = "3.11"
         pip {
-            install("yt-dlp==2026.8.19")
-            install("yt-dlp-ejs==0.8.0")
+            install("yt-dlp>=2026.12.6")
+            install("yt-dlp-ejs")
             install("certifi")
             install("requests")
         }
