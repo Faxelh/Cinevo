@@ -505,7 +505,7 @@ struct Tile: View {
     }
 }
 
-/// Bouton rond de la barre du haut (« + », « ⋯ »), comme dans Elara.
+/// Bouton rond de la barre du haut (« + », « ⋯ »).
 struct CircleIcon: View {
     let systemName: String
 
