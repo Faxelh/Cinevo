@@ -100,7 +100,6 @@ Développeur autodidacte, je crée des applications utiles pour mon quotidien et
 ## 🚀 Mes projets
 | Projet | Description |
 |---|---|
-| [**Elara**](https://github.com/Faxelh/elara) | Application iPhone : lecteur vidéo/audio, dossier privé, compression, transfert Wi‑Fi |
 | [**Music**](https://github.com/Faxelh/Music) | **Music** est un lecteur de musique pour **iPhone et Android**, en français : bibliothèque, lecteur complet, égaliseur, paroles, playlists et mix automatiques. Un seul dépôt sert les deux plateformes. |
 
 
