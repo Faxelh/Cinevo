@@ -50,7 +50,7 @@ struct DownloadView: View {
                                         model.quality = item
                                     } label: {
                                         Text(qualityLabel(item))
-                                            .font(.system(size: 14, weight: .semibold))
+                                            .font(.ui(size: 14, weight: .semibold))
                                             .foregroundColor(model.quality == item ? .white : .primary)
                                             .padding(.horizontal, 16)
                                             .frame(height: 34)
@@ -74,7 +74,7 @@ struct DownloadView: View {
                                     .foregroundColor(model.analysisIsError ? .orange : .secondary)
                             }
                             Text(message)
-                                .font(.system(size: 14))
+                                .font(.ui(size: 14))
                                 .foregroundColor(model.analysisIsError ? .primary : .secondary)
                         }
                         .padding(.horizontal, 20)
@@ -152,17 +152,17 @@ struct DownloadView: View {
         } label: {
             HStack(spacing: 10) {
                 Image(systemName: "bolt.fill")
-                    .font(.system(size: 18, weight: .bold))
+                    .font(.ui(size: 18, weight: .bold))
                 VStack(alignment: .leading, spacing: 1) {
                     Text(L("Télécharger en un geste"))
-                        .font(.system(size: 16, weight: .bold))
+                        .font(.ui(size: 16, weight: .bold))
                     Text(L("Colle le lien copié et lance le téléchargement"))
-                        .font(.system(size: 12))
+                        .font(.ui(size: 12))
                         .opacity(0.85)
                 }
                 Spacer()
                 Image(systemName: "arrow.down.circle.fill")
-                    .font(.system(size: 26))
+                    .font(.ui(size: 26))
             }
             .foregroundColor(.white)
             .padding(.horizontal, 18)
@@ -184,7 +184,7 @@ struct DownloadView: View {
         ZStack(alignment: .topLeading) {
             TextEditor(text: $model.linkText)
                 .focused($editing)
-                .font(.system(size: 15))
+                .font(.ui(size: 15))
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled(true)
                 .scrollContentBackground(.hidden)
@@ -192,7 +192,7 @@ struct DownloadView: View {
                 .padding(8)
             if model.linkText.isEmpty {
                 Text(L("Collez ici un lien (ou plusieurs, un par ligne)"))
-                    .font(.system(size: 15))
+                    .font(.ui(size: 15))
                     .foregroundColor(Color(.placeholderText))
                     .padding(.horizontal, 13)
                     .padding(.vertical, 16)
@@ -207,7 +207,7 @@ struct DownloadView: View {
 
     private func header(_ title: String) -> some View {
         Text(title.uppercased())
-            .font(.system(size: 13))
+            .font(.ui(size: 13))
             .foregroundColor(.secondary)
             .padding(.horizontal, 32)
             .padding(.bottom, 7)
@@ -217,7 +217,7 @@ struct DownloadView: View {
                               action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Label(title, systemImage: icon)
-                .font(.system(size: 15, weight: .semibold))
+                .font(.ui(size: 15, weight: .semibold))
                 .foregroundColor(tint)
                 .frame(maxWidth: .infinity)
                 .frame(height: 42)
@@ -235,10 +235,10 @@ struct DownloadView: View {
                     width: 104, height: 66, radius: 10)
             VStack(alignment: .leading, spacing: 4) {
                 Text(info.title)
-                    .font(.system(size: 16, weight: .semibold))
+                    .font(.ui(size: 16, weight: .semibold))
                     .lineLimit(3)
                 Text(info.details)
-                    .font(.system(size: 13))
+                    .font(.ui(size: 13))
                     .foregroundColor(.secondary)
                     .lineLimit(2)
             }
@@ -269,7 +269,7 @@ struct JobsSection: View {
             VStack(alignment: .leading, spacing: 0) {
                 HStack {
                     Text(L("Téléchargements"))
-                        .font(.system(size: 22, weight: .bold))
+                        .font(.ui(size: 22, weight: .bold))
                     Spacer()
                     Menu {
                         Button {
@@ -293,7 +293,7 @@ struct JobsSection: View {
                 }
                 .padding(.horizontal, 16)
                 Text(summary)
-                    .font(.system(size: 14))
+                    .font(.ui(size: 14))
                     .foregroundColor(.secondary)
                     .padding(.horizontal, 16)
                     .padding(.top, 2)

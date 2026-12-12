@@ -43,13 +43,13 @@ struct QuickDownloadSheet: View {
                         }
                     } else if let message = message {
                         Label(message, systemImage: "exclamationmark.triangle.fill")
-                            .font(.system(size: 14))
+                            .font(.ui(size: 14))
                             .foregroundColor(.orange)
                     }
 
                     VStack(alignment: .leading, spacing: 8) {
                         Text(L("Format").uppercased())
-                            .font(.system(size: 13))
+                            .font(.ui(size: 13))
                             .foregroundColor(.secondary)
                         Picker("", selection: $media) {
                             Text(L("Vidéo")).tag("video")
@@ -61,7 +61,7 @@ struct QuickDownloadSheet: View {
                     if media == "video" {
                         VStack(alignment: .leading, spacing: 8) {
                             Text(L("Qualité").uppercased())
-                                .font(.system(size: 13))
+                                .font(.ui(size: 13))
                                 .foregroundColor(.secondary)
                             ScrollView(.horizontal, showsIndicators: false) {
                                 HStack(spacing: 8) {
@@ -70,7 +70,7 @@ struct QuickDownloadSheet: View {
                                             quality = item
                                         } label: {
                                             Text(qualityLabel(item))
-                                                .font(.system(size: 14, weight: .semibold))
+                                                .font(.ui(size: 14, weight: .semibold))
                                                 .foregroundColor(quality == item ? .white : .primary)
                                                 .padding(.horizontal, 16)
                                                 .frame(height: 36)
@@ -115,7 +115,7 @@ struct QuickDownloadSheet: View {
                         .buttonStyle(PrimaryButtonStyle(filled: false))
                         .disabled(added || playlistLoading)
                         Text(L("Seule la vidéo affichée est téléchargée, sauf si vous choisissez toute la playlist."))
-                            .font(.system(size: 12))
+                            .font(.ui(size: 12))
                             .foregroundColor(.secondary)
                     }
 
@@ -150,11 +150,11 @@ struct QuickDownloadSheet: View {
                     width: 112, height: 70, radius: 10)
             VStack(alignment: .leading, spacing: 4) {
                 Text(analysis?.title.isEmpty == false ? (analysis?.title ?? "") : (link.title.isEmpty ? link.url : link.title))
-                    .font(.system(size: 16, weight: .semibold))
+                    .font(.ui(size: 16, weight: .semibold))
                     .lineLimit(3)
                 if let details = analysis?.details, !details.isEmpty {
                     Text(details)
-                        .font(.system(size: 13))
+                        .font(.ui(size: 13))
                         .foregroundColor(.secondary)
                         .lineLimit(2)
                 }

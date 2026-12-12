@@ -222,11 +222,11 @@ struct TrackRow<MenuContent: View>: View {
             }
             VStack(alignment: .leading, spacing: 3) {
                 Text(library.title(track))
-                    .font(.system(size: 15, weight: .semibold))
+                    .font(.ui(size: 15, weight: .semibold))
                     .lineLimit(2)
                     .foregroundColor(titleColor)
                 Text(track.exists ? library.subtitle(track) : L("Supprimé ou déplacé"))
-                    .font(.system(size: 13))
+                    .font(.ui(size: 13))
                     .foregroundColor(.secondary)
                     .lineLimit(1)
             }
@@ -235,7 +235,7 @@ struct TrackRow<MenuContent: View>: View {
                 menu()
             } label: {
                 Image(systemName: "ellipsis")
-                    .font(.system(size: 17, weight: .semibold))
+                    .font(.ui(size: 17, weight: .semibold))
                     .foregroundColor(.secondary)
                     .frame(width: 34, height: 40)
                     .contentShape(Rectangle())
@@ -381,10 +381,10 @@ struct JobCard: View {
                         width: 72, height: 48, radius: 8)
                 VStack(alignment: .leading, spacing: 3) {
                     Text(job.title)
-                        .font(.system(size: 15, weight: .semibold))
+                        .font(.ui(size: 15, weight: .semibold))
                         .lineLimit(2)
                     Text(job.info)
-                        .font(.system(size: 12))
+                        .font(.ui(size: 12))
                         .foregroundColor(.secondary)
                         .lineLimit(1)
                 }
@@ -395,11 +395,11 @@ struct JobCard: View {
                     .tint(.brand)
             }
             Text(job.statusText)
-                .font(.system(size: 13, weight: .medium))
+                .font(.ui(size: 13, weight: .medium))
                 .foregroundColor(statusColor)
             if !job.message.isEmpty && (job.isFailed || job.status == "retrying" || job.status == "waiting") {
                 Text(L(job.message))
-                    .font(.system(size: 12))
+                    .font(.ui(size: 12))
                     .foregroundColor(.secondary)
                     .lineLimit(5)
             }
@@ -410,7 +410,7 @@ struct JobCard: View {
                     }
                     ShareLink(item: URL(fileURLWithPath: path)) {
                         Label(L("Partager"), systemImage: "square.and.arrow.up")
-                            .font(.system(size: 14, weight: .semibold))
+                            .font(.ui(size: 14, weight: .semibold))
                             .frame(maxWidth: .infinity)
                             .frame(height: 36)
                             .background(RoundedRectangle(cornerRadius: 10, style: .continuous)
@@ -437,7 +437,7 @@ struct JobCard: View {
                     model.show(L("Rapport copié."), .ok)
                 } label: {
                     Label(L("Copier le rapport d'erreur"), systemImage: "doc.on.doc")
-                        .font(.system(size: 12, weight: .medium))
+                        .font(.ui(size: 12, weight: .medium))
                         .foregroundColor(.secondary)
                 }
                 .buttonStyle(.plain)
@@ -448,7 +448,7 @@ struct JobCard: View {
                     model.showBrowser = true
                 }
                 Text(L("Connecte-toi dans le navigateur, touche « OK », puis réessaie : Cinevo réutilise ta connexion."))
-                    .font(.system(size: 12))
+                    .font(.ui(size: 12))
                     .foregroundColor(.secondary)
             }
         }
@@ -460,7 +460,7 @@ struct JobCard: View {
                              action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Label(title, systemImage: icon)
-                .font(.system(size: 14, weight: .semibold))
+                .font(.ui(size: 14, weight: .semibold))
                 .foregroundColor(role)
                 .frame(maxWidth: .infinity)
                 .frame(height: 36)
@@ -483,13 +483,13 @@ struct Tile: View {
         Button(action: action) {
             VStack(spacing: 10) {
                 Image(systemName: icon)
-                    .font(.system(size: 26, weight: .semibold))
+                    .font(.ui(size: 26, weight: .semibold))
                     .foregroundColor(tint)
                 HStack(spacing: 3) {
                     Text(title)
-                        .font(.system(size: 15, weight: .semibold))
+                        .font(.ui(size: 15, weight: .semibold))
                     Image(systemName: "chevron.right")
-                        .font(.system(size: 11, weight: .bold))
+                        .font(.ui(size: 11, weight: .bold))
                         .foregroundColor(.secondary)
                 }
                 .foregroundColor(.primary)
@@ -511,7 +511,7 @@ struct CircleIcon: View {
 
     var body: some View {
         Image(systemName: systemName)
-            .font(.system(size: 15, weight: .bold))
+            .font(.ui(size: 15, weight: .bold))
             .foregroundColor(.brand)
             .frame(width: 32, height: 32)
             .background(Circle().fill(Color(.tertiarySystemFill)))
@@ -523,7 +523,7 @@ struct PrimaryButtonStyle: ButtonStyle {
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.system(size: 16, weight: .semibold))
+            .font(.ui(size: 16, weight: .semibold))
             .foregroundColor(filled ? .white : .brand)
             .frame(maxWidth: .infinity)
             .frame(height: 48)
@@ -543,14 +543,14 @@ struct EmptyState: View {
     var body: some View {
         VStack(spacing: 10) {
             Image(systemName: icon)
-                .font(.system(size: 40, weight: .regular))
+                .font(.ui(size: 40, weight: .regular))
                 .foregroundColor(.secondary)
             Text(title)
-                .font(.system(size: 17, weight: .semibold))
+                .font(.ui(size: 17, weight: .semibold))
                 .multilineTextAlignment(.center)
             if !subtitle.isEmpty {
                 Text(subtitle)
-                    .font(.system(size: 14))
+                    .font(.ui(size: 14))
                     .foregroundColor(.secondary)
                     .multilineTextAlignment(.center)
             }
@@ -568,7 +568,7 @@ struct SettingsIcon: View {
 
     var body: some View {
         Image(systemName: systemName)
-            .font(.system(size: 14, weight: .semibold))
+            .font(.ui(size: 14, weight: .semibold))
             .foregroundColor(.white)
             .frame(width: 29, height: 29)
             .background(RoundedRectangle(cornerRadius: 7, style: .continuous).fill(color))
@@ -606,9 +606,9 @@ struct ToastBanner: View {
         HStack(spacing: 10) {
             Image(systemName: icon.0)
                 .foregroundColor(icon.1)
-                .font(.system(size: 18))
+                .font(.ui(size: 18))
             Text(toast.text)
-                .font(.system(size: 15, weight: .medium))
+                .font(.ui(size: 15, weight: .medium))
                 .foregroundColor(.primary)
                 .lineLimit(3)
             Spacer(minLength: 0)
@@ -639,7 +639,7 @@ struct PlaylistPicker: View {
                     HStack(spacing: 12) {
                         Artwork(url: track.thumbnail, seed: track.id, icon: track.icon, width: 60, height: 40, radius: 7)
                         Text(track.title)
-                            .font(.system(size: 15, weight: .semibold))
+                            .font(.ui(size: 15, weight: .semibold))
                             .lineLimit(2)
                     }
                 }
@@ -670,7 +670,7 @@ struct PlaylistPicker: View {
                             .submitLabel(.done)
                             .onSubmit(create)
                         Button(L("Créer"), action: create)
-                            .font(.system(size: 16, weight: .semibold))
+                            .font(.ui(size: 16, weight: .semibold))
                     }
                 }
             }
@@ -742,11 +742,11 @@ struct SectionTitle: View {
     var body: some View {
         HStack(alignment: .firstTextBaseline) {
             Text(title)
-                .font(.system(size: 22, weight: .bold))
+                .font(.ui(size: 22, weight: .bold))
             Spacer()
             if let action = action {
                 Button(L("Tout voir"), action: action)
-                    .font(.system(size: 16))
+                    .font(.ui(size: 16))
                     .foregroundColor(.brand)
             }
         }
@@ -769,12 +769,12 @@ struct CoverTile: View {
             Artwork(url: artwork, seed: seed, icon: icon, width: size, height: size, radius: round ? size / 2 : 10)
                 .shadow(color: .black.opacity(0.12), radius: 6, y: 3)
             Text(title)
-                .font(.system(size: 14, weight: .semibold))
+                .font(.ui(size: 14, weight: .semibold))
                 .foregroundColor(.primary)
                 .lineLimit(1)
             if !subtitle.isEmpty {
                 Text(subtitle)
-                    .font(.system(size: 13))
+                    .font(.ui(size: 13))
                     .foregroundColor(.secondary)
                     .lineLimit(1)
             }
@@ -820,13 +820,13 @@ struct VideoTile: View {
                 }
             }
             Text(library.title(track))
-                .font(.system(size: 14, weight: .semibold))
+                .font(.ui(size: 14, weight: .semibold))
                 .foregroundColor(.primary)
                 .lineLimit(2)
                 .multilineTextAlignment(.leading)
             if !track.platformName.isEmpty {
                 Text(track.platformName)
-                    .font(.system(size: 12))
+                    .font(.ui(size: 12))
                     .foregroundColor(.secondary)
             }
         }

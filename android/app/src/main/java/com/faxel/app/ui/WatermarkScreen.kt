@@ -904,7 +904,7 @@ fun WatermarkScreen(file: File, onClose: () -> Unit) {
                         TextButton(onClick = { transformer?.cancel(); transformer = null }) { Text(stringResource(R.string.cancel)) }
                     }
                     result != null -> {
-                        Text(stringResource(R.string.wm_done, result!!.name), color = Color(0xFF34C759), fontWeight = FontWeight.SemiBold)
+                        Text(stringResource(R.string.wm_done, result?.name.orEmpty()), color = Color(0xFF34C759), fontWeight = FontWeight.SemiBold)
                         Spacer(Modifier.height(8.dp))
                         Button(onClick = onClose, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.ok)) }
                     }

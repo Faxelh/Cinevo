@@ -14,14 +14,14 @@ struct EqualizerView: View {
                         set: { player.setEqualizer(enabled: $0) }
                     )) {
                         Label(L("Égaliseur"), systemImage: "slider.horizontal.3")
-                            .font(.system(size: 16, weight: .semibold))
+                            .font(.ui(size: 16, weight: .semibold))
                     }
                     .tint(.brand)
                     .padding(.horizontal, 20)
 
                     VStack(alignment: .leading, spacing: 10) {
                         Text(L("Préréglages").uppercased())
-                            .font(.system(size: 12))
+                            .font(.ui(size: 12))
                             .foregroundColor(.secondary)
                             .padding(.horizontal, 20)
                         ScrollView(.horizontal, showsIndicators: false) {
@@ -31,7 +31,7 @@ struct EqualizerView: View {
                                         player.applyPreset(preset.id)
                                     } label: {
                                         Text(presetName(preset.id, fallback: preset.name))
-                                            .font(.system(size: 14, weight: .semibold))
+                                            .font(.ui(size: 14, weight: .semibold))
                                             .foregroundColor(player.eqPreset == preset.id ? .white : .primary)
                                             .padding(.horizontal, 16)
                                             .frame(height: 34)
@@ -57,7 +57,7 @@ struct EqualizerView: View {
                                 ))
                                 .frame(height: 150)
                                 Text(bandLabel(offset))
-                                    .font(.system(size: 10))
+                                    .font(.ui(size: 10))
                                     .foregroundColor(.secondary)
                             }
                         }

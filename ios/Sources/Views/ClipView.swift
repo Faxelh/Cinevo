@@ -56,14 +56,14 @@ struct ClipView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     Text(L("Choisissez le début et la fin, puis créez l'extrait. La vidéo d'origine n'est pas modifiée."))
-                        .font(.footnote)
+                        .font(.ui(.footnote))
                         .foregroundStyle(.secondary)
                     filmstrip
                     handles
                     summary
                     framing
                     if let note = note {
-                        Text(note).font(.footnote).foregroundStyle(.secondary)
+                        Text(note).font(.ui(.footnote)).foregroundStyle(.secondary)
                     }
                     actions
                 }
@@ -130,7 +130,7 @@ struct ClipView: View {
         VStack(spacing: 10) {
             VStack(alignment: .leading, spacing: 2) {
                 HStack {
-                    Text(L("Début")).font(.system(size: 13, weight: .semibold))
+                    Text(L("Début")).font(.ui(size: 13, weight: .semibold))
                     Spacer()
                     Text(Fmt.clock(from)).font(.system(size: 13).monospacedDigit()).foregroundStyle(.secondary)
                 }
@@ -145,7 +145,7 @@ struct ClipView: View {
             }
             VStack(alignment: .leading, spacing: 2) {
                 HStack {
-                    Text(L("Fin")).font(.system(size: 13, weight: .semibold))
+                    Text(L("Fin")).font(.ui(size: 13, weight: .semibold))
                     Spacer()
                     Text(Fmt.clock(to)).font(.system(size: 13).monospacedDigit()).foregroundStyle(.secondary)
                 }
@@ -165,7 +165,7 @@ struct ClipView: View {
                         strip.request(to)
                     } label: {
                         Text(L("{seconds} s", ["seconds": "\(Int(seconds))"]))
-                            .font(.system(size: 13, weight: .semibold))
+                            .font(.ui(size: 13, weight: .semibold))
                             .frame(maxWidth: .infinity)
                     }
                     .buttonStyle(.bordered)
@@ -185,10 +185,10 @@ struct ClipView: View {
             }
             VStack(alignment: .leading, spacing: 3) {
                 Text(editing == 0 ? L("Image de début") : L("Image de fin"))
-                    .font(.system(size: 12))
+                    .font(.ui(size: 12))
                     .foregroundStyle(.secondary)
                 Text(L("Durée de l'extrait : {time}", ["time": Fmt.clock(length)]))
-                    .font(.system(size: 15, weight: .semibold))
+                    .font(.ui(size: 15, weight: .semibold))
             }
             Spacer()
         }
@@ -202,14 +202,14 @@ struct ClipView: View {
                 Text(L("Supprimer ce passage")).tag(true)
             }
             .pickerStyle(.segmented)
-            Text(L("Vitesse")).font(.system(size: 13, weight: .semibold))
+            Text(L("Vitesse")).font(.ui(size: 13, weight: .semibold))
             Picker("", selection: $speed) {
                 ForEach([0.5, 0.75, 1.0, 1.5, 2.0], id: \.self) { value in
                     Text(value == 1 ? L("Normale") : String(format: "%g×", value)).tag(value)
                 }
             }
             .pickerStyle(.segmented)
-            Text(L("Cadre")).font(.system(size: 13, weight: .semibold))
+            Text(L("Cadre")).font(.ui(size: 13, weight: .semibold))
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
                     ForEach(ClipExporter.ratios, id: \.value) { item in
@@ -217,7 +217,7 @@ struct ClipView: View {
                             ratio = item.value
                         } label: {
                             Text(L(item.label))
-                                .font(.system(size: 13, weight: .semibold))
+                                .font(.ui(size: 13, weight: .semibold))
                                 .padding(.horizontal, 12)
                                 .padding(.vertical, 7)
                                 .background(Capsule().fill(ratio == item.value ? Color.brand : Color.white.opacity(0.1)))
@@ -256,14 +256,14 @@ struct ClipView: View {
                 ProgressView(value: exporter.progress)
                 HStack {
                     Text(L("Création de l'extrait… {percent} %", ["percent": "\(Int(exporter.progress * 100))"]))
-                        .font(.footnote)
+                        .font(.ui(.footnote))
                     Spacer()
                     Button(L("Annuler")) { exporter.cancel() }
-                        .font(.footnote.weight(.semibold))
+                        .font(.ui(.footnote).weight(.semibold))
                 }
             } else if let result = exporter.result {
                 Text(L("Extrait créé : {name}", ["name": result.lastPathComponent]))
-                    .font(.system(size: 14, weight: .semibold))
+                    .font(.ui(size: 14, weight: .semibold))
                     .foregroundColor(.green)
                 HStack(spacing: 10) {
                     Button {
@@ -282,10 +282,10 @@ struct ClipView: View {
                     .buttonStyle(.bordered)
                 }
                 Button(L("Couper un autre extrait")) { exporter.reset() }
-                    .font(.footnote.weight(.semibold))
+                    .font(.ui(.footnote).weight(.semibold))
             } else {
                 if let failed = exporter.failed {
-                    Text(failed).font(.footnote).foregroundColor(.orange)
+                    Text(failed).font(.ui(.footnote)).foregroundColor(.orange)
                 }
                 Button {
                     note = nil
@@ -294,7 +294,7 @@ struct ClipView: View {
                                     removePart: removePart, speed: speed, mirror: mirror)
                 } label: {
                     Label(L("Créer l'extrait"), systemImage: "scissors")
-                        .font(.system(size: 16, weight: .semibold))
+                        .font(.ui(size: 16, weight: .semibold))
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 4)
                 }

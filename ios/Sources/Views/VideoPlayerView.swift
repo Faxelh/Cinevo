@@ -124,7 +124,7 @@ struct VideoPlayerView: View {
                 if video.boosted {
                     VStack {
                         Label(L("Vitesse ×2"), systemImage: "forward.fill")
-                            .font(.system(size: 14, weight: .bold))
+                            .font(.ui(size: 14, weight: .bold))
                             .foregroundColor(.white)
                             .padding(.horizontal, 14)
                             .padding(.vertical, 8)
@@ -145,7 +145,7 @@ struct VideoPlayerView: View {
                                 video.seek(to: range.end)
                             } label: {
                                 Text(L("Passer l'intro"))
-                                    .font(.system(size: 15, weight: .semibold))
+                                    .font(.ui(size: 15, weight: .semibold))
                                     .foregroundColor(.white)
                                     .padding(.horizontal, 18)
                                     .padding(.vertical, 11)
@@ -178,7 +178,7 @@ struct VideoPlayerView: View {
                 if let text = noticeText {
                     VStack {
                         Text(text)
-                            .font(.system(size: 14, weight: .semibold))
+                            .font(.ui(size: 14, weight: .semibold))
                             .foregroundColor(.white)
                             .padding(.horizontal, 14)
                             .padding(.vertical, 8)
@@ -260,10 +260,10 @@ struct VideoPlayerView: View {
                         }
                     } else {
                         VStack(spacing: 12) {
-                            Image(systemName: "translate").font(.system(size: 34)).foregroundStyle(Color.brand)
-                            Text(L("iOS 18 requis")).font(.headline)
+                            Image(systemName: "translate").font(.ui(size: 34)).foregroundStyle(Color.brand)
+                            Text(L("iOS 18 requis")).font(.ui(.headline))
                             Text(L("La traduction locale des sous-titres nécessite iOS 18 ou une version ultérieure."))
-                                .font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center)
+                                .font(.ui(.footnote)).foregroundStyle(.secondary).multilineTextAlignment(.center)
                             Button(L("Fermer")) { playerPanel = nil }
                                 .buttonStyle(.borderedProminent)
                         }.padding()
@@ -668,9 +668,9 @@ struct VideoPlayerView: View {
     private func seekBubble(_ forward: Bool, _ amount: Int) -> some View {
         VStack(spacing: 6) {
             Image(systemName: forward ? "goforward" : "gobackward")
-                .font(.system(size: 30, weight: .semibold))
+                .font(.ui(size: 30, weight: .semibold))
             Text(forward ? "+\(amount) s" : "−\(amount) s")
-                .font(.system(size: 14, weight: .bold))
+                .font(.ui(size: 14, weight: .bold))
         }
         .foregroundColor(.white)
         .frame(width: 110, height: 110)
@@ -689,7 +689,7 @@ struct VideoPlayerView: View {
             }
             .frame(width: 8, height: 150)
             Image(systemName: icon)
-                .font(.system(size: 17, weight: .semibold))
+                .font(.ui(size: 17, weight: .semibold))
         }
         .foregroundColor(.white)
         .padding(.vertical, 14)
@@ -725,10 +725,10 @@ struct VideoPlayerView: View {
                             ProgressView(value: scenes.progress)
                             HStack {
                                 Text(L("Repérage des scènes… {percent} %", ["percent": "\(Int(scenes.progress * 100))"]))
-                                    .font(.footnote).foregroundStyle(.secondary)
+                                    .font(.ui(.footnote)).foregroundStyle(.secondary)
                                 Spacer()
                                 Button(L("Arrêter")) { scenes.cancel() }
-                                    .font(.footnote.weight(.semibold))
+                                    .font(.ui(.footnote).weight(.semibold))
                             }
                         }
                     } else if scenes.chapters.isEmpty {
@@ -764,7 +764,7 @@ struct VideoPlayerView: View {
                                         // vraiment de quoi il s'agit, au lieu d'un numéro.
                                         if let line = firstLine(after: chapter.start) {
                                             Text(line)
-                                                .font(.system(size: 13))
+                                                .font(.ui(size: 13))
                                                 .foregroundStyle(.secondary)
                                                 .lineLimit(2)
                                         }
@@ -817,7 +817,7 @@ struct VideoPlayerView: View {
                 }
                 if list.isEmpty {
                     Text(L("Aucun repère dans cette vidéo."))
-                        .font(.footnote)
+                        .font(.ui(.footnote))
                         .foregroundStyle(.secondary)
                 } else {
                     Section(L("Repères")) {
@@ -871,7 +871,7 @@ struct VideoPlayerView: View {
                             } label: {
                                 VStack(alignment: .leading, spacing: 3) {
                                     Text(cue.text)
-                                        .font(.system(size: 14))
+                                        .font(.ui(size: 14))
                                         .lineLimit(3)
                                     Text(Fmt.clock(cue.start))
                                         .font(.system(size: 12, weight: .semibold).monospacedDigit())
@@ -882,7 +882,7 @@ struct VideoPlayerView: View {
                     }
                 } else if needle.count >= 2 && !video.currentCues.isEmpty {
                     Text(L("Rien trouvé."))
-                        .font(.footnote)
+                        .font(.ui(.footnote))
                         .foregroundStyle(.secondary)
                 }
             }
@@ -931,13 +931,13 @@ struct VideoPlayerView: View {
                 Spacer()
                 VStack(alignment: .leading, spacing: 8) {
                     Text(L("Épisode suivant dans {n} s", ["n": "\(remaining)"]))
-                        .font(.system(size: 13, weight: .semibold))
+                        .font(.ui(size: 13, weight: .semibold))
                         .foregroundColor(.white.opacity(0.75))
                         .contentTransition(.numericText())
                         .animation(.easeInOut(duration: 0.25), value: remaining)
                     if let next = next {
                         Text(next.title)
-                            .font(.system(size: 15, weight: .bold))
+                            .font(.ui(size: 15, weight: .bold))
                             .foregroundColor(.white)
                             .lineLimit(2)
                     }
@@ -946,7 +946,7 @@ struct VideoPlayerView: View {
                             video.next()
                         } label: {
                             Label(L("Lire"), systemImage: "play.fill")
-                                .font(.system(size: 14, weight: .bold))
+                                .font(.ui(size: 14, weight: .bold))
                                 .foregroundColor(.black)
                                 .padding(.horizontal, 14)
                                 .padding(.vertical, 8)
@@ -956,7 +956,7 @@ struct VideoPlayerView: View {
                             video.cancelAutoNext = true
                         } label: {
                             Text(L("Annuler"))
-                                .font(.system(size: 14, weight: .semibold))
+                                .font(.ui(size: 14, weight: .semibold))
                                 .foregroundColor(.white)
                                 .padding(.horizontal, 14)
                                 .padding(.vertical, 8)
@@ -1005,7 +1005,7 @@ struct VideoPlayerView: View {
 
     private func subtitleLine(_ text: String, size: CGFloat, weight: Font.Weight, color: Color, italic: Bool) -> some View {
         Text(text)
-            .font(.system(size: size, weight: weight))
+            .font(.ui(size: size, weight: weight))
             .italic(italic)
             .foregroundColor(color)
             .multilineTextAlignment(.center)
@@ -1061,7 +1061,7 @@ struct VideoPlayerView: View {
                     showControls()
                 } label: {
                     Label(L("Déverrouiller l'écran"), systemImage: "lock.open.fill")
-                        .font(.system(size: 15, weight: .semibold))
+                        .font(.ui(size: 15, weight: .semibold))
                         .foregroundColor(.white)
                         .padding(.horizontal, 18)
                         .padding(.vertical, 12)
@@ -1100,16 +1100,16 @@ struct VideoPlayerView: View {
         HStack(spacing: 6) {
             Button(action: close) {
                 Image(systemName: "xmark")
-                    .font(.system(size: 18, weight: .bold))
+                    .font(.ui(size: 18, weight: .bold))
                     .frame(width: 44, height: 44)
             }
             VStack(alignment: .leading, spacing: 2) {
                 Text(video.current.map { library.title($0) } ?? "")
-                    .font(.system(size: 15, weight: .semibold))
+                    .font(.ui(size: 15, weight: .semibold))
                     .lineLimit(1)
                 if video.items.count > 1 {
                     Text(L("{index} sur {count}", ["index": "\(video.index + 1)", "count": "\(video.items.count)"]))
-                        .font(.system(size: 12))
+                        .font(.ui(size: 12))
                         .opacity(0.7)
                 }
             }
@@ -1121,7 +1121,7 @@ struct VideoPlayerView: View {
                     video.togglePictureInPicture()
                 } label: {
                     Image(systemName: video.pipActive ? "pip.exit" : "pip.enter")
-                        .font(.system(size: 18, weight: .semibold))
+                        .font(.ui(size: 18, weight: .semibold))
                         .frame(width: 38, height: 40)
                 }
             }
@@ -1131,7 +1131,7 @@ struct VideoPlayerView: View {
                     playerPanel = .episodes
                 } label: {
                     Image(systemName: "list.bullet")
-                        .font(.system(size: 18, weight: .semibold))
+                        .font(.ui(size: 18, weight: .semibold))
                         .frame(width: 42, height: 48)
                         .contentShape(Rectangle())
                 }
@@ -1153,7 +1153,7 @@ struct VideoPlayerView: View {
             controlsVisible = true
         } label: {
             Image(systemName: generatingSubtitles ? "hourglass" : (video.dubber.isActive ? "person.wave.2.fill" : "person.wave.2"))
-                .font(.system(size: 18, weight: .semibold))
+                .font(.ui(size: 18, weight: .semibold))
                 .foregroundColor(video.dubber.isActive ? Color.brand : .white)
                 .frame(width: 42, height: 48)
                 .contentShape(Rectangle())
@@ -1169,7 +1169,7 @@ struct VideoPlayerView: View {
             controlsVisible = true
         } label: {
             Image(systemName: video.hasSubtitles ? "captions.bubble.fill" : "captions.bubble")
-                .font(.system(size: 18, weight: .semibold))
+                .font(.ui(size: 18, weight: .semibold))
                 .frame(width: 42, height: 48)
                 .contentShape(Rectangle())
         }
@@ -1205,7 +1205,7 @@ struct VideoPlayerView: View {
                     }
                     if video.externalSubtitles.isEmpty && video.embeddedSubtitles.isEmpty {
                         Text(L("Aucun sous-titre détecté dans cette vidéo."))
-                            .font(.footnote)
+                            .font(.ui(.footnote))
                             .foregroundStyle(.secondary)
                     }
                     ForEach(video.externalSubtitles, id: \.self) { url in
@@ -1282,7 +1282,7 @@ struct VideoPlayerView: View {
                             }
                             Slider(value: $video.subtitleDelay, in: -10...10, step: 0.1)
                             Text(L("Négatif : les sous-titres passent plus tôt. Positif : plus tard. Le réglage est gardé pour cette vidéo."))
-                                .font(.caption2)
+                                .font(.ui(.caption2))
                                 .foregroundStyle(.secondary)
                         }
                     }
@@ -1337,7 +1337,7 @@ struct VideoPlayerView: View {
                     .disabled(generatingSubtitles)
                     if generatingSubtitles {
                         ProgressView(L("Transcription audio en cours sur l’iPhone…"))
-                            .font(.footnote)
+                            .font(.ui(.footnote))
                     }
                 } header: {
                     Text(L("1. Transcrire la voix"))
@@ -1363,12 +1363,12 @@ struct VideoPlayerView: View {
                                 }
                             } else {
                                 Text(L("Après la transcription, Cinevo propose la traduction en {language} si la langue parlée est différente.", ["language": subtitleTargetName]))
-                                    .font(.footnote).foregroundStyle(.secondary)
+                                    .font(.ui(.footnote)).foregroundStyle(.secondary)
                             }
                         }
                     } else {
                         Text(L("La traduction locale des sous-titres nécessite iOS 18 ou une version ultérieure."))
-                            .font(.footnote).foregroundStyle(.secondary)
+                            .font(.ui(.footnote)).foregroundStyle(.secondary)
                     }
                 } header: {
                     Text(L("2. Traduire (facultatif)"))
@@ -1408,14 +1408,14 @@ struct VideoPlayerView: View {
             }
             Section(L("Réglage précis")) {
                 HStack {
-                    Text("0,25×").font(.caption).foregroundStyle(.secondary)
+                    Text("0,25×").font(.ui(.caption)).foregroundStyle(.secondary)
                     Slider(value: Binding(
                         get: { Double(video.rate) },
                         set: { video.setRate(Float($0)) }
                     ), in: 0.25...2.5, step: 0.05)
                     .tint(.brand)
                     .accessibilityLabel(L("Vitesse de lecture"))
-                    Text("2,5×").font(.caption).foregroundStyle(.secondary)
+                    Text("2,5×").font(.ui(.caption)).foregroundStyle(.secondary)
                 }
                 HStack {
                     Text(L("Vitesse actuelle"))
@@ -1464,7 +1464,7 @@ struct VideoPlayerView: View {
                             Text("\(index + 1)").foregroundStyle(.secondary).frame(width: 28, alignment: .trailing)
                             VStack(alignment: .leading, spacing: 4) {
                                 Text(library.title(track)).lineLimit(2)
-                                Text(track.fileURL.lastPathComponent).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                                Text(track.fileURL.lastPathComponent).font(.ui(.caption)).foregroundStyle(.secondary).lineLimit(1)
                             }
                             Spacer()
                             if index == video.index { Image(systemName: "waveform").foregroundStyle(Color.brand) }
@@ -1496,7 +1496,7 @@ struct VideoPlayerView: View {
             }
             if chevron {
                 Image(systemName: "chevron.right")
-                    .font(.footnote.weight(.semibold))
+                    .font(.ui(.footnote).weight(.semibold))
                     .foregroundStyle(.tertiary)
             }
         }
@@ -1775,7 +1775,7 @@ struct VideoPlayerView: View {
             playerPanel = .options
         } label: {
             Image(systemName: "ellipsis.circle")
-                .font(.system(size: 19, weight: .semibold))
+                .font(.ui(size: 19, weight: .semibold))
                 .frame(width: 42, height: 48)
                 .contentShape(Rectangle())
         }
@@ -1887,7 +1887,7 @@ struct VideoPlayerView: View {
             }
         } label: {
             Image(systemName: "ellipsis.circle")
-                .font(.system(size: 19, weight: .semibold))
+                .font(.ui(size: 19, weight: .semibold))
                 .frame(width: 40, height: 40)
         }
         .simultaneousGesture(TapGesture().onEnded { hideWork?.cancel() })
@@ -1901,7 +1901,7 @@ struct VideoPlayerView: View {
                     scheduleHide()
                 } label: {
                     Image(systemName: "backward.end.fill")
-                        .font(.system(size: 24))
+                        .font(.ui(size: 24))
                 }
                 .opacity(video.hasPrevious || video.currentTime > 5 ? 1 : 0.4)
             }
@@ -1911,13 +1911,13 @@ struct VideoPlayerView: View {
                 scheduleHide()
             } label: {
                 Image(systemName: "gobackward.10")
-                    .font(.system(size: 30, weight: .medium))
+                    .font(.ui(size: 30, weight: .medium))
             }
             Button {
                 video.toggle()
             } label: {
                 Image(systemName: video.isPlaying ? "pause.fill" : "play.fill")
-                    .font(.system(size: 44))
+                    .font(.ui(size: 44))
                     .frame(width: 76, height: 76)
                     .background(Circle().fill(Color.white.opacity(0.16)))
             }
@@ -1927,7 +1927,7 @@ struct VideoPlayerView: View {
                 scheduleHide()
             } label: {
                 Image(systemName: "goforward.10")
-                    .font(.system(size: 30, weight: .medium))
+                    .font(.ui(size: 30, weight: .medium))
             }
             if video.items.count > 1 {
                 Button {
@@ -1935,7 +1935,7 @@ struct VideoPlayerView: View {
                     scheduleHide()
                 } label: {
                     Image(systemName: "forward.end.fill")
-                        .font(.system(size: 24))
+                        .font(.ui(size: 24))
                 }
                 .disabled(!video.hasNext)
                 .opacity(video.hasNext ? 1 : 0.4)
@@ -2024,9 +2024,9 @@ struct VideoPlayerView: View {
     private func barLabel(_ icon: String, _ title: String, active: Bool = false) -> some View {
         VStack(spacing: 3) {
             Image(systemName: icon)
-                .font(.system(size: 18, weight: .semibold))
+                .font(.ui(size: 18, weight: .semibold))
             Text(title)
-                .font(.system(size: 10, weight: .semibold))
+                .font(.ui(size: 10, weight: .semibold))
         }
         .foregroundColor(active ? .brand : .white)
         .frame(minWidth: 52, minHeight: 40)

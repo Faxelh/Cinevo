@@ -327,12 +327,12 @@ struct SeriesCard: View {
                 TrackArtwork(track: first.track, width: nil, height: 120, radius: 12)
             }
             Text(group.name)
-                .font(.system(size: 15, weight: .semibold))
+                .font(.ui(size: 15, weight: .semibold))
                 .foregroundColor(.primary)
                 .lineLimit(2)
                 .multilineTextAlignment(.leading)
             Text(summary)
-                .font(.system(size: 12))
+                .font(.ui(size: 12))
                 .foregroundColor(.secondary)
         }
     }
@@ -350,9 +350,9 @@ struct SeriesStrip: View {
             } label: {
                 HStack(spacing: 4) {
                     Text(L("Séries"))
-                        .font(.system(size: 20, weight: .bold))
+                        .font(.ui(size: 20, weight: .bold))
                     Image(systemName: "chevron.right")
-                        .font(.system(size: 13, weight: .bold))
+                        .font(.ui(size: 13, weight: .bold))
                         .foregroundColor(.secondary)
                 }
                 .foregroundColor(.primary)
@@ -392,7 +392,7 @@ struct SeriesDetailView: View {
     @State private var introMessage: String?
 
     var body: some View {
-        if let group = store.groups(from: model.videos).first(where: { $0.id == id }) {
+        if let group = store.groups(from: model.videos).first(where: { $0.id == id }), !group.episodes.isEmpty {
             content(group)
         } else {
             EmptyState(icon: "rectangle.stack", title: L("Série introuvable"))
@@ -452,10 +452,10 @@ struct SeriesDetailView: View {
                         Text(hero.episode > 0
                              ? L("Saison {s} · Épisode {n}", ["s": "\(hero.season)", "n": "\(hero.episode)"])
                              : L("Saison {n}", ["n": "\(hero.season)"]))
-                            .font(.system(size: 13, weight: .semibold))
+                            .font(.ui(size: 13, weight: .semibold))
                             .foregroundColor(.secondary)
                         Text(library.title(hero.track))
-                            .font(.system(size: 18, weight: .bold))
+                            .font(.ui(size: 18, weight: .bold))
                             .lineLimit(3)
                     }
                     Button {
@@ -463,7 +463,7 @@ struct SeriesDetailView: View {
                     } label: {
                         Label(positionFraction(hero.track) != nil ? L("Reprendre") : L("Lecture"),
                               systemImage: "play.fill")
-                            .font(.system(size: 17, weight: .semibold))
+                            .font(.ui(size: 17, weight: .semibold))
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 12)
                             .background(RoundedRectangle(cornerRadius: 12).fill(Color.brand))
@@ -472,19 +472,19 @@ struct SeriesDetailView: View {
                     .buttonStyle(.plain)
                     Text(L("{seasons} saison(s) · {episodes} épisode(s)",
                            ["seasons": "\(seasons.count)", "episodes": "\(group.episodes.count)"]))
-                        .font(.system(size: 13))
+                        .font(.ui(size: 13))
                         .foregroundColor(.secondary)
                     // Suivi : ce qu'il reste dans la saison affichée.
                     let left = remaining(shown)
                     if left.count == 0 {
                         Label(L("Saison terminée"), systemImage: "checkmark.seal.fill")
-                            .font(.system(size: 13, weight: .semibold))
+                            .font(.ui(size: 13, weight: .semibold))
                             .foregroundColor(Color.brand)
                     } else {
                         Label(L("{n} épisode(s) à voir · {time} pour finir la saison",
                                 ["n": "\(left.count)", "time": Self.hours(left.seconds)]),
                               systemImage: "hourglass")
-                            .font(.system(size: 13, weight: .semibold))
+                            .font(.ui(size: 13, weight: .semibold))
                             .foregroundColor(Color.brand)
                     }
                 }
@@ -598,11 +598,11 @@ struct SeriesDetailView: View {
                     VStack(alignment: .leading, spacing: 3) {
                         HStack(spacing: 6) {
                             Text(entry.episode > 0 ? L("Épisode {n}", ["n": "\(entry.episode)"]) : L("Épisode"))
-                                .font(.system(size: 12, weight: .semibold))
+                                .font(.ui(size: 12, weight: .semibold))
                                 .foregroundColor(isSelected ? Color.brand : .secondary)
                             if isNew(entry) {
                                 Text(L("Nouveau"))
-                                    .font(.system(size: 10, weight: .bold))
+                                    .font(.ui(size: 10, weight: .bold))
                                     .foregroundColor(.white)
                                     .padding(.horizontal, 6)
                                     .padding(.vertical, 2)
@@ -610,7 +610,7 @@ struct SeriesDetailView: View {
                             }
                         }
                         Text(library.title(entry.track))
-                            .font(.system(size: 14, weight: .semibold))
+                            .font(.ui(size: 14, weight: .semibold))
                             .foregroundColor(.primary)
                             .lineLimit(2)
                             .multilineTextAlignment(.leading)
@@ -620,7 +620,7 @@ struct SeriesDetailView: View {
                         } else {
                             let time = Fmt.duration(library.duration(entry.track))
                             if !time.isEmpty {
-                                Text(time).font(.system(size: 12)).foregroundColor(.secondary)
+                                Text(time).font(.ui(size: 12)).foregroundColor(.secondary)
                             }
                         }
                     }
@@ -638,7 +638,7 @@ struct SeriesDetailView: View {
                 }
             } label: {
                 Image(systemName: "play.circle.fill")
-                    .font(.system(size: 30))
+                    .font(.ui(size: 30))
                     .foregroundColor(Color.brand)
                     .frame(width: 40, height: 44)
                     .contentShape(Rectangle())

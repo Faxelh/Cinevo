@@ -39,7 +39,7 @@ struct SelectionCheck: View {
                 .stroke(Color.white, lineWidth: 2)
             if selected {
                 Image(systemName: "checkmark")
-                    .font(.system(size: 12, weight: .heavy))
+                    .font(.ui(size: 12, weight: .heavy))
                     .foregroundColor(.white)
             }
         }
@@ -72,10 +72,10 @@ struct SelectionBar: View {
                 Button(allSelected ? L("Tout désélectionner") : L("Tout sélectionner")) {
                     selection.ids = allSelected ? [] : Set(all.map { $0.id })
                 }
-                .font(.system(size: 15, weight: .semibold))
+                .font(.ui(size: 15, weight: .semibold))
                 Spacer()
                 Text(L("{count} sélectionné(s)", ["count": "\(picked.count)"]))
-                    .font(.system(size: 14, weight: .medium))
+                    .font(.ui(size: 14, weight: .medium))
                     .foregroundColor(.secondary)
             }
             HStack(spacing: 0) {
@@ -143,9 +143,9 @@ struct SelectionBar: View {
         Button(action: run) {
             VStack(spacing: 4) {
                 Image(systemName: icon)
-                    .font(.system(size: 20, weight: .semibold))
+                    .font(.ui(size: 20, weight: .semibold))
                 Text(title)
-                    .font(.system(size: 11, weight: .semibold))
+                    .font(.ui(size: 11, weight: .semibold))
             }
             .foregroundColor(enabled ? (destructive ? Color.red : Color.primary) : Color.secondary.opacity(0.5))
             .frame(maxWidth: .infinity)
@@ -206,7 +206,7 @@ struct SelectButton: View {
             if selection.active { selection.finish() } else { selection.start() }
         } label: {
             Text(selection.active ? L("OK") : L("Sélectionner"))
-                .font(.system(size: 15, weight: .semibold))
+                .font(.ui(size: 15, weight: .semibold))
         }
     }
 }

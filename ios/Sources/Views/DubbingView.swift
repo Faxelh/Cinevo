@@ -114,7 +114,7 @@ struct DubbingView: View {
                         }
                     }
                     if let error = video.dubber.cloudError {
-                        Text(error).font(.footnote).foregroundStyle(.orange)
+                        Text(error).font(.ui(.footnote)).foregroundStyle(.orange)
                     }
                 } header: {
                     Text(L("Voix IA"))
@@ -123,7 +123,7 @@ struct DubbingView: View {
                     if !VoiceDubber.hasNaturalVoice(for: "fr-FR") {
                         Label(L("Pour une voix bien plus naturelle sans Internet, téléchargez une voix « Premium » : Réglages › Accessibilité › Contenu énoncé › Voix › Français."),
                               systemImage: "arrow.down.circle")
-                            .font(.footnote)
+                            .font(.ui(.footnote))
                             .foregroundStyle(.orange)
                     }
                     Picker(L("Voix française"), selection: $voiceId) {
@@ -147,11 +147,11 @@ struct DubbingView: View {
                     if working {
                         HStack(spacing: 10) {
                             ProgressView()
-                            Text(stage).font(.footnote)
+                            Text(stage).font(.ui(.footnote))
                         }
                     }
                     if let errorText {
-                        Text(errorText).font(.footnote).foregroundStyle(.red)
+                        Text(errorText).font(.ui(.footnote)).foregroundStyle(.red)
                     }
                     Button { start() } label: {
                         Label(L("Doubler en français"), systemImage: "person.wave.2.fill")
@@ -161,7 +161,7 @@ struct DubbingView: View {
                 Section {
                     ForEach(Self.notes, id: \.self) { note in
                         Label(L(note), systemImage: "info.circle")
-                            .font(.footnote).foregroundStyle(.secondary)
+                            .font(.ui(.footnote)).foregroundStyle(.secondary)
                     }
                 } header: {
                     Text(L("À savoir"))

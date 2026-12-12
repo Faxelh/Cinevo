@@ -214,7 +214,7 @@ struct PlayerCoverView: View {
                 HStack(spacing: 10) {
                     TrackArtwork(track: track, width: size * 0.2, height: size * 0.2, radius: 4)
                     Text(MediaLibrary.shared.title(track))
-                        .font(.system(size: 14, weight: .heavy))
+                        .font(.ui(size: 14, weight: .heavy))
                         .foregroundColor(.black.opacity(0.8))
                         .lineLimit(2)
                     Spacer(minLength: 0)
@@ -405,12 +405,12 @@ struct VolumeRow: View {
     var body: some View {
         HStack(spacing: 10) {
             Image(systemName: "speaker.fill")
-                .font(.system(size: 13))
+                .font(.ui(size: 13))
                 .opacity(0.7)
             SystemVolumeSlider()
                 .frame(height: 30)
             Image(systemName: "speaker.wave.3.fill")
-                .font(.system(size: 13))
+                .font(.ui(size: 13))
                 .opacity(0.7)
         }
     }
@@ -448,7 +448,7 @@ struct LiveLyricsView: View {
                 Spacer()
                 ProgressView().tint(.white)
                 Text(L("Recherche des paroles…"))
-                    .font(.system(size: 15))
+                    .font(.ui(size: 15))
                     .opacity(0.7)
                 Spacer()
             } else if let lyrics = store.lyrics {
@@ -457,14 +457,14 @@ struct LiveLyricsView: View {
                 } else {
                     ScrollView {
                         Text(lyrics.lines.map { $0.text }.joined(separator: "\n"))
-                            .font(.system(size: 22, weight: .bold))
+                            .font(.ui(size: 22, weight: .bold))
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .padding(.vertical, 10)
                     }
                 }
                 HStack {
                     Text(sourceText(lyrics))
-                        .font(.system(size: 11, weight: .semibold))
+                        .font(.ui(size: 11, weight: .semibold))
                         .opacity(0.5)
                     Spacer()
                     Menu {
@@ -482,23 +482,23 @@ struct LiveLyricsView: View {
                         }
                     } label: {
                         Image(systemName: "ellipsis.circle")
-                            .font(.system(size: 18))
+                            .font(.ui(size: 18))
                             .opacity(0.7)
                     }
                 }
             } else {
                 Spacer()
                 Image(systemName: "quote.bubble")
-                    .font(.system(size: 36))
+                    .font(.ui(size: 36))
                     .opacity(0.6)
                 Text(store.searched ? L("Aucune parole trouvée en ligne.") : L("Aucune parole dans ce fichier."))
-                    .font(.system(size: 16, weight: .semibold))
+                    .font(.ui(size: 16, weight: .semibold))
                     .opacity(0.8)
                 Button {
                     showSearch = true
                 } label: {
                     Label(L("Chercher en ligne"), systemImage: "magnifyingglass")
-                        .font(.system(size: 15, weight: .semibold))
+                        .font(.ui(size: 15, weight: .semibold))
                         .padding(.horizontal, 18)
                         .padding(.vertical, 10)
                         .background(Capsule().fill(Color.white.opacity(0.15)))
@@ -531,7 +531,7 @@ struct LiveLyricsView: View {
                     ForEach(lyrics.lines) { line in
                         let active = line.id == current
                         Text(line.text.isEmpty ? "♪" : line.text)
-                            .font(.system(size: active ? 28 : 24, weight: .heavy))
+                            .font(.ui(size: active ? 28 : 24, weight: .heavy))
                             .foregroundColor(.white.opacity(active ? 1 : ((current ?? -1) > line.id ? 0.35 : 0.5)))
                             .shadow(color: .white.opacity(active ? 0.5 : 0), radius: 10)
                             .frame(maxWidth: .infinity, alignment: .leading)
@@ -594,13 +594,13 @@ struct LyricsSearchSheet: View {
                         } label: {
                             VStack(alignment: .leading, spacing: 3) {
                                 Text(result.track)
-                                    .font(.system(size: 16, weight: .semibold))
+                                    .font(.ui(size: 16, weight: .semibold))
                                     .foregroundColor(.primary)
                                 Text(result.artist + (result.duration > 0 ? " · " + Fmt.clock(result.duration) : ""))
-                                    .font(.system(size: 13))
+                                    .font(.ui(size: 13))
                                     .foregroundColor(.secondary)
                                 Text(result.hasSynced ? L("Synchronisées") : L("Texte simple"))
-                                    .font(.system(size: 11, weight: .bold))
+                                    .font(.ui(size: 11, weight: .bold))
                                     .foregroundColor(result.hasSynced ? .green : .orange)
                             }
                         }

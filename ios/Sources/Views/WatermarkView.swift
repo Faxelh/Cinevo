@@ -722,14 +722,14 @@ struct WatermarkView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     Text(L("Touchez la vidéo et glissez pour entourer le logo ou le texte. Touchez une zone pour la déplacer, tirez ses coins pour la redimensionner."))
-                        .font(.footnote)
+                        .font(.ui(.footnote))
                         .foregroundColor(.secondary)
                     previewArea
                     if duration > 1 { timeline }
                     tools
                     if let note = note {
                         Text(note)
-                            .font(.footnote)
+                            .font(.ui(.footnote))
                             .foregroundColor(.secondary)
                     }
                     if let zone = selectedZone { zoneEditor(zone) }
@@ -813,7 +813,7 @@ struct WatermarkView: View {
 
     private var compareButton: some View {
         Text(L("Maintenir pour voir l'original"))
-            .font(.system(size: 12, weight: .semibold))
+            .font(.ui(size: 12, weight: .semibold))
             .foregroundColor(.white)
             .padding(.horizontal, 10)
             .padding(.vertical, 6)
@@ -953,7 +953,7 @@ struct WatermarkView: View {
             })
             if !zones.isEmpty { rangesBar }
             Text(L("Image à {time} (déplacez pour voir où est le logo)", ["time": Fmt.clock(time)]))
-                .font(.caption)
+                .font(.ui(.caption))
                 .foregroundColor(.secondary)
         }
     }
@@ -999,7 +999,7 @@ struct WatermarkView: View {
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(L("Sensibilité de la détection"))
-                    .font(.caption)
+                    .font(.ui(.caption))
                     .foregroundColor(.secondary)
                 Slider(value: $sensitivity, in: 0.6...1.6)
                 HStack {
@@ -1007,7 +1007,7 @@ struct WatermarkView: View {
                     Spacer()
                     Text(L("Sensible"))
                 }
-                .font(.caption2)
+                .font(.ui(.caption2))
                 .foregroundColor(.secondary)
             }
 
@@ -1134,7 +1134,7 @@ struct WatermarkView: View {
         return VStack(alignment: .leading, spacing: 10) {
             HStack {
                 Text(L("Zone {n}", ["n": "\(number)"]))
-                    .font(.subheadline.weight(.semibold))
+                    .font(.ui(.subheadline).weight(.semibold))
                 Spacer()
                 Button(L("Dupliquer")) { duplicate(zone) }
                     .buttonStyle(.bordered)
@@ -1166,7 +1166,7 @@ struct WatermarkView: View {
                 if !whole {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(L("Début : {time}", ["time": Fmt.clock(zone.start ?? 0)]))
-                            .font(.caption)
+                            .font(.ui(.caption))
                             .foregroundColor(.secondary)
                         Slider(value: Binding(
                             get: { zone.start ?? 0 },
@@ -1175,7 +1175,7 @@ struct WatermarkView: View {
                             }
                         ), in: 0...total)
                         Text(L("Fin : {time}", ["time": Fmt.clock(zone.end ?? total)]))
-                            .font(.caption)
+                            .font(.ui(.caption))
                             .foregroundColor(.secondary)
                         Slider(value: Binding(
                             get: { zone.end ?? total },
@@ -1209,11 +1209,11 @@ struct WatermarkView: View {
             }
             .pickerStyle(.segmented)
             VStack(alignment: .leading, spacing: 2) {
-                Text(L("Intensité")).font(.subheadline.weight(.semibold))
+                Text(L("Intensité")).font(.ui(.subheadline).weight(.semibold))
                 Slider(value: $strength, in: 0...1)
             }
             Text(L("Effacer recopie les pixels voisins pour faire disparaître le logo. Flou et Pixels le masquent."))
-                .font(.caption)
+                .font(.ui(.caption))
                 .foregroundColor(.secondary)
         }
     }
@@ -1269,7 +1269,7 @@ struct WatermarkView: View {
                 .buttonStyle(.borderedProminent)
                 .disabled(zones.isEmpty)
                 Text(L("L'original est conservé. La copie apparaît dans la bibliothèque, à côté de la vidéo."))
-                    .font(.caption)
+                    .font(.ui(.caption))
                     .foregroundColor(.secondary)
             }
         }

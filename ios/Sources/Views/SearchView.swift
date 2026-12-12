@@ -73,7 +73,7 @@ struct SearchView: View {
                     model.searchOnline(query)
                 } label: {
                     Label(L("Chercher « {query} » sur YouTube", ["query": query]), systemImage: "play.rectangle.fill")
-                        .font(.system(size: 16, weight: .semibold))
+                        .font(.ui(size: 16, weight: .semibold))
                         .foregroundColor(.brand)
                 }
                 .listRowSeparator(.hidden)
@@ -99,7 +99,7 @@ struct SearchView: View {
                             HStack(spacing: 12) {
                                 Artwork(url: artist.artwork, seed: artist.id, icon: "music.mic", width: 46, height: 46, radius: 23)
                                 Text(artist.name)
-                                    .font(.system(size: 16, weight: .medium))
+                                    .font(.ui(size: 16, weight: .medium))
                             }
                         }
                     }
@@ -113,9 +113,9 @@ struct SearchView: View {
                                 Artwork(url: album.artwork, seed: album.id, icon: "square.stack.fill", width: 46, height: 46, radius: 6)
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(album.name)
-                                        .font(.system(size: 16, weight: .medium))
+                                        .font(.ui(size: 16, weight: .medium))
                                     Text(album.subtitle)
-                                        .font(.system(size: 13))
+                                        .font(.ui(size: 13))
                                         .foregroundColor(.secondary)
                                 }
                             }
@@ -153,7 +153,7 @@ struct SearchView: View {
 
     private func header(_ title: String) -> some View {
         Text(title)
-            .font(.system(size: 20, weight: .bold))
+            .font(.ui(size: 20, weight: .bold))
             .foregroundColor(.primary)
             .textCase(nil)
     }
@@ -170,15 +170,15 @@ struct OnlineResultRow: View {
             Artwork(url: result.thumbnail, seed: result.url, icon: "play.rectangle.fill", width: 104, height: 58, radius: 8)
             VStack(alignment: .leading, spacing: 4) {
                 Text(result.title)
-                    .font(.system(size: 14, weight: .semibold))
+                    .font(.ui(size: 14, weight: .semibold))
                     .lineLimit(2)
                 Text(result.meta)
-                    .font(.system(size: 12))
+                    .font(.ui(size: 12))
                     .foregroundColor(.secondary)
                     .lineLimit(1)
                 Button(action: download) {
                     Label(L("Télécharger"), systemImage: "arrow.down.circle.fill")
-                        .font(.system(size: 13, weight: .bold))
+                        .font(.ui(size: 13, weight: .bold))
                         .foregroundColor(.white)
                         .padding(.horizontal, 12)
                         .frame(height: 28)

@@ -103,7 +103,7 @@ struct HomeView: View {
         HStack(alignment: .center, spacing: 12) {
             VStack(alignment: .leading, spacing: 10) {
                 Text(dateHeading)
-                    .font(.system(size: 17, weight: .bold))
+                    .font(.ui(size: 17, weight: .bold))
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
@@ -123,7 +123,7 @@ struct HomeView: View {
             Spacer(minLength: 0)
             Button { model.showSearch = true } label: {
                 Image(systemName: "magnifyingglass")
-                    .font(.system(size: 23, weight: .semibold))
+                    .font(.ui(size: 23, weight: .semibold))
                     .foregroundStyle(.primary)
                     .frame(width: 64, height: 64)
                     .background(Color(.secondarySystemBackground), in: Circle())
@@ -155,22 +155,22 @@ struct HomeView: View {
                     Button { toolSheet = .compress } label: {
                         HStack(spacing: 12) {
                             Image(systemName: "arrow.down.right.and.arrow.up.left")
-                                .font(.system(size: 21, weight: .semibold))
+                                .font(.ui(size: 21, weight: .semibold))
                                 .foregroundStyle(.white)
                                 .frame(width: 46, height: 46)
                                 .background(Color.brand, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                             VStack(alignment: .leading, spacing: 3) {
                                 Text(L("Compresser une vidéo"))
-                                    .font(.system(size: 16, weight: .bold))
+                                    .font(.ui(size: 16, weight: .bold))
                                     .foregroundStyle(.primary)
                                 Text(L("Créer une version plus légère sans remplacer l'original"))
-                                    .font(.system(size: 12))
+                                    .font(.ui(size: 12))
                                     .foregroundStyle(.secondary)
                                     .lineLimit(2)
                             }
                             Spacer(minLength: 0)
                             Image(systemName: "chevron.right")
-                                .font(.system(size: 13, weight: .bold))
+                                .font(.ui(size: 13, weight: .bold))
                                 .foregroundStyle(.secondary)
                         }
                         .padding(14)
@@ -240,13 +240,13 @@ struct HomeView: View {
                                     } label: {
                                         VStack(alignment: .leading, spacing: 3) {
                                             Label(folderURL.lastPathComponent, systemImage: "folder.fill")
-                                                .font(.system(size: 15, weight: .semibold))
+                                                .font(.ui(size: 15, weight: .semibold))
                                             if !parentName.isEmpty, parentName != "/" {
                                                 Text("…/\(parentName)/\(folderURL.lastPathComponent)")
-                                                    .font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                                                    .font(.ui(.caption)).foregroundStyle(.secondary).lineLimit(1)
                                             }
                                             Text(L("{count} vidéos", ["count": "\(group.tracks.count)"]))
-                                                .font(.caption2).foregroundStyle(.secondary)
+                                                .font(.ui(.caption2)).foregroundStyle(.secondary)
                                         }
                                     }
                                 }
@@ -283,22 +283,22 @@ struct HomeView: View {
             Button { toolSheet = .compressApp } label: {
                 HStack(spacing: 12) {
                     Image(systemName: "externaldrive.badge.minus")
-                        .font(.system(size: 19, weight: .semibold))
+                        .font(.ui(size: 19, weight: .semibold))
                         .foregroundStyle(.orange)
                         .frame(width: 42, height: 42)
                         .background(Color.orange.opacity(0.15), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                     VStack(alignment: .leading, spacing: 3) {
                         Text(L("Libérer de l'espace"))
-                            .font(.system(size: 15, weight: .bold))
+                            .font(.ui(size: 15, weight: .bold))
                             .foregroundStyle(.primary)
                         Text(L("{count} vidéo(s) de plus de 150 Mo · {size}", ["count": "\(heavy.count)", "size": Fmt.size(total)]))
-                            .font(.system(size: 12))
+                            .font(.ui(size: 12))
                             .foregroundStyle(.secondary)
                             .lineLimit(2)
                     }
                     Spacer(minLength: 0)
                     Image(systemName: "chevron.right")
-                        .font(.system(size: 13, weight: .bold))
+                        .font(.ui(size: 13, weight: .bold))
                         .foregroundStyle(.secondary)
                 }
                 .padding(12)
@@ -397,10 +397,10 @@ struct HomeView: View {
                 Image(systemName: "video.fill").foregroundStyle(Color.brand).frame(width: 26)
                 VStack(alignment: .leading, spacing: 3) {
                     Text(track.title).foregroundStyle(.primary).lineLimit(2)
-                    Text(track.fileURL.lastPathComponent).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                    Text(track.fileURL.lastPathComponent).font(.ui(.caption)).foregroundStyle(.secondary).lineLimit(1)
                 }
                 Spacer(minLength: 0)
-                Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(.tertiary)
+                Image(systemName: "chevron.right").font(.ui(.caption).weight(.semibold)).foregroundStyle(.tertiary)
             }
             .contentShape(Rectangle())
         }
@@ -531,10 +531,10 @@ struct HomeView: View {
                 NavigationLink(value: route) {
                     HStack(spacing: 4) {
                         Text(title)
-                            .font(.system(size: 22, weight: .bold))
+                            .font(.ui(size: 22, weight: .bold))
                             .foregroundColor(.primary)
                         Image(systemName: "chevron.right")
-                            .font(.system(size: 15, weight: .bold))
+                            .font(.ui(size: 15, weight: .bold))
                             .foregroundColor(.secondary)
                     }
                 }
@@ -542,7 +542,7 @@ struct HomeView: View {
                 .padding(.horizontal, 16)
             } else {
                 Text(title)
-                    .font(.system(size: 22, weight: .bold))
+                    .font(.ui(size: 22, weight: .bold))
                     .padding(.horizontal, 16)
             }
             ScrollView(.horizontal, showsIndicators: false) {

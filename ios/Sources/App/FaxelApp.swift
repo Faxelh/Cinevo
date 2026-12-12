@@ -75,9 +75,9 @@ struct PrivacyScreen: View {
             Rectangle().fill(.ultraThinMaterial)
             VStack(spacing: 10) {
                 Image(systemName: "lock.shield.fill")
-                    .font(.system(size: 46, weight: .semibold))
+                    .font(.ui(size: 46, weight: .semibold))
                 Text(AppName.current)
-                    .font(.system(size: 17, weight: .bold))
+                    .font(.ui(size: 17, weight: .bold))
             }
             .foregroundColor(.brand)
         }
@@ -342,7 +342,7 @@ struct RootView: View {
         VStack(spacing: 2) {
             Group {
                 if let icon = entry.icon {
-                    Image(systemName: icon).font(.system(size: 19, weight: .medium))
+                    Image(systemName: icon).font(.ui(size: 19, weight: .medium))
                 } else {
                     profileAvatar
                         .frame(width: 22, height: 22).clipShape(Circle())
@@ -351,7 +351,7 @@ struct RootView: View {
             }
             .frame(height: 22)
             Text(entry.label)
-                .font(.system(size: 9.5, weight: .semibold))
+                .font(.ui(size: 9.5, weight: .semibold))
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
         }
@@ -359,7 +359,7 @@ struct RootView: View {
         .overlay(alignment: .topTrailing) {
             if entry.badge > 0 && !tinted {
                 Text(entry.badge > 99 ? "99+" : "\(entry.badge)")
-                    .font(.system(size: 10, weight: .bold))
+                    .font(.ui(size: 10, weight: .bold))
                     .foregroundStyle(.white)
                     .padding(.horizontal, 5)
                     .frame(minWidth: 18, minHeight: 18)
@@ -393,8 +393,8 @@ private struct DownloadQueueView: View {
             ScrollView {
                 if store.jobs.isEmpty {
                     VStack(spacing: 10) {
-                        Image(systemName: "bell").font(.system(size: 34)).foregroundStyle(.secondary)
-                        Text(L("Aucun téléchargement")).font(.headline)
+                        Image(systemName: "bell").font(.ui(size: 34)).foregroundStyle(.secondary)
+                        Text(L("Aucun téléchargement")).font(.ui(.headline))
                     }
                     .frame(maxWidth: .infinity)
                     .padding(.top, 50)
@@ -430,7 +430,7 @@ struct LockView: View {
                     .frame(width: 96, height: 96)
                     .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
                 Text("Cinevo")
-                    .font(.system(size: 28, weight: .bold))
+                    .font(.ui(size: 28, weight: .bold))
                 Text(L("Cinevo est verrouillée."))
                     .foregroundColor(.secondary)
                 Button {

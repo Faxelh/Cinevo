@@ -327,8 +327,8 @@ private fun Header(context: Context, canSelect: Boolean) {
     var layoutMenu by remember { mutableStateOf(false) }
     Column {
         val title = when {
-            model.series != null -> model.series!!
-            model.folder != null -> File(model.folder!!).name
+            model.series != null -> model.series.orEmpty()
+            model.folder != null -> File(model.folder.orEmpty()).name
             model.playlist != null -> Engine.playlists.firstOrNull { it.id == model.playlist }?.name ?: ""
             else -> stringResource(R.string.tab_library)
         }
@@ -414,7 +414,7 @@ private fun IntroRow(name: String, files: List<File>) {
     ) {
         val label = when {
             searching -> stringResourceSafe(R.string.intro_searching)
-            intro != null -> stringResourceSafe(R.string.intro_found, fmtClock(intro!!.first), fmtClock(intro!!.second))
+            intro != null -> intro?.let { stringResourceSafe(R.string.intro_found, fmtClock(it.first), fmtClock(it.second)) }.orEmpty()
             else -> stringResourceSafe(R.string.intro_search)
         }
         TextButton(
@@ -492,6 +492,8 @@ private fun LazyGridScope.series(all: List<Entry>, context: Context) {
     }
     // Une série ouverte : la vignette suit l'épisode choisi, et les saisons sont des pastilles.
     val seasons = open.seasons
+    // Série vidée pendant qu'elle est ouverte (épisodes supprimés) : rien à afficher.
+    if (seasons.isEmpty() || open.episodes.isEmpty()) return
     full {
         var season by remember(open.name) { mutableStateOf(seasons.first()) }
         var preview by remember(open.name) { mutableStateOf(open.episodes.first().entry) }

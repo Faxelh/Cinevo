@@ -172,7 +172,7 @@ object VoskEngine {
         val question = questions[language]?.any { lower.startsWith(it) } == true
         line = line.replaceFirstChar { it.titlecase() }
         if (language == "en") line = line.replace(Regex("\\bi\\b"), "I")
-        if (line.last() !in ".!?…") {
+        if (line.isNotEmpty() && line.last() !in ".!?…") {
             line += when {
                 !question -> "."
                 language == "fr" -> " ?"

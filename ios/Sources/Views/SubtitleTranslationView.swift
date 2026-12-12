@@ -40,12 +40,12 @@ struct SubtitleTranslationView: View {
                 }
                 Section {
                     Text(L("La traduction s'effectue sur cet iPhone. Le fichier traduit garde les horaires et sera ajouté au lecteur."))
-                        .font(.footnote).foregroundStyle(.secondary)
+                        .font(.ui(.footnote)).foregroundStyle(.secondary)
                     if translating {
                         ProgressView("Traduction en cours…")
                     }
                     if let errorMessage {
-                        Text(errorMessage).font(.footnote).foregroundStyle(.red)
+                        Text(errorMessage).font(.ui(.footnote)).foregroundStyle(.red)
                     }
                     Button {
                         guard sourceLanguage != targetLanguage else {

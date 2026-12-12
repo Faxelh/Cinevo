@@ -67,7 +67,7 @@ struct SettingsView: View {
                         .frame(width: 64, height: 64).clipShape(Circle())
                         VStack(alignment: .leading, spacing: 4) {
                             TextField(L("Nom du profil"), text: $profileName)
-                                .font(.system(size: 18, weight: .semibold))
+                                .font(.ui(size: 18, weight: .semibold))
                                 .submitLabel(.done)
                                 .autocorrectionDisabled()
                                 .focused($nameFocused)
@@ -86,7 +86,7 @@ struct SettingsView: View {
                             let videos = model.videos
                             let bytes = (songs + videos).compactMap(\.filesize).reduce(0, +)
                             Text("\(videos.count) \(L("vidéos")) · \(songs.count) \(L("morceaux")) · \(Fmt.size(bytes))")
-                                .font(.caption).foregroundStyle(.secondary)
+                                .font(.ui(.caption)).foregroundStyle(.secondary)
                         }
                     }
                     PhotosPicker(selection: $profilePicker, matching: .images) {
@@ -192,7 +192,7 @@ struct SettingsView: View {
                     .pickerStyle(.navigationLink)
                     Picker(selection: $appFont) {
                         ForEach(AppFont.allCases) { font in
-                            Text(font.name).font(.system(.body, design: font.design)).tag(font.rawValue)
+                            Text(font.name).font(font.sample()).tag(font.rawValue)
                         }
                     } label: {
                         SettingsLabel(title: L("Police"), icon: "textformat", color: .pink)
@@ -367,7 +367,7 @@ struct SettingsView: View {
                             SettingsLabel(title: L("Coffre"), icon: "lock.fill", color: .red)
                             Spacer()
                             Image(systemName: "chevron.right")
-                                .font(.system(size: 13, weight: .semibold))
+                                .font(.ui(size: 13, weight: .semibold))
                                 .foregroundColor(Color(.tertiaryLabel))
                         }
                     }
@@ -539,12 +539,12 @@ struct HelpView: View {
             ForEach(items) { item in
                 DisclosureGroup {
                     Text(L(item.answer))
-                        .font(.system(size: 15))
+                        .font(.ui(size: 15))
                         .foregroundColor(.secondary)
                         .padding(.vertical, 4)
                 } label: {
                     Text(L(item.question))
-                        .font(.system(size: 16, weight: .medium))
+                        .font(.ui(size: 16, weight: .medium))
                 }
                 .tint(.brand)
             }
@@ -578,13 +578,13 @@ struct AboutView: View {
                         .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
                         .shadow(color: .black.opacity(0.2), radius: 10, y: 4)
                     Text(AppName.current)
-                        .font(.system(size: 30, weight: .bold))
+                        .font(.ui(size: 30, weight: .bold))
                     Text(L("Version {version}", ["version": version]))
                         .foregroundColor(.secondary)
                     Text(L("Votre musique et vos vidéos, partout, hors ligne."))
-                        .font(.system(size: 16))
+                        .font(.ui(size: 16))
                     Text(L("par Faxel Kwadio"))
-                        .font(.system(size: 14))
+                        .font(.ui(size: 14))
                         .foregroundColor(.secondary)
                 }
                 .frame(maxWidth: .infinity)
@@ -600,7 +600,7 @@ struct AboutView: View {
             }
             Section {
                 Text(L("Toutes les nouveautés et tous les correctifs, de la plus récente à la plus ancienne."))
-                    .font(.system(size: 13))
+                    .font(.ui(size: 13))
                     .foregroundColor(.secondary)
             } header: {
                 Text(L("Historique des nouveautés"))

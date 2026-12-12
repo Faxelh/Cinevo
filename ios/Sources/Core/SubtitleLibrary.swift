@@ -67,10 +67,10 @@ struct SubtitleLibraryView: View {
         List {
             if entries.isEmpty {
                 VStack(spacing: 10) {
-                    Image(systemName: "captions.bubble").font(.system(size: 34)).foregroundStyle(Color.brand)
-                    Text(L("Aucun sous-titre généré pour l'instant.")).font(.headline)
+                    Image(systemName: "captions.bubble").font(.ui(size: 34)).foregroundStyle(Color.brand)
+                    Text(L("Aucun sous-titre généré pour l'instant.")).font(.ui(.headline))
                     Text(L("Les sous-titres créés par l'IA ou traduits sont rangés ici, et dans l'app Fichiers : Sur mon iPhone › Cinevo › Sous-titres."))
-                        .font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center)
+                        .font(.ui(.footnote)).foregroundStyle(.secondary).multilineTextAlignment(.center)
                 }
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 24)
@@ -84,7 +84,7 @@ struct SubtitleLibraryView: View {
                     VStack(alignment: .leading, spacing: 3) {
                         Text(entry.title).lineLimit(2)
                         Text(entry.language + " · " + entry.date.formatted(date: .abbreviated, time: .shortened))
-                            .font(.caption).foregroundStyle(.secondary)
+                            .font(.ui(.caption)).foregroundStyle(.secondary)
                     }
                     Spacer()
                     ShareLink(item: entry.url) { Image(systemName: "square.and.arrow.up") }

@@ -211,16 +211,16 @@ struct VirtualFoldersView: View {
                         .fill(Color.brand.opacity(0.18))
                         .frame(width: 56, height: 56)
                     Image(systemName: "folder.fill.badge.gearshape")
-                        .font(.system(size: 22))
+                        .font(.ui(size: 22))
                         .foregroundColor(.brand)
                 }
             }
             VStack(alignment: .leading, spacing: 3) {
                 Text(folder.name)
-                    .font(.system(size: 17, weight: .semibold))
+                    .font(.ui(size: 17, weight: .semibold))
                     .lineLimit(1)
                 Text(items.isEmpty ? L("Aucun élément") : L("{count} élément(s)", ["count": "\(items.count)"]))
-                    .font(.system(size: 13))
+                    .font(.ui(size: 13))
                     .foregroundColor(.secondary)
             }
             Spacer()
@@ -228,7 +228,7 @@ struct VirtualFoldersView: View {
                 managing = folder
             } label: {
                 Image(systemName: "ellipsis")
-                    .font(.system(size: 18, weight: .bold))
+                    .font(.ui(size: 18, weight: .bold))
                     .foregroundColor(.brand)
                     .frame(width: 40, height: 40)
             }
@@ -241,14 +241,14 @@ struct VirtualFoldersView: View {
         VStack(spacing: 16) {
             Spacer()
             Image(systemName: "archivebox.fill")
-                .font(.system(size: 72))
+                .font(.ui(size: 72))
                 .foregroundColor(.brand)
             Text(L("Vous n'avez pas encore créé de dossier…"))
-                .font(.system(size: 21, weight: .bold))
+                .font(.ui(size: 21, weight: .bold))
                 .foregroundColor(.brand)
                 .multilineTextAlignment(.center)
             Text(L("Les dossiers virtuels regroupent vos vidéos, musiques et fichiers comme vous le voulez, sans les déplacer : un même fichier peut être dans plusieurs dossiers."))
-                .font(.system(size: 15))
+                .font(.ui(size: 15))
                 .foregroundColor(.secondary)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 24)
@@ -415,7 +415,7 @@ struct VirtualFolderView: View {
                     }
                     Text(L("{count} élément(s)", ["count": "\(items.count)"]) + (videos.isEmpty ? "" : " · "
                          + L("{count} vidéo(s)", ["count": "\(videos.count)"])))
-                        .font(.system(size: 13))
+                        .font(.ui(size: 13))
                         .foregroundColor(.secondary)
                         .frame(maxWidth: .infinity)
                         .padding(.bottom, 20)
@@ -536,17 +536,17 @@ struct LibraryPicker: View {
                             TrackArtwork(track: track, width: 64, height: 40, radius: 6)
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(library.title(track))
-                                    .font(.system(size: 15, weight: .medium))
+                                    .font(.ui(size: 15, weight: .medium))
                                     .foregroundColor(.primary)
                                     .lineLimit(1)
                                 Text(track.platformName.isEmpty ? Fmt.duration(library.duration(track))
                                      : track.platformName + " · " + Fmt.duration(library.duration(track)))
-                                    .font(.system(size: 12))
+                                    .font(.ui(size: 12))
                                     .foregroundColor(.secondary)
                             }
                             Spacer()
                             Image(systemName: already || selected.contains(track.path) ? "checkmark.circle.fill" : "circle")
-                                .font(.system(size: 22))
+                                .font(.ui(size: 22))
                                 .foregroundColor(already ? .secondary : .brand)
                         }
                     }

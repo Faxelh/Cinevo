@@ -99,8 +99,8 @@ struct CleanupView: View {
                     Section {
                         ForEach(duplicates) { finding in
                             VStack(alignment: .leading, spacing: 6) {
-                                Text(finding.title).font(.system(size: 15, weight: .semibold)).lineLimit(1)
-                                Text(finding.detail).font(.caption).foregroundStyle(.secondary)
+                                Text(finding.title).font(.ui(size: 15, weight: .semibold)).lineLimit(1)
+                                Text(finding.detail).font(.ui(.caption)).foregroundStyle(.secondary)
                                 ForEach(finding.tracks) { track in
                                     row(track, label: L("Copie en trop"))
                                 }
@@ -144,7 +144,7 @@ struct CleanupView: View {
             .safeAreaInset(edge: .bottom) {
                 if !selectedTracks.isEmpty {
                     Text(L("{size} seront libérés.", ["size": Fmt.size(freed)]))
-                        .font(.system(size: 13, weight: .semibold))
+                        .font(.ui(size: 13, weight: .semibold))
                         .frame(maxWidth: .infinity)
                         .padding(10)
                         .background(.ultraThinMaterial)
@@ -172,8 +172,8 @@ struct CleanupView: View {
                 Image(systemName: chosen.contains(track.id) ? "checkmark.circle.fill" : "circle")
                     .foregroundStyle(chosen.contains(track.id) ? Color.brand : Color.secondary)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(library.title(track)).font(.system(size: 14)).lineLimit(1)
-                    Text(label).font(.caption).foregroundStyle(.secondary)
+                    Text(library.title(track)).font(.ui(size: 14)).lineLimit(1)
+                    Text(label).font(.ui(.caption)).foregroundStyle(.secondary)
                 }
                 Spacer()
             }

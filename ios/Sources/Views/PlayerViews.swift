@@ -20,7 +20,7 @@ struct MiniPlayer: View {
                         .buttonStyle(.plain)
                         Button { player.toggle() } label: {
                             Image(systemName: player.isPlaying ? "pause.fill" : "play.fill")
-                                .font(.system(size: 12, weight: .bold))
+                                .font(.ui(size: 12, weight: .bold))
                                 .foregroundStyle(.white)
                                 .frame(width: 26, height: 26)
                                 .background(Color.brand, in: Circle())
@@ -36,8 +36,8 @@ struct MiniPlayer: View {
                                 HStack(spacing: 10) {
                                     TrackArtwork(track: track, width: 42, height: 42, radius: 7)
                                     VStack(alignment: .leading, spacing: 2) {
-                                        Text(library.title(track)).font(.system(size: 15, weight: .semibold)).lineLimit(1)
-                                        Text(library.artist(track)).font(.system(size: 12)).foregroundColor(.secondary).lineLimit(1)
+                                        Text(library.title(track)).font(.ui(size: 15, weight: .semibold)).lineLimit(1)
+                                        Text(library.artist(track)).font(.ui(size: 12)).foregroundColor(.secondary).lineLimit(1)
                                     }
                                 }
                                 .contentShape(Rectangle())
@@ -46,13 +46,13 @@ struct MiniPlayer: View {
                             Spacer(minLength: 2)
                             Button { player.toggle() } label: {
                                 Image(systemName: player.isPlaying ? "pause.fill" : "play.fill")
-                                    .font(.system(size: 20)).foregroundColor(.primary).frame(width: 40, height: 44)
+                                    .font(.ui(size: 20)).foregroundColor(.primary).frame(width: 40, height: 44)
                             }.buttonStyle(.plain)
                             Button { player.next() } label: {
-                                Image(systemName: "forward.fill").font(.system(size: 18)).foregroundColor(.primary).frame(width: 36, height: 44)
+                                Image(systemName: "forward.fill").font(.ui(size: 18)).foregroundColor(.primary).frame(width: 36, height: 44)
                             }.buttonStyle(.plain)
                             Button { withAnimation(.spring(response: 0.3)) { collapsed = true } } label: {
-                                Image(systemName: "minus.circle.fill").font(.system(size: 19)).foregroundColor(.secondary).frame(width: 30, height: 44)
+                                Image(systemName: "minus.circle.fill").font(.ui(size: 19)).foregroundColor(.secondary).frame(width: 30, height: 44)
                             }.buttonStyle(.plain).accessibilityLabel(L("Réduire le mini-lecteur"))
                         }
                         .padding(.horizontal, 10).padding(.vertical, 6)
@@ -177,7 +177,7 @@ struct NowPlayingView: View {
                 dismiss()
             } label: {
                 Image(systemName: "chevron.down")
-                    .font(.system(size: 18, weight: .semibold))
+                    .font(.ui(size: 18, weight: .semibold))
                     .frame(width: 40, height: 40)
                     .background(Circle().fill(Color.white.opacity(0.12)))
             }
@@ -185,10 +185,10 @@ struct NowPlayingView: View {
             Spacer()
             VStack(spacing: 1) {
                 Text(L("En cours de lecture").uppercased())
-                    .font(.system(size: 11, weight: .semibold))
+                    .font(.ui(size: 11, weight: .semibold))
                     .opacity(0.7)
                 Text(L("{index} sur {count}", ["index": "\(player.index + 1)", "count": "\(player.queue.count)"]))
-                    .font(.system(size: 13, weight: .bold))
+                    .font(.ui(size: 13, weight: .bold))
             }
             Spacer()
             Menu {
@@ -226,7 +226,7 @@ struct NowPlayingView: View {
                 }
             } label: {
                 Image(systemName: "ellipsis")
-                    .font(.system(size: 18, weight: .bold))
+                    .font(.ui(size: 18, weight: .bold))
                     .frame(width: 40, height: 40)
                     .background(Circle().fill(Color.white.opacity(0.12)))
             }
@@ -238,12 +238,12 @@ struct NowPlayingView: View {
         HStack(alignment: .center, spacing: 12) {
             VStack(alignment: .leading, spacing: 4) {
                 Text(library.title(track))
-                    .font(.system(size: 22, weight: .bold))
+                    .font(.ui(size: 22, weight: .bold))
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
                 Text([library.artist(track), library.album(track) ?? ""].filter { !$0.isEmpty }
                         .joined(separator: " — "))
-                    .font(.system(size: 16))
+                    .font(.ui(size: 16))
                     .opacity(0.7)
                     .lineLimit(1)
             }
@@ -252,7 +252,7 @@ struct NowPlayingView: View {
                 withAnimation(.spring(response: 0.3, dampingFraction: 0.5)) { model.toggleFavorite(track) }
             } label: {
                 Image(systemName: model.isFavorite(track) ? "heart.fill" : "heart")
-                    .font(.system(size: 22, weight: .semibold))
+                    .font(.ui(size: 22, weight: .semibold))
                     .foregroundColor(model.isFavorite(track) ? .brand : .white)
                     .frame(width: 44, height: 44)
                     .background(Circle().fill(Color.white.opacity(0.12)))
@@ -266,7 +266,7 @@ struct NowPlayingView: View {
                 player.toggleShuffle()
             } label: {
                 Image(systemName: "shuffle")
-                    .font(.system(size: 20, weight: .semibold))
+                    .font(.ui(size: 20, weight: .semibold))
                     .foregroundColor(player.shuffle ? .brand : Color.white.opacity(0.75))
             }
             Spacer()
@@ -274,14 +274,14 @@ struct NowPlayingView: View {
                 player.previous()
             } label: {
                 Image(systemName: "backward.fill")
-                    .font(.system(size: 30))
+                    .font(.ui(size: 30))
             }
             Spacer()
             Button {
                 player.toggle()
             } label: {
                 Image(systemName: player.isPlaying ? "pause.fill" : "play.fill")
-                    .font(.system(size: 34, weight: .bold))
+                    .font(.ui(size: 34, weight: .bold))
                     .foregroundColor(.black)
                     .frame(width: 78, height: 78)
                     .background(Circle().fill(Color.white))
@@ -294,14 +294,14 @@ struct NowPlayingView: View {
                 player.next()
             } label: {
                 Image(systemName: "forward.fill")
-                    .font(.system(size: 30))
+                    .font(.ui(size: 30))
             }
             Spacer()
             Button {
                 player.cycleRepeat()
             } label: {
                 Image(systemName: player.repeatMode == .one ? "repeat.1" : "repeat")
-                    .font(.system(size: 20, weight: .semibold))
+                    .font(.ui(size: 20, weight: .semibold))
                     .foregroundColor(player.repeatMode == .off ? Color.white.opacity(0.75) : .brand)
             }
         }
@@ -336,7 +336,7 @@ struct NowPlayingView: View {
                 }
             } label: {
                 Text(speedText(player.rate))
-                    .font(.system(size: 14, weight: .bold))
+                    .font(.ui(size: 14, weight: .bold))
                     .foregroundColor(player.rate == 1 ? Color.white.opacity(0.8) : .brand)
                     .frame(width: 44, height: 40)
             }
@@ -366,7 +366,7 @@ struct NowPlayingView: View {
 
     private func toolIcon(_ name: String, active: Bool) -> some View {
         Image(systemName: name)
-            .font(.system(size: 19, weight: .medium))
+            .font(.ui(size: 19, weight: .medium))
             .foregroundColor(active ? .brand : Color.white.opacity(0.8))
             .frame(width: 40, height: 40)
     }
@@ -383,15 +383,15 @@ struct NowPlayingView: View {
                     TrackArtwork(track: next, width: 38, height: 38, radius: 7)
                     VStack(alignment: .leading, spacing: 1) {
                         Text(L("À suivre").uppercased())
-                            .font(.system(size: 10, weight: .bold))
+                            .font(.ui(size: 10, weight: .bold))
                             .opacity(0.6)
                         Text(library.title(next))
-                            .font(.system(size: 14, weight: .semibold))
+                            .font(.ui(size: 14, weight: .semibold))
                             .lineLimit(1)
                     }
                     Spacer(minLength: 0)
                     Image(systemName: "forward.end.fill")
-                        .font(.system(size: 14))
+                        .font(.ui(size: 14))
                         .opacity(0.7)
                 }
                 .padding(.horizontal, 10)
@@ -424,11 +424,11 @@ struct QueueSheet: View {
                         TrackArtwork(track: track, width: 44, height: 44, radius: 6)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(library.title(track))
-                                .font(.system(size: 15, weight: offset == player.index ? .bold : .regular))
+                                .font(.ui(size: 15, weight: offset == player.index ? .bold : .regular))
                                 .foregroundColor(offset == player.index ? .brand : .primary)
                                 .lineLimit(1)
                             Text(library.artist(track))
-                                .font(.system(size: 12))
+                                .font(.ui(size: 12))
                                 .foregroundColor(.secondary)
                                 .lineLimit(1)
                         }

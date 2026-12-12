@@ -980,13 +980,13 @@ struct BrowserView: View {
                     model.showBrowser = false
                 } label: {
                     Text(L("OK"))
-                        .font(.system(size: 16, weight: .semibold))
+                        .font(.ui(size: 16, weight: .semibold))
                         .frame(height: 36)
                 }
             }
             HStack(spacing: 6) {
                 Image(systemName: browser.currentURL.hasPrefix("https") && !editing ? "lock.fill" : "magnifyingglass")
-                    .font(.system(size: 12))
+                    .font(.ui(size: 12))
                     .foregroundColor(.secondary)
                 TextField(L("Chercher ou saisir le nom du site…"), text: $browser.address)
                     .keyboardType(.webSearch)
@@ -1010,14 +1010,14 @@ struct BrowserView: View {
                         browser.toggleBookmark()
                     } label: {
                         Image(systemName: browser.isBookmarked ? "star.fill" : "star")
-                            .font(.system(size: 14))
+                            .font(.ui(size: 14))
                             .foregroundColor(browser.isBookmarked ? .yellow : .secondary)
                     }
                     Button {
                         browser.reload()
                     } label: {
                         Image(systemName: browser.loading ? "xmark" : "arrow.clockwise")
-                            .font(.system(size: 14, weight: .semibold))
+                            .font(.ui(size: 14, weight: .semibold))
                             .foregroundColor(.brand)
                     }
                 }
@@ -1030,7 +1030,7 @@ struct BrowserView: View {
                     editing = false
                     browser.address = browser.currentURL
                 }
-                .font(.system(size: 16))
+                .font(.ui(size: 16))
             }
         }
         .padding(.horizontal, 10)
@@ -1045,7 +1045,7 @@ struct BrowserView: View {
                     Button(site.name) {
                         browser.load(site.link)
                     }
-                    .font(.system(size: 14, weight: .medium))
+                    .font(.ui(size: 14, weight: .medium))
                     .foregroundColor(.primary)
                     .padding(.horizontal, 14)
                     .frame(height: 30)
@@ -1108,16 +1108,16 @@ struct BrowserView: View {
         } label: {
             HStack(spacing: 12) {
                 Image(systemName: icon)
-                    .font(.system(size: 14))
+                    .font(.ui(size: 14))
                     .foregroundColor(icon == "star.fill" ? .yellow : .brand)
                     .frame(width: 22)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(entry.title)
-                        .font(.system(size: 15))
+                        .font(.ui(size: 15))
                         .foregroundColor(.primary)
                         .lineLimit(1)
                     Text(entry.url)
-                        .font(.system(size: 12))
+                        .font(.ui(size: 12))
                         .foregroundColor(.secondary)
                         .lineLimit(1)
                 }
@@ -1129,10 +1129,10 @@ struct BrowserView: View {
     private var downloadPrompt: some View {
         HStack(spacing: 10) {
             Image(systemName: "arrow.down.circle.fill")
-                .font(.system(size: 18, weight: .semibold))
+                .font(.ui(size: 18, weight: .semibold))
                 .foregroundColor(.brand)
             Text(L("Télécharger cette vidéo ?"))
-                .font(.system(size: 14, weight: .semibold))
+                .font(.ui(size: 14, weight: .semibold))
                 .foregroundColor(.white)
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
@@ -1142,7 +1142,7 @@ struct BrowserView: View {
                 downloadPage(queueNow: true)
             } label: {
                 Image(systemName: "checkmark")
-                    .font(.system(size: 13, weight: .heavy))
+                    .font(.ui(size: 13, weight: .heavy))
                     .foregroundColor(.white)
                     .frame(width: 32, height: 32)
                     .background(Circle().fill(Color.green))
@@ -1151,7 +1151,7 @@ struct BrowserView: View {
                 browser.dismissPrompt()
             } label: {
                 Image(systemName: "xmark")
-                    .font(.system(size: 13, weight: .heavy))
+                    .font(.ui(size: 13, weight: .heavy))
                     .foregroundColor(.white.opacity(0.9))
                     .frame(width: 32, height: 32)
                     .background(Circle().fill(Color.white.opacity(0.18)))
@@ -1181,7 +1181,7 @@ struct BrowserView: View {
                 Circle().fill(Color.brand)
                     .shadow(color: .black.opacity(0.35), radius: 8, y: 3)
                 Image(systemName: "arrow.down.to.line")
-                    .font(.system(size: 19, weight: .bold))
+                    .font(.ui(size: 19, weight: .bold))
                     .foregroundColor(.white)
             }
             .frame(width: 50, height: 50)
@@ -1211,9 +1211,9 @@ struct BrowserView: View {
             } label: {
                 HStack(spacing: 8) {
                     Image(systemName: "arrow.down.to.line")
-                        .font(.system(size: 14, weight: .bold))
+                        .font(.ui(size: 14, weight: .bold))
                     Text(L("Télécharger cette vidéo"))
-                        .font(.system(size: 14, weight: .semibold))
+                        .font(.ui(size: 14, weight: .semibold))
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)
                 }
@@ -1249,7 +1249,7 @@ struct BrowserView: View {
             if let url = URL(string: browser.currentURL), !browser.currentURL.isEmpty {
                 ShareLink(item: url) {
                     Image(systemName: "square.and.arrow.up")
-                        .font(.system(size: 20))
+                        .font(.ui(size: 20))
                         .frame(width: 44, height: 40)
                 }
             } else {
@@ -1268,7 +1268,7 @@ struct BrowserView: View {
                         .stroke(Color.brand, lineWidth: 2)
                         .frame(width: 24, height: 24)
                     Text("\(browser.tabs.count)")
-                        .font(.system(size: 12, weight: .bold))
+                        .font(.ui(size: 12, weight: .bold))
                         .foregroundColor(.brand)
                 }
                 .frame(width: 44, height: 40)
@@ -1315,7 +1315,7 @@ struct BrowserView: View {
     private func toolButton(_ icon: String, enabled: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: icon)
-                .font(.system(size: 20, weight: .medium))
+                .font(.ui(size: 20, weight: .medium))
                 .frame(width: 44, height: 40)
         }
         .disabled(!enabled)
@@ -1364,7 +1364,7 @@ struct BrowserTabsView: View {
             VStack(spacing: 0) {
                 HStack {
                     Text(L("{count} onglet(s)", ["count": "\(browser.tabs.count)"]))
-                        .font(.system(size: 17, weight: .semibold))
+                        .font(.ui(size: 17, weight: .semibold))
                         .foregroundColor(.white)
                     Spacer()
                     Button(L("Tout fermer")) { confirmCloseAll = true }
@@ -1391,7 +1391,7 @@ struct BrowserTabsView: View {
                 .frame(maxHeight: .infinity)
 
                 Text(browser.currentTab.title)
-                    .font(.system(size: 16, weight: .semibold))
+                    .font(.ui(size: 16, weight: .semibold))
                     .foregroundColor(.white)
                     .lineLimit(1)
                     .padding(.horizontal, 30)
@@ -1402,7 +1402,7 @@ struct BrowserTabsView: View {
                         dismiss()
                     } label: {
                         Image(systemName: "plus")
-                            .font(.system(size: 26, weight: .semibold))
+                            .font(.ui(size: 26, weight: .semibold))
                             .foregroundColor(.brand)
                             .frame(width: 60, height: 50)
                     }
@@ -1410,7 +1410,7 @@ struct BrowserTabsView: View {
                 }
                 .overlay(alignment: .trailing) {
                     Button(L("OK")) { dismiss() }
-                        .font(.system(size: 18, weight: .semibold))
+                        .font(.ui(size: 18, weight: .semibold))
                         .foregroundColor(.brand)
                         .padding(.trailing, 22)
                 }
@@ -1443,10 +1443,10 @@ struct BrowserTabsView: View {
                             Color(.systemBackground)
                             VStack(spacing: 8) {
                                 Image(systemName: "globe")
-                                    .font(.system(size: 34))
+                                    .font(.ui(size: 34))
                                     .foregroundColor(.brand)
                                 Text(tab.title)
-                                    .font(.system(size: 13))
+                                    .font(.ui(size: 13))
                                     .foregroundColor(.secondary)
                                     .lineLimit(2)
                                     .multilineTextAlignment(.center)
@@ -1468,7 +1468,7 @@ struct BrowserTabsView: View {
                     }
                 } label: {
                     Image(systemName: "xmark")
-                        .font(.system(size: 14, weight: .bold))
+                        .font(.ui(size: 14, weight: .bold))
                         .foregroundColor(.black)
                         .frame(width: 32, height: 32)
                         .background(Circle().fill(Color.white.opacity(0.9)))
@@ -1533,13 +1533,13 @@ struct BookmarksHistoryView: View {
             VStack(spacing: 10) {
                 Spacer()
                 Image(systemName: "star")
-                    .font(.system(size: 40))
+                    .font(.ui(size: 40))
                     .foregroundColor(.brand)
                 Text(L("Aucun signet"))
-                    .font(.system(size: 17, weight: .semibold))
+                    .font(.ui(size: 17, weight: .semibold))
                     .foregroundColor(.brand)
                 Text(L("Touchez l'étoile dans la barre d'adresse pour garder une page."))
-                    .font(.system(size: 14))
+                    .font(.ui(size: 14))
                     .foregroundColor(.secondary)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 40)
@@ -1564,10 +1564,10 @@ struct BookmarksHistoryView: View {
             VStack(spacing: 10) {
                 Spacer()
                 Image(systemName: "clock")
-                    .font(.system(size: 40))
+                    .font(.ui(size: 40))
                     .foregroundColor(.brand)
                 Text(L("Aucun historique"))
-                    .font(.system(size: 17, weight: .semibold))
+                    .font(.ui(size: 17, weight: .semibold))
                     .foregroundColor(.brand)
                 Spacer()
                 Spacer()
@@ -1623,16 +1623,16 @@ struct BookmarksHistoryView: View {
         } label: {
             HStack(spacing: 12) {
                 Image(systemName: icon)
-                    .font(.system(size: 14))
+                    .font(.ui(size: 14))
                     .foregroundColor(icon == "star.fill" ? .yellow : .brand)
                     .frame(width: 22)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(entry.title)
-                        .font(.system(size: 15))
+                        .font(.ui(size: 15))
                         .foregroundColor(.primary)
                         .lineLimit(1)
                     Text(entry.url)
-                        .font(.system(size: 12))
+                        .font(.ui(size: 12))
                         .foregroundColor(.secondary)
                         .lineLimit(1)
                 }

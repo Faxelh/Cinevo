@@ -191,7 +191,7 @@ private struct CompressionThumb: View {
             if let image {
                 Image(uiImage: image).resizable().scaledToFill()
             } else {
-                Image(systemName: "film").font(.system(size: 22)).foregroundStyle(.secondary)
+                Image(systemName: "film").font(.ui(size: 22)).foregroundStyle(.secondary)
             }
         }
         .task(id: source.id) { await load() }
@@ -255,7 +255,7 @@ struct CompressionView: View {
                     }
                     .pickerStyle(.segmented)
                     Text(L("Touchez une vidéo pour choisir la qualité et voir la taille obtenue."))
-                        .font(.system(size: 13))
+                        .font(.ui(size: 13))
                         .foregroundStyle(.secondary)
                     if sourceTab == 0 { photosGrid } else { appGrid }
                 }
@@ -346,7 +346,7 @@ struct CompressionView: View {
             VStack(spacing: 12) {
                 Label(L("Accès aux Photos refusé"), systemImage: "lock.circle")
                 Text(L("Autorisez Cinevo à accéder à vos photos dans les Réglages pour compresser vos vidéos."))
-                    .font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center)
+                    .font(.ui(.footnote)).foregroundStyle(.secondary).multilineTextAlignment(.center)
                 Button(L("Ouvrir les Réglages")) {
                     if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
                 }
@@ -370,7 +370,7 @@ struct CompressionView: View {
                     if bytes > 0 { pill(Fmt.size(bytes)) }
                 }
             Text(title)
-                .font(.system(size: 13, weight: .semibold))
+                .font(.ui(size: 13, weight: .semibold))
                 .lineLimit(2)
                 .frame(maxWidth: .infinity, minHeight: 34, alignment: .topLeading)
         }
@@ -498,7 +498,7 @@ private struct CompressionDetailView: View {
                 .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
             VStack(alignment: .leading, spacing: 6) {
                 Text(facts.name.isEmpty ? "…" : facts.name)
-                    .font(.system(size: 15, weight: .semibold))
+                    .font(.ui(size: 15, weight: .semibold))
                     .lineLimit(2)
                 HStack(spacing: 6) {
                     chip(Fmt.size(facts.bytes))
@@ -524,7 +524,7 @@ private struct CompressionDetailView: View {
     private var presetList: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text(L("Qualité"))
-                .font(.system(size: 13, weight: .semibold))
+                .font(.ui(size: 13, weight: .semibold))
                 .foregroundStyle(.secondary)
                 .padding(.leading, 4)
             ForEach(presets) { preset in
@@ -532,7 +532,7 @@ private struct CompressionDetailView: View {
             }
             if selected.id == "hevc" {
                 Text(L("Le format HEVC se lit sur les appareils récents."))
-                    .font(.system(size: 12))
+                    .font(.ui(size: 12))
                     .foregroundStyle(.secondary)
                     .padding(.leading, 4)
             }
@@ -549,16 +549,16 @@ private struct CompressionDetailView: View {
         } label: {
             HStack(spacing: 12) {
                 Image(systemName: preset.icon)
-                    .font(.system(size: 17, weight: .semibold))
+                    .font(.ui(size: 17, weight: .semibold))
                     .foregroundStyle(isSelected ? Color.white : Color.brand)
                     .frame(width: 38, height: 38)
                     .background(Circle().fill(isSelected ? Color.brand : Color.brand.opacity(0.12)))
                 VStack(alignment: .leading, spacing: 3) {
                     HStack(spacing: 6) {
-                        Text(preset.title).font(.system(size: 15, weight: .semibold))
+                        Text(preset.title).font(.ui(size: 15, weight: .semibold))
                         if preset.id == recommendedID {
                             Text(L("Recommandé"))
-                                .font(.system(size: 10, weight: .bold))
+                                .font(.ui(size: 10, weight: .bold))
                                 .foregroundStyle(Color.brand)
                                 .padding(.horizontal, 6)
                                 .padding(.vertical, 2)
@@ -566,7 +566,7 @@ private struct CompressionDetailView: View {
                         }
                     }
                     Text(preset.detail)
-                        .font(.system(size: 12))
+                        .font(.ui(size: 12))
                         .foregroundStyle(.secondary)
                         .lineLimit(2)
                 }
@@ -575,7 +575,7 @@ private struct CompressionDetailView: View {
                     Text("≈ " + Fmt.size(size))
                         .font(.system(size: 14, weight: .semibold).monospacedDigit())
                     Text(gain > 0.04 ? "−\(Int((gain * 100).rounded())) %" : L("Aucun gain"))
-                        .font(.system(size: 11, weight: .semibold))
+                        .font(.ui(size: 11, weight: .semibold))
                         .foregroundStyle(gain > 0.04 ? Color.green : Color.secondary)
                 }
             }
@@ -596,10 +596,10 @@ private struct CompressionDetailView: View {
             ProgressView(value: job.progress)
                 .tint(Color.brand)
             Text(L("Compression en cours…"))
-                .font(.system(size: 13))
+                .font(.ui(size: 13))
                 .foregroundStyle(.secondary)
             Text(L("L'écran reste allumé pendant la compression."))
-                .font(.system(size: 12))
+                .font(.ui(size: 12))
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
         }
@@ -617,13 +617,13 @@ private struct CompressionDetailView: View {
         return VStack(spacing: 14) {
             HStack(spacing: 0) {
                 VStack(spacing: 4) {
-                    Text(L("Avant")).font(.system(size: 12)).foregroundStyle(.secondary)
+                    Text(L("Avant")).font(.ui(size: 12)).foregroundStyle(.secondary)
                     Text(Fmt.size(facts.bytes)).font(.system(size: 18, weight: .semibold).monospacedDigit())
                 }
                 .frame(maxWidth: .infinity)
                 Image(systemName: "arrow.right").foregroundStyle(.secondary)
                 VStack(spacing: 4) {
-                    Text(L("Après")).font(.system(size: 12)).foregroundStyle(.secondary)
+                    Text(L("Après")).font(.ui(size: 12)).foregroundStyle(.secondary)
                     Text(Fmt.size(after))
                         .font(.system(size: 18, weight: .bold).monospacedDigit())
                         .foregroundStyle(Color.brand)
@@ -632,11 +632,11 @@ private struct CompressionDetailView: View {
             }
             if small {
                 Text(L("Gain faible : cette vidéo est déjà légère."))
-                    .font(.system(size: 13))
+                    .font(.ui(size: 13))
                     .foregroundStyle(.secondary)
             } else {
                 Text(L("Vous économisez {size} (−{percent} %)", ["size": Fmt.size(saved), "percent": "\(percent)"]))
-                    .font(.system(size: 14, weight: .semibold))
+                    .font(.ui(size: 14, weight: .semibold))
                     .foregroundStyle(Color.green)
             }
         }
@@ -647,7 +647,7 @@ private struct CompressionDetailView: View {
 
     private func note(_ text: String, error: Bool) -> some View {
         Label(text, systemImage: error ? "exclamationmark.triangle.fill" : "checkmark.circle.fill")
-            .font(.system(size: 13, weight: .medium))
+            .font(.ui(size: 13, weight: .medium))
             .foregroundStyle(error ? Color.red : Color.green)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(12)
@@ -691,7 +691,7 @@ private struct CompressionDetailView: View {
             if let output = job.output {
                 ShareLink(item: output) {
                     Label(L("Partager ou enregistrer dans Fichiers"), systemImage: "square.and.arrow.up")
-                        .font(.system(size: 13, weight: .semibold))
+                        .font(.ui(size: 13, weight: .semibold))
                         .lineLimit(1)
                         .minimumScaleFactor(0.75)
                         .frame(maxWidth: .infinity)
@@ -702,7 +702,7 @@ private struct CompressionDetailView: View {
             if case .app = source, !finished {
                 Button { confirmReplace = true } label: {
                     Label(L("Remplacer l'original"), systemImage: "arrow.triangle.swap")
-                        .font(.system(size: 13, weight: .semibold))
+                        .font(.ui(size: 13, weight: .semibold))
                         .lineLimit(1)
                         .minimumScaleFactor(0.75)
                         .frame(maxWidth: .infinity)
@@ -718,7 +718,7 @@ private struct CompressionDetailView: View {
             message = nil
             finished = false
         }
-        .font(.system(size: 13, weight: .medium))
+        .font(.ui(size: 13, weight: .medium))
         .foregroundStyle(.secondary)
     }
 
@@ -730,7 +730,7 @@ private struct CompressionDetailView: View {
                 Image(systemName: icon)
                 Text(title)
             }
-            .font(.system(size: 16, weight: .semibold))
+            .font(.ui(size: 16, weight: .semibold))
             .foregroundStyle(style == .primary ? Color.white : Color.primary)
             .frame(maxWidth: .infinity)
             .frame(height: 50)
@@ -868,9 +868,9 @@ struct VideoAudioConversionView: View {
         NavigationStack {
             Form {
                 Section(L("Vidéo source")) {
-                    Text(track.title).font(.headline)
+                    Text(track.title).font(.ui(.headline))
                     Text(L("Le son sera enregistré en M4A (AAC, audio MP4), à côté de la vidéo."))
-                        .font(.footnote).foregroundStyle(.secondary)
+                        .font(.ui(.footnote)).foregroundStyle(.secondary)
                 }
                 Section(L("Extrait")) {
                     Toggle(L("Couper un extrait"), isOn: $trim)
@@ -887,7 +887,7 @@ struct VideoAudioConversionView: View {
                     } else {
                         Button { convert() } label: { Label(L("Convertir en audio"), systemImage: "waveform") }
                     }
-                    if let error { Text(error).foregroundStyle(.red).font(.footnote) }
+                    if let error { Text(error).foregroundStyle(.red).font(.ui(.footnote)) }
                 }
             }
             .navigationTitle(L("Vidéo vers audio"))

@@ -41,15 +41,15 @@ struct LibraryView: View {
             } label: {
                 HStack(spacing: 14) {
                     Image(systemName: "lock.fill")
-                        .font(.system(size: 19))
+                        .font(.ui(size: 19))
                         .foregroundColor(.red)
                         .frame(width: 28)
                     Text(item.title)
-                        .font(.system(size: 18))
+                        .font(.ui(size: 18))
                         .foregroundColor(.primary)
                     Spacer()
                     Image(systemName: "chevron.right")
-                        .font(.system(size: 13, weight: .semibold))
+                        .font(.ui(size: 13, weight: .semibold))
                         .foregroundColor(Color(.tertiaryLabel))
                 }
             }
@@ -108,7 +108,7 @@ struct LibraryView: View {
                     }
                 } header: {
                     Text(L("Ajoutés récemment"))
-                        .font(.system(size: 20, weight: .bold))
+                        .font(.ui(size: 20, weight: .bold))
                         .foregroundColor(.primary)
                         .textCase(nil)
                 }
@@ -185,11 +185,11 @@ struct LibraryView: View {
         NavigationLink(value: route) {
             HStack(spacing: 14) {
                 Image(systemName: icon)
-                    .font(.system(size: 19))
+                    .font(.ui(size: 19))
                     .foregroundColor(.brand)
                     .frame(width: 28)
                 Text(title)
-                    .font(.system(size: 18))
+                    .font(.ui(size: 18))
                 Spacer()
                 if let count = count, count > 0 {
                     Text("\(count)")
@@ -213,7 +213,7 @@ struct RecentTile: View {
                     TrackArtwork(track: track, width: geometry.size.width, height: geometry.size.width, radius: 10)
                     if track.isVideo {
                         Image(systemName: "play.fill")
-                            .font(.system(size: 11, weight: .bold))
+                            .font(.ui(size: 11, weight: .bold))
                             .foregroundColor(.white)
                             .padding(6)
                             .background(Circle().fill(Color.black.opacity(0.55)))
@@ -223,10 +223,10 @@ struct RecentTile: View {
             }
             .aspectRatio(1, contentMode: .fit)
             Text(library.title(track))
-                .font(.system(size: 14, weight: .semibold))
+                .font(.ui(size: 14, weight: .semibold))
                 .lineLimit(1)
             Text(track.isAudio ? library.artist(track) : (track.platformName.isEmpty ? L("Vidéo") : track.platformName))
-                .font(.system(size: 13))
+                .font(.ui(size: 13))
                 .foregroundColor(.secondary)
                 .lineLimit(1)
         }
@@ -241,7 +241,7 @@ struct AddMusicCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             Label(L("Ajoutez votre musique et vos vidéos"), systemImage: "music.note.house.fill")
-                .font(.system(size: 17, weight: .bold))
+                .font(.ui(size: 17, weight: .bold))
                 .foregroundColor(.brand)
             tip("desktopcomputer", L("Avec 3uTools (ou iTunes / Finder) : Apps › Cinevo › Documents, glissez vos fichiers. Ils apparaissent ici automatiquement."))
             tip("folder", L("Avec l'app Fichiers : copiez-les dans « Sur mon iPhone › Cinevo », ou touchez « Importer »."))
@@ -272,7 +272,7 @@ struct AddMusicCard: View {
                 .foregroundColor(.brand)
                 .frame(width: 22)
             Text(text)
-                .font(.system(size: 14))
+                .font(.ui(size: 14))
                 .foregroundColor(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -361,7 +361,7 @@ struct PlaylistsListView: View {
             } label: {
                 HStack(spacing: 14) {
                     Image(systemName: "plus")
-                        .font(.system(size: 22, weight: .semibold))
+                        .font(.ui(size: 22, weight: .semibold))
                         .foregroundColor(.brand)
                         .frame(width: 56, height: 56)
                         .background(RoundedRectangle(cornerRadius: 8).fill(Color(.tertiarySystemFill)))
@@ -404,9 +404,9 @@ struct PlaylistsListView: View {
             Artwork(url: artwork, seed: seed, icon: icon, width: 56, height: 56, radius: 8)
             VStack(alignment: .leading, spacing: 3) {
                 Text(title)
-                    .font(.system(size: 16, weight: .medium))
+                    .font(.ui(size: 16, weight: .medium))
                 Text(detail)
-                    .font(.system(size: 13))
+                    .font(.ui(size: 13))
                     .foregroundColor(.secondary)
             }
         }
@@ -629,7 +629,7 @@ struct VideosView: View {
                                 }
                                 if layout == "detail" {
                                     Text("\(track.platformName.isEmpty ? L("Vidéo") : track.platformName) · \(Fmt.size(fileSize(track.path))) · \(track.fileURL.lastPathComponent)")
-                                        .font(.system(size: 12)).foregroundStyle(.secondary).lineLimit(2)
+                                        .font(.ui(size: 12)).foregroundStyle(.secondary).lineLimit(2)
                                         .padding(.leading, selection.active ? 38 : 0)
                                         .padding(.bottom, 8)
                                 }
@@ -802,12 +802,12 @@ struct FolderCard: View {
                 LinearGradient(colors: [.clear, .black.opacity(0.8)], startPoint: .center, endPoint: .bottom)
                 VStack(alignment: .leading, spacing: 2) {
                     Image(systemName: "folder.fill")
-                        .font(.system(size: 13))
+                        .font(.ui(size: 13))
                     Text(name)
-                        .font(.system(size: 14, weight: .bold))
+                        .font(.ui(size: 14, weight: .bold))
                         .lineLimit(2)
                     Text(L("{count} vidéo(s)", ["count": "\(items.count)"]))
-                        .font(.system(size: 11))
+                        .font(.ui(size: 11))
                         .opacity(0.8)
                 }
                 .foregroundColor(.white)
@@ -839,7 +839,7 @@ struct VideoPreview: View {
             LoopingVideo(url: track.fileURL)
                 .frame(width: landscape ? 340 : 260, height: landscape ? 191 : 440)
             Text(library.title(track))
-                .font(.system(size: 14, weight: .semibold))
+                .font(.ui(size: 14, weight: .semibold))
                 .lineLimit(2)
                 .padding(12)
                 .frame(width: landscape ? 340 : 260, alignment: .leading)
@@ -899,9 +899,9 @@ struct ArtistsView: View {
                         Artwork(url: artist.artwork, seed: artist.id, icon: "music.mic", width: 54, height: 54, radius: 27)
                         VStack(alignment: .leading, spacing: 3) {
                             Text(artist.name)
-                                .font(.system(size: 16, weight: .medium))
+                                .font(.ui(size: 16, weight: .medium))
                             Text(artist.subtitle)
-                                .font(.system(size: 13))
+                                .font(.ui(size: 13))
                                 .foregroundColor(.secondary)
                         }
                     }
@@ -960,14 +960,14 @@ struct AlbumDetailView: View {
                 Artwork(url: album?.artwork, seed: id, icon: "square.stack.fill", width: 240, height: 240, radius: 14)
                     .shadow(color: .black.opacity(0.2), radius: 14, y: 6)
                 Text(album?.name ?? "")
-                    .font(.system(size: 22, weight: .bold))
+                    .font(.ui(size: 22, weight: .bold))
                     .multilineTextAlignment(.center)
                 Text(album?.subtitle ?? "")
-                    .font(.system(size: 18))
+                    .font(.ui(size: 18))
                     .foregroundColor(.brand)
                 Text(L("{count} titre(s) · {time}", ["count": "\(tracks.count)",
                                                       "time": Fmt.duration(tracks.compactMap { library.duration($0) }.reduce(0, +))]))
-                    .font(.system(size: 13))
+                    .font(.ui(size: 13))
                     .foregroundColor(.secondary)
                 PlayShuffleButtons(tracks: tracks)
                     .padding(.top, 6)
@@ -1009,7 +1009,7 @@ struct ArtistDetailView: View {
                 Artwork(url: artist?.artwork, seed: id, icon: "music.mic", width: 170, height: 170, radius: 85)
                     .shadow(color: .black.opacity(0.2), radius: 12, y: 5)
                 Text(artist?.name ?? "")
-                    .font(.system(size: 26, weight: .bold))
+                    .font(.ui(size: 26, weight: .bold))
                     .multilineTextAlignment(.center)
                 PlayShuffleButtons(tracks: tracks)
                     .padding(.top, 6)
@@ -1033,7 +1033,7 @@ struct ArtistDetailView: View {
                     .listRowSeparator(.hidden)
                 } header: {
                     Text(L("Albums"))
-                        .font(.system(size: 20, weight: .bold))
+                        .font(.ui(size: 20, weight: .bold))
                         .foregroundColor(.primary)
                         .textCase(nil)
                 }
@@ -1050,7 +1050,7 @@ struct ArtistDetailView: View {
                 }
             } header: {
                 Text(L("Morceaux"))
-                    .font(.system(size: 20, weight: .bold))
+                    .font(.ui(size: 20, weight: .bold))
                     .foregroundColor(.primary)
                     .textCase(nil)
             }
@@ -1259,7 +1259,7 @@ struct CollectionView: View {
             } else {
                 if isVault {
                     Text(L("Les fichiers du Coffre sont cachés de la Bibliothèque et de l'app Fichiers. Le Coffre se reverrouille dès que vous le quittez."))
-                        .font(.system(size: 13))
+                        .font(.ui(size: 13))
                         .foregroundColor(.secondary)
                         .listRowSeparator(.hidden)
                 }
@@ -1290,7 +1290,7 @@ struct CollectionView: View {
                     }
                     Spacer()
                     Text(L("{count} sélectionné(s)", ["count": "\(selectedFavoriteIDs.count)"]))
-                        .font(.system(size: 14, weight: .medium)).foregroundStyle(.secondary)
+                        .font(.ui(size: 14, weight: .medium)).foregroundStyle(.secondary)
                 }
                 .padding(.horizontal, 18).padding(.vertical, 14)
                 .background(.ultraThinMaterial)
@@ -1579,16 +1579,16 @@ struct FilesView: View {
     private func fileRow(_ url: URL, icon: String, color: Color, detail: String) -> some View {
         HStack(spacing: 12) {
             Image(systemName: icon)
-                .font(.system(size: 20))
+                .font(.ui(size: 20))
                 .foregroundColor(color)
                 .frame(width: 30)
             VStack(alignment: .leading, spacing: 2) {
                 Text(url.lastPathComponent)
-                    .font(.system(size: 15))
+                    .font(.ui(size: 15))
                     .lineLimit(2)
                 if !detail.isEmpty {
                     Text(detail)
-                        .font(.system(size: 12))
+                        .font(.ui(size: 12))
                         .foregroundColor(.secondary)
                 }
             }
@@ -1603,10 +1603,10 @@ struct EngineErrorCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Label(L("Le moteur de téléchargement n'a pas démarré"), systemImage: "exclamationmark.triangle.fill")
-                .font(.system(size: 15, weight: .semibold))
+                .font(.ui(size: 15, weight: .semibold))
                 .foregroundColor(.orange)
             Text(L("Faites une capture de cet écran et envoyez-la : elle indique exactement ce qui bloque."))
-                .font(.system(size: 13))
+                .font(.ui(size: 13))
                 .foregroundColor(.secondary)
             Text(message)
                 .font(.system(size: 11, design: .monospaced))
