@@ -1,5 +1,15 @@
 [
   {
+    "date": "2026-12-12T13:59:42Z",
+    "titre": "contextMenu avec preview ; icône courante dans À propos",
+    "items": [
+      {
+        "plateforme": "ios",
+        "texte": ".contentShape(.contextMenuPreview) ne suffit pas dans une List : remplacé par .contextMenu { } preview: { VideoPreview } pour la grille « Ajoutés récemment ». AppIconOption.currentPreview remplace Image(\"Logo\") dans AboutView et la photo de profil par défaut."
+      }
+    ]
+  },
+  {
     "date": "2026-12-12T13:51:44Z",
     "titre": "Nouveautés n°8 et n°10 : programme de téléchargement, nettoyage",
     "items": [

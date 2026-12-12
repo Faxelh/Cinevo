@@ -94,9 +94,11 @@ struct LibraryView: View {
                                     RecentTile(track: track)
                                 }
                                 .buttonStyle(.plain)
-                                .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 12, style: .continuous))
+                                // Aperçu dédié : dans une liste, iOS soulèverait sinon toute la grille.
                                 .contextMenu {
                                     TrackActions(track: track, picking: $picking, deleting: $deleting)
+                                } preview: {
+                                    VideoPreview(track: track)
                                 }
                             }
                         }

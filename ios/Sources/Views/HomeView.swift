@@ -89,7 +89,7 @@ struct HomeView: View {
         if let image = storedPhoto(profilePhotoPath) {
             Image(uiImage: image).resizable().scaledToFill()
         } else {
-            Image("Logo").resizable().scaledToFill()
+            Image(AppIconOption.currentPreview).resizable().scaledToFill()
         }
     }
 

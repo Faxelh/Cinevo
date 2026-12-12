@@ -7,6 +7,12 @@ struct AppIconOption: Identifiable {
     let name: String      // nom affiché (français, traduit par L)
     var preview: String { id.isEmpty ? "PreviewIconOriginal" : "Preview" + id }
 
+    /// Image de l'icône choisie en ce moment (pour « À propos » et la photo de profil par défaut).
+    static var currentPreview: String {
+        let id = UIApplication.shared.alternateIconName ?? ""
+        return id.isEmpty ? "PreviewIconOriginal" : "Preview" + id
+    }
+
     static let all: [AppIconOption] = [
         AppIconOption(id: "", name: "Original"),
         AppIconOption(id: "IconBleu", name: "Bleu"),

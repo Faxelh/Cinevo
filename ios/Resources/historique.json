@@ -1,5 +1,31 @@
 [
   {
+    "date": "2026-12-12T13:59:42Z",
+    "titre": "Appui long corrigé, icône à jour dans « À propos »",
+    "titre_en": "Long press fixed, up-to-date icon in “About”",
+    "titre_es": "Pulsación larga corregida, icono actualizado en «Acerca de»",
+    "titre_de": "Langes Drücken korrigiert, aktuelles Symbol unter „Über“",
+    "titre_ru": "Исправлено долгое нажатие, актуальный значок в «О приложении»",
+    "items": [
+      {
+        "plateforme": "ios",
+        "texte": "Appui long dans « Ajoutés récemment » : seul l'élément touché s'affiche en grand au-dessus du menu, au lieu de toute la grille.",
+        "en": "Long press in “Recently added”: only the touched item appears enlarged above the menu, instead of the whole grid.",
+        "es": "Pulsación larga en «Añadidos recientemente»: solo el elemento tocado aparece ampliado sobre el menú, en lugar de toda la cuadrícula.",
+        "de": "Langes Drücken in „Zuletzt hinzugefügt“: Nur das berührte Element erscheint vergrößert über dem Menü statt des ganzen Rasters.",
+        "ru": "Долгое нажатие в «Недавно добавленных»: над меню крупно показывается только выбранный элемент, а не вся сетка."
+      },
+      {
+        "plateforme": "ios",
+        "texte": "« À propos » montre maintenant l'icône que vous avez choisie, et plus l'ancien logo.",
+        "en": "“About” now shows the icon you chose, not the old logo.",
+        "es": "«Acerca de» muestra ahora el icono que elegiste, y no el logo antiguo.",
+        "de": "„Über“ zeigt jetzt das von Ihnen gewählte Symbol statt des alten Logos.",
+        "ru": "«О приложении» теперь показывает выбранный вами значок, а не старый логотип."
+      }
+    ]
+  },
+  {
     "date": "2026-12-12T13:51:44Z",
     "titre": "Téléchargement programmé et nettoyage intelligent",
     "titre_en": "Scheduled downloads and smart cleanup",

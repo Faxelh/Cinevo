@@ -562,7 +562,7 @@ struct AboutView: View {
         List {
             Section {
                 VStack(spacing: 10) {
-                    Image("Logo")
+                    Image(AppIconOption.currentPreview)
                         .resizable()
                         .scaledToFit()
                         .frame(width: 110, height: 110)
