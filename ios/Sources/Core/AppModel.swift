@@ -678,26 +678,64 @@ final class AppModel: ObservableObject {
             DispatchQueue.main.async {
                 guard let self = self else { return }
                 self.onWiFi = wifi
-                guard self.wifiOnly, self.engineReady else { return }
-                if !wifi, !self.queuePaused {
-                    self.queuePaused = true
-                    self.pausedByNetwork = true
-                    self.engine.run("pause_all", [:]) { _ in }
-                    self.show(L("Données mobiles : la file est mise en pause (réglage Wi-Fi seulement)."), .warn)
-                } else if wifi, self.queuePaused, self.pausedByNetwork {
-                    self.queuePaused = false
-                    self.pausedByNetwork = false
-                    self.engine.run("resume_all", [:]) { _ in }
-                    self.show(L("Wi-Fi retrouvé : les téléchargements repartent."), .ok)
-                }
+                self.applySchedule()
             }
         }
         monitor.start(queue: DispatchQueue.global(qos: .utility))
         networkMonitor = monitor
+        // Téléchargement programmé : la charge et l'heure sont revérifiées chaque minute.
+        UIDevice.current.isBatteryMonitoringEnabled = true
+        NotificationCenter.default.addObserver(forName: UIDevice.batteryStateDidChangeNotification,
+                                               object: nil, queue: .main) { [weak self] _ in self?.applySchedule() }
+        scheduleTimer = Timer.scheduledTimer(withTimeInterval: 60, repeats: true) { [weak self] _ in
+            self?.applySchedule()
+        }
     }
 
-    /// Vrai si un nouveau téléchargement doit attendre le Wi-Fi.
-    var holdsForWiFi: Bool { wifiOnly && !onWiFi }
+    private var scheduleTimer: Timer?
+
+    var chargeOnly: Bool { UserDefaults.standard.bool(forKey: "downloadChargeOnly") }
+    var nightOnly: Bool { UserDefaults.standard.bool(forKey: "downloadNightOnly") }
+
+    private var charging: Bool {
+        let state = UIDevice.current.batteryState
+        return state == .charging || state == .full
+    }
+
+    /// Nuit : de 22 h à 7 h.
+    private var isNight: Bool {
+        let hour = Calendar.current.component(.hour, from: Date())
+        return hour >= 22 || hour < 7
+    }
+
+    /// Ce qui retient la file en ce moment (nil si rien).
+    private var holdReason: String? {
+        if wifiOnly && !onWiFi { return L("Données mobiles : la file attend le Wi-Fi.") }
+        if chargeOnly && !charging { return L("La file attend que le téléphone soit en charge.") }
+        if nightOnly && !isNight { return L("La file attend la nuit (22 h – 7 h).") }
+        return nil
+    }
+
+    /// Met la file en pause ou la relance selon le Wi-Fi, la charge et l'heure choisis.
+    func applySchedule() {
+        guard engineReady else { return }
+        if let reason = holdReason {
+            if !queuePaused {
+                queuePaused = true
+                pausedByNetwork = true
+                engine.run("pause_all", [:]) { _ in }
+                show(reason, .warn)
+            }
+        } else if queuePaused, pausedByNetwork {
+            queuePaused = false
+            pausedByNetwork = false
+            engine.run("resume_all", [:]) { _ in }
+            show(L("Conditions réunies : les téléchargements repartent."), .ok)
+        }
+    }
+
+    /// Vrai si un nouveau téléchargement doit attendre (Wi-Fi, charge ou nuit).
+    var holdsForWiFi: Bool { holdReason != nil }
 
     private func enqueue(_ items: [[String: Any]]) {
         guard engineReady else {
@@ -706,8 +744,8 @@ final class AppModel: ObservableObject {
         }
         let args: [String: Any] = ["items": items, "media_type": media,
                                    "quality": media == "audio" ? "Meilleure" : quality]
-        if holdsForWiFi {
-            show(L("Ajouté à la file : le téléchargement partira au retour du Wi-Fi."), .warn)
+        if let reason = holdReason {
+            show(L("Ajouté à la file.") + " " + reason, .warn)
         }
         reserveBackgroundDownload()
         engine.run("import", args) { [weak self] result in

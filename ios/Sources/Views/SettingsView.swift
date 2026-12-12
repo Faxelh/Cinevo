@@ -45,6 +45,8 @@ struct SettingsView: View {
     @State private var showCleanup = false
     @AppStorage("backgroundAudio") private var backgroundAudio = true
     @AppStorage("downloadWifiOnly") private var downloadWifiOnly = false
+    @AppStorage("downloadChargeOnly") private var downloadChargeOnly = false
+    @AppStorage("downloadNightOnly") private var downloadNightOnly = false
     @State private var importing = false
     @State private var showWifi = false
 
@@ -264,6 +266,14 @@ struct SettingsView: View {
                     Toggle(isOn: $downloadWifiOnly) {
                         SettingsLabel(title: L("Télécharger seulement en Wi-Fi"), icon: "wifi.circle.fill", color: .blue)
                     }
+                    Toggle(isOn: $downloadChargeOnly) {
+                        SettingsLabel(title: L("Seulement en charge"), icon: "battery.100.bolt", color: .green)
+                    }
+                    .onChange(of: downloadChargeOnly) { _ in model.applySchedule() }
+                    Toggle(isOn: $downloadNightOnly) {
+                        SettingsLabel(title: L("Seulement la nuit (22 h – 7 h)"), icon: "moon.stars.fill", color: .indigo)
+                    }
+                    .onChange(of: downloadNightOnly) { _ in model.applySchedule() }
                     if DeviceCodecs.av1Supported {
                         Toggle(isOn: $allowAV1) {
                             SettingsLabel(title: L("Vidéos 2K / 4K (AV1)"), icon: "sparkles.tv.fill", color: .orange)

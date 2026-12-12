@@ -1,5 +1,31 @@
 [
   {
+    "date": "2026-12-12T13:51:44Z",
+    "titre": "Téléchargement programmé et nettoyage intelligent",
+    "titre_en": "Scheduled downloads and smart cleanup",
+    "titre_es": "Descargas programadas y limpieza inteligente",
+    "titre_de": "Geplante Downloads und intelligentes Aufräumen",
+    "titre_ru": "Загрузки по расписанию и умная очистка",
+    "items": [
+      {
+        "plateforme": "tous",
+        "texte": "Téléchargement programmé : dans les Réglages, la file peut attendre le Wi-Fi, que le téléphone soit en charge, ou la nuit (22 h – 7 h). Elle repart toute seule dès que les conditions sont réunies.",
+        "en": "Scheduled downloads: in Settings, the queue can wait for Wi-Fi, for the phone to be charging, or for the night (10 pm – 7 am). It restarts on its own as soon as the conditions are met.",
+        "es": "Descargas programadas: en Ajustes, la cola puede esperar el Wi-Fi, a que el teléfono se esté cargando o la noche (22 h – 7 h). Se reanuda sola en cuanto se cumplen las condiciones.",
+        "de": "Geplante Downloads: In den Einstellungen kann die Warteschlange auf WLAN, auf das Laden des Telefons oder auf die Nacht (22–7 Uhr) warten. Sie startet von selbst, sobald die Bedingungen erfüllt sind.",
+        "ru": "Загрузки по расписанию: в настройках очередь может ждать Wi-Fi, зарядки телефона или ночи (22:00–7:00). Она возобновляется сама, как только условия выполнены."
+      },
+      {
+        "plateforme": "tous",
+        "texte": "Nettoyage intelligent : « Libérer de l'espace » montre les vidéos déjà vues, les copies en double et les fichiers vides, avec la place gagnée. Rien n'est effacé sans confirmation.",
+        "en": "Smart cleanup: “Free up space” shows already watched videos, duplicate copies and empty files, with the space you would gain. Nothing is erased without confirmation.",
+        "es": "Limpieza inteligente: «Liberar espacio» muestra los vídeos ya vistos, las copias duplicadas y los archivos vacíos, con el espacio que se gana. No se borra nada sin confirmación.",
+        "de": "Intelligentes Aufräumen: „Speicher freigeben“ zeigt bereits gesehene Videos, doppelte Kopien und leere Dateien mit dem gewonnenen Platz. Nichts wird ohne Bestätigung gelöscht.",
+        "ru": "Умная очистка: «Освободить место» показывает уже просмотренные видео, дубликаты и пустые файлы с объёмом, который освободится. Ничего не удаляется без подтверждения."
+      }
+    ]
+  },
+  {
     "date": "2026-12-12T13:37:11Z",
     "titre": "Suivi des séries",
     "titre_en": "Series tracking",

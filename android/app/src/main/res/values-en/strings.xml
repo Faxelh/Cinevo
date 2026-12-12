@@ -477,4 +477,19 @@
     <string name="sr_done">Season finished</string>
     <string name="sr_left">%1$d episode(s) left · %2$s to finish the season</string>
     <string name="sr_new">New</string>
+    <string name="cl_title">Free up space</string>
+    <string name="cl_clean">Nothing to clean: your library is tidy.</string>
+    <string name="cl_watched">Already watched videos</string>
+    <string name="cl_duplicates">Duplicate copies</string>
+    <string name="cl_broken">Empty or damaged files</string>
+    <string name="cl_gain">%1$s will be freed.</string>
+    <string name="cl_delete">Delete (%1$d)</string>
+    <string name="cl_confirm_title">Delete these files?</string>
+    <string name="cl_confirm">%1$d file(s) will be erased from the phone (%2$s). This cannot be undone.</string>
+    <string name="sch_wifi">Download only on Wi-Fi</string>
+    <string name="sch_charge">Only while charging</string>
+    <string name="sch_night">Only at night (10 pm – 7 am)</string>
+    <string name="sch_wait_wifi">The queue waits for Wi-Fi.</string>
+    <string name="sch_wait_charge">The queue waits for the phone to be charging.</string>
+    <string name="sch_wait_night">The queue waits for the night (10 pm – 7 am).</string>
 </resources>

@@ -1041,4 +1041,13 @@ let DE: [String: String] = [
     "Saison terminée": "Staffel beendet",
     "{n} épisode(s) à voir · {time} pour finir la saison": "{n} Folge(n) offen · {time} bis zum Staffelende",
     "Nouveau": "Neu",
+    "Vidéos déjà vues": "Bereits gesehene Videos",
+    "Tout sélectionner ({size})": "Alle auswählen ({size})",
+    "Données mobiles : la file attend le Wi-Fi.": "Mobile Daten: Die Warteschlange wartet auf WLAN.",
+    "La file attend que le téléphone soit en charge.": "Die Warteschlange wartet, bis das Telefon lädt.",
+    "La file attend la nuit (22 h – 7 h).": "Die Warteschlange wartet auf die Nacht (22–7 Uhr).",
+    "Conditions réunies : les téléchargements repartent.": "Bedingungen erfüllt: Downloads laufen weiter.",
+    "Ajouté à la file.": "Zur Warteschlange hinzugefügt.",
+    "Seulement en charge": "Nur beim Laden",
+    "Seulement la nuit (22 h – 7 h)": "Nur nachts (22–7 Uhr)",
 ]

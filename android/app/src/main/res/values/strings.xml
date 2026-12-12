@@ -479,4 +479,19 @@
     <string name="sr_done">Saison terminée</string>
     <string name="sr_left">%1$d épisode(s) à voir · %2$s pour finir la saison</string>
     <string name="sr_new">Nouveau</string>
+    <string name="cl_title">Libérer de l\'espace</string>
+    <string name="cl_clean">Rien à nettoyer : votre bibliothèque est propre.</string>
+    <string name="cl_watched">Vidéos déjà vues</string>
+    <string name="cl_duplicates">Copies en double</string>
+    <string name="cl_broken">Fichiers vides ou abîmés</string>
+    <string name="cl_gain">%1$s seront libérés.</string>
+    <string name="cl_delete">Supprimer (%1$d)</string>
+    <string name="cl_confirm_title">Supprimer ces fichiers ?</string>
+    <string name="cl_confirm">%1$d fichier(s) seront effacés du téléphone (%2$s). C\'est définitif.</string>
+    <string name="sch_wifi">Télécharger seulement en Wi-Fi</string>
+    <string name="sch_charge">Seulement en charge</string>
+    <string name="sch_night">Seulement la nuit (22 h – 7 h)</string>
+    <string name="sch_wait_wifi">La file attend le Wi-Fi.</string>
+    <string name="sch_wait_charge">La file attend que le téléphone soit en charge.</string>
+    <string name="sch_wait_night">La file attend la nuit (22 h – 7 h).</string>
 </resources>

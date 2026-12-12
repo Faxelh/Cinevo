@@ -61,6 +61,10 @@ object Prefs {
     val defaultQuality = StringPref("defaultQuality", "Meilleure")
     val accent = StringPref("accent", "0EA5E9")
     val askDownload = BoolPref("askDownload", true)
+    /** Téléchargement programmé : la file attend le Wi-Fi, la charge ou la nuit (22 h – 7 h). */
+    val downloadWifiOnly = BoolPref("downloadWifiOnly", false)
+    val downloadChargeOnly = BoolPref("downloadChargeOnly", false)
+    val downloadNightOnly = BoolPref("downloadNightOnly", false)
     val oneTapShare = BoolPref("oneTapShare", false)
     val autoSubtitles = BoolPref("autoSubtitles", true)
     /** Sous-titres IA : décrire les sons de la scène ([Acclamations], [Rires]…). */
@@ -105,7 +109,7 @@ object Prefs {
         listOf(defaultMedia, defaultQuality, accent, homePage, searchEngine, playerCover, playerBackground,
             playerBackgroundPhoto, visualizerStyle, profilePhoto, profileName).forEach { it.load(prefs) }
         homeTitleSize.load(prefs)
-        listOf(askDownload, oneTapShare, autoSubtitles, subtitleSounds, autoPip, askedStorage, playerAnimations, dimPlayerBackground, visualizerPermissionAsked).forEach { it.load(prefs) }
+        listOf(askDownload, downloadWifiOnly, downloadChargeOnly, downloadNightOnly, oneTapShare, autoSubtitles, subtitleSounds, autoPip, askedStorage, playerAnimations, dimPlayerBackground, visualizerPermissionAsked).forEach { it.load(prefs) }
         bookmarks.value = readLinks("bookmarks")
         history.value = readLinks("history")
     }

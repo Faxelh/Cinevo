@@ -151,6 +151,9 @@ fun SettingsScreen() {
 
             item { Group(stringResource(R.string.tab_browser)) }
             item { Toggle(stringResource(R.string.ask_download), stringResource(R.string.ask_download_hint), Prefs.askDownload.value) { Prefs.askDownload.value = it } }
+            item { Toggle(stringResource(R.string.sch_wifi), "", Prefs.downloadWifiOnly.value) { Prefs.downloadWifiOnly.value = it } }
+            item { Toggle(stringResource(R.string.sch_charge), "", Prefs.downloadChargeOnly.value) { Prefs.downloadChargeOnly.value = it } }
+            item { Toggle(stringResource(R.string.sch_night), "", Prefs.downloadNightOnly.value) { Prefs.downloadNightOnly.value = it } }
             item { Toggle(stringResource(R.string.browser_cookies), stringResource(R.string.browser_cookies_hint), engine.optBoolean("use_browser_cookies", false)) { Engine.setSetting("use_browser_cookies", it) } }
             item {
                 ChoiceText(

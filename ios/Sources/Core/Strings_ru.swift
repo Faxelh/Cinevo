@@ -1041,4 +1041,13 @@ let RU: [String: String] = [
     "Saison terminée": "Сезон просмотрен",
     "{n} épisode(s) à voir · {time} pour finir la saison": "Осталось серий: {n} · {time} до конца сезона",
     "Nouveau": "Новое",
+    "Vidéos déjà vues": "Уже просмотренные видео",
+    "Tout sélectionner ({size})": "Выбрать все ({size})",
+    "Données mobiles : la file attend le Wi-Fi.": "Мобильные данные: очередь ждёт Wi-Fi.",
+    "La file attend que le téléphone soit en charge.": "Очередь ждёт, пока телефон не начнёт заряжаться.",
+    "La file attend la nuit (22 h – 7 h).": "Очередь ждёт ночи (22:00–7:00).",
+    "Conditions réunies : les téléchargements repartent.": "Условия выполнены: загрузки продолжаются.",
+    "Ajouté à la file.": "Добавлено в очередь.",
+    "Seulement en charge": "Только при зарядке",
+    "Seulement la nuit (22 h – 7 h)": "Только ночью (22:00–7:00)",
 ]

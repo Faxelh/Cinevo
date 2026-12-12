@@ -477,4 +477,19 @@
     <string name="sr_done">Staffel beendet</string>
     <string name="sr_left">%1$d Folge(n) offen · %2$s bis zum Staffelende</string>
     <string name="sr_new">Neu</string>
+    <string name="cl_title">Speicher freigeben</string>
+    <string name="cl_clean">Nichts aufzuräumen: Ihre Mediathek ist sauber.</string>
+    <string name="cl_watched">Bereits gesehene Videos</string>
+    <string name="cl_duplicates">Doppelte Kopien</string>
+    <string name="cl_broken">Leere oder beschädigte Dateien</string>
+    <string name="cl_gain">%1$s werden frei.</string>
+    <string name="cl_delete">Löschen (%1$d)</string>
+    <string name="cl_confirm_title">Diese Dateien löschen?</string>
+    <string name="cl_confirm">%1$d Datei(en) werden vom Telefon gelöscht (%2$s). Das ist endgültig.</string>
+    <string name="sch_wifi">Nur im WLAN herunterladen</string>
+    <string name="sch_charge">Nur beim Laden</string>
+    <string name="sch_night">Nur nachts (22–7 Uhr)</string>
+    <string name="sch_wait_wifi">Die Warteschlange wartet auf WLAN.</string>
+    <string name="sch_wait_charge">Die Warteschlange wartet, bis das Telefon lädt.</string>
+    <string name="sch_wait_night">Die Warteschlange wartet auf die Nacht (22–7 Uhr).</string>
 </resources>

@@ -477,4 +477,19 @@
     <string name="sr_done">Сезон просмотрен</string>
     <string name="sr_left">Осталось серий: %1$d · %2$s до конца сезона</string>
     <string name="sr_new">Новое</string>
+    <string name="cl_title">Освободить место</string>
+    <string name="cl_clean">Нечего чистить: библиотека в порядке.</string>
+    <string name="cl_watched">Уже просмотренные видео</string>
+    <string name="cl_duplicates">Дубликаты</string>
+    <string name="cl_broken">Пустые или повреждённые файлы</string>
+    <string name="cl_gain">Освободится %1$s.</string>
+    <string name="cl_delete">Удалить (%1$d)</string>
+    <string name="cl_confirm_title">Удалить эти файлы?</string>
+    <string name="cl_confirm">С телефона будет удалено файлов: %1$d (%2$s). Это необратимо.</string>
+    <string name="sch_wifi">Скачивать только по Wi-Fi</string>
+    <string name="sch_charge">Только при зарядке</string>
+    <string name="sch_night">Только ночью (22:00–7:00)</string>
+    <string name="sch_wait_wifi">Очередь ждёт Wi-Fi.</string>
+    <string name="sch_wait_charge">Очередь ждёт зарядки.</string>
+    <string name="sch_wait_night">Очередь ждёт ночи (22:00–7:00).</string>
 </resources>

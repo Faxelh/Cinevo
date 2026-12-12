@@ -229,7 +229,11 @@ object VideoState {
 
         override fun onPlaybackStateChanged(state: Int) {
             if (state == Player.STATE_ENDED) {
-                player?.currentMediaItem?.mediaId?.let { positions.edit().remove(it).apply() }
+                player?.currentMediaItem?.mediaId?.let {
+                    positions.edit().remove(it).apply()
+                    // Vidéo regardée jusqu'au bout : comptée comme vue (suivi des séries, nettoyage).
+                    com.faxel.app.data.SeriesStore.markWatched(it)
+                }
             }
         }
     }

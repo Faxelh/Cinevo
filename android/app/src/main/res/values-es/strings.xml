@@ -477,4 +477,19 @@
     <string name="sr_done">Temporada terminada</string>
     <string name="sr_left">%1$d episodio(s) por ver · %2$s para terminar la temporada</string>
     <string name="sr_new">Nuevo</string>
+    <string name="cl_title">Liberar espacio</string>
+    <string name="cl_clean">Nada que limpiar: tu biblioteca está ordenada.</string>
+    <string name="cl_watched">Vídeos ya vistos</string>
+    <string name="cl_duplicates">Copias duplicadas</string>
+    <string name="cl_broken">Archivos vacíos o dañados</string>
+    <string name="cl_gain">Se liberarán %1$s.</string>
+    <string name="cl_delete">Eliminar (%1$d)</string>
+    <string name="cl_confirm_title">¿Eliminar estos archivos?</string>
+    <string name="cl_confirm">Se borrarán %1$d archivo(s) del teléfono (%2$s). Es definitivo.</string>
+    <string name="sch_wifi">Descargar solo con Wi-Fi</string>
+    <string name="sch_charge">Solo mientras carga</string>
+    <string name="sch_night">Solo de noche (22 h – 7 h)</string>
+    <string name="sch_wait_wifi">La cola espera el Wi-Fi.</string>
+    <string name="sch_wait_charge">La cola espera a que el teléfono se esté cargando.</string>
+    <string name="sch_wait_night">La cola espera la noche (22 h – 7 h).</string>
 </resources>

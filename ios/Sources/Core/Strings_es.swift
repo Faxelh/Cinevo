@@ -1040,4 +1040,13 @@ let ES: [String: String] = [
     "Saison terminée": "Temporada terminada",
     "{n} épisode(s) à voir · {time} pour finir la saison": "{n} episodio(s) por ver · {time} para terminar la temporada",
     "Nouveau": "Nuevo",
+    "Vidéos déjà vues": "Vídeos ya vistos",
+    "Tout sélectionner ({size})": "Seleccionar todo ({size})",
+    "Données mobiles : la file attend le Wi-Fi.": "Datos móviles: la cola espera el Wi-Fi.",
+    "La file attend que le téléphone soit en charge.": "La cola espera a que el teléfono se esté cargando.",
+    "La file attend la nuit (22 h – 7 h).": "La cola espera la noche (22 h – 7 h).",
+    "Conditions réunies : les téléchargements repartent.": "Condiciones cumplidas: las descargas se reanudan.",
+    "Ajouté à la file.": "Añadido a la cola.",
+    "Seulement en charge": "Solo mientras carga",
+    "Seulement la nuit (22 h – 7 h)": "Solo de noche (22 h – 7 h)",
 ]

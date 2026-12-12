@@ -152,8 +152,47 @@ object Engine {
                     if (result.optInt("rev", -1) != libraryRev) refreshLibrary()
                     if (active != wasActive) updateService()
                 }
+                applySchedule()
                 delay(if (active) 700 else 2500)
             }
+        }
+    }
+
+    /** La file est mise en pause par le programme (Wi-Fi, charge, nuit) et non par l'utilisateur. */
+    private var pausedBySchedule = false
+    var scheduleHold by mutableStateOf<String?>(null)
+        private set
+
+    private fun holdReason(): String? {
+        val context = appContext
+        if (com.faxel.app.data.Prefs.downloadWifiOnly.value) {
+            val manager = context.getSystemService(Context.CONNECTIVITY_SERVICE) as android.net.ConnectivityManager
+            val caps = manager.getNetworkCapabilities(manager.activeNetwork)
+            val wifi = caps?.hasTransport(android.net.NetworkCapabilities.TRANSPORT_WIFI) == true ||
+                caps?.hasTransport(android.net.NetworkCapabilities.TRANSPORT_ETHERNET) == true
+            if (!wifi) return com.faxel.app.data.str(com.faxel.app.R.string.sch_wait_wifi)
+        }
+        if (com.faxel.app.data.Prefs.downloadChargeOnly.value) {
+            val battery = context.getSystemService(Context.BATTERY_SERVICE) as android.os.BatteryManager
+            if (!battery.isCharging) return com.faxel.app.data.str(com.faxel.app.R.string.sch_wait_charge)
+        }
+        if (com.faxel.app.data.Prefs.downloadNightOnly.value) {
+            val hour = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY)
+            if (hour in 7..21) return com.faxel.app.data.str(com.faxel.app.R.string.sch_wait_night)
+        }
+        return null
+    }
+
+    /** Téléchargement programmé : pause ou reprise de toute la file selon les conditions choisies. */
+    private suspend fun applySchedule() {
+        val reason = runCatching { holdReason() }.getOrNull()
+        scheduleHold = reason
+        if (reason != null && !pausedBySchedule && jobs.any { it.active }) {
+            pausedBySchedule = true
+            call("pause_all")
+        } else if (reason == null && pausedBySchedule) {
+            pausedBySchedule = false
+            call("resume_all")
         }
     }
 

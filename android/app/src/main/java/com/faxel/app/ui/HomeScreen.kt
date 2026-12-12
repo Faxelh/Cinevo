@@ -66,6 +66,8 @@ import coil.compose.AsyncImage
 fun HomeScreen(onNavigate: (Tab) -> Unit, onSearch: () -> Unit, onCompression: () -> Unit, onConvert: (Entry) -> Unit) {
     var toolsExpanded by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
     var chooseVideo by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+    var cleanup by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+    if (cleanup) CleanupDialog(onClose = { cleanup = false })
     var conversionSearch by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf("") }
     // Le regroupement des dossiers était recalculé à chaque frappe dans la
     // recherche (et à chaque recomposition). Garder l'index tant que la
@@ -173,11 +175,9 @@ fun HomeScreen(onNavigate: (Tab) -> Unit, onSearch: () -> Unit, onCompression: (
                 }
             }
         }
-        if (heavyVideos.isNotEmpty()) {
-            item {
-                HomeTile(Icons.Rounded.Storage, str(R.string.hm_free_space),
-                    listOf(Color(0xFF334155), Color(0xFF475569)), Modifier.fillMaxWidth(), onClick = onCompression)
-            }
+        item {
+            HomeTile(Icons.Rounded.Storage, str(R.string.cl_title),
+                listOf(Color(0xFF334155), Color(0xFF475569)), Modifier.fillMaxWidth(), onClick = { cleanup = true })
         }
     }
     if (chooseVideo) {

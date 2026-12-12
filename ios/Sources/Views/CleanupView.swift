@@ -45,6 +45,14 @@ struct CleanupView: View {
         }
     }
 
+    /// Vidéos regardées jusqu'au bout : souvent les plus faciles à libérer.
+    private var watched: [Track] {
+        model.tracks.filter { track in
+            track.exists && !track.isFolder && track.isVideo && SeriesStore.shared.isWatched(track)
+        }
+        .sorted { ($0.filesize ?? 0) > ($1.filesize ?? 0) }
+    }
+
     /// Gros fichiers jamais lus.
     private var neverWatched: [Track] {
         model.tracks.filter { track in
@@ -56,7 +64,7 @@ struct CleanupView: View {
     }
 
     private var selectedTracks: [Track] {
-        let everything = duplicates.flatMap { $0.tracks } + broken + neverWatched
+        let everything = duplicates.flatMap { $0.tracks } + broken + neverWatched + watched
         var seen = Set<String>()
         return everything.filter { chosen.contains($0.id) && seen.insert($0.id).inserted }
     }
@@ -68,10 +76,23 @@ struct CleanupView: View {
     var body: some View {
         NavigationStack {
             List {
-                if duplicates.isEmpty && broken.isEmpty && neverWatched.isEmpty {
+                if duplicates.isEmpty && broken.isEmpty && neverWatched.isEmpty && watched.isEmpty {
                     Section {
                         Label(L("Rien à nettoyer : votre bibliothèque est propre."), systemImage: "checkmark.seal.fill")
                             .foregroundStyle(.green)
+                    }
+                }
+                if !watched.isEmpty {
+                    Section {
+                        Button(L("Tout sélectionner ({size})",
+                                 ["size": Fmt.size(watched.reduce(0) { $0 + ($1.filesize ?? 0) })])) {
+                            chosen.formUnion(watched.map(\.id))
+                        }
+                        ForEach(watched.prefix(40)) { track in
+                            row(track, label: Fmt.size(track.filesize ?? 0))
+                        }
+                    } header: {
+                        Text(L("Vidéos déjà vues"))
                     }
                 }
                 if !duplicates.isEmpty {

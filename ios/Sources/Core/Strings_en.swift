@@ -1041,4 +1041,13 @@ let EN: [String: String] = [
     "Saison terminée": "Season finished",
     "{n} épisode(s) à voir · {time} pour finir la saison": "{n} episode(s) left · {time} to finish the season",
     "Nouveau": "New",
+    "Vidéos déjà vues": "Already watched videos",
+    "Tout sélectionner ({size})": "Select all ({size})",
+    "Données mobiles : la file attend le Wi-Fi.": "Mobile data: the queue waits for Wi-Fi.",
+    "La file attend que le téléphone soit en charge.": "The queue waits for the phone to be charging.",
+    "La file attend la nuit (22 h – 7 h).": "The queue waits for the night (10 pm – 7 am).",
+    "Conditions réunies : les téléchargements repartent.": "Conditions met: downloads resume.",
+    "Ajouté à la file.": "Added to the queue.",
+    "Seulement en charge": "Only while charging",
+    "Seulement la nuit (22 h – 7 h)": "Only at night (10 pm – 7 am)",
 ]
