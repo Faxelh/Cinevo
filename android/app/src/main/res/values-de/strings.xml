@@ -540,4 +540,6 @@
     <string name="theme_light">Hell</string>
     <string name="theme_system">Wie das Telefon</string>
     <string name="v_second_language">Zweite Sprache (oben)</string>
+    <string name="car_hint">Wischen zum Titelwechsel, tippen zum Pausieren.</string>
+    <string name="car_mode">Automodus</string>
 </resources>

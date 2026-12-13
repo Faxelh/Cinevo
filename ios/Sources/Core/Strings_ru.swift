@@ -1080,4 +1080,7 @@ let RU: [String: String] = [
     "Les morceaux de l'app Musique (achetés ou synchronisés depuis un ordinateur) apparaissent dans la bibliothèque. Ceux d'Apple Music, protégés, ne peuvent pas être lus.": "Песни из приложения «Музыка» (купленные или синхронизированные с компьютера) появляются в библиотеке. Защищённые песни Apple Music воспроизвести нельзя.",
     "Musique de l'iPhone": "Музыка iPhone",
     "Sans titre": "Без названия",
+    "Mode voiture": "Режим «Авто»",
+    "Fenêtre flottante": "Плавающее окно",
+    "Glissez pour changer de morceau, touchez pour mettre en pause.": "Смахните, чтобы сменить песню, коснитесь для паузы.",
 ]

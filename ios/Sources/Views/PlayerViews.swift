@@ -84,6 +84,7 @@ struct NowPlayingView: View {
     @State private var showQueue = false
     @State private var showLyrics = false
     @State private var showEqualizer = false
+    @State private var showCar = false
     @State private var picking: Track?
 
     var body: some View {
@@ -166,6 +167,10 @@ struct NowPlayingView: View {
             EqualizerView()
                 .environmentObject(player)
         }
+        .fullScreenCover(isPresented: $showCar) {
+            CarModeView()
+                .environmentObject(player)
+        }
         .coverEditor()
     }
 
@@ -194,6 +199,18 @@ struct NowPlayingView: View {
             Menu {
                 TrackMenuItems(track: track, picking: $picking)
                 CoverMenuItems(track: track)
+                Section {
+                    Button {
+                        showCar = true
+                    } label: {
+                        Label(L("Mode voiture"), systemImage: "car.fill")
+                    }
+                    Button {
+                        FloatingPlayer.shared.start()
+                    } label: {
+                        Label(L("Fenêtre flottante"), systemImage: "pip.enter")
+                    }
+                }
                 Section(L("Pochette")) {
                     Picker(L("Pochette"), selection: $coverStyle) {
                         Label(L("Pochette"), systemImage: "square.fill").tag("square")

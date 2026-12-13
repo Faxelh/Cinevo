@@ -44,6 +44,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Equalizer
+import androidx.compose.material.icons.rounded.DirectionsCar
 import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
@@ -280,6 +281,7 @@ private fun Header(onClose: () -> Unit) {
     var speedMenu by remember { mutableStateOf(false) }
     var sleepMenu by remember { mutableStateOf(false) }
     var eqOpen by remember { mutableStateOf(false) }
+    var carOpen by remember { mutableStateOf(false) }
     Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(38.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.12f)).clickable(onClick = onClose), contentAlignment = Alignment.Center) {
             Icon(Icons.Rounded.KeyboardArrowDown, null, tint = Color.White)
@@ -288,6 +290,10 @@ private fun Header(onClose: () -> Unit) {
             stringResource(R.string.index_of, AudioConnection.index + 1, AudioConnection.queue.size),
             color = Color.White.copy(alpha = 0.7f), fontSize = 13.sp, modifier = Modifier.weight(1f).padding(horizontal = 12.dp),
         )
+        // Mode voiture (comme dans Music) : grands boutons, gestes, titre annoncé.
+        IconButton(onClick = { carOpen = true }) {
+            Icon(Icons.Rounded.DirectionsCar, stringResource(R.string.car_mode), tint = Color.White)
+        }
         IconButton(onClick = { eqOpen = true }) {
             Icon(Icons.Rounded.Equalizer, null, tint = if (com.faxel.app.playback.AudioFx.enabled) accent else Color.White)
         }
@@ -319,6 +325,7 @@ private fun Header(onClose: () -> Unit) {
         }
     }
     if (eqOpen) EqualizerSheet(onDismiss = { eqOpen = false })
+    if (carOpen) CarModeScreen(onClose = { carOpen = false })
 }
 
 @Composable

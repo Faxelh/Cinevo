@@ -51,6 +51,9 @@ struct FaxelApp: App {
                 .onAppear {
                     model.attach(player)
                     model.attach(video)
+                    // Fenêtre flottante des sons (image dans l'image), une fois la fenêtre prête.
+                    let audio = player
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 1) { FloatingPlayer.shared.install(audio) }
                 }
                 .onChange(of: scenePhase) { phase in
                     model.scenePhaseChanged(phase)

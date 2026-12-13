@@ -540,4 +540,6 @@
     <string name="theme_light">Светлая</string>
     <string name="theme_system">Как в телефоне</string>
     <string name="v_second_language">Второй язык (сверху)</string>
+    <string name="car_hint">Проведите, чтобы сменить трек, коснитесь для паузы.</string>
+    <string name="car_mode">Режим автомобиля</string>
 </resources>

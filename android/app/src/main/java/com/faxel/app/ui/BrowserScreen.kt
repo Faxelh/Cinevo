@@ -207,7 +207,7 @@ object Browser {
         var natural = br.bottom + current;      // position du bas sans notre décalage
         var overflow = natural - vh;
         if (overflow > 6 && overflow < 280) {
-          if (Math.abs(overflow - current) > 2) box.style.setProperty('translate', '0 ' + (-overflow) + 'px', 'important');
+          if (Math.abs(overflow - current) > 12) box.style.setProperty('translate', '0 ' + (-overflow) + 'px', 'important');
           if (seen.indexOf(box) < 0) seen.push(box);
         }
       }
@@ -217,13 +217,12 @@ object Browser {
       shifted = seen;
     } catch (e) {}
   }
+  // Recalé seulement quand le défilement s'arrête : plus de va-et-vient pendant la lecture.
   var timer = null;
-  function later() { if (timer) return; timer = setTimeout(function () { timer = null; fit(); }, 120); }
+  function later() { clearTimeout(timer); timer = setTimeout(fit, 350); }
   window.addEventListener('scroll', later, true);
   window.addEventListener('resize', later);
-  new MutationObserver(later).observe(document.documentElement, { childList: true, subtree: true });
-  setInterval(fit, 700);
-  fit();
+  setTimeout(fit, 600);
 })();
 """
 

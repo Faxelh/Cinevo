@@ -248,7 +248,7 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
             var natural = br.bottom + current;      // position du bas sans notre décalage
             var overflow = natural - vh;
             if (overflow > 6 && overflow < 280) {
-              if (Math.abs(overflow - current) > 2) box.style.setProperty('translate', '0 ' + (-overflow) + 'px', 'important');
+              if (Math.abs(overflow - current) > 12) box.style.setProperty('translate', '0 ' + (-overflow) + 'px', 'important');
               if (seen.indexOf(box) < 0) seen.push(box);
             }
           }
@@ -258,13 +258,12 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
           shifted = seen;
         } catch (e) {}
       }
+      // Recalé seulement quand le défilement s'arrête : plus de va-et-vient pendant la lecture.
       var timer = null;
-      function later() { if (timer) return; timer = setTimeout(function () { timer = null; fit(); }, 120); }
+      function later() { clearTimeout(timer); timer = setTimeout(fit, 350); }
       window.addEventListener('scroll', later, true);
       window.addEventListener('resize', later);
-      new MutationObserver(later).observe(document.documentElement, { childList: true, subtree: true });
-      setInterval(fit, 700);
-      fit();
+      setTimeout(fit, 600);
     })();
     """
 
@@ -405,6 +404,8 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
             bind()
             loadPendingIfNeeded()
         }
+        NotificationCenter.default.addObserver(self, selector: #selector(revivePage),
+                                               name: UIApplication.willEnterForegroundNotification, object: nil)
     }
 
     private func makeWebView(configuration given: WKWebViewConfiguration? = nil) -> WKWebView {
@@ -850,6 +851,27 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
     }
 
     // MARK: WKNavigationDelegate / WKUIDelegate
+
+    /// iOS arrête parfois la page quand Cinevo passe en arrière-plan (mémoire) : elle revenait blanche.
+    /// On la recharge aussitôt, à la même adresse.
+    func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+        if let tab = tabs.first(where: { $0.webView === webView }) {
+            tab.snapshot = nil
+        }
+        if webView.url != nil { webView.reload() } else if let link = URL(string: currentURL), !currentURL.isEmpty {
+            webView.load(URLRequest(url: link))
+        }
+    }
+
+    /// Au retour dans l'app : si la page est vide (blanche), on la recharge.
+    @objc private func revivePage() {
+        let view = webView
+        guard view.url != nil, !view.isLoading else { return }
+        view.evaluateJavaScript("document.body ? document.body.childElementCount : 0") { result, error in
+            let count = (result as? Int) ?? 0
+            if error != nil || count == 0 { view.reload() }
+        }
+    }
 
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         sync(webView)

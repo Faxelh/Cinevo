@@ -8,6 +8,30 @@
     "titre_ru": "Новое 12 декабря",
     "items": [
       {
+        "plateforme": "ios",
+        "texte": "Musique de l'iPhone : les morceaux se lisent enfin (ils affichaient « Fichier introuvable »).",
+        "en": "iPhone music: songs now play (they showed “File not found”).",
+        "es": "Música del iPhone: las canciones ya se reproducen (mostraban «Archivo no encontrado»).",
+        "de": "iPhone-Musik: Titel werden jetzt abgespielt (vorher „Datei nicht gefunden“).",
+        "ru": "Музыка iPhone: песни теперь воспроизводятся (раньше «Файл не найден»)."
+      },
+      {
+        "plateforme": "tous",
+        "texte": "Navigateur : la page ne revient plus blanche après être sorti de l'app, et les reels Facebook ne sautent plus pendant la lecture.",
+        "en": "Browser: the page no longer comes back blank after leaving the app, and Facebook reels no longer jump while playing.",
+        "es": "Navegador: la página ya no vuelve en blanco al salir de la app y los reels de Facebook ya no saltan.",
+        "de": "Browser: Die Seite ist nach dem Verlassen der App nicht mehr weiß, und Facebook-Reels springen nicht mehr.",
+        "ru": "Браузер: страница больше не становится белой после выхода из приложения, а рилсы Facebook не прыгают."
+      },
+      {
+        "plateforme": "tous",
+        "texte": "De Music : mode voiture et fenêtre flottante pour les sons de Cinevo (menu ⋯ du lecteur).",
+        "en": "From Music: car mode and floating window for Cinevo sounds (player ⋯ menu).",
+        "es": "De Music: modo coche y ventana flotante para los sonidos de Cinevo (menú ⋯ del reproductor).",
+        "de": "Aus Music: Automodus und schwebendes Fenster für Cinevo-Töne (⋯-Menü des Players).",
+        "ru": "Из Music: режим «Авто» и плавающее окно для звуков Cinevo (меню ⋯ плеера)."
+      },
+      {
         "plateforme": "tous",
         "texte": "Sources : « Musique de l'iPhone » (iPhone) et « Musique du téléphone » (Android) ajoutent vos morceaux à la bibliothèque de Cinevo, comme dans Music.",
         "en": "Sources: “iPhone music” (iPhone) and “Phone music” (Android) add your songs to the Cinevo library, as in Music.",

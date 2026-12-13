@@ -540,4 +540,6 @@
     <string name="theme_light">Claro</string>
     <string name="theme_system">Como el teléfono</string>
     <string name="v_second_language">Segundo idioma (arriba)</string>
+    <string name="car_hint">Desliza para cambiar de canción, toca para pausar.</string>
+    <string name="car_mode">Modo coche</string>
 </resources>

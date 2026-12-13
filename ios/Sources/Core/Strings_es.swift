@@ -1079,4 +1079,7 @@ let ES: [String: String] = [
     "Les morceaux de l'app Musique (achetés ou synchronisés depuis un ordinateur) apparaissent dans la bibliothèque. Ceux d'Apple Music, protégés, ne peuvent pas être lus.": "Las canciones de la app Música (compradas o sincronizadas desde un ordenador) aparecen en la biblioteca. Las de Apple Music, protegidas, no se pueden reproducir.",
     "Musique de l'iPhone": "Música del iPhone",
     "Sans titre": "Sin título",
+    "Mode voiture": "Modo coche",
+    "Fenêtre flottante": "Ventana flotante",
+    "Glissez pour changer de morceau, touchez pour mettre en pause.": "Desliza para cambiar de canción, toca para pausar.",
 ]

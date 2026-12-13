@@ -883,7 +883,8 @@ final class AppModel: ObservableObject {
     func play(_ list: [Track], start: Int, shuffled: Bool = false) {
         guard list.indices.contains(start) else { return }
         let first = list[start]
-        guard first.exists, FileManager.default.fileExists(atPath: first.path) else {
+        // Un morceau de « Musique de l'iPhone » n'est copié qu'à sa première lecture.
+        guard first.exists, FileManager.default.fileExists(atPath: first.path) || IPodLibrary.isIPod(first) else {
             show(L("Fichier introuvable (supprimé ou déplacé)."), .warn)
             return
         }

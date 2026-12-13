@@ -1080,4 +1080,7 @@ let EN: [String: String] = [
     "Les morceaux de l'app Musique (achetés ou synchronisés depuis un ordinateur) apparaissent dans la bibliothèque. Ceux d'Apple Music, protégés, ne peuvent pas être lus.": "Songs from the Music app (purchased or synced from a computer) appear in the library. Protected Apple Music songs can't be played.",
     "Musique de l'iPhone": "iPhone music",
     "Sans titre": "Untitled",
+    "Mode voiture": "Car mode",
+    "Fenêtre flottante": "Floating window",
+    "Glissez pour changer de morceau, touchez pour mettre en pause.": "Swipe to change songs, tap to pause.",
 ]
