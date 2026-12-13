@@ -49,6 +49,7 @@ struct SettingsView: View {
     @State private var showCleanup = false
     @AppStorage("backgroundAudio") private var backgroundAudio = true
     @AppStorage("floatingWindow") private var floatingWindow = true
+    @AppStorage("onlineArtwork") private var onlineArtwork = true
     @AppStorage("downloadWifiOnly") private var downloadWifiOnly = false
     @AppStorage("downloadChargeOnly") private var downloadChargeOnly = false
     @AppStorage("downloadNightOnly") private var downloadNightOnly = false
@@ -174,7 +175,12 @@ struct SettingsView: View {
                         SettingsLabel(title: L("Fenêtre flottante hors de l'app"), icon: "pip", color: .pink)
                     }
                     .onChange(of: floatingWindow) { _ in FloatingPlayer.shared.applySetting() }
-                } header: { Text(L("Lecteur")) }
+                    Toggle(isOn: $onlineArtwork) {
+                        SettingsLabel(title: L("Pochettes trouvées en ligne"), icon: "photo.on.rectangle.angled", color: .orange)
+                    }
+                } header: { Text(L("Lecteur")) } footer: {
+                    Text(L("Pour les morceaux sans pochette, Cinevo cherche la pochette dans le catalogue public d'iTunes (seuls le titre et l'artiste sont envoyés)."))
+                }
                 Section {
                     Button {
                         model.showSearch = true

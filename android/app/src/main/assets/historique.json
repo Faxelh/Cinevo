@@ -1,12 +1,36 @@
 [
   {
-    "date": "2026-12-13T11:52:42Z",
+    "date": "2026-12-13T13:41:50Z",
     "titre": "Nouveautés du 13 décembre",
     "titre_en": "What's new on December 13",
     "titre_es": "Novedades del 13 de diciembre",
     "titre_de": "Neu am 13. Dezember",
     "titre_ru": "Новое 13 декабря",
     "items": [
+      {
+        "plateforme": "ios",
+        "texte": "Pochettes trouvées en ligne : un morceau sans pochette reçoit automatiquement la sienne (catalogue iTunes). Réglable dans Réglages › Lecteur.",
+        "en": "Covers found online: a song without a cover automatically gets its own (iTunes catalog). Adjustable in Settings › Player.",
+        "es": "Portadas en línea: una canción sin portada recibe la suya automáticamente (catálogo de iTunes). Ajustable en Ajustes › Reproductor.",
+        "de": "Online-Cover: Ein Titel ohne Cover erhält automatisch seines (iTunes-Katalog). Einstellbar unter Einstellungen › Player.",
+        "ru": "Обложки из интернета: песня без обложки автоматически получает свою (каталог iTunes). Настраивается в Настройки › Плеер."
+      },
+      {
+        "plateforme": "tous",
+        "texte": "« Artiste inconnu » remplacé par l'artiste lu dans le nom du fichier (« Artiste - Titre »).",
+        "en": "“Unknown artist” replaced by the artist read from the file name (“Artist - Title”).",
+        "es": "«Artista desconocido» sustituido por el artista leído en el nombre del archivo («Artista - Título»).",
+        "de": "„Unbekannter Interpret“ durch den Interpreten aus dem Dateinamen ersetzt („Interpret - Titel“).",
+        "ru": "«Неизвестный исполнитель» заменён исполнителем из имени файла («Исполнитель - Название»)."
+      },
+      {
+        "plateforme": "tous",
+        "texte": "File « À suivre » : elle s'ouvre sur le morceau en cours, les morceaux déjà joués sont estompés, et le bouton « Modifier » est en français.",
+        "en": "“Up next” queue: opens on the current song, already played songs are dimmed, and the “Edit” button is translated.",
+        "es": "Cola «A continuación»: se abre en la canción actual, las ya reproducidas aparecen atenuadas y el botón «Editar» está traducido.",
+        "de": "Warteschlange „Als Nächstes“: öffnet beim aktuellen Titel, bereits gespielte sind abgeblendet, „Bearbeiten“ ist übersetzt.",
+        "ru": "Очередь «Далее»: открывается на текущей песне, уже сыгранные приглушены, кнопка «Изменить» переведена."
+      },
       {
         "plateforme": "tous",
         "texte": "Application plus fluide : la police et la taille du texte sont gardées en mémoire au lieu d'être relues pour chaque texte affiché.",

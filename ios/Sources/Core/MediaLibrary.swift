@@ -328,7 +328,10 @@ final class MediaLibrary: ObservableObject {
     }
 
     func artist(_ track: Track) -> String {
-        knownArtist(track) ?? L("Artiste inconnu")
+        if let known = knownArtist(track) { return known }
+        // Morceau sans balises : l'artiste est souvent dans le nom (« Artiste - Titre »).
+        if track.isAudio, let artist = MediaLibrary.splitArtistTitle(title(track), artist: nil).artist { return artist }
+        return L("Artiste inconnu")
     }
 
     func album(_ track: Track) -> String? {

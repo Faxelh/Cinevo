@@ -1197,4 +1197,8 @@ let RU: [String: String] = [
     "Le doublage prend trop de temps. Réessayez plus tard.": "Дубляж занимает слишком много времени. Попробуйте позже.",
     "Langue du son": "Язык звука",
     "{n} sur {total} ajoutés à Photos. {error}": "{n} из {total} добавлено в Фото. {error}",
+    "Modifier": "Изменить",
+    "{n} sur {total}": "{n} из {total}",
+    "Pochettes trouvées en ligne": "Обложки из интернета",
+    "Pour les morceaux sans pochette, Cinevo cherche la pochette dans le catalogue public d'iTunes (seuls le titre et l'artiste sont envoyés).": "Для песен без обложки Cinevo ищет её в общедоступном каталоге iTunes (отправляются только название и исполнитель).",
 ]

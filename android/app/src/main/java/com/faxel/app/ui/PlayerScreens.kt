@@ -433,7 +433,13 @@ private fun Controls(position: Long, duration: Long) {
     val fraction = dragging ?: if (duration > 0) (position.toFloat() / duration).coerceIn(0f, 1f) else 0f
     Column {
         Text(entry.title, color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
-        Text(entry.uploader.ifBlank { entry.platformName }, color = Color.White.copy(alpha = 0.65f), fontSize = 15.sp, maxLines = 1)
+        // Sans artiste connu, on le lit dans le nom (« Artiste - Titre »).
+        val artist = entry.uploader.ifBlank {
+            listOf(" - ", " – ", " — ").firstNotNullOfOrNull { sep ->
+                entry.title.split(sep, limit = 2).takeIf { it.size == 2 && it[0].isNotBlank() && it[0].length <= 60 }?.get(0)?.trim()
+            } ?: entry.platformName
+        }
+        Text(artist, color = Color.White.copy(alpha = 0.65f), fontSize = 15.sp, maxLines = 1)
         Slider(
             value = fraction,
             onValueChange = { dragging = it },
@@ -473,12 +479,16 @@ private fun QueueList(modifier: Modifier) {
     val paths = AudioConnection.queue
     Column(modifier) {
         Text(stringResource(R.string.queue), color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(vertical = 8.dp))
-        LazyColumn {
+        // La liste s'ouvre sur le morceau en cours, pas en haut ; les morceaux déjà joués sont estompés.
+        val state = androidx.compose.foundation.lazy.rememberLazyListState(initialFirstVisibleItemIndex = AudioConnection.index.coerceAtLeast(0))
+        LaunchedEffect(AudioConnection.index) { if (AudioConnection.index >= 0) state.animateScrollToItem(AudioConnection.index) }
+        LazyColumn(state = state) {
             itemsIndexed(paths, key = { i, p -> "$i-$p" }) { index, path ->
                 val entry = com.faxel.app.engine.Engine.entry(path)
                 val current = index == AudioConnection.index
                 Row(
-                    Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).clickable { AudioConnection.jump(index) }.padding(vertical = 6.dp),
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).clickable { AudioConnection.jump(index) }.padding(vertical = 6.dp)
+                        .graphicsLayer { alpha = if (index < AudioConnection.index) 0.5f else 1f },
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Thumb(entry?.thumbnail, path, 40.dp, audio = true)

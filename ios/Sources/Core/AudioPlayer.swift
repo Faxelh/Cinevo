@@ -590,6 +590,9 @@ final class AudioPlayer: NSObject, ObservableObject {
     // MARK: - Moteur
 
     private func load(play: Bool, at time: Double = 0) {
+        // Pochette trouvée en ligne pour ce morceau et le suivant, s'ils n'en ont pas.
+        if queue.indices.contains(index) { OnlineArtwork.fetchIfNeeded(queue[index]) }
+        if queue.indices.contains(index + 1) { OnlineArtwork.fetchIfNeeded(queue[index + 1]) }
         cancelFade()
         AudioLog.add("Chargement · lecture=\(play) · t=\(Int(time))s · n°\(index + 1)")
         guard let track = current else { return }

@@ -669,52 +669,51 @@ struct NowPlayingView: View {
     }
 }
 
-/// File de lecture (« À suivre ») : toucher pour sauter, glisser pour réordonner ou retirer.
+/// File de lecture (« À suivre ») : s'ouvre sur le morceau en cours ; toucher pour sauter,
+/// « Modifier » pour réordonner ou retirer.
 struct QueueSheet: View {
     @EnvironmentObject var player: AudioPlayer
     @ObservedObject private var library = MediaLibrary.shared
     @Environment(\.dismiss) private var dismiss
+    @State private var editMode: EditMode = .inactive
 
     var body: some View {
         NavigationStack {
-            List {
-                ForEach(Array(player.queue.enumerated()), id: \.offset) { offset, track in
-                    HStack(spacing: 12) {
-                        TrackArtwork(track: track, width: 44, height: 44, radius: 6)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(library.title(track))
-                                .font(.ui(size: 15, weight: offset == player.index ? .bold : .regular))
-                                .foregroundColor(offset == player.index ? .brand : .primary)
-                                .lineLimit(1)
-                            Text(library.artist(track))
-                                .font(.ui(size: 12))
-                                .foregroundColor(.secondary)
-                                .lineLimit(1)
-                        }
-                        Spacer()
-                        if offset == player.index {
-                            PlayingBars(playing: player.isPlaying)
-                        }
+            ScrollViewReader { proxy in
+                List {
+                    ForEach(Array(player.queue.enumerated()), id: \.offset) { offset, track in
+                        row(offset, track)
+                            .id(offset)
+                            .deleteDisabled(offset == player.index)
                     }
-                    .contentShape(Rectangle())
-                    .onTapGesture {
-                        player.jump(to: offset)
+                    .onDelete { offsets in
+                        player.removeFromQueue(at: offsets)
                     }
-                    .deleteDisabled(offset == player.index)
+                    .onMove { source, destination in
+                        player.moveInQueue(from: source, to: destination)
+                    }
                 }
-                .onDelete { offsets in
-                    player.removeFromQueue(at: offsets)
-                }
-                .onMove { source, destination in
-                    player.moveInQueue(from: source, to: destination)
+                .listStyle(.plain)
+                .environment(\.editMode, $editMode)
+                .onAppear {
+                    // On arrive sur le morceau en cours, pas en haut de la liste.
+                    DispatchQueue.main.async { proxy.scrollTo(player.index, anchor: .top) }
                 }
             }
-            .listStyle(.plain)
             .navigationTitle(L("À suivre"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) {
-                    EditButton()
+                    Button(editMode.isEditing ? L("Terminé") : L("Modifier")) {
+                        withAnimation { editMode = editMode.isEditing ? .inactive : .active }
+                    }
+                }
+                ToolbarItem(placement: .principal) {
+                    VStack(spacing: 1) {
+                        Text(L("À suivre")).font(.ui(size: 16, weight: .semibold))
+                        Text(L("{n} sur {total}", ["n": "\(player.index + 1)", "total": "\(player.queue.count)"]))
+                            .font(.ui(size: 11)).foregroundStyle(.secondary)
+                    }
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(L("OK")) { dismiss() }
@@ -722,6 +721,33 @@ struct QueueSheet: View {
             }
         }
         .presentationDetents([.medium, .large])
+    }
+
+    private func row(_ offset: Int, _ track: Track) -> some View {
+        let current = offset == player.index
+        let played = offset < player.index
+        return HStack(spacing: 12) {
+            TrackArtwork(track: track, width: 44, height: 44, radius: 6)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(library.title(track))
+                    .font(.ui(size: 15, weight: current ? .bold : .regular))
+                    .foregroundColor(current ? .brand : .primary)
+                    .lineLimit(1)
+                Text(library.artist(track))
+                    .font(.ui(size: 12))
+                    .foregroundColor(.secondary)
+                    .lineLimit(1)
+            }
+            Spacer()
+            if current {
+                PlayingBars(playing: player.isPlaying)
+            }
+        }
+        .opacity(played ? 0.5 : 1)
+        .contentShape(Rectangle())
+        .onTapGesture {
+            player.jump(to: offset)
+        }
     }
 }
 

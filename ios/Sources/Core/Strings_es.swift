@@ -1196,4 +1196,8 @@ let ES: [String: String] = [
     "Le doublage prend trop de temps. Réessayez plus tard.": "El doblaje tarda demasiado. Inténtalo más tarde.",
     "Langue du son": "Idioma del audio",
     "{n} sur {total} ajoutés à Photos. {error}": "{n} de {total} añadidos a Fotos. {error}",
+    "Modifier": "Editar",
+    "{n} sur {total}": "{n} de {total}",
+    "Pochettes trouvées en ligne": "Portadas encontradas en línea",
+    "Pour les morceaux sans pochette, Cinevo cherche la pochette dans le catalogue public d'iTunes (seuls le titre et l'artiste sont envoyés).": "Para las canciones sin portada, Cinevo la busca en el catálogo público de iTunes (solo se envían el título y el artista).",
 ]
