@@ -1,12 +1,44 @@
 [
   {
-    "date": "2026-12-12T21:03:12Z",
-    "titre": "Nouveautés du 12 décembre",
-    "titre_en": "What's new — December 12",
-    "titre_es": "Novedades del 12 de diciembre",
-    "titre_de": "Neu am 12. Dezember",
-    "titre_ru": "Новое 12 декабря",
+    "date": "2026-12-13T01:54:11Z",
+    "titre": "Nouveautés du 13 décembre",
+    "titre_en": "What's new on December 13",
+    "titre_es": "Novedades del 13 de diciembre",
+    "titre_de": "Neu am 13. Dezember",
+    "titre_ru": "Новое 13 декабря",
     "items": [
+      {
+        "plateforme": "ios",
+        "texte": "Bulle du mini-lecteur : une petite croix permet de la fermer (la lecture s'arrête).",
+        "en": "Mini player bubble: a small cross closes it (playback stops).",
+        "es": "Burbuja del minirreproductor: una pequeña cruz la cierra (la reproducción se detiene).",
+        "de": "Mini-Player-Blase: Ein kleines Kreuz schließt sie (Wiedergabe stoppt).",
+        "ru": "Пузырь мини-плеера: маленький крестик закрывает его (воспроизведение останавливается)."
+      },
+      {
+        "plateforme": "ios",
+        "texte": "Réglages › Lecteur : « Fenêtre flottante hors de l'app » pour l'activer ou la désactiver.",
+        "en": "Settings › Player: “Floating window outside the app” to turn it on or off.",
+        "es": "Ajustes › Reproductor: «Ventana flotante fuera de la app» para activarla o desactivarla.",
+        "de": "Einstellungen › Player: „Schwebendes Fenster außerhalb der App“ zum Ein- oder Ausschalten.",
+        "ru": "Настройки › Плеер: «Плавающее окно вне приложения» — включить или выключить."
+      },
+      {
+        "plateforme": "android",
+        "texte": "Android : le choix Sombre / Clair / Comme le téléphone est en haut des Réglages.",
+        "en": "Android: the Dark / Light / Same as phone choice is at the top of Settings.",
+        "es": "Android: la elección Oscuro / Claro / Como el teléfono está arriba en Ajustes.",
+        "de": "Android: Die Wahl Dunkel / Hell / Wie das Telefon steht oben in den Einstellungen.",
+        "ru": "Android: выбор «Тёмная / Светлая / Как в телефоне» — вверху Настроек."
+      },
+      {
+        "plateforme": "tous",
+        "texte": "Nouveau numéro de version : année sur deux chiffres, mois, puis numéro de la mise à jour (26.12.1, puis 27.01.1 en janvier).",
+        "en": "New version number: two-digit year, month, then update number (26.12.1, then 27.01.1 in January).",
+        "es": "Nuevo número de versión: año con dos cifras, mes y número de actualización (26.12.1, luego 27.01.1 en enero).",
+        "de": "Neue Versionsnummer: zweistellige Jahreszahl, Monat, dann Update-Nummer (26.12.1, im Januar 27.01.1).",
+        "ru": "Новый номер версии: год двумя цифрами, месяц, затем номер обновления (26.12.1, в январе 27.01.1)."
+      },
       {
         "plateforme": "ios",
         "texte": "Lecteur : petits boutons sous la pochette pour changer la pochette et le fond d'un toucher, et un mode Auto qui les change à chaque morceau (Manuel pour les garder).",
@@ -110,7 +142,17 @@
         "es": "Fuentes: vincula carpetas (app Archivos en iPhone, teléfono o tarjeta SD en Android). Sus vídeos y sonidos aparecen en la biblioteca sin copiarse. Ajustes › Fuentes (iPhone) o Ajustes › Almacenamiento (Android).",
         "de": "Quellen: Ordner verknüpfen (Dateien-App auf dem iPhone, Telefon oder SD-Karte auf Android). Ihre Videos und Töne erscheinen in der Mediathek, ohne kopiert zu werden. Einstellungen › Quellen (iPhone) oder Einstellungen › Speicher (Android).",
         "ru": "Источники: подключайте папки (приложение «Файлы» на iPhone, телефон или SD-карта на Android). Их видео и звуки появляются в библиотеке без копирования. Настройки › Источники (iPhone) или Настройки › Хранилище (Android)."
-      },
+      }
+    ]
+  },
+  {
+    "date": "2026-12-12T21:03:12Z",
+    "titre": "Nouveautés du 12 décembre",
+    "titre_en": "What's new — December 12",
+    "titre_es": "Novedades del 12 de diciembre",
+    "titre_de": "Neu am 12. Dezember",
+    "titre_ru": "Новое 12 декабря",
+    "items": [
       {
         "plateforme": "tous",
         "texte": "Navigateur : nouvelle vue des onglets en grille, avec un aperçu de chaque page, son titre et son site. Sur Android, les onglets arrivent dans le navigateur.",

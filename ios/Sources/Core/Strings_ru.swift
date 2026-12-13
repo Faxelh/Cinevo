@@ -1084,4 +1084,5 @@ let RU: [String: String] = [
     "Fenêtre flottante": "Плавающее окно",
     "Glissez pour changer de morceau, touchez pour mettre en pause.": "Смахните, чтобы сменить песню, коснитесь для паузы.",
     "Manuel": "Вручную",
+    "Fenêtre flottante hors de l'app": "Плавающее окно вне приложения",
 ]

@@ -1084,4 +1084,5 @@ let EN: [String: String] = [
     "Fenêtre flottante": "Floating window",
     "Glissez pour changer de morceau, touchez pour mettre en pause.": "Swipe to change songs, tap to pause.",
     "Manuel": "Manual",
+    "Fenêtre flottante hors de l'app": "Floating window outside the app",
 ]

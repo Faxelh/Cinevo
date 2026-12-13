@@ -100,6 +100,44 @@ fun SettingsScreen() {
 
             item { Group(stringResource(R.string.general)) }
             item {
+                ChoiceText(
+                    stringResource(R.string.theme_title),
+                    listOf(
+                        "dark" to stringResource(R.string.theme_dark),
+                        "light" to stringResource(R.string.theme_light),
+                        "system" to stringResource(R.string.theme_system),
+                    ),
+                    Prefs.theme.value,
+                ) { Prefs.theme.value = it }
+            }
+            item {
+                ChoiceText(
+                    stringResource(R.string.font_title),
+                    listOf(
+                        "default" to stringResource(R.string.font_default),
+                        "condensed" to stringResource(R.string.font_condensed),
+                        "serif" to stringResource(R.string.font_serif),
+                        "mono" to stringResource(R.string.font_mono),
+                        "cursive" to stringResource(R.string.font_cursive),
+                        "light" to stringResource(R.string.font_light),
+                        "thin" to stringResource(R.string.font_thin),
+                        "medium" to stringResource(R.string.font_medium),
+                        "black" to stringResource(R.string.font_black),
+                        "condensed_light" to stringResource(R.string.font_condensed_light),
+                        "condensed_medium" to stringResource(R.string.font_condensed_medium),
+                        "smallcaps" to stringResource(R.string.font_smallcaps),
+                        "casual" to stringResource(R.string.font_casual),
+                        "serif_mono" to stringResource(R.string.font_serif_mono),
+                    ),
+                    Prefs.appFont.value,
+                ) { Prefs.appFont.value = it }
+            }
+            item {
+                SizeSlider(stringResource(R.string.text_size), Prefs.textScale.value, 0.8f..1.4f, 1f, { "${(it * 100).toInt()} %" }) {
+                    Prefs.textScale.value = (it * 20).roundToInt() / 20f
+                }
+            }
+            item {
                 Choice(stringResource(R.string.language), languages, lang) { tag ->
                     AppCompatDelegate.setApplicationLocales(
                         if (tag.isEmpty()) LocaleListCompat.getEmptyLocaleList() else LocaleListCompat.forLanguageTags(tag),
@@ -160,44 +198,6 @@ fun SettingsScreen() {
             item { Toggle(stringResource(R.string.sch_charge), "", Prefs.downloadChargeOnly.value) { Prefs.downloadChargeOnly.value = it } }
             item { Toggle(stringResource(R.string.sch_night), "", Prefs.downloadNightOnly.value) { Prefs.downloadNightOnly.value = it } }
             item { Toggle(stringResource(R.string.browser_cookies), stringResource(R.string.browser_cookies_hint), engine.optBoolean("use_browser_cookies", false)) { Engine.setSetting("use_browser_cookies", it) } }
-            item {
-                ChoiceText(
-                    stringResource(R.string.theme_title),
-                    listOf(
-                        "dark" to stringResource(R.string.theme_dark),
-                        "light" to stringResource(R.string.theme_light),
-                        "system" to stringResource(R.string.theme_system),
-                    ),
-                    Prefs.theme.value,
-                ) { Prefs.theme.value = it }
-            }
-            item {
-                ChoiceText(
-                    stringResource(R.string.font_title),
-                    listOf(
-                        "default" to stringResource(R.string.font_default),
-                        "condensed" to stringResource(R.string.font_condensed),
-                        "serif" to stringResource(R.string.font_serif),
-                        "mono" to stringResource(R.string.font_mono),
-                        "cursive" to stringResource(R.string.font_cursive),
-                        "light" to stringResource(R.string.font_light),
-                        "thin" to stringResource(R.string.font_thin),
-                        "medium" to stringResource(R.string.font_medium),
-                        "black" to stringResource(R.string.font_black),
-                        "condensed_light" to stringResource(R.string.font_condensed_light),
-                        "condensed_medium" to stringResource(R.string.font_condensed_medium),
-                        "smallcaps" to stringResource(R.string.font_smallcaps),
-                        "casual" to stringResource(R.string.font_casual),
-                        "serif_mono" to stringResource(R.string.font_serif_mono),
-                    ),
-                    Prefs.appFont.value,
-                ) { Prefs.appFont.value = it }
-            }
-            item {
-                SizeSlider(stringResource(R.string.text_size), Prefs.textScale.value, 0.8f..1.4f, 1f, { "${(it * 100).toInt()} %" }) {
-                    Prefs.textScale.value = (it * 20).roundToInt() / 20f
-                }
-            }
             item {
                 ChoiceText(
                     stringResource(R.string.search_engine),

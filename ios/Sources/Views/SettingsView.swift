@@ -45,6 +45,7 @@ struct SettingsView: View {
     @State private var confirmRestore = false
     @State private var showCleanup = false
     @AppStorage("backgroundAudio") private var backgroundAudio = true
+    @AppStorage("floatingWindow") private var floatingWindow = true
     @AppStorage("downloadWifiOnly") private var downloadWifiOnly = false
     @AppStorage("downloadChargeOnly") private var downloadChargeOnly = false
     @AppStorage("downloadNightOnly") private var downloadNightOnly = false
@@ -155,6 +156,10 @@ struct SettingsView: View {
                         Text(L("Désactivé")).tag("none")
                     }
                     Toggle(L("Assombrir le fond"), isOn: $dimPlayerBackground)
+                    Toggle(isOn: $floatingWindow) {
+                        SettingsLabel(title: L("Fenêtre flottante hors de l'app"), icon: "pip", color: .pink)
+                    }
+                    .onChange(of: floatingWindow) { _ in FloatingPlayer.shared.applySetting() }
                 } header: { Text(L("Lecteur")) }
                 Section {
                     Button {

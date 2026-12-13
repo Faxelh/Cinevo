@@ -1084,4 +1084,5 @@ let DE: [String: String] = [
     "Fenêtre flottante": "Schwebendes Fenster",
     "Glissez pour changer de morceau, touchez pour mettre en pause.": "Wischen zum Wechseln, tippen zum Pausieren.",
     "Manuel": "Manuell",
+    "Fenêtre flottante hors de l'app": "Schwebendes Fenster außerhalb der App",
 ]
