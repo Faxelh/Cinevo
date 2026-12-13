@@ -99,6 +99,7 @@ struct RootView: View {
     @EnvironmentObject var video: VideoPlayerModel
     @EnvironmentObject var browser: BrowserModel
     @EnvironmentObject var jobStore: JobStore
+    @ObservedObject private var selecting = SelectionState.shared
     @State private var showQueue = false
     @State private var showCompression = false
     @State private var miniPlayerOffset: CGSize = .zero
@@ -125,10 +126,16 @@ struct RootView: View {
 
     var body: some View {
         mainTabs
-        .safeAreaInset(edge: .bottom, spacing: 0) { faxelDock }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            // Pendant une sélection, la barre d'onglets laisse la place aux actions.
+            if !selecting.active { faxelDock.transition(.move(edge: .bottom).combined(with: .opacity)) }
+        }
+        .animation(.spring(response: 0.3, dampingFraction: 0.85), value: selecting.active)
         .overlay(alignment: .bottom) {
             // Comportement de Music : la barre réagit aux glissements, la bulle se déplace elle-même.
             MiniPlayer { model.showNowPlaying = true }
+                .opacity(selecting.active ? 0 : 1)
+                .allowsHitTesting(!selecting.active)
                 .frame(maxWidth: 360)
                 .padding(.horizontal, 8)
                 .padding(.bottom, 62)

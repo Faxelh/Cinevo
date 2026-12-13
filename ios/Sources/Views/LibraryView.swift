@@ -505,7 +505,8 @@ struct SongsView: View {
             if selection.active { SelectionBar(selection: selection, all: list) }
         }
         .toolbar {
-            ToolbarItem(placement: .navigationBarLeading) {
+            // « Sélectionner » à droite, à côté du tri : plus collé au bouton Retour.
+            ToolbarItem(placement: .navigationBarTrailing) {
                 SelectButton(selection: selection)
             }
             ToolbarItem(placement: .navigationBarTrailing) {
@@ -657,7 +658,8 @@ struct VideosView: View {
             if selection.active { SelectionBar(selection: selection, all: list, onSeries: { assigning = $0 }) }
         }
         .toolbar {
-            ToolbarItem(placement: .navigationBarLeading) {
+            // « Sélectionner » à droite, à côté du tri : plus collé au bouton Retour.
+            ToolbarItem(placement: .navigationBarTrailing) {
                 SelectButton(selection: selection)
             }
             ToolbarItem(placement: .navigationBarTrailing) {

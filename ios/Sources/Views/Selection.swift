@@ -3,8 +3,17 @@ import SwiftUI
 import UIKit
 
 /// Sélection de plusieurs éléments (vidéos, sons) pour les exporter ou les supprimer d'un coup.
-final class SelectionModel: ObservableObject {
+/// Une sélection est-elle en cours quelque part ? La barre d'onglets et le mini-lecteur
+/// s'effacent alors, pour que la barre des actions (Galerie, Fichiers, Supprimer…) soit accessible.
+final class SelectionState: ObservableObject {
+    static let shared = SelectionState()
     @Published var active = false
+}
+
+final class SelectionModel: ObservableObject {
+    @Published var active = false {
+        didSet { if active != oldValue { SelectionState.shared.active = active } }
+    }
     @Published var ids: Set<String> = []
 
     func toggle(_ id: String) {
@@ -24,6 +33,10 @@ final class SelectionModel: ObservableObject {
             active = false
             ids = []
         }
+    }
+
+    deinit {
+        if active { DispatchQueue.main.async { SelectionState.shared.active = false } }
     }
 }
 

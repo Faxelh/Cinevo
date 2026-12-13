@@ -9,6 +9,14 @@
     "items": [
       {
         "plateforme": "ios",
+        "texte": "Bibliothèque : pendant une sélection, la barre d'onglets et la bulle s'effacent ; les actions (Galerie, Fichiers, Partager, Supprimer) ne sont plus cachées. Le bouton « Sélectionner » passe à droite, loin du bouton Retour.",
+        "en": "Library: during a selection, the tab bar and the bubble step aside; the actions (Gallery, Files, Share, Delete) are no longer hidden. The “Select” button moves to the right, away from Back.",
+        "es": "Biblioteca: durante una selección, la barra de pestañas y la burbuja se apartan; las acciones (Galería, Archivos, Compartir, Eliminar) ya no quedan ocultas. El botón «Seleccionar» pasa a la derecha, lejos de Atrás.",
+        "de": "Mediathek: Während einer Auswahl verschwinden Tab-Leiste und Blase; die Aktionen (Galerie, Dateien, Teilen, Löschen) sind nicht mehr verdeckt. „Auswählen“ steht jetzt rechts, weg von Zurück.",
+        "ru": "Библиотека: во время выбора панель вкладок и пузырь скрываются, и действия (Галерея, Файлы, Поделиться, Удалить) больше не закрыты. Кнопка «Выбрать» перенесена вправо, подальше от «Назад»."
+      },
+      {
+        "plateforme": "ios",
         "texte": "Mini-lecteur comme dans Music : glisser à gauche ou à droite change de morceau, vers le haut ouvre le lecteur, vers le bas le range en bulle. La bulle montre la progression, se déplace où vous voulez et garde sa place ; un appui long rouvre la barre.",
         "en": "Mini player as in Music: swipe left or right to change songs, up to open the player, down to tuck it into a bubble. The bubble shows progress, moves anywhere and keeps its place; a long press reopens the bar.",
         "es": "Minirreproductor como en Music: desliza a izquierda o derecha para cambiar de canción, hacia arriba para abrir el reproductor y hacia abajo para convertirlo en burbuja. La burbuja muestra el progreso, se mueve a donde quieras y conserva su sitio; una pulsación larga reabre la barra.",

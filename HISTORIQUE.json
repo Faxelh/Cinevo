@@ -1,5 +1,15 @@
 [
   {
+    "date": "2026-12-13T10:15:00Z",
+    "titre": "Sélection dans la bibliothèque",
+    "items": [
+      {
+        "plateforme": "ios",
+        "texte": "SelectionState.shared : dock et MiniPlayer masqués pendant une sélection ; SelectButton déplacé à droite (Morceaux, Vidéos)."
+      }
+    ]
+  },
+  {
     "date": "2026-12-13T09:30:00Z",
     "titre": "Mini-lecteur Music dans Cinevo, correctifs",
     "items": [
