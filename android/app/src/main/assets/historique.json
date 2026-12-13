@@ -9,6 +9,22 @@
     "items": [
       {
         "plateforme": "android",
+        "texte": "Android : le choix du thème (Sombre, Clair, Comme le téléphone) est tout en haut des Réglages, en trois gros boutons.",
+        "en": "Android: the theme choice (Dark, Light, Same as phone) is at the very top of Settings, as three big buttons.",
+        "es": "Android: la elección de tema (Oscuro, Claro, Como el teléfono) está arriba del todo en Ajustes, en tres botones grandes.",
+        "de": "Android: Die Designwahl (Dunkel, Hell, Wie das Telefon) steht ganz oben in den Einstellungen, als drei große Tasten.",
+        "ru": "Android: выбор темы (Тёмная, Светлая, Как в телефоне) — в самом верху Настроек, тремя большими кнопками."
+      },
+      {
+        "plateforme": "android",
+        "texte": "Android : bulle flottante des sons par-dessus les autres apps, comme dans Music (Réglages › Lecteur).",
+        "en": "Android: floating bubble for sounds over other apps, as in Music (Settings › Player).",
+        "es": "Android: burbuja flotante de sonidos sobre otras apps, como en Music (Ajustes › Reproductor).",
+        "de": "Android: Schwebende Blase für Töne über anderen Apps, wie in Music (Einstellungen › Player).",
+        "ru": "Android: плавающий пузырь для звуков поверх других приложений, как в Music (Настройки › Плеер)."
+      },
+      {
+        "plateforme": "android",
         "texte": "Android : 20 nouvelles pochettes et 20 nouveaux visualiseurs, comme sur iPhone.",
         "en": "Android: 20 new covers and 20 new visualizers, as on iPhone.",
         "es": "Android: 20 portadas nuevas y 20 visualizadores nuevos, como en iPhone.",

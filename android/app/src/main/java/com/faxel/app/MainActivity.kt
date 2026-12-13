@@ -64,6 +64,15 @@ class MainActivity : AppCompatActivity() {
         super.onStop()
         visible = false
         VideoState.savePosition()
+        // On quitte Cinevo pendant qu'un son joue : la bulle flottante prend le relais.
+        if (com.faxel.app.playback.AudioConnection.isPlaying && !isChangingConfigurations) {
+            com.faxel.app.playback.FloatingBubble.show(this)
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        com.faxel.app.playback.FloatingBubble.hide(this)
     }
 
     override fun onUserLeaveHint() {

@@ -1,5 +1,6 @@
 package com.faxel.app.ui
 
+import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.launch
 import androidx.compose.material3.TextButton
@@ -92,6 +93,7 @@ fun SettingsScreen() {
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
         LazyColumn(Modifier.fillMaxSize().widthIn(max = 720.dp), contentPadding = PaddingValues(bottom = 32.dp)) {
             item { ScreenTitle(stringResource(R.string.tab_settings)) }
+            item { ThemeQuickPicker(Prefs.theme.value) { Prefs.theme.value = it } }
 
             item { Group(stringResource(R.string.profile)) }
             item { ProfileSection(onRemovePhoto = { Prefs.profilePhoto.value = "" }) {
@@ -207,6 +209,14 @@ fun SettingsScreen() {
             }
 
             item { Group(stringResource(R.string.player)) }
+            item {
+                Toggle(stringResource(R.string.floating_bubble), stringResource(R.string.floating_bubble_hint), Prefs.floatingBubble.value) { on ->
+                    Prefs.floatingBubble.value = on
+                    if (on && !com.faxel.app.playback.FloatingBubble.allowed(context)) {
+                        com.faxel.app.playback.FloatingBubble.askPermission(context)
+                    }
+                }
+            }
             item {
                 ChoiceText(
                     stringResource(R.string.player_background),
@@ -510,5 +520,37 @@ private fun LinkedFoldersSection() {
                 }
             },
         )
+    }
+}
+
+/** Choix du thème bien visible, tout en haut des Réglages : Sombre, Clair ou Comme le téléphone. */
+@Composable
+fun ThemeQuickPicker(current: String, onChange: (String) -> Unit) {
+    val options = listOf(
+        "dark" to stringResource(R.string.theme_dark),
+        "light" to stringResource(R.string.theme_light),
+        "system" to stringResource(R.string.theme_system),
+    )
+    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
+        Text(stringResource(R.string.theme_title), color = Ink, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+        Spacer(Modifier.height(8.dp))
+        Row(
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Surface2).padding(4.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            options.forEach { (key, label) ->
+                val selected = current == key
+                Box(
+                    Modifier.weight(1f).clip(RoundedCornerShape(11.dp))
+                        .background(if (selected) MaterialTheme.colorScheme.primary else Color.Transparent)
+                        .clickable { onChange(key) }
+                        .padding(vertical = 10.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(label, color = if (selected) Color.White else Ink, fontSize = 14.sp,
+                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium, maxLines = 1)
+                }
+            }
+        }
     }
 }

@@ -599,4 +599,6 @@
     <string name="st_every_30">Toutes les 30 s</string>
     <string name="st_every_60">Toutes les minutes</string>
     <string name="st_every_300">Toutes les 5 minutes</string>
+    <string name="floating_bubble">Bulle flottante hors de l\'app</string>
+    <string name="floating_bubble_hint">Quand vous quittez Cinevo pendant qu\'un son joue : un toucher met en pause, deux ouvrent Cinevo, glisser vers le bas la ferme.</string>
 </resources>

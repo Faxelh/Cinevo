@@ -63,6 +63,8 @@ object Prefs {
     val appFont = StringPref("appFont", "default")
     val theme = StringPref("theme", "dark")
     val askDownload = BoolPref("askDownload", true)
+    /** Bulle flottante des sons par-dessus les autres apps (comme dans Music). */
+    val floatingBubble = BoolPref("floatingBubble", false)
     /** Téléchargement programmé : la file attend le Wi-Fi, la charge ou la nuit (22 h – 7 h). */
     val downloadWifiOnly = BoolPref("downloadWifiOnly", false)
     val downloadChargeOnly = BoolPref("downloadChargeOnly", false)
@@ -120,7 +122,7 @@ object Prefs {
         LinkedFolders.load()
         textScale.load(prefs)
         subtitleTextSize.load(prefs)
-        listOf(askDownload, downloadWifiOnly, downloadChargeOnly, downloadNightOnly, oneTapShare, autoSubtitles, subtitleSounds, autoPip, askedStorage, playerAnimations, dimPlayerBackground, visualizerPermissionAsked).forEach { it.load(prefs) }
+        listOf(askDownload, floatingBubble, downloadWifiOnly, downloadChargeOnly, downloadNightOnly, oneTapShare, autoSubtitles, subtitleSounds, autoPip, askedStorage, playerAnimations, dimPlayerBackground, visualizerPermissionAsked).forEach { it.load(prefs) }
         bookmarks.value = readLinks("bookmarks")
         history.value = readLinks("history")
     }
