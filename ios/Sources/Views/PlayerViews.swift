@@ -193,6 +193,22 @@ struct NowPlayingView: View {
     @AppStorage("faxelAutoVisualizer") private var visualizerEvery = 0
     @AppStorage("faxelAutoBackground") private var backgroundEvery = 0
 
+    /// Cacher la pochette pour voir le fond (ta photo, par exemple).
+    private var hideCoverButton: some View {
+        let fill: Color = hideCover ? Color.brand.opacity(0.85) : Color.white.opacity(0.14)
+        let label: String = hideCover ? L("Montrer la pochette") : L("Cacher la pochette")
+        return Button {
+            withAnimation(.spring(response: 0.4, dampingFraction: 0.85)) { hideCover.toggle() }
+        } label: {
+            Image(systemName: hideCover ? "eye.slash.fill" : "eye.fill")
+                .font(.ui(size: 12, weight: .bold))
+                .frame(width: 32, height: 28)
+                .background(Capsule().fill(fill))
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(label)
+    }
+
     /// Petits boutons : pochette, visualiseur et fond suivants, et changement automatique.
     private var styleButtons: some View {
         let auto = coverEvery != 0 || visualizerEvery != 0 || backgroundEvery != 0
@@ -206,17 +222,7 @@ struct NowPlayingView: View {
             styleChip(icon: "paintpalette.fill", title: L("Fond"), active: false) {
                 backgroundStyle = PlayerStyles.next(after: backgroundStyle, in: PlayerStyles.backgrounds.filter { $0.id != "photo" })
             }
-            // Cacher la pochette pour voir le fond (ta photo, par exemple).
-            Button {
-                withAnimation(.spring(response: 0.4, dampingFraction: 0.85)) { hideCover.toggle() }
-            } label: {
-                Image(systemName: hideCover ? "eye.slash.fill" : "eye.fill")
-                    .font(.ui(size: 12, weight: .bold))
-                    .frame(width: 32, height: 28)
-                    .background(Capsule().fill(hideCover ? Color.brand.opacity(0.85) : Color.white.opacity(0.14)))
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(hideCover ? L("Montrer la pochette") : L("Cacher la pochette"))
+            hideCoverButton
             Menu {
                 Section(L("Changer tout seul")) {
                     ForEach(PlayerStyles.intervals, id: \.value) { option in
@@ -801,23 +807,39 @@ struct PlayerScrubber: View {
 }
 
 /// Affiche le nom du style quand la pochette, le visuel ou le fond change.
+/// Chaque étape est séparée et typée : le compilateur Swift s'y retrouve vite.
 private struct StyleWatchers: ViewModifier {
     let cover: String
     let visualizer: String
     let background: String
     let notice: (String) -> Void
 
+    private static func name(_ id: String, in options: [PlayerStyleOption]) -> String {
+        for option in options where option.id == id {
+            return option.name
+        }
+        return id
+    }
+
+    private func visualizerChanged(_ value: String) {
+        let label: String = L("Visuel") + " · " + StyleWatchers.name(value, in: PlayerStyles.visualizers)
+        notice(label)
+    }
+
+    private func coverChanged(_ value: String) {
+        let label: String = L("Pochette") + " · " + StyleWatchers.name(value, in: PlayerStyles.covers)
+        notice(label)
+    }
+
+    private func backgroundChanged(_ value: String) {
+        let label: String = L("Fond") + " · " + StyleWatchers.name(value, in: PlayerStyles.backgrounds)
+        notice(label)
+    }
+
     func body(content: Content) -> some View {
-        content
-            .onChange(of: visualizer) { value in
-                notice(L("Visuel") + " · " + (PlayerStyles.visualizers.first { $0.id == value }?.name ?? value))
-            }
-            .onChange(of: cover) { value in
-                notice(L("Pochette") + " · " + (PlayerStyles.covers.first { $0.id == value }?.name ?? value))
-            }
-            .onChange(of: background) { value in
-                notice(L("Fond") + " · " + (PlayerStyles.backgrounds.first { $0.id == value }?.name ?? value))
-            }
+        let first = content.onChange(of: visualizer, perform: visualizerChanged)
+        let second = first.onChange(of: cover, perform: coverChanged)
+        return second.onChange(of: background, perform: backgroundChanged)
     }
 }
 
