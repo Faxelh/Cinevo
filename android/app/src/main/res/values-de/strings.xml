@@ -643,4 +643,22 @@
     <string name="opening_recap">Rückblick, dann Intro</string>
     <string name="opening_cold">Eröffnungsszene, dann Intro</string>
     <string name="opening_intro">Nur Intro</string>
+    <string name="sd_title">Studio-Synchronisation (Originalstimmen)</string>
+    <string name="sd_hint">Wie die Übersetzungen von Facebook: Die Darsteller sprechen die neue Sprache mit ihrer eigenen Stimme, ohne die alte. Das Video wird an ElevenLabs gesendet (Bezahlung nach Nutzung); die synchronisierte Fassung landet neben dem Original in der Mediathek.</string>
+    <string name="sd_language">Synchronisieren auf</string>
+    <string name="sd_key_saved">ElevenLabs-Schlüssel gespeichert</string>
+    <string name="sd_key_hint">ElevenLabs-Schlüssel</string>
+    <string name="sd_need_key">Füge deinen ElevenLabs-Schlüssel hinzu.</string>
+    <string name="sd_key_refused">Schlüssel von ElevenLabs abgelehnt. Prüfe ihn.</string>
+    <string name="sd_quota">ElevenLabs-Guthaben aufgebraucht oder Kontingent erreicht.</string>
+    <string name="sd_error">ElevenLabs antwortete %1$d.</string>
+    <string name="sd_failed">Die Synchronisation ist fehlgeschlagen.</string>
+    <string name="sd_too_long">Die Synchronisation dauert zu lange. Versuche es später erneut.</string>
+    <string name="sd_uploading">Video wird hochgeladen…</string>
+    <string name="sd_dubbing">Synchronisation läuft… ein paar Minuten, du kannst weiterschauen.</string>
+    <string name="sd_downloading">Synchronisierte Fassung wird geladen…</string>
+    <string name="sd_done">Fertig: „%1$s“ ist in der Mediathek.</string>
+    <string name="sd_start">Mit den Originalstimmen synchronisieren</string>
+    <string name="audio_language">Audiosprache</string>
+    <string name="audio_language_original">Originalstimme</string>
 </resources>

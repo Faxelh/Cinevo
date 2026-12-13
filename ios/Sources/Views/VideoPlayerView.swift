@@ -245,7 +245,7 @@ struct VideoPlayerView: View {
                 switch panel {
                 case .subtitles: subtitleOptionsSheet
                 case .ai: aiPanel
-                case .dubbing: DubbingView().environmentObject(video)
+                case .dubbing: DubbingView().environmentObject(video).environmentObject(model)
                 case .options: moreOptionsPanel
                 case .episodes: episodeListPanel
                 case .speed: speedOptionsPanel

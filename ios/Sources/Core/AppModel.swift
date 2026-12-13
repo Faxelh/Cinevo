@@ -1293,6 +1293,7 @@ final class AppModel: ObservableObject {
             "clean_titles": defaults.object(forKey: "cleanTitles") as? Bool ?? true,
             "auto_retry": defaults.object(forKey: "autoRetry") as? Bool ?? true,
             "use_browser_cookies": defaults.object(forKey: "useCookies") as? Bool ?? true,
+            "audio_language": defaults.string(forKey: "audioLanguage") ?? "original",
             "allow_av1": DeviceCodecs.av1Supported && (defaults.object(forKey: "allowAV1") as? Bool ?? true),
         ]
         engine.run("settings", ["values": values])

@@ -643,4 +643,22 @@
     <string name="opening_recap">Краткое содержание, затем заставка</string>
     <string name="opening_cold">Вступительная сцена, затем заставка</string>
     <string name="opening_intro">Только заставка</string>
+    <string name="sd_title">Студийный дубляж (оригинальные голоса)</string>
+    <string name="sd_hint">Как переводы Facebook: актёры говорят на новом языке своим голосом, без старого. Видео отправляется в ElevenLabs (оплата по использованию); дублированная версия появится в библиотеке рядом с оригиналом.</string>
+    <string name="sd_language">Дублировать на</string>
+    <string name="sd_key_saved">Ключ ElevenLabs сохранён</string>
+    <string name="sd_key_hint">Ключ ElevenLabs</string>
+    <string name="sd_need_key">Добавьте ключ ElevenLabs.</string>
+    <string name="sd_key_refused">ElevenLabs отклонил ключ. Проверьте его.</string>
+    <string name="sd_quota">Кредиты ElevenLabs закончились или достигнут лимит.</string>
+    <string name="sd_error">ElevenLabs ответил %1$d.</string>
+    <string name="sd_failed">Дубляж не удался.</string>
+    <string name="sd_too_long">Дубляж занимает слишком много времени. Попробуйте позже.</string>
+    <string name="sd_uploading">Отправка видео…</string>
+    <string name="sd_dubbing">Идёт дубляж… несколько минут, можно продолжать смотреть.</string>
+    <string name="sd_downloading">Загрузка дублированной версии…</string>
+    <string name="sd_done">Готово: «%1$s» в библиотеке.</string>
+    <string name="sd_start">Дублировать оригинальными голосами</string>
+    <string name="audio_language">Язык звука</string>
+    <string name="audio_language_original">Оригинальный голос</string>
 </resources>

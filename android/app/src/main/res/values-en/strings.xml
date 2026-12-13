@@ -643,4 +643,22 @@
     <string name="opening_recap">Recap, then intro</string>
     <string name="opening_cold">Opening scene, then intro</string>
     <string name="opening_intro">Intro only</string>
+    <string name="sd_title">Studio dubbing (original voices)</string>
+    <string name="sd_hint">Like Facebook\'s translations: the actors speak the new language in their own voice, without the old one. The video is sent to ElevenLabs (pay as you go); the dubbed version lands in the library next to the original.</string>
+    <string name="sd_language">Dub into</string>
+    <string name="sd_key_saved">ElevenLabs key saved</string>
+    <string name="sd_key_hint">ElevenLabs key</string>
+    <string name="sd_need_key">Add your ElevenLabs key.</string>
+    <string name="sd_key_refused">Key refused by ElevenLabs. Check it.</string>
+    <string name="sd_quota">ElevenLabs credits used up or quota reached.</string>
+    <string name="sd_error">ElevenLabs replied %1$d.</string>
+    <string name="sd_failed">Dubbing failed.</string>
+    <string name="sd_too_long">Dubbing is taking too long. Try again later.</string>
+    <string name="sd_uploading">Uploading the video…</string>
+    <string name="sd_dubbing">Dubbing in progress… a few minutes, you can keep watching.</string>
+    <string name="sd_downloading">Fetching the dubbed version…</string>
+    <string name="sd_done">Ready: “%1$s” is in the library.</string>
+    <string name="sd_start">Dub with the original voices</string>
+    <string name="audio_language">Audio language</string>
+    <string name="audio_language_original">Original voice</string>
 </resources>

@@ -15,6 +15,8 @@ struct SettingsView: View {
     @AppStorage("defaultQuality") private var defaultQuality = "Meilleure"
     @AppStorage("saveToPhotos") private var saveToPhotos = true
     @AppStorage("skipDuplicates") private var skipDuplicates = true
+    /// Langue du son des vidéos téléchargées quand le site en propose plusieurs.
+    @AppStorage("audioLanguage") private var audioLanguage = "original"
     @AppStorage("cleanTitles") private var cleanTitles = true
     @AppStorage("autoRetry") private var autoRetry = true
     @AppStorage("keepAwake") private var keepAwake = true
@@ -324,6 +326,14 @@ struct SettingsView: View {
                     Toggle(isOn: $saveToPhotos) {
                         SettingsLabel(title: L("Ajouter à l'app Photos"), icon: "photo.fill", color: .pink)
                     }
+                    Picker(selection: $audioLanguage) {
+                        Text(L("Voix d'origine")).tag("original")
+                        ForEach(["fr", "en", "es", "pt", "de", "it", "ar"], id: \.self) { code in
+                            Text(Locale.current.localizedString(forLanguageCode: code)?.capitalized ?? code).tag(code)
+                        }
+                    } label: {
+                        SettingsLabel(title: L("Langue du son"), icon: "waveform.badge.mic", color: .teal)
+                    }
                     Toggle(isOn: $skipDuplicates) {
                         SettingsLabel(title: L("Ignorer les doublons"), icon: "doc.on.doc.fill", color: .gray)
                     }
@@ -487,6 +497,7 @@ struct SettingsView: View {
             }
             .onChange(of: maxParallel) { _ in model.applyEngineSettings() }
             .onChange(of: skipDuplicates) { _ in model.applyEngineSettings() }
+            .onChange(of: audioLanguage) { _ in model.applyEngineSettings() }
             .onChange(of: cleanTitles) { _ in model.applyEngineSettings() }
             .onChange(of: autoRetry) { _ in model.applyEngineSettings() }
             .onChange(of: allowAV1) { _ in model.applyEngineSettings() }

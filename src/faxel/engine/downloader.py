@@ -854,10 +854,16 @@ def _download_once(job, emit, stop, history, real_url, settings, work_dir, clien
         if history.find_duplicate(media_type, url=real_url, video_id=video_id):
             raise FaxelError("faxel:duplicate")
 
-    plan = formats.choose(info.get("formats") or [info], media_type, quality)
+    # Langue du son : celle choisie dans les Réglages, sinon la voix d'origine de la vidéo
+    # (jamais un doublage automatique comme les traductions Meta AI de Facebook).
+    audio_lang = settings.get("audio_language") or "original"
+    original_lang = info.get("language")
+    plan = formats.choose(info.get("formats") or [info], media_type, quality,
+                          original_lang=original_lang, audio_lang=audio_lang)
     if plan is None:
         # Aucun format « iPhone » : on tente un fichier complet tel quel (WebM…) plutôt que d'échouer.
-        plan = formats.choose(info.get("formats") or [info], media_type, quality, relaxed=True)
+        plan = formats.choose(info.get("formats") or [info], media_type, quality, relaxed=True,
+                              original_lang=original_lang, audio_lang=audio_lang)
         if plan is not None:
             log.info("Format hors liste utilisé : %s", (plan.get("video") or plan.get("audio") or {}).get("format_id"))
     if plan is None:

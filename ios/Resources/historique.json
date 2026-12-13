@@ -1,12 +1,36 @@
 [
   {
-    "date": "2026-12-13T06:30:36Z",
+    "date": "2026-12-13T11:44:24Z",
     "titre": "Nouveautés du 13 décembre",
     "titre_en": "What's new on December 13",
     "titre_es": "Novedades del 13 de diciembre",
     "titre_de": "Neu am 13. Dezember",
     "titre_ru": "Новое 13 декабря",
     "items": [
+      {
+        "plateforme": "tous",
+        "texte": "Téléchargements : la voix d'origine est gardée. Les vidéos Facebook traduites par Meta AI n'arrivent plus en espagnol ; la langue du son se choisit aussi dans les Réglages.",
+        "en": "Downloads keep the original voice. Facebook videos translated by Meta AI no longer arrive in Spanish; the audio language can also be chosen in Settings.",
+        "es": "Las descargas conservan la voz original. Los vídeos de Facebook traducidos por Meta AI ya no llegan en español; el idioma del audio también se elige en Ajustes.",
+        "de": "Downloads behalten die Originalstimme. Von Meta AI übersetzte Facebook-Videos kommen nicht mehr auf Spanisch an; die Audiosprache ist auch in den Einstellungen wählbar.",
+        "ru": "Загрузки сохраняют оригинальный голос. Видео Facebook, переведённые Meta AI, больше не приходят на испанском; язык звука можно выбрать в Настройках."
+      },
+      {
+        "plateforme": "tous",
+        "texte": "Doublage studio : comme les traductions de Facebook, une vidéo est doublée en français (ou autre) avec les voix d'origine des acteurs, sans l'ancienne voix. Service ElevenLabs avec ta clé.",
+        "en": "Studio dubbing: like Facebook's translations, a video is dubbed into French (or another language) with the actors' own voices, without the old voice. ElevenLabs service with your key.",
+        "es": "Doblaje de estudio: como las traducciones de Facebook, un vídeo se dobla al francés (u otro idioma) con las voces originales, sin la anterior. Servicio ElevenLabs con tu clave.",
+        "de": "Studio-Synchronisation: Wie bei Facebook wird ein Video mit den Originalstimmen der Darsteller auf Französisch (oder eine andere Sprache) synchronisiert, ohne die alte Stimme. ElevenLabs mit deinem Schlüssel.",
+        "ru": "Студийный дубляж: как в Facebook, видео дублируется на французский (или другой язык) голосами самих актёров, без старого голоса. Сервис ElevenLabs с вашим ключом."
+      },
+      {
+        "plateforme": "ios",
+        "texte": "Enregistrement dans Photos plus rapide et fiable : vidéo par vidéo, simple ré-emballage avant toute conversion, et plus d'« interrompu » si tu quittes l'app.",
+        "en": "Saving to Photos is faster and more reliable: one video at a time, a quick repackage before any conversion, and no more “interrupted” if you leave the app.",
+        "es": "Guardar en Fotos es más rápido y fiable: vídeo a vídeo, un reempaquetado rápido antes de convertir, y sin «interrumpido» si sales de la app.",
+        "de": "Speichern in Fotos ist schneller und zuverlässiger: Video für Video, schnelles Umverpacken vor jeder Umwandlung, kein „unterbrochen“ mehr beim Verlassen der App.",
+        "ru": "Сохранение в Фото быстрее и надёжнее: по одному видео, быстрая переупаковка перед конвертацией и больше никаких «прервано» при выходе из приложения."
+      },
       {
         "plateforme": "tous",
         "texte": "Séries : « Passer le récapitulatif » puis « Passer l'intro », comme sur Netflix. Cinevo trouve l'intro de chaque épisode, même quand un récapitulatif la repousse.",

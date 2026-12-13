@@ -208,6 +208,17 @@ fun SettingsScreen() {
             }
             item { Toggle(stringResource(R.string.one_tap_share), stringResource(R.string.one_tap_share_hint), Prefs.oneTapShare.value) { Prefs.oneTapShare.value = it } }
             item { Toggle(stringResource(R.string.clean_titles), "", engine.optBoolean("clean_titles", true)) { Engine.setSetting("clean_titles", it) } }
+            item {
+                // Langue du son quand le site en propose plusieurs (traductions Meta AI de Facebook…).
+                ChoiceText(
+                    stringResource(R.string.audio_language),
+                    listOf("original" to stringResource(R.string.audio_language_original)) +
+                        listOf("fr", "en", "es", "pt", "de", "it", "ar").map { code ->
+                            code to java.util.Locale(code).getDisplayLanguage(java.util.Locale.getDefault()).replaceFirstChar { it.titlecase() }
+                        },
+                    engine.optString("audio_language", "original"),
+                ) { Engine.setSetting("audio_language", it) }
+            }
             item { Toggle(stringResource(R.string.skip_duplicates), "", engine.optBoolean("skip_duplicates", true)) { Engine.setSetting("skip_duplicates", it) } }
             item { Toggle(stringResource(R.string.auto_retry), "", engine.optBoolean("auto_retry", true)) { Engine.setSetting("auto_retry", it) } }
             item { Toggle(stringResource(R.string.allow_av1), stringResource(R.string.allow_av1_hint), engine.optBoolean("allow_av1", false)) { Engine.setSetting("allow_av1", it) } }

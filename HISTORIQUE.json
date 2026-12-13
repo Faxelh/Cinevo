@@ -1,5 +1,23 @@
 [
   {
+    "date": "2026-12-13T11:44:24Z",
+    "titre": "Voix d'origine au téléchargement, doublage studio (voix clonées), enregistrement Photos fiable",
+    "items": [
+      {
+        "plateforme": "tous",
+        "texte": "Téléchargements : la voix d'origine est gardée. Les vidéos Facebook traduites par Meta AI n'arrivent plus en espagnol ; la langue du son se choisit aussi dans les Réglages."
+      },
+      {
+        "plateforme": "tous",
+        "texte": "Doublage studio : comme les traductions de Facebook, une vidéo est doublée en français (ou autre) avec les voix d'origine des acteurs, sans l'ancienne voix. Service ElevenLabs avec ta clé."
+      },
+      {
+        "plateforme": "ios",
+        "texte": "Enregistrement dans Photos plus rapide et fiable : vidéo par vidéo, simple ré-emballage avant toute conversion, et plus d'« interrompu » si tu quittes l'app."
+      }
+    ]
+  },
+  {
     "date": "2026-12-13T06:30:36Z",
     "titre": "Récapitulatif et intro gérés épisode par épisode, style d'ouverture des séries, séries mises en cache",
     "items": [

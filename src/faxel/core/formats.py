@@ -138,11 +138,56 @@ def _is_original(fmt):
     return 1 if "original" in note else 0
 
 
+_DUB_MARKERS = ("dub", "translat", "doubl", "ai-", "_ai", " ai ", "meta ai", "auto-generated", "synthetic")
+
+
+def _is_dubbed(fmt):
+    """Piste doublée (Facebook « Traductions Meta AI », doublages automatiques YouTube…)."""
+    text = " ".join(str(fmt.get(key) or "") for key in ("format_note", "format", "format_id", "audio_track")).lower()
+    return 1 if any(marker in text for marker in _DUB_MARKERS) else 0
+
+
+def _lang(fmt):
+    value = str(fmt.get("language") or "").lower().replace("_", "-")
+    return value.split("-")[0]
+
+
+def _audio_key_for(original_lang=None, wanted=None):
+    """
+    Ordre des pistes audio quand une vidéo en propose plusieurs (Facebook traduit
+    automatiquement les vidéos avec Meta AI, YouTube a des doublages automatiques) :
+      1. la langue demandée par l'utilisateur, s'il en a choisi une ;
+      2. la voix d'origine (marquée « original », ou la langue déclarée de la vidéo) ;
+      3. jamais une piste doublée par IA si une autre existe ;
+      4. puis la préférence du site, le protocole et le débit.
+    Sans cela, une vidéo française pouvait arriver avec son doublage espagnol.
+    """
+    original_lang = (original_lang or "").lower().split("-")[0]
+    wanted = (wanted or "").lower().split("-")[0]
+    if wanted in ("", "original", "auto", "system"):
+        wanted = ""
+
+    def key(fmt):
+        lang = _lang(fmt)
+        return (
+            1 if wanted and lang == wanted else 0,
+            _is_original(fmt),
+            1 if original_lang and lang == original_lang else 0,
+            0 if _is_dubbed(fmt) else 1,
+            _number(fmt.get("language_preference")),
+            _protocol_score(fmt),
+            _number(fmt.get("abr") or fmt.get("tbr")),
+        )
+    return key
+
+
 def _audio_key(fmt):
-    # La voix d'origine passe avant tout : sans cela, une vidéo française pouvait être
-    # téléchargée avec sa version doublée en espagnol.
-    return (_is_original(fmt), _number(fmt.get("language_preference")), _protocol_score(fmt),
-            _number(fmt.get("abr") or fmt.get("tbr")))
+    return _audio_key_for()(fmt)
+
+
+def audio_languages(formats):
+    """Langues des pistes audio proposées (pour signaler une vidéo multilingue)."""
+    return sorted({_lang(f) for f in audio_candidates(formats) if _lang(f)})
 
 
 def video_candidates(formats):
@@ -172,16 +217,17 @@ def is_watermarked(fmt):
     return False
 
 
-def choose(formats, media_type, quality=BEST, relaxed=False):
+def choose(formats, media_type, quality=BEST, relaxed=False, original_lang=None, audio_lang=None):
     """
     Plan de téléchargement :
       {"mode": "merge"|"single"|"audio"|"extract_audio", "video": fmt|None, "audio": fmt|None}
     ou None si aucun format compatible.
     """
     formats = [f for f in (formats or []) if isinstance(f, dict)]
+    audio_key = _audio_key_for(original_lang, audio_lang)
     if relaxed:
-        return _choose_relaxed(formats, media_type, quality)
-    audios = sorted(audio_candidates(formats), key=_audio_key, reverse=True)
+        return _choose_relaxed(formats, media_type, quality, audio_key)
+    audios = sorted(audio_candidates(formats), key=audio_key, reverse=True)
     videos = video_candidates(formats)
     # TikTok (et autres) : la version sans filigrane passe toujours avant celle avec le logo.
     clean = [f for f in videos if not is_watermarked(f)]
@@ -217,13 +263,13 @@ def choose(formats, media_type, quality=BEST, relaxed=False):
     return None
 
 
-def _choose_relaxed(formats, media_type, quality):
+def _choose_relaxed(formats, media_type, quality, audio_key=_audio_key):
     """Dernier recours quand aucun format « iPhone » n'existe (VP9/WebM seulement, par exemple) :
     on prend un fichier https complet tel quel, sans le convertir. La qualité demandée est
     approchée au mieux au lieu d'échouer avec « format non disponible »."""
     ok = [f for f in formats if not f.get("has_drm") and _protocol_score(f) >= 2]
     if media_type == "audio":
-        audios = sorted([f for f in ok if has_audio(f) and not has_video(f)], key=_audio_key, reverse=True)
+        audios = sorted([f for f in ok if has_audio(f) and not has_video(f)], key=audio_key, reverse=True)
         if audios:
             return {"mode": "audio", "video": None, "audio": audios[0], "raw": True}
         return None

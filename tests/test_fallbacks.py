@@ -176,3 +176,26 @@ class ClientOrderTest(unittest.TestCase):
         self.assertEqual(order[0], ["android_vr"])
         self.assertEqual(len(order), len(downloader.YOUTUBE_CLIENTS))
         self.assertEqual(downloader._client_order("tiktok"), [None])
+
+
+class AudioLanguageTest(unittest.TestCase):
+    def _formats(self):
+        video = {"format_id": "v", "vcodec": "avc1.64001f", "acodec": "none", "height": 720, "ext": "mp4", "protocol": "https", "url": "https://x/v"}
+        es = {"format_id": "a-es", "vcodec": "none", "acodec": "mp4a.40.2", "ext": "m4a", "protocol": "https", "url": "https://x/es", "language": "es", "abr": 128, "format_note": "Meta AI translation"}
+        fr = {"format_id": "a-fr", "vcodec": "none", "acodec": "mp4a.40.2", "ext": "m4a", "protocol": "https", "url": "https://x/fr", "language": "fr", "abr": 64}
+        return [video, es, fr]
+
+    def test_dubbed_track_is_avoided(self):
+        from faxel.core import formats
+        plan = formats.choose(self._formats(), "video")
+        self.assertEqual(plan["audio"]["format_id"], "a-fr")
+
+    def test_declared_language_wins(self):
+        from faxel.core import formats
+        plan = formats.choose(self._formats(), "video", original_lang="fr")
+        self.assertEqual(plan["audio"]["format_id"], "a-fr")
+
+    def test_chosen_language_wins(self):
+        from faxel.core import formats
+        plan = formats.choose(self._formats(), "video", audio_lang="es")
+        self.assertEqual(plan["audio"]["format_id"], "a-es")

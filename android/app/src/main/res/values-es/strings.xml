@@ -643,4 +643,22 @@
     <string name="opening_recap">Resumen y luego intro</string>
     <string name="opening_cold">Escena de apertura y luego intro</string>
     <string name="opening_intro">Solo intro</string>
+    <string name="sd_title">Doblaje de estudio (voces originales)</string>
+    <string name="sd_hint">Como las traducciones de Facebook: los actores hablan el nuevo idioma con su propia voz, sin la anterior. El vídeo se envía a ElevenLabs (pago por uso); la versión doblada llega a la biblioteca junto al original.</string>
+    <string name="sd_language">Doblar al</string>
+    <string name="sd_key_saved">Clave de ElevenLabs guardada</string>
+    <string name="sd_key_hint">Clave de ElevenLabs</string>
+    <string name="sd_need_key">Añade tu clave de ElevenLabs.</string>
+    <string name="sd_key_refused">ElevenLabs rechazó la clave. Compruébala.</string>
+    <string name="sd_quota">Créditos de ElevenLabs agotados o cuota alcanzada.</string>
+    <string name="sd_error">ElevenLabs respondió %1$d.</string>
+    <string name="sd_failed">El doblaje falló.</string>
+    <string name="sd_too_long">El doblaje tarda demasiado. Inténtalo más tarde.</string>
+    <string name="sd_uploading">Enviando el vídeo…</string>
+    <string name="sd_dubbing">Doblando… unos minutos, puedes seguir viendo.</string>
+    <string name="sd_downloading">Descargando la versión doblada…</string>
+    <string name="sd_done">Listo: «%1$s» está en la biblioteca.</string>
+    <string name="sd_start">Doblar con las voces originales</string>
+    <string name="audio_language">Idioma del audio</string>
+    <string name="audio_language_original">Voz original</string>
 </resources>

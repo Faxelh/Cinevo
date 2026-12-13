@@ -34,7 +34,8 @@ DEFAULTS = {
     "save_to_photos": True,       # vidéos et photos ajoutées à l'app Photos
     "use_browser_cookies": True,  # réutiliser les connexions faites dans l'onglet Navigateur
     "auto_retry": True,
-    "allow_av1": False,           # vidéos AV1 (2K/4K YouTube) si l'iPhone sait les décoder
+    "allow_av1": False,
+    "audio_language": "original",  # langue du son : "original" (voix d'origine) ou "fr", "en"…           # vidéos AV1 (2K/4K YouTube) si l'iPhone sait les décoder
     "default_media": "video",     # "video" ou "audio"
     "default_quality": "Meilleure",
     "home_page": "https://www.tiktok.com/",

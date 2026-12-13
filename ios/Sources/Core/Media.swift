@@ -14,8 +14,33 @@ enum PhotoSaver {
                 DispatchQueue.main.async { completion(false, "Autorisation Photos : \(status). Vérifiez Réglages > Apps > Cinevo > Photos.") }
                 return
             }
-            performChange(videos: video.map { [$0] } ?? [], images: images, completion: completion)
+            let background = BackgroundWork.begin("Photos")
+            performChange(videos: video.map { [$0] } ?? [], images: images) { ok, message in
+                BackgroundWork.end(background)
+                completion(ok, message)
+            }
         }
+    }
+}
+
+/// Garde l'app active quelques minutes quand on la quitte pendant un enregistrement :
+/// sans cela, iOS coupe la conversion et Photos répond « interrompu ».
+enum BackgroundWork {
+    static func begin(_ name: String) -> UIBackgroundTaskIdentifier {
+        var identifier = UIBackgroundTaskIdentifier.invalid
+        let start = {
+            identifier = UIApplication.shared.beginBackgroundTask(withName: name) {
+                UIApplication.shared.endBackgroundTask(identifier)
+                identifier = .invalid
+            }
+        }
+        if Thread.isMainThread { start() } else { DispatchQueue.main.sync(execute: start) }
+        return identifier
+    }
+
+    static func end(_ identifier: UIBackgroundTaskIdentifier) {
+        guard identifier != .invalid else { return }
+        DispatchQueue.main.async { UIApplication.shared.endBackgroundTask(identifier) }
     }
 }
 
@@ -31,8 +56,33 @@ extension PhotoSaver {
                 DispatchQueue.main.async { completion(false, "Autorisation Photos : \(status). Vérifiez Réglages > Apps > Cinevo > Photos.") }
                 return
             }
-            performChange(videos: videos, images: images, completion: completion)
+            saveOneByOne(videos: videos, images: images, completion: completion)
         }
+    }
+
+    /// Enregistre chaque fichier séparément : une vidéo refusée ne fait plus échouer tout le lot,
+    /// et chacune peut être réparée si Photos la refuse. Continue même si l'app passe en arrière-plan.
+    private static func saveOneByOne(videos: [URL], images: [URL], completion: @escaping (Bool, String?) -> Void) {
+        let background = BackgroundWork.begin("Photos")
+        var remaining = videos.map { ($0, true) } + images.map { ($0, false) }
+        var saved = 0
+        var lastError: String?
+        func next() {
+            guard !remaining.isEmpty else {
+                BackgroundWork.end(background)
+                let total = videos.count + images.count
+                if saved == total { completion(true, nil) }
+                else if saved == 0 { completion(false, lastError) }
+                else { completion(true, L("{n} sur {total} ajoutés à Photos. {error}", ["n": "\(saved)", "total": "\(total)", "error": lastError ?? ""])) }
+                return
+            }
+            let (url, isVideo) = remaining.removeFirst()
+            performChange(videos: isVideo ? [url] : [], images: isVideo ? [] : [url]) { ok, message in
+                if ok { saved += 1 } else { lastError = message }
+                next()
+            }
+        }
+        DispatchQueue.main.async { next() }
     }
 
     /// PhotoKit's older convenience constructors can fail on local downloads on
@@ -90,7 +140,46 @@ extension PhotoSaver {
     /// Photos code 3302 means the resource failed validation. Re-export to a
     /// standard H.264/AAC container once, then retry the import without touching
     /// the user's original download.
+    /// 1. Ré-emballage en .mov sans réencoder : quelques secondes, aucune perte de qualité.
+    ///    Il suffit le plus souvent (Photos refuse surtout l'emballage, pas l'image).
+    /// 2. Sinon, conversion H.264/AAC, relancée une fois si iOS l'a interrompue.
     private static func repairVideoForPhotos(_ source: URL, completion: @escaping (URL?, String?) -> Void) {
+        export(source, preset: AVAssetExportPresetPassthrough, type: .mov) { url, _ in
+            if let url {
+                completion(url, nil)
+                return
+            }
+            convertVideoForPhotos(source, retry: true, completion: completion)
+        }
+    }
+
+    private static func export(_ source: URL, preset: String, type: AVFileType,
+                               completion: @escaping (URL?, NSError?) -> Void) {
+        let asset = AVURLAsset(url: source)
+        guard AVAssetExportSession.exportPresets(compatibleWith: asset).contains(preset),
+              let session = AVAssetExportSession(asset: asset, presetName: preset),
+              session.supportedFileTypes.contains(type) else {
+            completion(nil, nil)
+            return
+        }
+        let target = FileManager.default.temporaryDirectory
+            .appendingPathComponent("FaxelPhotos-\(UUID().uuidString).\(type == .mov ? "mov" : "mp4")")
+        session.outputURL = target
+        session.outputFileType = type
+        session.shouldOptimizeForNetworkUse = true
+        session.exportAsynchronously {
+            DispatchQueue.main.async {
+                if session.status == .completed {
+                    completion(target, nil)
+                } else {
+                    try? FileManager.default.removeItem(at: target)
+                    completion(nil, session.error as NSError?)
+                }
+            }
+        }
+    }
+
+    private static func convertVideoForPhotos(_ source: URL, retry: Bool, completion: @escaping (URL?, String?) -> Void) {
         let asset = AVURLAsset(url: source)
         let presets = AVAssetExportSession.exportPresets(compatibleWith: asset)
         // Retenter avec un profil H.264 moins lourd et compatible Photos avant
@@ -116,6 +205,12 @@ extension PhotoSaver {
             DispatchQueue.main.async {
                 guard export.status == .completed else {
                     try? FileManager.default.removeItem(at: target)
+                    // « Opération interrompue » (-11847) : iOS a coupé la conversion (app quittée,
+                    // appel…). On recommence une fois au lieu d'échouer.
+                    if retry, (export.error as NSError?)?.code == -11847 {
+                        convertVideoForPhotos(source, retry: false, completion: completion)
+                        return
+                    }
                     completion(nil, export.error?.localizedDescription ?? "La conversion vidéo a échoué.")
                     return
                 }

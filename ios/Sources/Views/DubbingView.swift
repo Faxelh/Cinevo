@@ -16,7 +16,12 @@ struct DubRequest: Equatable {
 /// avec une voix de synthèse pendant que la voix d'origine est coupée.
 struct DubbingView: View {
     @EnvironmentObject var video: VideoPlayerModel
+    @EnvironmentObject var model: AppModel
     @Environment(\.dismiss) private var dismiss
+    @ObservedObject private var studio = StudioDubbing.shared
+    @AppStorage("studioDubLanguage") private var studioLanguage = "fr"
+    @State private var studioKeyText = ""
+    @State private var studioHasKey = StudioDubbing.apiKey != nil
 
     @AppStorage("videoSpeechLanguage") private var videoSpeechLanguage = "en-US"
     @AppStorage("dubVoiceId") private var voiceId = ""
@@ -45,6 +50,85 @@ struct DubbingView: View {
     private var sourceCode: String {
         if videoSpeechLanguage == "zh-CN" { return "zh-Hans" }
         return String(videoSpeechLanguage.split(separator: "-").first ?? "en")
+    }
+
+    /// Doublage studio, comme les traductions Meta AI de Facebook : les voix d'origine sont
+    /// clonées et parlent la nouvelle langue ; l'ancienne voix disparaît. Le résultat est une
+    /// nouvelle vidéo rangée à côté de l'originale.
+    @ViewBuilder
+    private var studioSection: some View {
+        Section {
+            Picker(L("Doubler en"), selection: $studioLanguage) {
+                ForEach(["fr", "en", "es", "pt", "de", "it", "ar", "ja", "ko", "zh"], id: \.self) { code in
+                    Text(Locale.current.localizedString(forLanguageCode: code)?.capitalized ?? code).tag(code)
+                }
+            }
+            if studioHasKey {
+                HStack {
+                    Label(L("Clé ElevenLabs enregistrée"), systemImage: "key.fill").foregroundStyle(Color.brand)
+                    Spacer()
+                    Button(L("Retirer"), role: .destructive) {
+                        StudioDubbing.apiKey = nil
+                        studioHasKey = false
+                    }
+                }
+            } else {
+                SecureField(L("Clé ElevenLabs"), text: $studioKeyText)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+                Button(L("Enregistrer la clé")) {
+                    StudioDubbing.apiKey = studioKeyText
+                    studioKeyText = ""
+                    studioHasKey = StudioDubbing.apiKey != nil
+                }
+                .disabled(studioKeyText.trimmingCharacters(in: .whitespaces).count < 20)
+                Link(L("Créer une clé sur elevenlabs.io"), destination: URL(string: "https://elevenlabs.io/app/settings/api-keys")!)
+            }
+            studioStatus
+            if studio.busy {
+                Button(L("Annuler"), role: .destructive) { studio.cancel() }
+            } else if let track = video.current {
+                Button {
+                    studio.start(video: track.fileURL, title: track.title, language: studioLanguage) { _ in
+                        model.rescan(force: true)
+                    }
+                } label: {
+                    Label(L("Doubler avec les voix d'origine"), systemImage: "person.2.wave.2.fill")
+                }
+                .disabled(!studioHasKey)
+            }
+        } header: {
+            Text(L("Doublage studio (voix d'origine)"))
+        } footer: {
+            Text(L("Comme les traductions de Facebook : les acteurs parlent la nouvelle langue avec leur propre voix, sans l'ancienne. La vidéo est envoyée à ElevenLabs (service payant à l'usage) ; la version doublée arrive dans la bibliothèque à côté de l'originale."))
+        }
+    }
+
+    @ViewBuilder
+    private var studioStatus: some View {
+        switch studio.stage {
+        case .idle:
+            EmptyView()
+        case .uploading(let value):
+            ProgressView(value: value) { Text(L("Envoi de la vidéo…")) }
+        case .dubbing:
+            HStack(spacing: 10) {
+                ProgressView()
+                Text(L("Doublage en cours… quelques minutes, tu peux continuer à regarder."))
+                    .font(.ui(.footnote))
+            }
+        case .downloading:
+            HStack(spacing: 10) {
+                ProgressView()
+                Text(L("Récupération de la version doublée…")).font(.ui(.footnote))
+            }
+        case .done(let url):
+            Label(L("Prêt : « {name} » est dans la bibliothèque.", ["name": url.lastPathComponent]), systemImage: "checkmark.circle.fill")
+                .foregroundStyle(.green)
+                .font(.ui(.footnote))
+        case .failed(let message):
+            Text(message).font(.ui(.footnote)).foregroundStyle(.orange)
+        }
     }
 
     var body: some View {
@@ -81,6 +165,7 @@ struct DubbingView: View {
                 } header: {
                     Text(L("Source"))
                 }
+                studioSection
                 Section {
                     Toggle(L("Voix IA naturelles (en ligne)"), isOn: $cloud)
                     if cloud {

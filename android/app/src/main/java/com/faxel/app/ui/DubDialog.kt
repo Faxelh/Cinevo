@@ -6,6 +6,7 @@ import com.faxel.app.data.str
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -126,6 +127,8 @@ fun DubDialog(onClose: () -> Unit) {
                     }
                 }
                 CloudVoiceSettings(enabled = !working)
+                androidx.compose.material3.HorizontalDivider()
+                StudioDubbingSettings()
                 Text(
                     "À savoir\n" +
                         "• La voix de synthèse n'imite pas les acteurs : ce n'est pas un vrai doublage de film comme sur Netflix, qui demande un service en ligne.\n" +
@@ -249,6 +252,74 @@ private fun CloudVoiceSettings(enabled: Boolean) {
         }
         com.faxel.app.playback.VideoDubber.cloudError?.let {
             Text(it, fontSize = 12.sp, color = Color(0xFFFFB84D))
+        }
+    }
+}
+
+/**
+ * Doublage studio, comme les traductions Meta AI de Facebook : les voix d'origine sont clonées
+ * et parlent la nouvelle langue ; l'ancienne voix disparaît. Le résultat est une nouvelle vidéo
+ * rangée à côté de l'originale.
+ */
+@Composable
+private fun StudioDubbingSettings() {
+    val studio = com.faxel.app.playback.StudioDubbing
+    var hasKey by remember { mutableStateOf(studio.apiKey != null) }
+    var keyText by remember { mutableStateOf("") }
+    var language by remember { mutableStateOf(com.faxel.app.data.Prefs.prefs.getString("studioDubLanguage", "fr") ?: "fr") }
+    var languageMenu by remember { mutableStateOf(false) }
+    val languages = listOf("fr", "en", "es", "pt", "de", "it", "ar", "ja", "ko", "zh")
+    fun label(code: String) = java.util.Locale(code).getDisplayLanguage(java.util.Locale.getDefault()).replaceFirstChar { it.titlecase() }
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(str(R.string.sd_title), fontSize = 15.sp, color = accent)
+        Text(str(R.string.sd_hint), fontSize = 12.sp, color = Color.Gray)
+        Box {
+            OutlinedButton(onClick = { languageMenu = true }) { Text(str(R.string.sd_language) + " : " + label(language)) }
+            DropdownMenu(languageMenu, onDismissRequest = { languageMenu = false }) {
+                languages.forEach { code ->
+                    DropdownMenuItem(text = { Text(label(code)) }, onClick = {
+                        language = code
+                        com.faxel.app.data.Prefs.prefs.edit().putString("studioDubLanguage", code).apply()
+                        languageMenu = false
+                    })
+                }
+            }
+        }
+        if (hasKey) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(str(R.string.sd_key_saved), fontSize = 13.sp, color = accent, modifier = Modifier.weight(1f))
+                TextButton(onClick = { studio.apiKey = null; hasKey = false }) { Text(str(R.string.cv_remove)) }
+            }
+        } else {
+            androidx.compose.material3.OutlinedTextField(
+                value = keyText, onValueChange = { keyText = it }, singleLine = true,
+                label = { Text(str(R.string.sd_key_hint)) },
+                visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(),
+                modifier = Modifier.fillMaxWidth(),
+            )
+            TextButton(enabled = keyText.trim().length >= 20, onClick = {
+                studio.apiKey = keyText
+                keyText = ""
+                hasKey = studio.apiKey != null
+            }) { Text(str(R.string.cv_save_key)) }
+        }
+        when (studio.stage) {
+            "upload" -> {
+                Text(str(R.string.sd_uploading), fontSize = 12.sp)
+                androidx.compose.material3.LinearProgressIndicator(progress = { studio.progress }, modifier = Modifier.fillMaxWidth())
+            }
+            "dubbing" -> Text(str(R.string.sd_dubbing), fontSize = 12.sp, color = accent)
+            "download" -> Text(str(R.string.sd_downloading), fontSize = 12.sp, color = accent)
+            "done" -> Text(str(R.string.sd_done, studio.result?.name.orEmpty()), fontSize = 12.sp, color = Color(0xFF66BB6A))
+            "failed" -> Text(studio.message.orEmpty(), fontSize = 12.sp, color = Color(0xFFFFB84D))
+        }
+        if (studio.busy) {
+            OutlinedButton(onClick = { studio.cancel() }) { Text(str(R.string.cancel)) }
+        } else {
+            val current = VideoState.current
+            OutlinedButton(enabled = hasKey && current != null, onClick = {
+                current?.let { file -> studio.start(file, language) { com.faxel.app.engine.Engine.rescan() } }
+            }) { Text(str(R.string.sd_start)) }
         }
     }
 }
