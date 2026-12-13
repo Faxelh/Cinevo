@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Les entrées de la Bibliothèque : l'utilisateur peut en masquer, les réordonner, et créer de nouveaux éléments.
 enum LibraryItem: String, CaseIterable, Identifiable {
-    case playlists, artists, albums, songs, videos, series, virtualFolders, downloads, favorites, files, vault
+    case playlists, artists, albums, songs, videos, series, films, virtualFolders, downloads, favorites, files, vault
 
     var id: String { rawValue }
 
@@ -14,6 +14,7 @@ enum LibraryItem: String, CaseIterable, Identifiable {
         case .songs: return L("Morceaux")
         case .videos: return L("Vidéos")
         case .series: return L("Séries")
+        case .films: return L("Films")
         case .virtualFolders: return L("Dossiers virtuels")
         case .downloads: return L("Téléchargés")
         case .favorites: return L("Favoris")
@@ -30,6 +31,7 @@ enum LibraryItem: String, CaseIterable, Identifiable {
         case .songs: return "music.note"
         case .videos: return "film.fill"
         case .series: return "rectangle.stack.badge.play.fill"
+        case .films: return "theatermasks.fill"
         case .virtualFolders: return "folder.fill.badge.gearshape"
         case .downloads: return "arrow.down.circle.fill"
         case .favorites: return "heart.fill"

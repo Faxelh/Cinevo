@@ -1,6 +1,7 @@
 import AVFoundation
 import CryptoKit
 import Foundation
+import Speech
 
 /// Une ligne de paroles (time = nil pour des paroles non synchronisées).
 struct LyricLine: Identifiable, Equatable {
@@ -12,7 +13,7 @@ struct LyricLine: Identifiable, Equatable {
 /// Paroles d'un morceau.
 struct Lyrics: Equatable {
     enum Source: String {
-        case saved, file, embedded, online
+        case saved, file, embedded, online, generated
     }
 
     var lines: [LyricLine]
@@ -109,6 +110,9 @@ final class LyricsStore: ObservableObject {
     @Published private(set) var results: [OnlineLyrics] = []
     @Published private(set) var searching = false
     @Published private(set) var searched = false
+    @Published private(set) var generating = false
+    @Published private(set) var generationProgress: Double = 0
+    private var task: SFSpeechRecognitionTask?
 
     private static var folder: URL {
         let url = PythonEngine.dataURL.appendingPathComponent("lyrics", isDirectory: true)
@@ -292,5 +296,92 @@ final class LyricsStore: ObservableObject {
         let lines = LyricsParser.parse(text)
         guard !lines.isEmpty else { return }
         save(Lyrics(lines: lines, source: .online), for: track)
+    }
+    // MARK: - Génération par reconnaissance vocale (comme dans Music)
+
+    /// Écoute le morceau et en tire des paroles synchronisées. Marche mieux quand la voix est claire.
+    func generate(_ track: Track, language: String, completion: @escaping (String?) -> Void) {
+        SFSpeechRecognizer.requestAuthorization { status in
+            DispatchQueue.main.async {
+                guard status == .authorized else {
+                    completion(L("Autorisez la reconnaissance vocale dans Réglages › Cinevo."))
+                    return
+                }
+                IPodLibrary.shared.prepare(track) { ok in
+                    guard ok else {
+                        completion(L("Lecture impossible : « {title} ».", ["title": track.title]))
+                        return
+                    }
+                    self.startGeneration(track, language: language, completion: completion)
+                }
+            }
+        }
+    }
+
+    private func startGeneration(_ track: Track, language: String, completion: @escaping (String?) -> Void) {
+        guard let recognizer = SFSpeechRecognizer(locale: Locale(identifier: language)), recognizer.isAvailable else {
+            completion(L("Reconnaissance vocale indisponible pour cette langue."))
+            return
+        }
+        task?.cancel()
+        let request = SFSpeechURLRecognitionRequest(url: URL(fileURLWithPath: track.path))
+        request.shouldReportPartialResults = true
+        request.taskHint = .dictation
+        if recognizer.supportsOnDeviceRecognition { request.requiresOnDeviceRecognition = true }
+        request.addsPunctuation = true
+        let duration = track.duration ?? 0
+        generating = true
+        generationProgress = 0
+        task = recognizer.recognitionTask(with: request) { [weak self] result, error in
+            DispatchQueue.main.async {
+                guard let self = self else { return }
+                if let result = result {
+                    let segments = result.bestTranscription.segments
+                    if let last = segments.last, duration > 0 {
+                        self.generationProgress = min(1, (last.timestamp + last.duration) / duration)
+                    }
+                    guard result.isFinal else { return }
+                    self.generating = false
+                    let lines = LyricsStore.lines(from: segments)
+                    guard !lines.isEmpty else {
+                        completion(L("Aucune voix reconnue dans ce morceau."))
+                        return
+                    }
+                    self.save(Lyrics(lines: lines, source: .generated), for: track)
+                    completion(nil)
+                } else if error != nil {
+                    self.generating = false
+                    completion(L("La génération a échoué. Essayez une autre langue ou un morceau où la voix est plus claire."))
+                }
+            }
+        }
+    }
+
+    func cancelGeneration() {
+        task?.cancel()
+        task = nil
+        generating = false
+    }
+
+    /// Regroupe les mots en lignes (pause de plus de 0,7 s ou 8 mots).
+    private static func lines(from segments: [SFTranscriptionSegment]) -> [LyricLine] {
+        var lines: [LyricLine] = []
+        var words: [String] = []
+        var start: Double?
+        var lastEnd: Double = 0
+        for segment in segments {
+            if !words.isEmpty && (segment.timestamp - lastEnd > 0.7 || words.count >= 8) {
+                lines.append(LyricLine(id: lines.count, time: start, text: words.joined(separator: " ")))
+                words = []
+                start = nil
+            }
+            if start == nil { start = segment.timestamp }
+            words.append(segment.substring)
+            lastEnd = segment.timestamp + segment.duration
+        }
+        if !words.isEmpty {
+            lines.append(LyricLine(id: lines.count, time: start, text: words.joined(separator: " ")))
+        }
+        return lines
     }
 }

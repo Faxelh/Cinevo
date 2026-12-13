@@ -60,6 +60,9 @@ import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material.icons.rounded.PlayCircle
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Share
@@ -103,7 +106,7 @@ import com.faxel.app.playback.VideoState
 import java.io.File
 
 enum class Section(val label: Int) {
-    Videos(R.string.videos), Series(R.string.series), Music(R.string.music), Favorites(R.string.favorites),
+    Videos(R.string.videos), Series(R.string.series), Films(R.string.films), Music(R.string.music), Favorites(R.string.favorites),
     Playlists(R.string.playlists), Photos(R.string.photos)
 }
 
@@ -200,6 +203,7 @@ fun LibraryScreen(onOpenAudio: () -> Unit) {
     }
     val minCell = if (Layout.wide) 200.dp else 160.dp
     val gridCells = when {
+        model.section == Section.Films -> GridCells.Fixed(1)
         model.section != Section.Videos -> GridCells.Adaptive(minCell)
         model.videoLayout == "list" || model.videoLayout == "detail" -> GridCells.Fixed(1)
         model.videoLayout == "grid4" -> GridCells.Fixed(4)
@@ -214,6 +218,7 @@ fun LibraryScreen(onOpenAudio: () -> Unit) {
             val groups = SeriesStore.groups(all.filter { it.isVideo })
             groups.firstOrNull { it.name == model.series }?.episodes?.map { it.entry } ?: emptyList()
         }
+        Section.Films -> com.faxel.app.data.FilmStore.films(all.filter { it.isVideo })
         Section.Music -> all.filter { it.isAudio }
         Section.Favorites -> all.filter { it.path in Engine.favorites }
         Section.Playlists -> model.playlist?.let { id ->
@@ -236,6 +241,7 @@ fun LibraryScreen(onOpenAudio: () -> Unit) {
         when (model.section) {
             Section.Videos -> videos(all, context)
             Section.Series -> series(all, context)
+            Section.Films -> films(all, context)
             Section.Music -> list(all.filter { it.isAudio }, context, onOpenAudio, showPlayAll = true)
             Section.Favorites -> list(all.filter { it.path in Engine.favorites }, context, onOpenAudio, showPlayAll = false)
             Section.Playlists -> playlists(all, context, onOpenAudio)
@@ -583,8 +589,9 @@ private fun LazyGridScope.series(all: List<Entry>, context: Context) {
 
 private fun LazyGridScope.videos(all: List<Entry>, context: Context) {
     // Les épisodes de séries ont leur propre onglet : on ne les répète pas ici.
+    // Les films ont aussi leur onglet.
     val episodes = SeriesStore.episodePaths(all.filter { it.isVideo })
-    val videos = all.filter { it.isVideo && it.path !in episodes }
+    val videos = all.filter { it.isVideo && it.path !in episodes && !com.faxel.app.data.FilmStore.isFilm(it) }
     val model = LibraryModel
     if (videos.isEmpty()) {
         full { EmptyState(stringResourceSafe(R.string.no_videos), stringResourceSafe(R.string.no_videos_hint)) }
@@ -783,6 +790,12 @@ private fun EntryMenu(entry: Entry, open: Boolean, playlistId: String? = null, o
                 if (playlistId != null) MenuAction(stringResource(R.string.remove_from_playlist)) { Engine.removeFromPlaylist(playlistId, entry.path); onClose() }
                 MenuAction(stringResource(R.string.share)) { share(context, entry); onClose() }
                 if (entry.isVideo) MenuAction(str(R.string.lb_to_audio)) { convertRequested = true; onClose() }
+                if (entry.isVideo) {
+                    val isFilm = com.faxel.app.data.FilmStore.isFilm(entry)
+                    MenuAction(stringResource(if (isFilm) R.string.films_remove else R.string.films_add)) {
+                        com.faxel.app.data.FilmStore.setFilm(entry, !isFilm); onClose()
+                    }
+                }
                 if (entry.isVideo) MenuAction(str(R.string.ve_title) + "…") { LibraryModel.clipEdit = entry.path; onClose() }
                 if (entry.isVideo) MenuAction(stringResource(R.string.wm_title) + "…") { LibraryModel.watermark = entry.path; onClose() }
                 MenuAction(stringResource(R.string.delete), Color(0xFFFF6B6B)) { deleting = true; onClose() }
@@ -960,3 +973,80 @@ private fun isRecent(date: String): Boolean = runCatching {
     val day = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).parse(date.take(10)) ?: return false
     System.currentTimeMillis() - day.time < 3L * 86_400_000L
 }.getOrDefault(false)
+
+/** Onglet Films : Reprendre, À voir, Vus ; une grande ligne par film. */
+private fun LazyGridScope.films(all: List<Entry>, context: Context) {
+    val films = com.faxel.app.data.FilmStore.films(all.filter { it.isVideo }).sortedByDescending { File(it.path).lastModified() }
+    if (films.isEmpty()) {
+        full { EmptyState(stringResourceSafe(R.string.no_films), stringResourceSafe(R.string.no_films_hint)) }
+        return
+    }
+    fun fraction(entry: Entry): Float {
+        val total = (entry.duration ?: 0.0) * 1000
+        if (total <= 0) return 0f
+        return (VideoState.savedPosition(entry.path) / total).toFloat().coerceIn(0f, 1f)
+    }
+    val seen = films.filter { it.path in SeriesStore.watched }
+    val watching = films.filter { it.path !in SeriesStore.watched && fraction(it) > 0.02f }
+    val toWatch = films.filter { it.path !in SeriesStore.watched && fraction(it) <= 0.02f }
+    listOf(R.string.films_resume to watching, R.string.films_to_watch to toWatch, R.string.films_seen to seen).forEach { (label, list) ->
+        if (list.isEmpty()) return@forEach
+        full {
+            Text("${stringResourceSafe(label)} · ${list.size}", color = Ink, fontSize = 18.sp, fontWeight = FontWeight.Bold,
+                modifier = Modifier.padding(top = 10.dp, bottom = 2.dp))
+        }
+        items(list, key = { "film-" + it.path }) { entry -> FilmRow(entry, fraction(entry), context) }
+    }
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun FilmRow(entry: Entry, fraction: Float, context: Context) {
+    var menu by remember { mutableStateOf(false) }
+    val watched = entry.path in SeriesStore.watched
+    Box {
+        Row(
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Surface1)
+                .combinedClickable(onClick = { openEntry(context, entry, listOf(entry)) {} }, onLongClick = { menu = true })
+                .padding(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(Modifier.width(150.dp).aspectRatio(16f / 9f).clip(RoundedCornerShape(10.dp))) {
+                Thumb(entry.thumbnail, entry.path, modifier = Modifier.fillMaxSize())
+                if (fraction > 0.02f) {
+                    Box(Modifier.align(Alignment.BottomStart).fillMaxWidth().height(3.dp).background(Color.White.copy(alpha = 0.3f)))
+                    Box(Modifier.align(Alignment.BottomStart).fillMaxWidth(fraction).height(3.dp).background(accent))
+                }
+            }
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text(entry.title, color = Ink, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                Spacer(Modifier.height(4.dp))
+                val total = entry.duration ?: 0.0
+                val text = when {
+                    watched -> stringResourceSafe(R.string.films_seen_one)
+                    fraction > 0.02f -> stringResourceSafe(R.string.films_left).format(fmtMinutes(total * (1 - fraction)))
+                    total > 0 -> fmtMinutes(total)
+                    else -> ""
+                }
+                if (text.isNotEmpty()) Text(text, color = if (fraction > 0.02f && !watched) accent else Ink.copy(alpha = 0.6f), fontSize = 12.sp)
+            }
+            Icon(Icons.Rounded.PlayCircle, null, tint = accent, modifier = Modifier.size(34.dp))
+        }
+        DropdownMenu(menu, onDismissRequest = { menu = false }) {
+            DropdownMenuItem(
+                text = { Text(stringResourceSafe(if (watched) R.string.films_mark_unseen else R.string.films_mark_seen)) },
+                onClick = { SeriesStore.markWatched(entry.path, !watched); menu = false },
+            )
+            DropdownMenuItem(
+                text = { Text(stringResourceSafe(R.string.films_remove)) },
+                onClick = { com.faxel.app.data.FilmStore.setFilm(entry, false); menu = false },
+            )
+        }
+    }
+}
+
+private fun fmtMinutes(seconds: Double): String {
+    val minutes = (seconds / 60).toInt()
+    return if (minutes >= 60) "${minutes / 60} h ${"%02d".format(minutes % 60)}" else "$minutes min"
+}

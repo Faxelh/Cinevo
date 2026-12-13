@@ -186,6 +186,7 @@ struct NowPlayingView: View {
     @State private var showCar = false
     @State private var picking: Track?
 
+    @AppStorage("faxelHideCover") private var hideCover = false
     @State private var styleNotice: String?
     @State private var noticeWork: DispatchWorkItem?
     @AppStorage("faxelAutoCover") private var coverEvery = 0
@@ -205,6 +206,17 @@ struct NowPlayingView: View {
             styleChip(icon: "paintpalette.fill", title: L("Fond"), active: false) {
                 backgroundStyle = PlayerStyles.next(after: backgroundStyle, in: PlayerStyles.backgrounds.filter { $0.id != "photo" })
             }
+            // Cacher la pochette pour voir le fond (ta photo, par exemple).
+            Button {
+                withAnimation(.spring(response: 0.4, dampingFraction: 0.85)) { hideCover.toggle() }
+            } label: {
+                Image(systemName: hideCover ? "eye.slash.fill" : "eye.fill")
+                    .font(.ui(size: 12, weight: .bold))
+                    .frame(width: 32, height: 28)
+                    .background(Capsule().fill(hideCover ? Color.brand.opacity(0.85) : Color.white.opacity(0.14)))
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(hideCover ? L("Montrer la pochette") : L("Cacher la pochette"))
             Menu {
                 Section(L("Changer tout seul")) {
                     ForEach(PlayerStyles.intervals, id: \.value) { option in
@@ -258,127 +270,159 @@ struct NowPlayingView: View {
     }
 
     var body: some View {
+        layout
+            .background { backgroundLayer }
+            .modifier(styleWatchers)
+            // Changement automatique (Réglages › Apparence du lecteur, ou bouton Auto).
+            .modifier(PlayerStyleRotation(cover: $coverStyle, visualizer: $visualizer, background: $backgroundStyle,
+                                          trackIndex: player.index))
+            .onAppear(perform: migrateAutoSetting)
+            .preferredColorScheme(.dark)
+            .onAppear { player.spectrumWanted = true }
+            .onDisappear { player.spectrumWanted = false }
+            .modifier(sheets)
+    }
+
+    // MARK: Découpage du corps (le compilateur Swift peine sur un seul grand bloc)
+
+    private var layout: some View {
         GeometryReader { geometry in
             let width = geometry.size.width
             let cover = min(width - 64, geometry.size.height * 0.36)
             VStack(spacing: 0) {
                 if let track = player.current {
-                    topBar(track)
-                    Spacer(minLength: 8)
-                    if showLyrics {
-                        LiveLyricsView(clock: player.clock, track: track) { player.seek(to: $0) }
-                            .frame(height: cover + 50)
-                            .transition(.opacity)
-                    } else {
-                        PlayerCoverView(meter: player.meter, track: track, style: coverStyle,
-                                        playing: player.isPlaying, size: cover)
-                            .frame(height: cover + 10)
-                            .id(track.path)
-                            .transition(.asymmetric(insertion: .scale(scale: 0.85).combined(with: .opacity),
-                                                    removal: .opacity))
-                            .contentShape(Rectangle())
-                            .gesture(
-                                DragGesture(minimumDistance: 30)
-                                    .onEnded { value in
-                                        guard abs(value.translation.width) > abs(value.translation.height) else { return }
-                                        withAnimation(.spring(response: 0.45, dampingFraction: 0.8)) {
-                                            if value.translation.width < -60 { player.next() }
-                                            if value.translation.width > 60 { player.previous() }
-                                        }
-                                    }
-                            )
-                        PlayerVisualizerView(meter: player.meter, style: visualizer, playing: player.isPlaying)
-                            .frame(width: cover, height: visualizer == "none" ? 0 : 50)
-                            .id(visualizer)
-                            .transition(.opacity.combined(with: .scale(scale: 0.9)))
-                            .padding(.top, 12)
-                        styleButtons
-                            .padding(.top, 10)
-                            .overlay(alignment: .top) {
-                                // Nom du style qui vient de changer (bouton, Auto ou minuterie).
-                                if let styleNotice {
-                                    Text(styleNotice)
-                                        .font(.ui(size: 12, weight: .bold))
-                                        .padding(.horizontal, 12)
-                                        .frame(height: 26)
-                                        .background(Capsule().fill(Color.black.opacity(0.6)))
-                                        .offset(y: -32)
-                                        .transition(.opacity.combined(with: .move(edge: .bottom)))
-                                }
-                            }
-                    }
-                    Spacer(minLength: 10)
-                    titleRow(track)
-                    PlayerScrubber(clock: player.clock) { player.seek(to: $0) }
-                        .padding(.top, 14)
-                    transport
-                        .padding(.top, 6)
-                    VolumeRow()
-                        .padding(.top, 10)
-                    toolsRow(track)
-                        .padding(.top, 8)
-                    nextUp
-                        .padding(.top, 6)
-                        .padding(.bottom, 10)
+                    playingContent(track, cover: cover)
                 } else {
-                    Spacer()
-                    EmptyState(icon: "music.note", title: L("Aucune lecture en cours"))
-                    Button(L("Fermer")) { dismiss() }
-                        .buttonStyle(PrimaryButtonStyle())
-                        .padding(.horizontal, 80)
-                    Spacer()
+                    emptyContent
                 }
             }
             .padding(.horizontal, 24)
             .frame(width: width, height: geometry.size.height)
             .foregroundColor(.white)
         }
-        .background {
-            PlayerBackground(track: player.current, meter: player.meter, style: backgroundStyle)
-                .ignoresSafeArea()
-                .animation(.easeInOut(duration: 0.6), value: backgroundStyle)
+    }
+
+    @ViewBuilder
+    private func playingContent(_ track: Track, cover: CGFloat) -> some View {
+        topBar(track)
+        Spacer(minLength: 8)
+        if showLyrics {
+            LiveLyricsView(clock: player.clock, track: track) { player.seek(to: $0) }
+                .frame(height: cover + 50)
+                .transition(.opacity)
+        } else {
+            coverArea(track, cover: cover)
+            visualizerArea(cover: cover)
+            buttonsArea
         }
-        .onChange(of: visualizer) { value in
-            notice(L("Visuel") + " · " + (PlayerStyles.visualizers.first { $0.id == value }?.name ?? value))
-        }
-        .onChange(of: coverStyle) { value in
-            notice(L("Pochette") + " · " + (PlayerStyles.covers.first { $0.id == value }?.name ?? value))
-        }
-        .onChange(of: backgroundStyle) { value in
-            notice(L("Fond") + " · " + (PlayerStyles.backgrounds.first { $0.id == value }?.name ?? value))
-        }
-        // Changement automatique (Réglages › Apparence du lecteur, ou bouton Auto).
-        .modifier(PlayerStyleRotation(cover: $coverStyle, visualizer: $visualizer, background: $backgroundStyle,
-                                      trackIndex: player.index))
-        .onAppear {
-            // Ancien bouton Auto (à chaque morceau) : repris dans les nouveaux réglages.
-            if styleAuto && coverEvery == 0 && backgroundEvery == 0 {
-                coverEvery = -1
-                backgroundEvery = -1
-                styleAuto = false
+        Spacer(minLength: 10)
+        titleRow(track)
+        PlayerScrubber(clock: player.clock) { player.seek(to: $0) }
+            .padding(.top, 14)
+        transport
+            .padding(.top, 6)
+        VolumeRow()
+            .padding(.top, 10)
+        toolsRow(track)
+            .padding(.top, 8)
+        nextUp
+            .padding(.top, 6)
+            .padding(.bottom, 10)
+    }
+
+    @ViewBuilder
+    private var emptyContent: some View {
+        Spacer()
+        EmptyState(icon: "music.note", title: L("Aucune lecture en cours"))
+        Button(L("Fermer")) { dismiss() }
+            .buttonStyle(PrimaryButtonStyle())
+            .padding(.horizontal, 80)
+        Spacer()
+    }
+
+    /// Pochette (ou zone vide quand elle est cachée pour laisser voir la photo de fond).
+    @ViewBuilder
+    private func coverArea(_ track: Track, cover: CGFloat) -> some View {
+        Group {
+            if hideCover {
+                Color.clear
+            } else {
+                PlayerCoverView(meter: player.meter, track: track, style: coverStyle,
+                                playing: player.isPlaying, size: cover)
+                    .id(track.path)
+                    .transition(.asymmetric(insertion: .scale(scale: 0.85).combined(with: .opacity), removal: .opacity))
             }
         }
-        .preferredColorScheme(.dark)
-        .onAppear { player.spectrumWanted = true }
-        .onDisappear { player.spectrumWanted = false }
-        .sheet(isPresented: $showQueue) {
-            QueueSheet()
-                .environmentObject(player)
-                .environmentObject(model)
+        .frame(height: cover + 10)
+        .contentShape(Rectangle())
+        .gesture(swipeGesture)
+        .onTapGesture(count: 2) {
+            // Toucher deux fois : cacher ou remontrer la pochette.
+            withAnimation(.spring(response: 0.4, dampingFraction: 0.85)) { hideCover.toggle() }
         }
-        .sheet(item: $picking) { track in
-            PlaylistPicker(track: track)
-                .environmentObject(model)
+    }
+
+    private var swipeGesture: some Gesture {
+        DragGesture(minimumDistance: 30)
+            .onEnded { value in
+                guard abs(value.translation.width) > abs(value.translation.height) else { return }
+                withAnimation(.spring(response: 0.45, dampingFraction: 0.8)) {
+                    if value.translation.width < -60 { player.next() }
+                    if value.translation.width > 60 { player.previous() }
+                }
+            }
+    }
+
+    private func visualizerArea(cover: CGFloat) -> some View {
+        PlayerVisualizerView(meter: player.meter, style: visualizer, playing: player.isPlaying)
+            .frame(width: cover, height: visualizer == "none" ? 0 : 50)
+            .id(visualizer)
+            .transition(.opacity.combined(with: .scale(scale: 0.9)))
+            .padding(.top, 12)
+    }
+
+    private var buttonsArea: some View {
+        styleButtons
+            .padding(.top, 10)
+            .overlay(alignment: .top) { noticeBadge }
+    }
+
+    /// Nom du style qui vient de changer (bouton, Auto ou minuterie).
+    @ViewBuilder
+    private var noticeBadge: some View {
+        if let styleNotice {
+            Text(styleNotice)
+                .font(.ui(size: 12, weight: .bold))
+                .padding(.horizontal, 12)
+                .frame(height: 26)
+                .background(Capsule().fill(Color.black.opacity(0.6)))
+                .offset(y: -32)
+                .transition(.opacity.combined(with: .move(edge: .bottom)))
         }
-        .sheet(isPresented: $showEqualizer) {
-            EqualizerView()
-                .environmentObject(player)
+    }
+
+    private var backgroundLayer: some View {
+        PlayerBackground(track: player.current, meter: player.meter, style: backgroundStyle)
+            .ignoresSafeArea()
+            .animation(.easeInOut(duration: 0.6), value: backgroundStyle)
+    }
+
+    private var styleWatchers: StyleWatchers {
+        StyleWatchers(cover: coverStyle, visualizer: visualizer, background: backgroundStyle, notice: notice)
+    }
+
+    private var sheets: PlayerSheets {
+        PlayerSheets(showQueue: $showQueue, picking: $picking, showEqualizer: $showEqualizer, showCar: $showCar,
+                     player: player, model: model)
+    }
+
+    private func migrateAutoSetting() {
+        // Ancien bouton Auto (à chaque morceau) : repris dans les nouveaux réglages.
+        if styleAuto && coverEvery == 0 && backgroundEvery == 0 {
+            coverEvery = -1
+            backgroundEvery = -1
+            styleAuto = false
         }
-        .fullScreenCover(isPresented: $showCar) {
-            CarModeView()
-                .environmentObject(player)
-        }
-        .coverEditor()
     }
 
     // MARK: Parties
@@ -753,5 +797,58 @@ struct PlayerScrubber: View {
             .font(.system(size: 12, weight: .medium).monospacedDigit())
             .foregroundColor(.white.opacity(0.7))
         }
+    }
+}
+
+/// Affiche le nom du style quand la pochette, le visuel ou le fond change.
+private struct StyleWatchers: ViewModifier {
+    let cover: String
+    let visualizer: String
+    let background: String
+    let notice: (String) -> Void
+
+    func body(content: Content) -> some View {
+        content
+            .onChange(of: visualizer) { value in
+                notice(L("Visuel") + " · " + (PlayerStyles.visualizers.first { $0.id == value }?.name ?? value))
+            }
+            .onChange(of: cover) { value in
+                notice(L("Pochette") + " · " + (PlayerStyles.covers.first { $0.id == value }?.name ?? value))
+            }
+            .onChange(of: background) { value in
+                notice(L("Fond") + " · " + (PlayerStyles.backgrounds.first { $0.id == value }?.name ?? value))
+            }
+    }
+}
+
+/// Feuilles du lecteur : file d'attente, playlists, égaliseur, mode voiture, pochette.
+private struct PlayerSheets: ViewModifier {
+    @Binding var showQueue: Bool
+    @Binding var picking: Track?
+    @Binding var showEqualizer: Bool
+    @Binding var showCar: Bool
+    let player: AudioPlayer
+    let model: AppModel
+
+    func body(content: Content) -> some View {
+        content
+            .sheet(isPresented: $showQueue) {
+                QueueSheet()
+                    .environmentObject(player)
+                    .environmentObject(model)
+            }
+            .sheet(item: $picking) { track in
+                PlaylistPicker(track: track)
+                    .environmentObject(model)
+            }
+            .sheet(isPresented: $showEqualizer) {
+                EqualizerView()
+                    .environmentObject(player)
+            }
+            .fullScreenCover(isPresented: $showCar) {
+                CarModeView()
+                    .environmentObject(player)
+            }
+            .coverEditor()
     }
 }

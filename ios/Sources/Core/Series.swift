@@ -97,6 +97,12 @@ final class SeriesStore: ObservableObject {
 
     func isWatched(_ track: Track) -> Bool { watched.contains(track.path) }
 
+    func unmarkWatched(_ path: String) {
+        guard watched.contains(path) else { return }
+        watched.remove(path)
+        UserDefaults.standard.set(Array(watched), forKey: watchedKey)
+    }
+
     // MARK: - Réglages manuels
 
     /// Range ces vidéos dans la série `name` (créée si elle n'existe pas).

@@ -22,7 +22,8 @@ struct PlayerBackground: View {
                 Color.black
             case "photo":
                 if let resolved = resolvedPhotoURL(photoPath) {
-                    LocalImage(url: resolved).scaledToFill().blur(radius: 35).clipped()
+                    // Ta photo reste nette, comme dans Music.
+                    Color.clear.overlay(LocalImage(url: resolved).scaledToFill()).clipped()
                 } else { LinearGradient(colors: colors, startPoint: .topLeading, endPoint: .bottomTrailing) }
             case "rainbow":
                 TimelineView(.animation(minimumInterval: 1.0 / 20, paused: !animations)) { context in
@@ -504,7 +505,7 @@ struct LiveLyricsView: View {
                 Button {
                     showSearch = true
                 } label: {
-                    Label(L("Chercher en ligne"), systemImage: "magnifyingglass")
+                    Label(L("Chercher ou générer les paroles"), systemImage: "magnifyingglass")
                         .font(.ui(size: 15, weight: .semibold))
                         .padding(.horizontal, 18)
                         .padding(.vertical, 10)
@@ -526,6 +527,7 @@ struct LiveLyricsView: View {
         case .file: return L("Paroles : fichier .lrc")
         case .embedded: return L("Paroles : dans le fichier")
         case .saved: return L("Paroles enregistrées")
+        case .generated: return L("Paroles générées")
         }
     }
 
@@ -569,6 +571,8 @@ struct LyricsSearchSheet: View {
     @Environment(\.dismiss) private var dismiss
     let track: Track
     @State private var query = ""
+    @State private var language = Locale.current.language.languageCode?.identifier ?? "fr"
+    @State private var message: String?
 
     var body: some View {
         NavigationStack {
@@ -588,6 +592,37 @@ struct LyricsSearchSheet: View {
                             }
                         }
                     }
+                }
+                // Pas de paroles en ligne ? Cinevo écoute le morceau et les écrit lui-même.
+                Section {
+                    Picker(L("Langue chantée"), selection: $language) {
+                        ForEach(["fr", "en", "es", "de", "pt", "it", "ru"], id: \.self) { code in
+                            Text(Locale.current.localizedString(forLanguageCode: code)?.capitalized ?? code).tag(code)
+                        }
+                    }
+                    if store.generating {
+                        HStack {
+                            ProgressView(value: store.generationProgress)
+                            Button(L("Annuler")) { store.cancelGeneration() }
+                                .font(.ui(size: 13, weight: .semibold))
+                        }
+                    } else {
+                        Button {
+                            message = nil
+                            store.generate(track, language: language) { error in
+                                if let error { message = error } else { dismiss() }
+                            }
+                        } label: {
+                            Label(L("Générer les paroles avec l'IA"), systemImage: "waveform.badge.magnifyingglass")
+                        }
+                    }
+                    if let message {
+                        Text(message).font(.ui(size: 13)).foregroundColor(.orange)
+                    }
+                } header: {
+                    Text(L("Générer"))
+                } footer: {
+                    Text(L("Tout se fait sur le téléphone. Le résultat est meilleur quand la voix est claire."))
                 }
                 Section(L("Résultats")) {
                     if store.results.isEmpty && !store.searching {

@@ -79,6 +79,32 @@ object SpeechSubtitles {
         language: String = "fr",
         progress: (Float) -> Unit = {},
     ): File? {
+        val cues = transcribe(context, video, language, progress) ?: return null
+        val output = File(video.parentFile, video.nameWithoutExtension + "." + language + ".srt")
+        val body = SubtitleFormat.polish(SubtitleFormat.write(cues), french = language.startsWith("fr"))
+        val written = runCatching {
+            output.writeText(body, Charsets.UTF_8)
+            output
+        }.getOrNull() ?: return null
+        // Sons de la scène ([Acclamations], [Rires]…), puis un double dans « Sous-titres ».
+        if (Prefs.subtitleSounds.value && !cancelled) {
+            progress(1f)
+            runCatching { SoundTags.annotate(context, written, video, language) { cancelled } }
+        }
+        runCatching { written.copyTo(File(folder(context), written.name), overwrite = true) }
+        return written
+    }
+
+    /**
+     * Transcrit la voix d'un fichier (vidéo ou morceau) en répliques minutées, sans rien écrire.
+     * Sert aux sous-titres et aux paroles des morceaux. Appelez-la hors du fil principal.
+     */
+    fun transcribe(
+        context: Context,
+        video: File,
+        language: String = "fr",
+        progress: (Float) -> Unit = {},
+    ): List<SubtitleFormat.Cue>? {
         cancelled = false
         lastReason = null
         lastError = -1
@@ -115,19 +141,7 @@ object SpeechSubtitles {
             else str(R.string.sp_nothing)
             return null
         }
-        val output = File(video.parentFile, video.nameWithoutExtension + "." + language + ".srt")
-        val body = SubtitleFormat.polish(SubtitleFormat.write(cues), french = language.startsWith("fr"))
-        val written = runCatching {
-            output.writeText(body, Charsets.UTF_8)
-            output
-        }.getOrNull() ?: return null
-        // Sons de la scène ([Acclamations], [Rires]…), puis un double dans « Sous-titres ».
-        if (Prefs.subtitleSounds.value && !cancelled) {
-            progress(1f)
-            runCatching { SoundTags.annotate(context, written, video, language) { cancelled } }
-        }
-        runCatching { written.copyTo(File(folder(context), written.name), overwrite = true) }
-        return written
+        return cues
     }
 
     // ---------- Découpage en répliques ----------

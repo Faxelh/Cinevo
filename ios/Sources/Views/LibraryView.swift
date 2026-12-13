@@ -29,8 +29,9 @@ struct LibraryView: View {
         case .artists: row(.artists, item.title, item.icon, count: nil)
         case .albums: row(.albums, item.title, item.icon, count: nil)
         case .songs: row(.songs, item.title, item.icon, count: model.songs.count)
-        case .videos: row(.videos, item.title, item.icon, count: model.videos.count)
+        case .videos: row(.videos, item.title, item.icon, count: FilmStore.shared.plainVideos(from: model.videos).count)
         case .series: row(.series, item.title, item.icon, count: seriesCount)
+        case .films: row(.films, item.title, item.icon, count: FilmStore.shared.films(from: model.videos).count)
         case .virtualFolders: row(.virtualFolders, item.title, item.icon, count: virtualFolders.folders.count)
         case .downloads: row(.downloads, item.title, item.icon, count: model.downloads.count)
         case .favorites: row(.favorites, item.title, item.icon, count: model.favoriteTracks.count)
@@ -307,6 +308,8 @@ struct LibraryDestinations: ViewModifier {
                 SeriesView()
             case .seriesDetail(let id):
                 SeriesDetailView(id: id)
+            case .films:
+                FilmsView()
             case .virtualFolders:
                 VirtualFoldersView()
             case .virtualFolder(let id):
@@ -540,12 +543,14 @@ struct VideosView: View {
     @State private var deleting: Track?
     @StateObject private var selection = SelectionModel()
 
+    /// Les épisodes vont dans Séries et les films dans Films : ici, seulement les autres vidéos.
     private var allVideos: [Track] {
+        let videos = FilmStore.shared.plainVideos(from: model.videos)
         switch sort {
-        case "title": return model.videos.sorted { library.title($0).localizedCaseInsensitiveCompare(library.title($1)) == .orderedAscending }
-        case "size": return model.videos.sorted { ($0.filesize ?? fileSize($0.path)) > ($1.filesize ?? fileSize($1.path)) }
-        case "duration": return model.videos.sorted { ($0.duration ?? 0) > ($1.duration ?? 0) }
-        default: return model.videos.sorted { $0.addedDate > $1.addedDate }
+        case "title": return videos.sorted { library.title($0).localizedCaseInsensitiveCompare(library.title($1)) == .orderedAscending }
+        case "size": return videos.sorted { ($0.filesize ?? fileSize($0.path)) > ($1.filesize ?? fileSize($1.path)) }
+        case "duration": return videos.sorted { ($0.duration ?? 0) > ($1.duration ?? 0) }
+        default: return videos.sorted { $0.addedDate > $1.addedDate }
         }
     }
 

@@ -88,14 +88,36 @@ object VideoState {
     val hasNext: Boolean get() = index + 1 < files.size
 
     private val handler = android.os.Handler(android.os.Looper.getMainLooper())
+    /** Minuterie de sommeil : le son baisse doucement pendant 20 s, puis la vidéo se met en pause. */
     private val sleepRunnable = Runnable {
-        player?.pause()
-        sleepEnd = null
-        notice = "sleep"
+        val exo = player
+        if (exo == null) {
+            sleepEnd = null
+            return@Runnable
+        }
+        val start = exo.volume
+        val steps = 20
+        for (i in 1..steps) {
+            handler.postDelayed({
+                val current = player ?: return@postDelayed
+                if (i < steps) {
+                    current.volume = start * (1f - i / steps.toFloat())
+                } else {
+                    current.pause()
+                    current.volume = start
+                    sleepEnd = null
+                    notice = "sleep"
+                }
+            }, i * 1_000L)
+        }
     }
 
     private lateinit var appContext: Context
     private val positions by lazy { appContext.getSharedPreferences("positions", Context.MODE_PRIVATE) }
+
+    /** Position enregistrée d'une vidéo (ms), 0 si elle n'a pas été commencée. */
+    fun savedPosition(path: String): Long =
+        if (::appContext.isInitialized) positions.getLong(path, 0L) else 0L
     private val translatedSubtitles = mutableMapOf<String, MutableList<SubtitleFile>>()
 
     fun play(context: Context, files: List<File>, start: Int) {

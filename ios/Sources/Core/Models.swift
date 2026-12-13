@@ -332,6 +332,7 @@ enum LibraryRoute: Hashable, Codable {
     case virtualFolder(String)
     case series
     case seriesDetail(String)
+    case films
 }
 
 enum AppTab: String, Hashable {

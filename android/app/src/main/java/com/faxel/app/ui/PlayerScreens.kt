@@ -1,3 +1,5 @@
+@file:OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+
 package com.faxel.app.ui
 
 import android.app.Activity
@@ -70,10 +72,13 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material.icons.rounded.ClosedCaption
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -136,7 +141,10 @@ private fun rememberAudioPosition(): Pair<Long, Long> {
 }
 
 @Composable
-private fun PlayerArtwork(entry: com.faxel.app.data.Entry, size: androidx.compose.ui.unit.Dp, modifier: Modifier = Modifier) {
+private fun PlayerArtwork(entry: com.faxel.app.data.Entry, size: androidx.compose.ui.unit.Dp, outer: Modifier = Modifier) {
+    // Pochette cachée : sa place reste, le fond (ta photo) se voit en entier.
+    val hidden by androidx.compose.animation.core.animateFloatAsState(if (Prefs.hideCover.value) 0f else 1f, label = "cover-hide")
+    val modifier = outer.graphicsLayer { alpha = hidden }
     val style = Prefs.playerCover.value
     val animated = Prefs.playerAnimations.value && AudioConnection.isPlaying
     val spin = rememberInfiniteTransition(label = "cover-spin")
@@ -230,6 +238,8 @@ private fun StyleChips(modifier: Modifier = Modifier) {
         StyleChip(stringResource(R.string.st_chip_cover), false) { Prefs.playerCover.value = nextStyle(Prefs.playerCover.value, coverIds) }
         StyleChip(stringResource(R.string.st_chip_visual), false) { Prefs.visualizerStyle.value = nextStyle(Prefs.visualizerStyle.value, visualizerIds) }
         StyleChip(stringResource(R.string.st_chip_background), false) { Prefs.playerBackground.value = nextStyle(Prefs.playerBackground.value, backgroundIds) }
+        // Cacher la pochette pour voir le fond (ta photo, par exemple).
+        StyleChip(stringResource(if (Prefs.hideCover.value) R.string.st_chip_show else R.string.st_chip_hide), Prefs.hideCover.value) { Prefs.hideCover.value = !Prefs.hideCover.value }
         Box {
             StyleChip(stringResource(if (auto) R.string.st_chip_auto else R.string.st_chip_manual), auto) { autoMenu = true }
             DropdownMenu(autoMenu, onDismissRequest = { autoMenu = false }) {
@@ -304,10 +314,15 @@ fun AudioScreen(onClose: () -> Unit) {
     ) {
         if (backgroundBrush != null) Box(Modifier.fillMaxSize().background(backgroundBrush))
         if (backgroundImage != null) {
+            // La pochette est floutée ; ta photo reste nette, comme dans Music.
+            val blurred = backgroundStyle != "photo" && Build.VERSION.SDK_INT >= 31
             AsyncImage(backgroundImage, null, contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize().then(if (Build.VERSION.SDK_INT >= 31) Modifier.blur(60.dp) else Modifier))
+                modifier = Modifier.fillMaxSize().then(if (blurred) Modifier.blur(60.dp) else Modifier))
         }
-        if (Prefs.dimPlayerBackground.value) Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.56f)))
+        if (Prefs.dimPlayerBackground.value) {
+            val dim = if (backgroundStyle == "photo") 0.18f else 0.56f
+            Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = dim)))
+        }
         BoxWithConstraints(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
             val boxW = maxWidth
             val boxH = maxHeight
@@ -322,13 +337,16 @@ fun AudioScreen(onClose: () -> Unit) {
                         Spacer(Modifier.height(12.dp))
                         Controls(position, duration)
                     }
-                    QueueList(Modifier.weight(1f).fillMaxHeight())
+                    if (AudioLyricsState.shown) AudioLyricsPanel(entry, position, Modifier.weight(1f).fillMaxHeight())
+                    else QueueList(Modifier.weight(1f).fillMaxHeight())
                 }
             } else {
                 Column(Modifier.fillMaxSize().padding(horizontal = 22.dp)) {
                     Header(onClose)
                     Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        if (AudioLyricsState.shown) {
+                            AudioLyricsPanel(entry, position, Modifier.fillMaxSize())
+                        } else Column(horizontalAlignment = Alignment.CenterHorizontally) {
                             PlayerArtwork(entry, minOf(boxW - 44.dp, boxH * 0.4f))
                             Spacer(Modifier.height(14.dp))
                             PlayerVisualizer(Modifier.width(minOf(boxW - 72.dp, 320.dp)).height(32.dp))
@@ -341,6 +359,7 @@ fun AudioScreen(onClose: () -> Unit) {
             }
         }
     }
+    if (AudioLyricsState.searchOpen) AudioLyricsSheet(entry, onDismiss = { AudioLyricsState.searchOpen = false })
 }
 
 @Composable
@@ -357,6 +376,18 @@ private fun Header(onClose: () -> Unit) {
             stringResource(R.string.index_of, AudioConnection.index + 1, AudioConnection.queue.size),
             color = Color.White.copy(alpha = 0.7f), fontSize = 13.sp, modifier = Modifier.weight(1f).padding(horizontal = 12.dp),
         )
+        // Paroles : affichées à la place de la pochette ; appui long pour chercher ou générer.
+        Box(
+            Modifier.size(40.dp).clip(CircleShape)
+                .combinedClickable(
+                    onClick = { AudioLyricsState.shown = !AudioLyricsState.shown },
+                    onLongClick = { AudioLyricsState.searchOpen = true },
+                ),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(Icons.Rounded.ClosedCaption, stringResource(R.string.lyrics_title),
+                tint = if (AudioLyricsState.shown) accent else Color.White)
+        }
         // Mode voiture (comme dans Music) : grands boutons, gestes, titre annoncé.
         IconButton(onClick = { carOpen = true }) {
             Icon(Icons.Rounded.DirectionsCar, stringResource(R.string.car_mode), tint = Color.White)

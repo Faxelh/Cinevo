@@ -286,6 +286,15 @@ struct TrackActions: View {
             CoverMenuItems(track: track)
             if track.isVideo {
                 Button {
+                    FilmStore.shared.setFilm(track, !FilmStore.shared.isFilm(track))
+                } label: {
+                    if FilmStore.shared.isFilm(track) {
+                        Label(L("Retirer des films"), systemImage: "minus.circle")
+                    } else {
+                        Label(L("Ranger dans Films"), systemImage: "theatermasks")
+                    }
+                }
+                Button {
                     ClipCenter.shared.track = track
                 } label: {
                     Label(L("Couper et rogner…"), systemImage: "crop")

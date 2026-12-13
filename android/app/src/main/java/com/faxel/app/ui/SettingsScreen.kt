@@ -90,6 +90,27 @@ fun SettingsScreen() {
 
     if (iconDialog) AppIconDialog { iconDialog = false }
 
+    // « Ma photo » alors qu'une photo existe déjà : la reprendre ou en choisir une autre.
+    var askingPhoto by remember { mutableStateOf(false) }
+    if (askingPhoto) {
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { askingPhoto = false },
+            title = { Text(stringResource(R.string.player_background_photo)) },
+            confirmButton = {
+                TextButton({
+                    askingPhoto = false
+                    Prefs.playerBackground.value = "photo"
+                }) { Text(stringResource(R.string.photo_use_current)) }
+            },
+            dismissButton = {
+                TextButton({
+                    askingPhoto = false
+                    backgroundPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                }) { Text(stringResource(R.string.photo_change)) }
+            },
+        )
+    }
+
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
         LazyColumn(Modifier.fillMaxSize().widthIn(max = 720.dp), contentPadding = PaddingValues(bottom = 32.dp)) {
             item { ScreenTitle(stringResource(R.string.tab_settings)) }
@@ -224,10 +245,13 @@ fun SettingsScreen() {
                         "black" to stringResource(R.string.player_background_black),
                     ), Prefs.playerBackground.value,
                 ) { value ->
-                    if (value == "photo") backgroundPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
-                    else Prefs.playerBackground.value = value
+                    if (value == "photo") {
+                        if (Prefs.playerBackgroundPhoto.value.isNotBlank()) askingPhoto = true
+                        else backgroundPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                    } else Prefs.playerBackground.value = value
                 }
             }
+            item { Toggle(stringResource(R.string.hide_cover), stringResource(R.string.hide_cover_hint), Prefs.hideCover.value) { Prefs.hideCover.value = it } }
             item {
                 ChoiceText(
                     stringResource(R.string.player_cover),
@@ -260,6 +284,23 @@ fun SettingsScreen() {
             item {
                 SizeSlider(stringResource(R.string.subtitle_text_size), Prefs.subtitleTextSize.value, 10f..36f, 18f, { "${it.roundToInt()}" }) {
                     Prefs.subtitleTextSize.value = it.roundToInt().toFloat()
+                }
+            }
+            item {
+                // Couleur du texte des sous-titres.
+                Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 10.dp)) {
+                    Text(stringResource(R.string.subtitle_color), color = Ink, fontSize = 15.sp)
+                    Spacer(Modifier.height(8.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        SubtitleColors.all.forEach { (id, argb) ->
+                            val chosen = Prefs.subtitleColor.value == id
+                            Box(
+                                Modifier.size(30.dp).clip(CircleShape).background(Color(argb))
+                                    .border(if (chosen) 3.dp else 1.dp, if (chosen) MaterialTheme.colorScheme.primary else Ink.copy(alpha = 0.25f), CircleShape)
+                                    .clickable { Prefs.subtitleColor.value = id },
+                            )
+                        }
+                    }
                 }
             }
             item { Toggle(stringResource(R.string.subtitle_polish), stringResource(R.string.subtitle_polish_hint), Prefs.subtitlePolish.value) { Prefs.subtitlePolish.value = it } }

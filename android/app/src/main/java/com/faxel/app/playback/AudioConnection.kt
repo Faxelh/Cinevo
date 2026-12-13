@@ -45,9 +45,18 @@ object AudioConnection {
     var sleepEnd by mutableStateOf<Long?>(null)
         private set
     private val main = android.os.Handler(android.os.Looper.getMainLooper())
+    /** Minuterie de sommeil : le son baisse doucement pendant 15 s, puis la lecture s'arrête. */
     private val sleepRunnable = Runnable {
-        pause()
-        sleepEnd = null
+        val c = controller
+        if (c == null) {
+            sleepEnd = null
+            return@Runnable
+        }
+        fade(c.volume, 0f, 15_000L) {
+            c.pause()
+            c.volume = 1f
+            sleepEnd = null
+        }
     }
     private var fadeToken = 0
 

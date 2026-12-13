@@ -1,5 +1,39 @@
 [
   {
+    "date": "2026-12-13T05:57:47Z",
+    "titre": "Films, paroles IA, couleur des sous-titres, photo nette, compilation iPhone corrigée",
+    "items": [
+      {
+        "plateforme": "tous",
+        "texte": "Nouvel espace Films : les longues vidéos sont rangées à part, avec Reprendre, À voir et Vus. Les vidéos n'affichent plus les épisodes ni les films."
+      },
+      {
+        "plateforme": "tous",
+        "texte": "« Passer l'intro » marche aussi pour les films : marquez le début et la fin du générique dans le menu du lecteur."
+      },
+      {
+        "plateforme": "tous",
+        "texte": "Couleur des sous-titres au choix : blanc, jaune, cyan, vert, rose ou orange."
+      },
+      {
+        "plateforme": "tous",
+        "texte": "Paroles des morceaux : recherche en ligne, et génération par l'IA à partir de la voix, sur le téléphone."
+      },
+      {
+        "plateforme": "tous",
+        "texte": "Lecteur audio : ta photo de fond reste nette, et tu peux cacher la pochette pour la voir en entier. « Ma photo » propose de garder la photo actuelle ou d'en changer."
+      },
+      {
+        "plateforme": "android",
+        "texte": "Minuterie de sommeil : le son baisse doucement avant l'arrêt, et l'écran peut se mettre en veille dès que la vidéo est en pause."
+      },
+      {
+        "plateforme": "ios",
+        "texte": "Correction de la compilation iPhone du lecteur audio."
+      }
+    ]
+  },
+  {
     "date": "2026-12-13T03:01:19Z",
     "titre": "Notification Android, fond photo protégé",
     "items": [

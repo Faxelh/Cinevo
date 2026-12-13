@@ -14,7 +14,9 @@ class FaxelApplication : Application(), ImageLoaderFactory {
     override fun onCreate() {
         super.onCreate()
         Prefs.init(this)
+        com.faxel.app.data.LyricsStore.init(this)
         SeriesStore.init(this)
+        com.faxel.app.data.FilmStore.init(this)
         com.faxel.app.playback.AudioFx.init(this)
         DownloadService.channels(this)
         Engine.start(this, AppCompatDelegate.getApplicationLocales().toLanguageTags())

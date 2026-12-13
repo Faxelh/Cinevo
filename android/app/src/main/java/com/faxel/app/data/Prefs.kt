@@ -61,6 +61,8 @@ object Prefs {
     val defaultQuality = StringPref("defaultQuality", "Meilleure")
     val accent = StringPref("accent", "0EA5E9")
     val appFont = StringPref("appFont", "default")
+    /** Couleur du texte des sous-titres (white, yellow, cyan, green, pink, orange). */
+    val subtitleColor = StringPref("subtitleColor", "white")
     val theme = StringPref("theme", "dark")
     val askDownload = BoolPref("askDownload", true)
     /** Bulle flottante des sons par-dessus les autres apps (comme dans Music). */
@@ -89,6 +91,8 @@ object Prefs {
     val profileName = StringPref("profileName", "Faxel")
     val playerAnimations = BoolPref("playerAnimations", true)
     val dimPlayerBackground = BoolPref("dimPlayerBackground", true)
+    /** Pochette cachée dans le lecteur : le fond (ta photo) se voit en entier. */
+    val hideCover = BoolPref("hideCover", false)
     /** Mise en forme soignée des sous-titres (deux lignes, typographie, minutage). */
     val subtitlePolish = BoolPref("subtitlePolish", true)
     val visualizerPermissionAsked = BoolPref("visualizerPermissionAsked", false)
@@ -116,13 +120,13 @@ object Prefs {
         if (prefs.getString("accent", null)?.uppercase()?.let { it in setOf("7C5CFF", "BF5AF2", "5E5CE6", "1D4ED8") } == true) {
             prefs.edit().putString("accent", "0EA5E9").apply()
         }
-        listOf(defaultMedia, defaultQuality, accent, appFont, theme, homePage, searchEngine, playerCover, playerBackground,
+        listOf(defaultMedia, defaultQuality, accent, appFont, subtitleColor, theme, homePage, searchEngine, playerCover, playerBackground,
             playerBackgroundPhoto, visualizerStyle, autoCover, autoVisualizer, autoBackground, profilePhoto, profileName).forEach { it.load(prefs) }
         homeTitleSize.load(prefs)
         LinkedFolders.load()
         textScale.load(prefs)
         subtitleTextSize.load(prefs)
-        listOf(askDownload, floatingBubble, downloadWifiOnly, downloadChargeOnly, downloadNightOnly, oneTapShare, autoSubtitles, subtitleSounds, autoPip, askedStorage, playerAnimations, dimPlayerBackground, visualizerPermissionAsked).forEach { it.load(prefs) }
+        listOf(askDownload, floatingBubble, downloadWifiOnly, downloadChargeOnly, downloadNightOnly, oneTapShare, autoSubtitles, subtitleSounds, autoPip, askedStorage, playerAnimations, dimPlayerBackground, hideCover, visualizerPermissionAsked).forEach { it.load(prefs) }
         bookmarks.value = readLinks("bookmarks")
         history.value = readLinks("history")
     }

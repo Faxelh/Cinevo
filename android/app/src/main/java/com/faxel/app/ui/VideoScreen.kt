@@ -206,7 +206,9 @@ fun VideoScreen(onClose: () -> Unit) {
     val seriesName = remember(VideoState.current?.absolutePath) {
         VideoState.current?.let { SeriesStore.parse(it.nameWithoutExtension)?.name?.takeIf { n -> n.isNotBlank() } }
     }
-    var introStart by remember(seriesName) { mutableLongStateOf(-1L) }
+    // Clé du générique : la série, ou pour un film (ou une vidéo seule) la vidéo elle-même.
+    val introKey = seriesName ?: VideoState.current?.let { "film " + it.nameWithoutExtension }
+    var introStart by remember(introKey) { mutableLongStateOf(-1L) }
     // « Passer l'intro » automatique : sans générique mémorisé, on compare le son de cet épisode
     // avec un épisode voisin de la même série pour trouver le générique commun.
     val introFoundText = str(R.string.intro_auto_found)
@@ -359,7 +361,6 @@ fun VideoScreen(onClose: () -> Unit) {
         val insets = window?.let { WindowCompat.getInsetsController(it, view) }
         insets?.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
         insets?.hide(WindowInsetsCompat.Type.systemBars())
-        view.keepScreenOn = true
         onDispose {
             insets?.show(WindowInsetsCompat.Type.systemBars())
             view.keepScreenOn = false
@@ -369,6 +370,12 @@ fun VideoScreen(onClose: () -> Unit) {
         }
     }
 
+
+    // L'écran reste allumé seulement pendant la lecture : en pause, ou après la minuterie
+    // de sommeil, le téléphone peut de nouveau se mettre en veille.
+    LaunchedEffect(VideoState.isPlaying) {
+        view.keepScreenOn = VideoState.isPlaying
+    }
 
     // Position (barre de progression, épisode suivant).
     LaunchedEffect(player) {
@@ -436,6 +443,17 @@ fun VideoScreen(onClose: () -> Unit) {
                     android.util.TypedValue.COMPLEX_UNIT_SP,
                     Prefs.subtitleTextSize.value.coerceIn(10f, 36f),
                 )
+                // Couleur choisie dans les Réglages, fond légèrement sombre et ombre pour rester lisible.
+                playerView.subtitleView?.setStyle(
+                    androidx.media3.ui.CaptionStyleCompat(
+                        SubtitleColors.argb(Prefs.subtitleColor.value),
+                        0x73000000,
+                        android.graphics.Color.TRANSPARENT,
+                        androidx.media3.ui.CaptionStyleCompat.EDGE_TYPE_DROP_SHADOW,
+                        android.graphics.Color.BLACK,
+                        null,
+                    )
+                )
                 playerView.resizeMode = when (VideoState.resize) {
                     1 -> AspectRatioFrameLayout.RESIZE_MODE_ZOOM
                     2 -> AspectRatioFrameLayout.RESIZE_MODE_FILL
@@ -462,7 +480,7 @@ fun VideoScreen(onClose: () -> Unit) {
             second?.let { line ->
                 Text(
                     line,
-                    color = Color(0xFFFFDB73),
+                    color = if (Prefs.subtitleColor.value == "yellow" || Prefs.subtitleColor.value == "orange") Color.White else Color(0xFFFFDB73),
                     fontSize = (Prefs.subtitleTextSize.value * 0.86f).sp,
                     fontStyle = androidx.compose.ui.text.font.FontStyle.Italic,
                     textAlign = androidx.compose.ui.text.style.TextAlign.Center,
@@ -761,11 +779,11 @@ fun VideoScreen(onClose: () -> Unit) {
                             },
                             onChapters = { chaptersOpen = true },
                             onFindLine = { searchOpen = true },
-                            seriesIntro = seriesName != null,
+                            seriesIntro = introKey != null,
                             introStarted = introStart >= 0,
                             onIntroStart = { introStart = VideoState.player?.currentPosition ?: 0L },
                             onIntroEnd = {
-                                val name = seriesName
+                                val name = introKey
                                 val end = VideoState.player?.currentPosition ?: 0L
                                 if (name != null) {
                                     SeriesStore.setIntro(name, if (introStart >= 0) introStart else 0L, end)
@@ -802,7 +820,7 @@ fun VideoScreen(onClose: () -> Unit) {
                 }
 
                 // « Passer l'intro » : visible pendant le générique mémorisé pour cette série.
-                val intro = seriesName?.let { SeriesStore.intro(it) }
+                val intro = introKey?.let { SeriesStore.intro(it) }
                 if (intro != null && position in intro.first..(intro.second - 1_000L)) {
                     Text(
                         stringResource(R.string.skip_intro),
@@ -1416,4 +1434,18 @@ private fun TrackChip(label: String, selected: Boolean, onClick: () -> Unit) {
 /** Séries déjà analysées pendant cette session (pas de nouvelle analyse à chaque épisode). */
 private object AutoIntro {
     val tried = mutableSetOf<String>()
+}
+
+/** Couleurs proposées pour le texte des sous-titres. */
+object SubtitleColors {
+    val all = listOf(
+        "white" to 0xFFFFFFFF.toInt(),
+        "yellow" to 0xFFFFE033.toInt(),
+        "cyan" to 0xFF73E6FF.toInt(),
+        "green" to 0xFF80FF8C.toInt(),
+        "pink" to 0xFFFF99D9.toInt(),
+        "orange" to 0xFFFFAD4D.toInt(),
+    )
+
+    fun argb(id: String): Int = all.firstOrNull { it.first == id }?.second ?: 0xFFFFFFFF.toInt()
 }

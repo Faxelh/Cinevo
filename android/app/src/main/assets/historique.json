@@ -1,12 +1,68 @@
 [
   {
-    "date": "2026-12-13T01:54:11Z",
+    "date": "2026-12-13T05:57:47Z",
     "titre": "Nouveautés du 13 décembre",
     "titre_en": "What's new on December 13",
     "titre_es": "Novedades del 13 de diciembre",
     "titre_de": "Neu am 13. Dezember",
     "titre_ru": "Новое 13 декабря",
     "items": [
+      {
+        "plateforme": "tous",
+        "texte": "Nouvel espace Films : les longues vidéos sont rangées à part, avec Reprendre, À voir et Vus. Les vidéos n'affichent plus les épisodes ni les films.",
+        "en": "New Movies section: long videos are kept apart, with Continue, To watch and Watched. Videos no longer show episodes or movies.",
+        "es": "Nueva sección Películas: los vídeos largos se guardan aparte, con Seguir viendo, Por ver y Vistas. Vídeos ya no muestra episodios ni películas.",
+        "de": "Neuer Bereich Filme: Lange Videos stehen getrennt, mit Weiterschauen, Noch ansehen und Gesehen. Videos zeigt keine Folgen und Filme mehr.",
+        "ru": "Новый раздел «Фильмы»: длинные видео хранятся отдельно — «Продолжить», «Посмотреть» и «Просмотрено». В «Видео» больше нет эпизодов и фильмов."
+      },
+      {
+        "plateforme": "tous",
+        "texte": "« Passer l'intro » marche aussi pour les films : marquez le début et la fin du générique dans le menu du lecteur.",
+        "en": "“Skip intro” now works for movies too: mark the start and end of the opening in the player menu.",
+        "es": "«Saltar intro» también funciona con películas: marca el inicio y el final en el menú del reproductor.",
+        "de": "„Intro überspringen“ klappt jetzt auch bei Filmen: Markiere Anfang und Ende des Vorspanns im Player-Menü.",
+        "ru": "«Пропустить заставку» теперь работает и для фильмов: отметьте начало и конец в меню плеера."
+      },
+      {
+        "plateforme": "tous",
+        "texte": "Couleur des sous-titres au choix : blanc, jaune, cyan, vert, rose ou orange.",
+        "en": "Choose your subtitle colour: white, yellow, cyan, green, pink or orange.",
+        "es": "Elige el color de los subtítulos: blanco, amarillo, cian, verde, rosa o naranja.",
+        "de": "Untertitelfarbe wählbar: Weiß, Gelb, Cyan, Grün, Rosa oder Orange.",
+        "ru": "Выбор цвета субтитров: белый, жёлтый, голубой, зелёный, розовый или оранжевый."
+      },
+      {
+        "plateforme": "tous",
+        "texte": "Paroles des morceaux : recherche en ligne, et génération par l'IA à partir de la voix, sur le téléphone.",
+        "en": "Song lyrics: online search, plus AI generation from the voice, on the phone.",
+        "es": "Letras de canciones: búsqueda en línea y generación por IA a partir de la voz, en el teléfono.",
+        "de": "Songtexte: Online-Suche und KI-Erzeugung aus der Stimme, direkt auf dem Telefon.",
+        "ru": "Тексты песен: поиск в интернете и создание ИИ по голосу прямо на телефоне."
+      },
+      {
+        "plateforme": "tous",
+        "texte": "Lecteur audio : ta photo de fond reste nette, et tu peux cacher la pochette pour la voir en entier. « Ma photo » propose de garder la photo actuelle ou d'en changer.",
+        "en": "Audio player: your background photo stays sharp, and you can hide the cover to see it in full. “My photo” lets you keep the current photo or change it.",
+        "es": "Reproductor de audio: tu foto de fondo se ve nítida y puedes ocultar la portada para verla entera. «Mi foto» permite conservar la actual o cambiarla.",
+        "de": "Audio-Player: Dein Hintergrundfoto bleibt scharf, und du kannst das Cover ausblenden. „Mein Foto“ behält das aktuelle Foto oder ändert es.",
+        "ru": "Аудиоплеер: фото фона остаётся чётким, обложку можно скрыть. «Моё фото» позволяет оставить текущее фото или сменить его."
+      },
+      {
+        "plateforme": "android",
+        "texte": "Minuterie de sommeil : le son baisse doucement avant l'arrêt, et l'écran peut se mettre en veille dès que la vidéo est en pause.",
+        "en": "Sleep timer: the sound fades out gently before stopping, and the screen can sleep as soon as the video is paused.",
+        "es": "Temporizador: el sonido baja suavemente antes de parar y la pantalla puede apagarse en cuanto el vídeo está en pausa.",
+        "de": "Schlaf-Timer: Der Ton wird vor dem Stopp sanft leiser, und der Bildschirm darf schlafen, sobald das Video pausiert.",
+        "ru": "Таймер сна: звук плавно затихает перед остановкой, а экран может погаснуть, как только видео на паузе."
+      },
+      {
+        "plateforme": "ios",
+        "texte": "Correction de la compilation iPhone du lecteur audio.",
+        "en": "Fixed the iPhone build of the audio player.",
+        "es": "Corregida la compilación del reproductor de audio en iPhone.",
+        "de": "iPhone-Build des Audio-Players korrigiert.",
+        "ru": "Исправлена сборка аудиоплеера для iPhone."
+      },
       {
         "plateforme": "tous",
         "texte": "Changement automatique : votre photo de fond n'est jamais remplacée ; seuls la pochette et le visualiseur changent.",

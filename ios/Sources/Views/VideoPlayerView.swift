@@ -19,6 +19,7 @@ struct VideoPlayerView: View {
 
     @AppStorage("subtitlePoints") private var subtitlePoints = 15.0
     @AppStorage("subtitleBackground") private var subtitleBackground = true
+    @AppStorage("subtitleColor") private var subtitleColor = "white"
     @AppStorage("videoSpeechLanguage") private var videoSpeechLanguage = "fr-FR"
     @AppStorage("subtitleTargetLanguage") private var subtitleTargetLanguage = "fr"
     @AppStorage("autoLandscape") private var autoLandscape = true
@@ -353,8 +354,15 @@ struct VideoPlayerView: View {
 
     /// Le générique mémorisé pour cette série.
     private var introRange: (start: Double, end: Double)? {
-        guard let name = seriesName else { return nil }
+        guard let name = introKey else { return nil }
         return SeriesStore.shared.intro(for: name)
+    }
+
+    /// Clé du générique : la série, ou pour un film (ou toute vidéo seule) la vidéo elle-même.
+    private var introKey: String? {
+        if let seriesName { return seriesName }
+        guard let track = video.current else { return nil }
+        return "film " + track.fileURL.deletingPathExtension().lastPathComponent
     }
 
     /// Prépare l'aperçu d'images et récupère les chapitres déjà trouvés pour cette vidéo.
@@ -985,11 +993,11 @@ struct VideoPlayerView: View {
         let main = landscape ? subtitleFont + 2 : subtitleFont
         return VStack(spacing: 5) {
             if let text = video.subtitleText {
-                subtitleLine(text, size: main, weight: .semibold, color: .white, italic: false)
+                subtitleLine(text, size: main, weight: .semibold, color: SubtitleColors.color(subtitleColor), italic: false)
             }
             if let other = video.secondSubtitleText {
                 subtitleLine(other, size: max(10, main * 0.86), weight: .medium,
-                             color: Self.secondLanguageColor, italic: true)
+                             color: ["yellow", "orange"].contains(subtitleColor) ? .white : Self.secondLanguageColor, italic: true)
             }
         }
         .padding(.horizontal, landscape ? 60 : 16)
@@ -1265,6 +1273,30 @@ struct VideoPlayerView: View {
                         Slider(value: $subtitlePoints, in: 10...36, step: 1)
                     }
                     Toggle(L("Fond sombre"), isOn: $subtitleBackground)
+                    // Couleur du texte des sous-titres.
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text(L("Couleur du texte"))
+                        HStack(spacing: 12) {
+                            ForEach(SubtitleColors.all, id: \.id) { option in
+                                Button {
+                                    subtitleColor = option.id
+                                } label: {
+                                    Circle()
+                                        .fill(option.color)
+                                        .frame(width: 28, height: 28)
+                                        .overlay(Circle().stroke(Color.primary.opacity(0.25), lineWidth: 1))
+                                        .overlay(
+                                            Image(systemName: "checkmark")
+                                                .font(.ui(size: 12, weight: .bold))
+                                                .foregroundColor(.black)
+                                                .opacity(subtitleColor == option.id ? 1 : 0)
+                                        )
+                                }
+                                .buttonStyle(.plain)
+                                .accessibilityLabel(L(option.name))
+                            }
+                        }
+                    }
                     if video.selectedExternal != nil {
                         VStack(alignment: .leading, spacing: 6) {
                             HStack {
@@ -1681,7 +1713,7 @@ struct VideoPlayerView: View {
                         Button {
                             playerPanel = .marks
                         } label: { Label(L("Marque-pages"), systemImage: "bookmark") }
-                        if let name = seriesName {
+                        if let name = introKey {
                             Button {
                                 if introStart < 0 {
                                     introStart = video.currentTime
@@ -1689,7 +1721,7 @@ struct VideoPlayerView: View {
                                 } else {
                                     SeriesStore.shared.setIntro(series: name, start: introStart, end: video.currentTime)
                                     introStart = -1
-                                    noticeText = L("Intro mémorisée pour cette série.")
+                                    noticeText = seriesName == nil ? L("Intro mémorisée pour cette vidéo.") : L("Intro mémorisée pour cette série.")
                                 }
                             } label: {
                                 Label(introStart < 0 ? L("L'intro commence ici") : L("L'intro se termine ici"),
@@ -2062,5 +2094,27 @@ struct VideoPlayerView: View {
         case 4: return L("Très grand")
         default: return L("Moyen")
         }
+    }
+}
+
+/// Couleurs proposées pour le texte des sous-titres.
+enum SubtitleColors {
+    struct Option {
+        let id: String
+        let name: String
+        let color: Color
+    }
+
+    static let all: [Option] = [
+        Option(id: "white", name: "Blanc", color: .white),
+        Option(id: "yellow", name: "Jaune", color: Color(red: 1, green: 0.88, blue: 0.2)),
+        Option(id: "cyan", name: "Cyan", color: Color(red: 0.45, green: 0.9, blue: 1)),
+        Option(id: "green", name: "Vert", color: Color(red: 0.5, green: 1, blue: 0.55)),
+        Option(id: "pink", name: "Rose", color: Color(red: 1, green: 0.6, blue: 0.85)),
+        Option(id: "orange", name: "Orange", color: Color(red: 1, green: 0.68, blue: 0.3)),
+    ]
+
+    static func color(_ id: String) -> Color {
+        all.first { $0.id == id }?.color ?? .white
     }
 }

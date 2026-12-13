@@ -628,6 +628,9 @@ struct PlayerLookSettings: View {
     @AppStorage("faxelAutoBackground") private var backgroundEvery = 0
     @Binding var photoItem: PhotosPickerItem?
     @State private var choosingPhoto = false
+    @State private var askingPhoto = false
+    @AppStorage("faxelPlayerPhotoPath") private var photoPath = ""
+    @AppStorage("faxelHideCover") private var hideCover = false
     @StateObject private var meter = SpectrumMeter()
 
     var body: some View {
@@ -636,7 +639,10 @@ struct PlayerLookSettings: View {
                 LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 14) {
                     ForEach(PlayerStyles.backgrounds) { option in
                         Button {
-                            if option.id == "photo" { choosingPhoto = true } else { background = option.id }
+                            if option.id == "photo" {
+                                // Une photo existe déjà : la reprendre ou en choisir une autre.
+                                if resolvedPhotoURL(photoPath) != nil { askingPhoto = true } else { choosingPhoto = true }
+                            } else { background = option.id }
                         } label: {
                             VStack(spacing: 6) {
                                 PlayerBackground(track: nil, meter: meter, style: option.id)
@@ -662,6 +668,9 @@ struct PlayerLookSettings: View {
                 Picker(L("Visualiseur"), selection: $visualizer) {
                     ForEach(PlayerStyles.visualizers) { Label($0.name, systemImage: $0.icon).tag($0.id) }
                 }
+                Toggle(L("Cacher la pochette"), isOn: $hideCover)
+            } footer: {
+                Text(L("Pochette cachée : le fond (ta photo, par exemple) se voit en entier. Touche deux fois la pochette dans le lecteur pour la cacher ou la remontrer."))
             }
 
             Section {
@@ -676,6 +685,11 @@ struct PlayerLookSettings: View {
         }
         .navigationTitle(L("Apparence du lecteur"))
         .photosPicker(isPresented: $choosingPhoto, selection: $photoItem, matching: .images)
+        .confirmationDialog(L("Ma photo"), isPresented: $askingPhoto, titleVisibility: .visible) {
+            Button(L("Utiliser la photo actuelle")) { background = "photo" }
+            Button(L("Changer de photo")) { choosingPhoto = true }
+            Button(L("Annuler"), role: .cancel) {}
+        }
     }
 
     private func intervalPicker(_ title: String, _ value: Binding<Int>) -> some View {
