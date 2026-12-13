@@ -269,7 +269,8 @@ fun AudioScreen(onClose: () -> Unit) {
         backgroundEvery = Prefs.autoBackground.value,
         onCover = { Prefs.playerCover.value = randomStyle(Prefs.playerCover.value, coverIds) },
         onVisualizer = { Prefs.visualizerStyle.value = randomStyle(Prefs.visualizerStyle.value, visualizerIds) },
-        onBackground = { Prefs.playerBackground.value = randomStyle(Prefs.playerBackground.value, backgroundIds) },
+        // Une photo personnelle choisie comme fond n'est jamais remplacée automatiquement.
+        onBackground = { if (Prefs.playerBackground.value != "photo") Prefs.playerBackground.value = randomStyle(Prefs.playerBackground.value, backgroundIds) },
     )
     val (position, duration) = rememberAudioPosition()
     val context = LocalContext.current

@@ -942,6 +942,25 @@ final class AudioPlayer: NSObject, ObservableObject {
             command.localizedTitle = command.isActive ? L("Retirer des favoris") : L("Ajouter aux favoris")
             return .success
         }
+        // Aléatoire et répétition, comme dans Music (Siri, montre, CarPlay, Centre de contrôle quand iOS les montre).
+        center.changeShuffleModeCommand.isEnabled = true
+        center.changeShuffleModeCommand.addTarget { [weak self] event in
+            guard let self = self, let event = event as? MPChangeShuffleModeCommandEvent else { return .commandFailed }
+            if (event.shuffleType != .off) != self.shuffle { self.toggleShuffle() }
+            MPRemoteCommandCenter.shared().changeShuffleModeCommand.currentShuffleType = self.shuffle ? .items : .off
+            return .success
+        }
+        center.changeRepeatModeCommand.isEnabled = true
+        center.changeRepeatModeCommand.addTarget { [weak self] event in
+            guard let self = self, let event = event as? MPChangeRepeatModeCommandEvent else { return .commandFailed }
+            switch event.repeatType {
+            case .one: self.repeatMode = .one
+            case .all: self.repeatMode = .all
+            default: self.repeatMode = .off
+            }
+            MPRemoteCommandCenter.shared().changeRepeatModeCommand.currentRepeatType = event.repeatType
+            return .success
+        }
         center.skipForwardCommand.isEnabled = false
         center.skipBackwardCommand.isEnabled = false
         center.changePlaybackPositionCommand.addTarget { [weak self] event in

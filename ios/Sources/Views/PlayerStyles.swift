@@ -610,7 +610,8 @@ struct PlayerStyleRotation: ViewModifier {
         withAnimation(.spring(response: 0.6, dampingFraction: 0.85)) {
             if rule(coverEvery) { cover = PlayerStyles.random(other: cover, in: PlayerStyles.covers) }
             if rule(visualizerEvery) { visualizer = PlayerStyles.random(other: visualizer, in: PlayerStyles.visualizers) }
-            if rule(backgroundEvery) { background = PlayerStyles.random(other: background, in: PlayerStyles.backgrounds) }
+            // Une photo personnelle choisie comme fond n'est jamais remplacée automatiquement.
+            if rule(backgroundEvery) && background != "photo" { background = PlayerStyles.random(other: background, in: PlayerStyles.backgrounds) }
         }
     }
 }

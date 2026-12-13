@@ -602,4 +602,7 @@
     <string name="share_app">Поделиться Cinevo</string>
     <string name="share_app_text">Я храню видео и музыку офлайн в Cinevo. Попробуйте!</string>
     <string name="send_feedback">Отправить отзыв</string>
+    <string name="notif_favorite">Избранное</string>
+    <string name="notif_shuffle">Случайно</string>
+    <string name="notif_repeat">Повтор</string>
 </resources>

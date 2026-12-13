@@ -602,4 +602,7 @@
     <string name="share_app">Compartir Cinevo</string>
     <string name="share_app_text">Uso Cinevo para guardar mis vídeos y música sin conexión. ¡Pruébala!</string>
     <string name="send_feedback">Enviar opinión</string>
+    <string name="notif_favorite">Favorito</string>
+    <string name="notif_shuffle">Aleatorio</string>
+    <string name="notif_repeat">Repetir</string>
 </resources>

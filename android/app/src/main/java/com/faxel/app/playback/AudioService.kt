@@ -35,7 +35,18 @@ class AudioService : MediaSessionService() {
             this, 1, Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
-        session = MediaSession.Builder(this, player).setSessionActivity(open).build()
+        // Favori, aléatoire et répéter dans la notification et sur l'écran verrouillé.
+        val buttons = SessionButtons(
+            this, player,
+            isFavorite = { path -> path != null && path in com.faxel.app.engine.Engine.favorites },
+            toggleFavorite = { path ->
+                path?.let { com.faxel.app.engine.Engine.entry(it) }?.let { com.faxel.app.engine.Engine.toggleFavorite(it) }
+            },
+        )
+        session = MediaSession.Builder(this, player).setSessionActivity(open).setCallback(buttons).build()
+        buttons.session = session
+        player.addListener(buttons)
+        buttons.refresh()
     }
 
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? = session
