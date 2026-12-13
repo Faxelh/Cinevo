@@ -137,13 +137,13 @@ struct VideoPlayerView: View {
                 }
 
                 // « Passer l'intro » : apparaît pendant le générique mémorisé pour la série.
-                if let range = introRange, video.currentTime >= range.start, video.currentTime < range.end - 1 {
+                if let target = introTarget {
                     VStack {
                         Spacer()
                         HStack {
                             Spacer()
                             Button {
-                                video.seek(to: range.end)
+                                video.seek(to: target)
                             } label: {
                                 Text(L("Passer l'intro"))
                                     .font(.ui(size: 15, weight: .semibold))
@@ -356,6 +356,18 @@ struct VideoPlayerView: View {
     private var introRange: (start: Double, end: Double)? {
         guard let name = introKey else { return nil }
         return SeriesStore.shared.intro(for: name)
+    }
+
+    /// Où « Passer l'intro » emmène, ou nil s'il ne doit pas s'afficher maintenant.
+    /// Générique mémorisé (série ou film) : sa fin. Épisode sans générique connu : le bouton
+    /// est proposé au début de l'épisode et avance de 85 s, comme sur Netflix.
+    private var introTarget: Double? {
+        let now = video.currentTime
+        if let range = introRange {
+            return now >= range.start && now < range.end - 1 ? range.end : nil
+        }
+        guard seriesName != nil, video.duration > 600, now >= 5, now <= 150 else { return nil }
+        return min(now + 85, video.duration - 5)
     }
 
     /// Clé du générique : la série, ou pour un film (ou toute vidéo seule) la vidéo elle-même.
@@ -1481,36 +1493,13 @@ struct VideoPlayerView: View {
     }
 
     private var episodeListPanel: some View {
-        NavigationStack {
-            ScrollViewReader { proxy in
-                List(Array(video.items.enumerated()), id: \.element.id) { index, track in
-                    Button {
-                        video.playEpisode(at: index)
-                        playerPanel = nil
-                        showControls()
-                    } label: {
-                        HStack(spacing: 12) {
-                            Text("\(index + 1)").foregroundStyle(.secondary).frame(width: 28, alignment: .trailing)
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text(library.title(track)).lineLimit(2)
-                                Text(track.fileURL.lastPathComponent).font(.ui(.caption)).foregroundStyle(.secondary).lineLimit(1)
-                            }
-                            Spacer()
-                            if index == video.index { Image(systemName: "waveform").foregroundStyle(Color.brand) }
-                        }
-                    }
-                    .buttonStyle(.plain)
-                    .id(index)
-                }
-                .onAppear { proxy.scrollTo(video.index, anchor: .center) }
-                .onChange(of: video.index) { index in
-                    withAnimation(.easeInOut(duration: 0.2)) { proxy.scrollTo(index, anchor: .center) }
-                }
-            }
-            .navigationTitle(L("Épisodes"))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button(L("Fermer")) { playerPanel = nil } } }
-        }
+        EpisodeListPanel(onPick: { index in
+            video.playEpisode(at: index)
+            playerPanel = nil
+            showControls()
+        }, onClose: { playerPanel = nil })
+        .environmentObject(video)
+        .environmentObject(model)
     }
 
     // MARK: - Options du lecteur (menu principal et sous-menus)
@@ -2116,5 +2105,118 @@ enum SubtitleColors {
 
     static func color(_ id: String) -> Color {
         all.first { $0.id == id }?.color ?? .white
+    }
+}
+
+/// Épisodes du lecteur, comme sur Netflix : saisons séparées, image, « S1 · E3 »,
+/// avancement et épisodes vus. Pour des vidéos simples, la liste claire de la file.
+private struct EpisodeListPanel: View {
+    @EnvironmentObject var video: VideoPlayerModel
+    @EnvironmentObject var model: AppModel
+    @ObservedObject private var library = MediaLibrary.shared
+    @ObservedObject private var series = SeriesStore.shared
+    let onPick: (Int) -> Void
+    let onClose: () -> Void
+    @State private var season: Int?
+
+    /// Saison et numéro de chaque épisode de la file, si la vidéo fait partie d'une série.
+    private var numbering: [String: SeriesEpisode] {
+        guard let current = video.current else { return [:] }
+        let group = series.groups(from: model.videos).first { $0.episodes.contains { $0.track.path == current.path } }
+        var map: [String: SeriesEpisode] = [:]
+        for episode in group?.episodes ?? [] { map[episode.track.path] = episode }
+        return map
+    }
+
+    private func progress(_ track: Track) -> Double {
+        guard let position = VideoPlayerModel.savedPosition(forPath: track.path),
+              let total = library.duration(track), total > 0 else { return 0 }
+        return min(1, position / total)
+    }
+
+    var body: some View {
+        let numbers = numbering
+        let seasons = Array(Set(numbers.values.map(\.season))).sorted()
+        let currentSeason = video.current.flatMap { numbers[$0.path]?.season }
+        let chosen = season ?? currentSeason ?? seasons.first ?? 1
+        let indices = video.items.indices.filter { index in
+            seasons.count < 2 || numbers[video.items[index].path]?.season == chosen
+        }
+        NavigationStack {
+            ScrollViewReader { proxy in
+                List {
+                    if seasons.count > 1 {
+                        ScrollView(.horizontal, showsIndicators: false) {
+                            HStack(spacing: 8) {
+                                ForEach(seasons, id: \.self) { value in
+                                    Button {
+                                        season = value
+                                    } label: {
+                                        Text(L("Saison {n}", ["n": "\(value)"]))
+                                            .font(.ui(size: 14, weight: .semibold))
+                                            .foregroundColor(value == chosen ? .black : .primary)
+                                            .padding(.horizontal, 14)
+                                            .padding(.vertical, 7)
+                                            .background(Capsule().fill(value == chosen ? Color.white : Color.primary.opacity(0.1)))
+                                    }
+                                    .buttonStyle(.plain)
+                                }
+                            }
+                        }
+                        .listRowSeparator(.hidden)
+                    }
+                    ForEach(indices, id: \.self) { index in
+                        row(index, numbers: numbers)
+                            .id(index)
+                    }
+                }
+                .listStyle(.plain)
+                .onAppear { proxy.scrollTo(video.index, anchor: .center) }
+            }
+            .navigationTitle(L("Épisodes"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button(L("Fermer"), action: onClose) } }
+        }
+    }
+
+    private func row(_ index: Int, numbers: [String: SeriesEpisode]) -> some View {
+        let track = video.items[index]
+        let playing = index == video.index
+        let watched = series.isWatched(track)
+        let done = progress(track)
+        let head: String = numbers[track.path].map { "S\($0.season) · E\($0.episode)" } ?? "\(index + 1)"
+        return Button {
+            onPick(index)
+        } label: {
+            HStack(spacing: 12) {
+                VideoTile(track: track, width: 128, progress: done > 0.02 && !watched ? done : nil)
+                    .frame(width: 128)
+                    .overlay {
+                        if playing {
+                            Image(systemName: "play.fill")
+                                .font(.ui(size: 14, weight: .bold))
+                                .foregroundColor(.white)
+                                .padding(8)
+                                .background(Circle().fill(Color.black.opacity(0.55)))
+                        }
+                    }
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(head)
+                        .font(.ui(size: 12, weight: .bold))
+                        .foregroundColor(playing ? .brand : .secondary)
+                    Text(library.title(track))
+                        .font(.ui(size: 14))
+                        .lineLimit(2)
+                    if watched {
+                        Label(L("Vu"), systemImage: "checkmark.circle.fill")
+                            .font(.ui(size: 12, weight: .semibold))
+                            .foregroundColor(.green)
+                    }
+                }
+                Spacer(minLength: 0)
+            }
+        }
+        .buttonStyle(.plain)
+        .listRowBackground(playing ? Color.brand.opacity(0.12) : Color.clear)
     }
 }

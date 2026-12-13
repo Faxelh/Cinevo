@@ -147,9 +147,21 @@ fun openEntry(context: Context, entry: Entry, list: List<Entry>, onAudio: () -> 
         }
         else -> {
             val file = File(entry.path)
-            val siblings = file.parentFile?.listFiles()?.filter { it.isFile && it.extension.lowercase() in com.faxel.app.data.VIDEO_EXT }
-                ?.sortedWith { a, b -> Subtitles.episodeOrder(a, b) } ?: listOf(file)
-            val files = siblings.ifEmpty { listOf(file) }
+            val videos = Engine.entries.filter { it.exists && it.isVideo }
+            val group = SeriesStore.groups(videos).firstOrNull { g -> g.episodes.any { it.entry.path == entry.path } }
+            val files = when {
+                // Épisode : la file d'attente, ce sont les épisodes de la série, saison par saison.
+                group != null -> group.episodes.map { File(it.entry.path) }
+                // Film : il est lu seul, sans les autres vidéos du dossier.
+                com.faxel.app.data.FilmStore.isFilm(entry) -> listOf(file)
+                else -> {
+                    // Vidéo simple : les autres vidéos simples du même dossier.
+                    val apart = SeriesStore.episodePaths(videos) + com.faxel.app.data.FilmStore.films(videos).map { it.path }
+                    (file.parentFile?.listFiles()?.filter {
+                        it.isFile && it.extension.lowercase() in com.faxel.app.data.VIDEO_EXT && it.absolutePath !in apart
+                    }?.sortedWith { a, b -> Subtitles.episodeOrder(a, b) } ?: emptyList()).ifEmpty { listOf(file) }
+                }
+            }
             VideoState.play(context, files, files.indexOfFirst { it.absolutePath == file.absolutePath }.coerceAtLeast(0))
         }
     }

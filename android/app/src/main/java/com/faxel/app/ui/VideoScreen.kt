@@ -130,6 +130,9 @@ import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.material3.ExperimentalMaterial3Api
 import com.faxel.app.MainActivity
 import com.faxel.app.R
 import com.faxel.app.data.Prefs
@@ -688,6 +691,35 @@ fun VideoScreen(onClose: () -> Unit) {
             }
         }
         val countdown = VideoState.nextCountdown
+        // « Passer l'intro » : toujours visible pendant le générique, même quand les commandes
+        // sont cachées (comme Netflix). Générique mémorisé (série ou film) : saut à sa fin.
+        // Épisode sans générique connu : le bouton est proposé au début et avance de 85 s.
+        if (!pip && !locked) {
+            val intro = introKey?.let { SeriesStore.intro(it) }
+            val target: Long? = when {
+                intro != null && position in intro.first..(intro.second - 1_000L) -> intro.second
+                intro == null && seriesName != null && duration > 10 * 60_000L && position in 5_000L..150_000L ->
+                    (position + 85_000L).coerceAtMost(duration - 5_000L)
+                else -> null
+            }
+            if (target != null) {
+                Text(
+                    stringResource(R.string.skip_intro),
+                    color = Color.White,
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.align(Alignment.BottomEnd)
+                        .navigationBarsPadding()
+                        .padding(end = 20.dp, bottom = if (controls) 120.dp else 40.dp)
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(Color.Black.copy(alpha = 0.72f))
+                        .border(1.dp, Color.White.copy(alpha = 0.6f), RoundedCornerShape(10.dp))
+                        .clickable { VideoState.seekTo(target) }
+                        .padding(horizontal = 18.dp, vertical = 11.dp),
+                )
+            }
+        }
+
         if (!pip && !locked && canNext && countdown != null) {
             NextCard(
                 seconds = countdown,
@@ -819,25 +851,6 @@ fun VideoScreen(onClose: () -> Unit) {
                     RoundButton(Icons.Rounded.Forward10, 52) { VideoState.seekBy(10_000); show() }
                 }
 
-                // « Passer l'intro » : visible pendant le générique mémorisé pour cette série.
-                val intro = introKey?.let { SeriesStore.intro(it) }
-                if (intro != null && position in intro.first..(intro.second - 1_000L)) {
-                    Text(
-                        stringResource(R.string.skip_intro),
-                        color = Color.White,
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        modifier = Modifier.align(Alignment.BottomEnd)
-                            .navigationBarsPadding()
-                            .padding(end = 20.dp, bottom = 108.dp)
-                            .clip(RoundedCornerShape(10.dp))
-                            .background(Color.Black.copy(alpha = 0.72f))
-                            .border(1.dp, Color.White.copy(alpha = 0.6f), RoundedCornerShape(10.dp))
-                            .clickable { VideoState.seekTo(intro.second) }
-                            .padding(horizontal = 16.dp, vertical = 10.dp),
-                    )
-                }
-
                 // Bas : barre de progression et outils
                 Column(
                     Modifier.fillMaxWidth().align(Alignment.BottomCenter)
@@ -945,24 +958,9 @@ fun VideoScreen(onClose: () -> Unit) {
         if (menu == "sublib") SubtitleLibraryDialog(onClose = { menu = null })
         if (menu == "edit") VideoEditDialog(onClose = { menu = null })
         if (menu == "episodes") {
-            AlertDialog(
-                onDismissRequest = { menu = null },
-                title = { Text(str(R.string.vs_episodes)) },
-                text = {
-                    androidx.compose.foundation.lazy.LazyColumn(state = episodeListState) {
-                        items(VideoState.files.size) { episode ->
-                            val file = VideoState.files[episode]
-                            androidx.compose.material3.TextButton(
-                                onClick = { VideoState.playEpisode(episode); menu = null; show() },
-                                modifier = Modifier.fillMaxWidth(),
-                            ) {
-                                Text((if (episode == VideoState.index) "▶  " else "") + file.nameWithoutExtension,
-                                    maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth())
-                            }
-                        }
-                    }
-                },
-                confirmButton = { androidx.compose.material3.TextButton(onClick = { menu = null }) { Text("Fermer") } },
+            EpisodesSheet(
+                onPick = { episode -> VideoState.playEpisode(episode); menu = null; show() },
+                onClose = { menu = null },
             )
         }
 
@@ -1157,6 +1155,19 @@ private fun TrackMenu(open: Boolean, type: Int, allowOff: Boolean, onAi: () -> U
                     DropdownMenuItem(
                         text = { Text((if (VideoState.secondSubtitle == sub.file) "✓ " else "") + sub.label) },
                         onClick = { VideoState.chooseSecondSubtitle(sub.file); onClose() },
+                    )
+                }
+            }
+            // Couleur du texte des sous-titres, directement depuis le lecteur.
+            HorizontalDivider()
+            Text(str(R.string.subtitle_color), color = Muted, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp))
+            Row(Modifier.padding(horizontal = 16.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                SubtitleColors.all.forEach { (id, argb) ->
+                    val chosen = Prefs.subtitleColor.value == id
+                    Box(
+                        Modifier.size(28.dp).clip(CircleShape).background(Color(argb))
+                            .border(if (chosen) 3.dp else 1.dp, if (chosen) accent else Color.Gray, CircleShape)
+                            .clickable { Prefs.subtitleColor.value = id },
                     )
                 }
             }
@@ -1448,4 +1459,86 @@ object SubtitleColors {
     )
 
     fun argb(id: String): Int = all.firstOrNull { it.first == id }?.second ?: 0xFFFFFFFF.toInt()
+}
+
+/**
+ * Liste des épisodes du lecteur, comme sur Netflix : saisons séparées, image, « S1 · E3 »,
+ * avancement et épisodes vus. Pour des vidéos simples, une liste claire des vidéos du dossier.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun EpisodesSheet(onPick: (Int) -> Unit, onClose: () -> Unit) {
+    val files = VideoState.files
+    val byPath = remember(files) {
+        val videos = com.faxel.app.engine.Engine.entries.filter { it.exists && it.isVideo }
+        val group = SeriesStore.groups(videos).firstOrNull { g -> g.episodes.any { e -> e.entry.path == files.getOrNull(VideoState.index)?.absolutePath } }
+        group?.episodes?.associateBy { it.entry.path } ?: emptyMap()
+    }
+    val seasons = remember(byPath) { byPath.values.map { it.season }.distinct().sorted() }
+    val currentSeason = byPath[files.getOrNull(VideoState.index)?.absolutePath]?.season
+    var season by remember { mutableStateOf(currentSeason ?: seasons.firstOrNull() ?: 1) }
+    val shown = files.indices.filter { index ->
+        seasons.size < 2 || byPath[files[index].absolutePath]?.season == season
+    }
+    val listState = androidx.compose.foundation.lazy.rememberLazyListState(
+        initialFirstVisibleItemIndex = shown.indexOf(VideoState.index).coerceAtLeast(0)
+    )
+    androidx.compose.material3.ModalBottomSheet(onDismissRequest = onClose, containerColor = Color(0xFF141418)) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
+            Text(str(R.string.vs_episodes), color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+            if (seasons.size > 1) {
+                Row(
+                    Modifier.horizontalScroll(rememberScrollState()).padding(vertical = 10.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    seasons.forEach { value ->
+                        val chosen = value == season
+                        Text(
+                            str(R.string.season_number, value), color = if (chosen) Color.Black else Color.White, fontSize = 14.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            modifier = Modifier.clip(RoundedCornerShape(50)).background(if (chosen) Color.White else Color.White.copy(alpha = 0.12f))
+                                .clickable { season = value }.padding(horizontal = 14.dp, vertical = 7.dp),
+                        )
+                    }
+                }
+            }
+            androidx.compose.foundation.lazy.LazyColumn(state = listState, modifier = Modifier.heightIn(max = 520.dp)) {
+                items(shown.size) { position ->
+                    val index = shown[position]
+                    val file = files[index]
+                    val episode = byPath[file.absolutePath]
+                    val playing = index == VideoState.index
+                    val watched = file.absolutePath in SeriesStore.watched
+                    val total = com.faxel.app.engine.Engine.entries.firstOrNull { it.path == file.absolutePath }?.duration ?: 0.0
+                    val fraction = if (total > 0) (VideoState.savedPosition(file.absolutePath) / (total * 1000)).toFloat().coerceIn(0f, 1f) else 0f
+                    Row(
+                        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
+                            .background(if (playing) Color.White.copy(alpha = 0.08f) else Color.Transparent)
+                            .clickable { onPick(index) }.padding(8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Box(Modifier.width(128.dp).aspectRatio(16f / 9f).clip(RoundedCornerShape(8.dp))) {
+                            Thumb(null, file.absolutePath, modifier = Modifier.fillMaxSize())
+                            if (fraction > 0.02f && !watched) {
+                                Box(Modifier.align(Alignment.BottomStart).fillMaxWidth().height(3.dp).background(Color.White.copy(alpha = 0.3f)))
+                                Box(Modifier.align(Alignment.BottomStart).fillMaxWidth(fraction).height(3.dp).background(accent))
+                            }
+                            if (playing) {
+                                Icon(Icons.Rounded.PlayArrow, null, tint = Color.White,
+                                    modifier = Modifier.align(Alignment.Center).size(30.dp).background(Color.Black.copy(alpha = 0.5f), CircleShape).padding(3.dp))
+                            }
+                        }
+                        Spacer(Modifier.width(12.dp))
+                        Column(Modifier.weight(1f)) {
+                            val head = if (episode != null) "S${episode.season} · E${episode.number}" else "${index + 1}"
+                            Text(head, color = if (playing) accent else Color.White.copy(alpha = 0.6f), fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                            Text(file.nameWithoutExtension, color = Color.White, fontSize = 14.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                            if (watched) Text(str(R.string.films_seen_one), color = Color(0xFF66BB6A), fontSize = 12.sp)
+                        }
+                    }
+                }
+            }
+            Spacer(Modifier.height(16.dp))
+        }
+    }
 }

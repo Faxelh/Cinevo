@@ -1,5 +1,27 @@
 [
   {
+    "date": "2026-12-13T06:08:12Z",
+    "titre": "Passer l'intro toujours visible, liste des épisodes refaite, file d'attente par série, couleur des sous-titres",
+    "items": [
+      {
+        "plateforme": "tous",
+        "texte": "« Passer l'intro » reste visible même quand les commandes sont cachées, et apparaît au début de chaque épisode, même sans générique repéré."
+      },
+      {
+        "plateforme": "tous",
+        "texte": "Nouvelle liste des épisodes dans le lecteur : saisons séparées, images, S1 · E3, avancement et épisodes vus."
+      },
+      {
+        "plateforme": "android",
+        "texte": "Un épisode joue sa série dans l'ordre des saisons ; un film est lu seul, sans les autres vidéos du dossier."
+      },
+      {
+        "plateforme": "tous",
+        "texte": "Couleur des sous-titres : aussi dans le menu des sous-titres du lecteur (Android) et dans les Réglages (iPhone)."
+      }
+    ]
+  },
+  {
     "date": "2026-12-13T05:57:47Z",
     "titre": "Films, paroles IA, couleur des sous-titres, photo nette, compilation iPhone corrigée",
     "items": [

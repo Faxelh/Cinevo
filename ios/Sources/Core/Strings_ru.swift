@@ -1168,4 +1168,5 @@ let RU: [String: String] = [
     "Cyan": "Голубой",
     "Vert": "Зелёный",
     "Orange": "Оранжевый",
+    "Couleur des sous-titres": "Цвет субтитров",
 ]

@@ -1,12 +1,44 @@
 [
   {
-    "date": "2026-12-13T05:57:47Z",
+    "date": "2026-12-13T06:08:12Z",
     "titre": "Nouveautés du 13 décembre",
     "titre_en": "What's new on December 13",
     "titre_es": "Novedades del 13 de diciembre",
     "titre_de": "Neu am 13. Dezember",
     "titre_ru": "Новое 13 декабря",
     "items": [
+      {
+        "plateforme": "tous",
+        "texte": "« Passer l'intro » reste visible même quand les commandes sont cachées, et apparaît au début de chaque épisode, même sans générique repéré.",
+        "en": "“Skip intro” stays visible even when the controls are hidden, and shows at the start of every episode, even without a detected opening.",
+        "es": "«Saltar intro» sigue visible aunque los controles estén ocultos y aparece al inicio de cada episodio, incluso sin intro detectada.",
+        "de": "„Intro überspringen“ bleibt sichtbar, auch wenn die Steuerung ausgeblendet ist, und erscheint am Anfang jeder Folge, auch ohne erkannten Vorspann.",
+        "ru": "«Пропустить заставку» видна даже при скрытых элементах управления и появляется в начале каждой серии, даже без найденной заставки."
+      },
+      {
+        "plateforme": "tous",
+        "texte": "Nouvelle liste des épisodes dans le lecteur : saisons séparées, images, S1 · E3, avancement et épisodes vus.",
+        "en": "New episode list in the player: separate seasons, thumbnails, S1 · E3, progress and watched episodes.",
+        "es": "Nueva lista de episodios en el reproductor: temporadas separadas, imágenes, T1 · E3, progreso y episodios vistos.",
+        "de": "Neue Folgenliste im Player: getrennte Staffeln, Vorschaubilder, S1 · F3, Fortschritt und gesehene Folgen.",
+        "ru": "Новый список серий в плеере: сезоны отдельно, превью, S1 · E3, прогресс и просмотренные серии."
+      },
+      {
+        "plateforme": "android",
+        "texte": "Un épisode joue sa série dans l'ordre des saisons ; un film est lu seul, sans les autres vidéos du dossier.",
+        "en": "An episode plays its series in season order; a movie plays on its own, without the folder's other videos.",
+        "es": "Un episodio reproduce su serie en orden de temporadas; una película se reproduce sola.",
+        "de": "Eine Folge spielt ihre Serie in Staffelreihenfolge; ein Film läuft allein.",
+        "ru": "Серия воспроизводит свой сериал по сезонам; фильм воспроизводится отдельно."
+      },
+      {
+        "plateforme": "tous",
+        "texte": "Couleur des sous-titres : aussi dans le menu des sous-titres du lecteur (Android) et dans les Réglages (iPhone).",
+        "en": "Subtitle colour: also in the player's subtitle menu (Android) and in Settings (iPhone).",
+        "es": "Color de subtítulos: también en el menú de subtítulos del reproductor (Android) y en Ajustes (iPhone).",
+        "de": "Untertitelfarbe: auch im Untertitelmenü des Players (Android) und in den Einstellungen (iPhone).",
+        "ru": "Цвет субтитров: также в меню субтитров плеера (Android) и в Настройках (iPhone)."
+      },
       {
         "plateforme": "tous",
         "texte": "Nouvel espace Films : les longues vidéos sont rangées à part, avec Reprendre, À voir et Vus. Les vidéos n'affichent plus les épisodes ni les films.",

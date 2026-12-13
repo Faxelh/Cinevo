@@ -1168,4 +1168,5 @@ let DE: [String: String] = [
     "Cyan": "Cyan",
     "Vert": "Grün",
     "Orange": "Orange",
+    "Couleur des sous-titres": "Untertitelfarbe",
 ]

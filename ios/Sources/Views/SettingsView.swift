@@ -40,6 +40,7 @@ struct SettingsView: View {
     @AppStorage("askDownload") private var askDownload = true
     @AppStorage("allowAV1") private var allowAV1 = true
     @AppStorage("subtitlePoints") private var subtitlePoints = 15.0
+    @AppStorage("subtitleColor") private var subtitleColor = "white"
     @AppStorage("subtitlePolish") private var subtitlePolish = true
     @State private var storage = ""
     @State private var confirmRestore = false
@@ -51,6 +52,28 @@ struct SettingsView: View {
     @AppStorage("downloadNightOnly") private var downloadNightOnly = false
     @State private var importing = false
     @State private var showWifi = false
+
+    /// Couleur du texte des sous-titres (aussi dans le panneau des sous-titres du lecteur).
+    private var subtitleColorRow: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            SettingsLabel(title: L("Couleur des sous-titres"), icon: "paintpalette.fill", color: .pink)
+            HStack(spacing: 12) {
+                ForEach(SubtitleColors.all, id: \.id) { option in
+                    Button {
+                        subtitleColor = option.id
+                    } label: {
+                        Circle()
+                            .fill(option.color)
+                            .frame(width: 28, height: 28)
+                            .overlay(Circle().stroke(subtitleColor == option.id ? Color.brand : Color.primary.opacity(0.25),
+                                                     lineWidth: subtitleColor == option.id ? 3 : 1))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(L(option.name))
+                }
+            }
+        }
+    }
 
     var body: some View {
         NavigationStack {
@@ -216,6 +239,7 @@ struct SettingsView: View {
                         }
                         Slider(value: $subtitlePoints, in: 10...36, step: 1)
                     }
+                    subtitleColorRow
                     Toggle(isOn: $subtitlePolish) {
                         SettingsLabel(title: L("Sous-titres soignés"), icon: "text.alignleft", color: .indigo)
                     }
