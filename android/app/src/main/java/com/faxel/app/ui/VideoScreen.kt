@@ -1465,7 +1465,7 @@ object SubtitleColors {
  * Liste des épisodes du lecteur, comme sur Netflix : saisons séparées, image, « S1 · E3 »,
  * avancement et épisodes vus. Pour des vidéos simples, une liste claire des vidéos du dossier.
  */
-@OptIn(ExperimentalMaterial3Api::class)
+@kotlin.OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun EpisodesSheet(onPick: (Int) -> Unit, onClose: () -> Unit) {
     val files = VideoState.files
