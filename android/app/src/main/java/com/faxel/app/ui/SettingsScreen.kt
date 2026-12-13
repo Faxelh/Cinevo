@@ -156,7 +156,7 @@ fun SettingsScreen() {
                 ) { Prefs.appFont.value = it }
             }
             item {
-                SizeSlider(stringResource(R.string.text_size), Prefs.textScale.value, 0.8f..1.4f, 1f, { "${(it * 100).toInt()} %" }) {
+                SizeSlider(stringResource(R.string.text_size), Prefs.textScale.value, 0.85f..1.25f, 1f, { "${(it * 100).toInt()} %" }) {
                     Prefs.textScale.value = (it * 20).roundToInt() / 20f
                 }
             }

@@ -343,7 +343,7 @@ struct RootView: View {
         VStack(spacing: 2) {
             Group {
                 if let icon = entry.icon {
-                    Image(systemName: icon).font(.ui(size: 19, weight: .medium))
+                    Image(systemName: icon).font(.system(size: 19, weight: .medium))
                 } else {
                     profileAvatar
                         .frame(width: 22, height: 22).clipShape(Circle())
@@ -352,7 +352,7 @@ struct RootView: View {
             }
             .frame(height: 22)
             Text(entry.label)
-                .font(.ui(size: 9.5, weight: .semibold))
+                .font(.uiFixed(size: 9.5, weight: .semibold))
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
         }
@@ -360,7 +360,7 @@ struct RootView: View {
         .overlay(alignment: .topTrailing) {
             if entry.badge > 0 && !tinted {
                 Text(entry.badge > 99 ? "99+" : "\(entry.badge)")
-                    .font(.ui(size: 10, weight: .bold))
+                    .font(.uiFixed(size: 10, weight: .bold))
                     .foregroundStyle(.white)
                     .padding(.horizontal, 5)
                     .frame(minWidth: 18, minHeight: 18)

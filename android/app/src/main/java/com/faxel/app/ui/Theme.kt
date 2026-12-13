@@ -55,7 +55,7 @@ fun FaxelTheme(content: @Composable () -> Unit) {
         }
     }
     val density = androidx.compose.ui.platform.LocalDensity.current
-    val scale = com.faxel.app.data.Prefs.textScale.value.coerceIn(0.8f, 1.4f)
+    val scale = com.faxel.app.data.Prefs.textScale.value.coerceIn(0.85f, 1.25f)
     androidx.compose.runtime.CompositionLocalProvider(
         androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(density.density, density.fontScale * scale),
     ) {
