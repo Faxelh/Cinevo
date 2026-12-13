@@ -163,9 +163,6 @@ fun SettingsScreen() {
                     }
                 }
             }
-            item {
-                Row2(stringResource(R.string.settings_app_icon), "") { iconDialog = true }
-            }
 
             item { Group(stringResource(R.string.player_appearance)) }
             item { Toggle(stringResource(R.string.player_animations), "", Prefs.playerAnimations.value) { Prefs.playerAnimations.value = it } }
@@ -293,8 +290,12 @@ fun SettingsScreen() {
                 }
             }
 
+            // Même ordre que sur iPhone : partager, avis, nouveautés, icône, nom, mises à jour, à propos.
             item { Group(stringResource(R.string.about)) }
+            item { Row2(stringResource(R.string.share_app), "") { shareApp(context, context.getString(R.string.share_app_text)) } }
+            item { Row2(stringResource(R.string.send_feedback), "") { sendFeedback(context, "Cinevo") } }
             item { com.faxel.app.update.ChangelogRow() }
+            item { Row2(stringResource(R.string.settings_app_icon), "") { iconDialog = true } }
             item { com.faxel.app.update.AppNameRow() }
             item { com.faxel.app.update.UpdateSettingsRow() }
             item {
@@ -553,4 +554,17 @@ fun ThemeQuickPicker(current: String, onChange: (String) -> Unit) {
             }
         }
     }
+}
+
+private fun shareApp(context: android.content.Context, text: String) {
+    val send = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
+        type = "text/plain"
+        putExtra(android.content.Intent.EXTRA_TEXT, text)
+    }
+    runCatching { context.startActivity(android.content.Intent.createChooser(send, null)) }
+}
+
+private fun sendFeedback(context: android.content.Context, app: String) {
+    val mail = android.content.Intent(android.content.Intent.ACTION_SENDTO, android.net.Uri.parse("mailto:kwadioh@gmail.com?subject=" + android.net.Uri.encode(app)))
+    runCatching { context.startActivity(mail) }
 }

@@ -599,4 +599,7 @@
     <string name="st_every_300">Alle 5 Minuten</string>
     <string name="floating_bubble">Schwebende Blase außerhalb der App</string>
     <string name="floating_bubble_hint">Wenn Sie Cinevo während der Wiedergabe verlassen: einmal tippen pausiert, zweimal öffnet Cinevo, nach unten ziehen schließt sie.</string>
+    <string name="share_app">Cinevo teilen</string>
+    <string name="share_app_text">Ich nutze Cinevo, um meine Videos und Musik offline zu behalten. Probier es aus!</string>
+    <string name="send_feedback">Feedback senden</string>
 </resources>

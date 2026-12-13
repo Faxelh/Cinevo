@@ -599,4 +599,7 @@
     <string name="st_every_300">Every 5 minutes</string>
     <string name="floating_bubble">Floating bubble outside the app</string>
     <string name="floating_bubble_hint">When you leave Cinevo while a sound plays: one tap pauses, two taps open Cinevo, drag down to close it.</string>
+    <string name="share_app">Share Cinevo</string>
+    <string name="share_app_text">I use Cinevo to keep my videos and music offline. Give it a try!</string>
+    <string name="send_feedback">Send feedback</string>
 </resources>

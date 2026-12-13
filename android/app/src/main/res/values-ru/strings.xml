@@ -599,4 +599,7 @@
     <string name="st_every_300">Каждые 5 минут</string>
     <string name="floating_bubble">Плавающий пузырь вне приложения</string>
     <string name="floating_bubble_hint">Если выйти из Cinevo во время воспроизведения: одно касание — пауза, два — открыть Cinevo, смахнуть вниз — закрыть.</string>
+    <string name="share_app">Поделиться Cinevo</string>
+    <string name="share_app_text">Я храню видео и музыку офлайн в Cinevo. Попробуйте!</string>
+    <string name="send_feedback">Отправить отзыв</string>
 </resources>

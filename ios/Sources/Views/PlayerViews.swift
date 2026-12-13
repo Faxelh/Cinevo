@@ -186,6 +186,8 @@ struct NowPlayingView: View {
     @State private var showCar = false
     @State private var picking: Track?
 
+    @State private var styleNotice: String?
+    @State private var noticeWork: DispatchWorkItem?
     @AppStorage("faxelAutoCover") private var coverEvery = 0
     @AppStorage("faxelAutoVisualizer") private var visualizerEvery = 0
     @AppStorage("faxelAutoBackground") private var backgroundEvery = 0
@@ -229,6 +231,14 @@ struct NowPlayingView: View {
                 .background(Capsule().fill(auto ? Color.brand.opacity(0.85) : Color.white.opacity(0.14)))
             }
         }
+    }
+
+    private func notice(_ text: String) {
+        noticeWork?.cancel()
+        withAnimation(.easeOut(duration: 0.2)) { styleNotice = text }
+        let work = DispatchWorkItem { withAnimation(.easeIn(duration: 0.3)) { styleNotice = nil } }
+        noticeWork = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.6, execute: work)
     }
 
     private func styleChip(icon: String, title: String, active: Bool, action: @escaping () -> Void) -> some View {
@@ -278,10 +288,24 @@ struct NowPlayingView: View {
                                     }
                             )
                         PlayerVisualizerView(meter: player.meter, style: visualizer, playing: player.isPlaying)
-                            .frame(width: cover, height: visualizer == "none" ? 0 : 38)
+                            .frame(width: cover, height: visualizer == "none" ? 0 : 50)
+                            .id(visualizer)
+                            .transition(.opacity.combined(with: .scale(scale: 0.9)))
                             .padding(.top, 12)
                         styleButtons
                             .padding(.top, 10)
+                            .overlay(alignment: .top) {
+                                // Nom du style qui vient de changer (bouton, Auto ou minuterie).
+                                if let styleNotice {
+                                    Text(styleNotice)
+                                        .font(.ui(size: 12, weight: .bold))
+                                        .padding(.horizontal, 12)
+                                        .frame(height: 26)
+                                        .background(Capsule().fill(Color.black.opacity(0.6)))
+                                        .offset(y: -32)
+                                        .transition(.opacity.combined(with: .move(edge: .bottom)))
+                                }
+                            }
                     }
                     Spacer(minLength: 10)
                     titleRow(track)
@@ -313,6 +337,15 @@ struct NowPlayingView: View {
             PlayerBackground(track: player.current, meter: player.meter, style: backgroundStyle)
                 .ignoresSafeArea()
                 .animation(.easeInOut(duration: 0.6), value: backgroundStyle)
+        }
+        .onChange(of: visualizer) { value in
+            notice(L("Visuel") + " · " + (PlayerStyles.visualizers.first { $0.id == value }?.name ?? value))
+        }
+        .onChange(of: coverStyle) { value in
+            notice(L("Pochette") + " · " + (PlayerStyles.covers.first { $0.id == value }?.name ?? value))
+        }
+        .onChange(of: backgroundStyle) { value in
+            notice(L("Fond") + " · " + (PlayerStyles.backgrounds.first { $0.id == value }?.name ?? value))
         }
         // Changement automatique (Réglages › Apparence du lecteur, ou bouton Auto).
         .modifier(PlayerStyleRotation(cover: $coverStyle, visualizer: $visualizer, background: $backgroundStyle,
