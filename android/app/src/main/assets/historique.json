@@ -9,6 +9,30 @@
     "items": [
       {
         "plateforme": "ios",
+        "texte": "Lecteur : 20 nouvelles pochettes (hexagone, télé rétro, pellicule, cœur, carte 3D, éclipse…) et 20 nouveaux visualiseurs (vumètre à LED, flammes, ville la nuit, double hélice, confettis…).",
+        "en": "Player: 20 new covers (hexagon, retro TV, film strip, heart, 3D card, eclipse…) and 20 new visualizers (LED meter, flames, city at night, double helix, confetti…).",
+        "es": "Reproductor: 20 portadas nuevas (hexágono, tele retro, película, corazón, tarjeta 3D, eclipse…) y 20 visualizadores nuevos (vúmetro LED, llamas, ciudad de noche, doble hélice, confeti…).",
+        "de": "Player: 20 neue Cover (Sechseck, Retro-Fernseher, Filmstreifen, Herz, 3D-Karte, Finsternis…) und 20 neue Visualisierungen (LED-Anzeige, Flammen, Stadt bei Nacht, Doppelhelix, Konfetti…).",
+        "ru": "Плеер: 20 новых обложек (шестиугольник, ретро-телевизор, плёнка, сердце, 3D-карточка, затмение…) и 20 новых визуализаций (светодиоды, пламя, ночной город, двойная спираль, конфетти…)."
+      },
+      {
+        "plateforme": "ios",
+        "texte": "Lecteur : boutons Pochette, Visuel et Fond sous la pochette, et Auto pour les changer tout seuls (à chaque morceau, toutes les 10 s, 30 s, 1 min ou 5 min).",
+        "en": "Player: Cover, Visual and Background buttons under the cover, and Auto to change them on their own (each song, every 10 s, 30 s, 1 min or 5 min).",
+        "es": "Reproductor: botones Portada, Visual y Fondo bajo la portada, y Auto para cambiarlos solos (cada canción, cada 10 s, 30 s, 1 min o 5 min).",
+        "de": "Player: Tasten Cover, Visual und Hintergrund unter dem Cover sowie Auto für den automatischen Wechsel (jeder Titel, alle 10 s, 30 s, 1 Min. oder 5 Min.).",
+        "ru": "Плеер: кнопки «Обложка», «Визуал» и «Фон» под обложкой и «Авто» для автосмены (каждую песню, каждые 10 с, 30 с, 1 мин или 5 мин)."
+      },
+      {
+        "plateforme": "ios",
+        "texte": "Réglages › Apparence du lecteur : aperçu de chaque fond comme dans Music, « Ma photo », choix de la pochette et du visualiseur, et changement automatique réglable pour chacun.",
+        "en": "Settings › Player look: a preview of each background as in Music, “My photo”, cover and visualizer choice, and an adjustable automatic change for each.",
+        "es": "Ajustes › Apariencia del reproductor: vista previa de cada fondo como en Music, «Mi foto», elección de portada y visualizador, y cambio automático ajustable para cada uno.",
+        "de": "Einstellungen › Player-Aussehen: Vorschau jedes Hintergrunds wie in Music, „Mein Foto“, Wahl von Cover und Visualisierung und einstellbarer automatischer Wechsel für jedes.",
+        "ru": "Настройки › Вид плеера: превью каждого фона как в Music, «Моё фото», выбор обложки и визуализации и настраиваемая автосмена для каждого."
+      },
+      {
+        "plateforme": "ios",
         "texte": "Bulle du mini-lecteur : une petite croix permet de la fermer (la lecture s'arrête).",
         "en": "Mini player bubble: a small cross closes it (playback stops).",
         "es": "Burbuja del minirreproductor: una pequeña cruz la cierra (la reproducción se detiene).",

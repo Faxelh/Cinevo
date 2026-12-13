@@ -171,9 +171,14 @@ struct PlayerCoverView: View {
                     .shadow(color: (colors.last ?? .brand).opacity(0.4), radius: 40)
                     .scaleEffect(pulse)
             default:
-                TrackArtwork(track: track, width: size * 0.92, height: size * 0.92, radius: 22)
-                    .shadow(color: .black.opacity(0.45), radius: 26, y: 14)
-                    .scaleEffect(pulse)
+                if ExtraCoverView.ids.contains(style) {
+                    ExtraCoverView(track: track, style: style, playing: playing, size: size,
+                                   bass: CGFloat(meter.bass), animated: animations)
+                } else {
+                    TrackArtwork(track: track, width: size * 0.92, height: size * 0.92, radius: 22)
+                        .shadow(color: .black.opacity(0.45), radius: 26, y: 14)
+                        .scaleEffect(pulse)
+                }
             }
         }
         .frame(width: size, height: size)
@@ -305,6 +310,8 @@ struct PlayerVisualizerView: View {
             rainbow
         case "dots":
             dots
+        case _ where ExtraVisualizerView.ids.contains(style):
+            ExtraVisualizerView(meter: meter, style: style, playing: playing)
         default:
             SpectrumBarsView(meter: meter)
                 .opacity(playing ? 0.9 : 0.3)

@@ -186,20 +186,47 @@ struct NowPlayingView: View {
     @State private var showCar = false
     @State private var picking: Track?
 
-    static let coverStyles = ["square", "vinyl", "round", "neon", "cd", "cassette", "polaroid", "floating"]
-    static let backgroundStyles = ["artwork", "aurora", "rainbow", "black"]
+    @AppStorage("faxelAutoCover") private var coverEvery = 0
+    @AppStorage("faxelAutoVisualizer") private var visualizerEvery = 0
+    @AppStorage("faxelAutoBackground") private var backgroundEvery = 0
 
-    /// Petits boutons : pochette suivante, fond suivant, et changement automatique.
+    /// Petits boutons : pochette, visualiseur et fond suivants, et changement automatique.
     private var styleButtons: some View {
-        HStack(spacing: 10) {
+        let auto = coverEvery != 0 || visualizerEvery != 0 || backgroundEvery != 0
+        return HStack(spacing: 8) {
             styleChip(icon: "square.stack.fill", title: L("Pochette"), active: false) {
-                coverStyle = Self.next(after: coverStyle, in: Self.coverStyles)
+                coverStyle = PlayerStyles.next(after: coverStyle, in: PlayerStyles.covers)
+            }
+            styleChip(icon: "waveform", title: L("Visuel"), active: false) {
+                visualizer = PlayerStyles.next(after: visualizer, in: PlayerStyles.visualizers)
             }
             styleChip(icon: "paintpalette.fill", title: L("Fond"), active: false) {
-                backgroundStyle = Self.next(after: backgroundStyle, in: Self.backgroundStyles)
+                backgroundStyle = PlayerStyles.next(after: backgroundStyle, in: PlayerStyles.backgrounds.filter { $0.id != "photo" })
             }
-            styleChip(icon: "wand.and.stars", title: styleAuto ? L("Auto") : L("Manuel"), active: styleAuto) {
-                styleAuto.toggle()
+            Menu {
+                Section(L("Changer tout seul")) {
+                    ForEach(PlayerStyles.intervals, id: \.value) { option in
+                        Button {
+                            coverEvery = option.value
+                            visualizerEvery = option.value
+                            backgroundEvery = option.value
+                        } label: {
+                            if coverEvery == option.value && visualizerEvery == option.value && backgroundEvery == option.value {
+                                Label(L(option.name), systemImage: "checkmark")
+                            } else {
+                                Text(L(option.name))
+                            }
+                        }
+                    }
+                }
+            } label: {
+                HStack(spacing: 5) {
+                    Image(systemName: "wand.and.stars").font(.ui(size: 11, weight: .bold))
+                    Text(auto ? L("Auto") : L("Manuel")).font(.ui(size: 12, weight: .semibold))
+                }
+                .padding(.horizontal, 10)
+                .frame(height: 28)
+                .background(Capsule().fill(auto ? Color.brand.opacity(0.85) : Color.white.opacity(0.14)))
             }
         }
     }
@@ -218,11 +245,6 @@ struct NowPlayingView: View {
             .background(Capsule().fill(active ? Color.brand.opacity(0.85) : Color.white.opacity(0.14)))
         }
         .buttonStyle(.plain)
-    }
-
-    private static func next(after value: String, in list: [String]) -> String {
-        guard let index = list.firstIndex(of: value) else { return list.first ?? value }
-        return list[(index + 1) % list.count]
     }
 
     var body: some View {
@@ -292,12 +314,15 @@ struct NowPlayingView: View {
                 .ignoresSafeArea()
                 .animation(.easeInOut(duration: 0.6), value: backgroundStyle)
         }
-        .onChange(of: player.index) { _ in
-            // Mode automatique : nouvelle pochette et nouveau fond à chaque morceau.
-            guard styleAuto else { return }
-            withAnimation(.spring(response: 0.5, dampingFraction: 0.85)) {
-                coverStyle = Self.coverStyles.filter { $0 != coverStyle }.randomElement() ?? coverStyle
-                backgroundStyle = Self.backgroundStyles.filter { $0 != backgroundStyle }.randomElement() ?? backgroundStyle
+        // Changement automatique (Réglages › Apparence du lecteur, ou bouton Auto).
+        .modifier(PlayerStyleRotation(cover: $coverStyle, visualizer: $visualizer, background: $backgroundStyle,
+                                      trackIndex: player.index))
+        .onAppear {
+            // Ancien bouton Auto (à chaque morceau) : repris dans les nouveaux réglages.
+            if styleAuto && coverEvery == 0 && backgroundEvery == 0 {
+                coverEvery = -1
+                backgroundEvery = -1
+                styleAuto = false
             }
         }
         .preferredColorScheme(.dark)
@@ -362,32 +387,17 @@ struct NowPlayingView: View {
                 }
                 Section(L("Pochette")) {
                     Picker(L("Pochette"), selection: $coverStyle) {
-                        Label(L("Pochette"), systemImage: "square.fill").tag("square")
-                        Label(L("Vinyle qui tourne"), systemImage: "record.circle").tag("vinyl")
-                        Label(L("Rond qui pulse"), systemImage: "circle.fill").tag("round")
-                        Label(L("Néon"), systemImage: "light.max").tag("neon")
-                        Label(L("CD irisé"), systemImage: "opticaldisc").tag("cd")
-                        Label(L("Cassette"), systemImage: "recordingtape").tag("cassette")
-                        Label(L("Polaroid"), systemImage: "photo").tag("polaroid")
-                        Label(L("Reflet flottant"), systemImage: "square.on.square").tag("floating")
+                        ForEach(PlayerStyles.covers) { Label($0.name, systemImage: $0.icon).tag($0.id) }
                     }
                 }
                 Section(L("Fond")) {
                     Picker(L("Fond"), selection: $backgroundStyle) {
-                        Label(L("Pochette floue"), systemImage: "photo.fill").tag("artwork")
-                        Label(L("Aurore animée"), systemImage: "sparkles").tag("aurora")
-                        Label(L("Dégradé arc-en-ciel"), systemImage: "rainbow").tag("rainbow")
-                        Label(L("Noir profond"), systemImage: "moon.fill").tag("black")
+                        ForEach(PlayerStyles.backgrounds) { Label($0.name, systemImage: $0.icon).tag($0.id) }
                     }
                 }
                 Section(L("Visualiseur")) {
                     Picker(L("Visualiseur"), selection: $visualizer) {
-                        Label(L("Barres"), systemImage: "chart.bar.fill").tag("bars")
-                        Label(L("Barres miroir"), systemImage: "waveform").tag("mirror")
-                        Label(L("Onde"), systemImage: "waveform.path").tag("wave")
-                        Label(L("Arc-en-ciel"), systemImage: "rainbow").tag("rainbow")
-                        Label(L("Points"), systemImage: "circle.grid.3x3.fill").tag("dots")
-                        Label(L("Aucun"), systemImage: "nosign").tag("none")
+                        ForEach(PlayerStyles.visualizers) { Label($0.name, systemImage: $0.icon).tag($0.id) }
                     }
                 }
             } label: {

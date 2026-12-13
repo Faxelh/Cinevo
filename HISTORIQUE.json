@@ -1,5 +1,15 @@
 [
   {
+    "date": "2026-12-13T02:20:33Z",
+    "titre": "Styles du lecteur",
+    "items": [
+      {
+        "plateforme": "ios",
+        "texte": "PlayerStyles.swift : catalogues (28 pochettes, 26 visualiseurs, 5 fonds), ExtraCoverView (20), ExtraVisualizerView (20, Canvas), PlayerStyleRotation (faxelAutoCover/Visualizer/Background : 0, -1, secondes), PlayerLookSettings (grille des fonds, photosPicker). Boutons Pochette/Visuel/Fond/Auto dans NowPlayingView."
+      }
+    ]
+  },
+  {
     "date": "2026-12-13T01:54:24Z",
     "titre": "Pochette/fond rapides, fenêtre flottante 16:9, sources",
     "items": [

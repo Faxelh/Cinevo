@@ -132,28 +132,17 @@ struct SettingsView: View {
                     }
                 } header: { Text(L("Accueil")) }
                 Section {
-                    Picker(L("Fond du lecteur"), selection: $playerBackground) {
-                        Text(L("Pochette" )).tag("artwork")
-                        Text(L("Ma photo")).tag("photo")
-                        Text(L("Dégradé")).tag("aurora")
-                        Text(L("Noir")).tag("black")
-                    }
-                    if playerBackground == "photo" {
-                        PhotosPicker(selection: $backgroundPicker, matching: .images) {
-                            Label(L(playerPhotoPath.isEmpty ? "Choisir une photo" : "Changer la photo de fond"), systemImage: "photo")
+                    // Comme dans Music : aperçus des fonds, « Ma photo », pochettes, visualiseurs
+                    // et changement automatique (manuel, à chaque morceau, toutes les 10 s…).
+                    NavigationLink {
+                        PlayerLookSettings(photoItem: $backgroundPicker)
+                    } label: {
+                        HStack {
+                            SettingsLabel(title: L("Apparence du lecteur"), icon: "paintpalette.fill", color: .purple)
+                            Spacer()
+                            Text(PlayerStyles.backgrounds.first { $0.id == playerBackground }?.name ?? "")
+                                .foregroundColor(.secondary)
                         }
-                    }
-                    Picker(L("Pochette"), selection: $coverStyle) {
-                        Text(L("Cassette")).tag("cassette")
-                        Text(L("Vinyle")).tag("vinyl")
-                        Text(L("Carré")).tag("square")
-                        Text(L("CD")).tag("cd")
-                        Text(L("Polaroid")).tag("polaroid")
-                    }
-                    Picker(L("Visualiseur"), selection: $visualizer) {
-                        Text(L("Barres")).tag("bars")
-                        Text(L("Onde")).tag("wave")
-                        Text(L("Désactivé")).tag("none")
                     }
                     Toggle(L("Assombrir le fond"), isOn: $dimPlayerBackground)
                     Toggle(isOn: $floatingWindow) {
