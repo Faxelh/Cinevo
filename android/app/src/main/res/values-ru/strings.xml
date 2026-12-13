@@ -636,4 +636,11 @@
     <string name="films_mark_unseen">Отметить как непросмотренное</string>
     <string name="films_remove">Убрать из «Фильмов»</string>
     <string name="films_add">Переместить в «Фильмы»</string>
+    <string name="skip_recap">Пропустить краткое содержание</string>
+    <string name="recap_end_here">Краткое содержание заканчивается здесь</string>
+    <string name="recap_saved">Краткое содержание сохранено для этой серии.</string>
+    <string name="opening_title">Начало серий</string>
+    <string name="opening_recap">Краткое содержание, затем заставка</string>
+    <string name="opening_cold">Вступительная сцена, затем заставка</string>
+    <string name="opening_intro">Только заставка</string>
 </resources>

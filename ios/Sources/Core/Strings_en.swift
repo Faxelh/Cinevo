@@ -1169,4 +1169,12 @@ let EN: [String: String] = [
     "Vert": "Green",
     "Orange": "Orange",
     "Couleur des sous-titres": "Subtitle colour",
+    "Passer le récapitulatif": "Skip recap",
+    "Le récapitulatif se termine ici": "The recap ends here",
+    "Récapitulatif mémorisé pour cet épisode.": "Recap saved for this episode.",
+    "Début des épisodes": "How episodes open",
+    "Récapitulatif puis intro": "Recap, then intro",
+    "Scène d'ouverture puis intro": "Opening scene, then intro",
+    "Intro seulement": "Intro only",
+    "Générique repéré : « Passer l'intro » est prêt.": "Opening found: “Skip intro” is ready.",
 ]

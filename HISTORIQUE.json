@@ -1,5 +1,23 @@
 [
   {
+    "date": "2026-12-13T06:30:36Z",
+    "titre": "Récapitulatif et intro gérés épisode par épisode, style d'ouverture des séries, séries mises en cache",
+    "items": [
+      {
+        "plateforme": "tous",
+        "texte": "Séries : « Passer le récapitulatif » puis « Passer l'intro », comme sur Netflix. Cinevo trouve l'intro de chaque épisode, même quand un récapitulatif la repousse."
+      },
+      {
+        "plateforme": "tous",
+        "texte": "Cinevo reconnaît comment s'ouvre une série : récapitulatif, scène d'ouverture (jamais sautée) ou intro seule. Tu peux aussi le choisir dans le menu du lecteur, et marquer la fin d'un récapitulatif."
+      },
+      {
+        "plateforme": "tous",
+        "texte": "Bibliothèque plus fluide : les séries ne sont plus recalculées à chaque affichage."
+      }
+    ]
+  },
+  {
     "date": "2026-12-13T06:08:12Z",
     "titre": "Passer l'intro toujours visible, liste des épisodes refaite, file d'attente par série, couleur des sous-titres",
     "items": [

@@ -1168,4 +1168,12 @@ let ES: [String: String] = [
     "Vert": "Verde",
     "Orange": "Naranja",
     "Couleur des sous-titres": "Color de los subtítulos",
+    "Passer le récapitulatif": "Saltar resumen",
+    "Le récapitulatif se termine ici": "El resumen termina aquí",
+    "Récapitulatif mémorisé pour cet épisode.": "Resumen guardado para este episodio.",
+    "Début des épisodes": "Inicio de los episodios",
+    "Récapitulatif puis intro": "Resumen y luego intro",
+    "Scène d'ouverture puis intro": "Escena de apertura y luego intro",
+    "Intro seulement": "Solo intro",
+    "Générique repéré : « Passer l'intro » est prêt.": "Intro detectada: «Saltar intro» está lista.",
 ]

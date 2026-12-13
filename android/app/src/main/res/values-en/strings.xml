@@ -636,4 +636,11 @@
     <string name="films_mark_unseen">Mark as unwatched</string>
     <string name="films_remove">Remove from Movies</string>
     <string name="films_add">Move to Movies</string>
+    <string name="skip_recap">Skip recap</string>
+    <string name="recap_end_here">The recap ends here</string>
+    <string name="recap_saved">Recap saved for this episode.</string>
+    <string name="opening_title">How episodes open</string>
+    <string name="opening_recap">Recap, then intro</string>
+    <string name="opening_cold">Opening scene, then intro</string>
+    <string name="opening_intro">Intro only</string>
 </resources>

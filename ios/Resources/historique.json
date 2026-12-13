@@ -1,12 +1,36 @@
 [
   {
-    "date": "2026-12-13T06:08:12Z",
+    "date": "2026-12-13T06:30:36Z",
     "titre": "Nouveautés du 13 décembre",
     "titre_en": "What's new on December 13",
     "titre_es": "Novedades del 13 de diciembre",
     "titre_de": "Neu am 13. Dezember",
     "titre_ru": "Новое 13 декабря",
     "items": [
+      {
+        "plateforme": "tous",
+        "texte": "Séries : « Passer le récapitulatif » puis « Passer l'intro », comme sur Netflix. Cinevo trouve l'intro de chaque épisode, même quand un récapitulatif la repousse.",
+        "en": "Series: “Skip recap” then “Skip intro”, like Netflix. Cinevo finds each episode's intro, even when a recap pushes it back.",
+        "es": "Series: «Saltar resumen» y luego «Saltar intro», como en Netflix. Cinevo encuentra la intro de cada episodio aunque un resumen la retrase.",
+        "de": "Serien: „Rückblick überspringen“, dann „Intro überspringen“, wie bei Netflix. Cinevo findet das Intro jeder Folge, auch wenn ein Rückblick es verschiebt.",
+        "ru": "Сериалы: «Пропустить краткое содержание», затем «Пропустить заставку», как в Netflix. Cinevo находит заставку каждой серии, даже если её сдвигает краткое содержание."
+      },
+      {
+        "plateforme": "tous",
+        "texte": "Cinevo reconnaît comment s'ouvre une série : récapitulatif, scène d'ouverture (jamais sautée) ou intro seule. Tu peux aussi le choisir dans le menu du lecteur, et marquer la fin d'un récapitulatif.",
+        "en": "Cinevo recognises how a series opens: recap, opening scene (never skipped) or intro only. You can also choose it in the player menu and mark where a recap ends.",
+        "es": "Cinevo reconoce cómo empieza una serie: resumen, escena de apertura (nunca se salta) o solo intro. También puedes elegirlo en el menú del reproductor y marcar el final de un resumen.",
+        "de": "Cinevo erkennt, wie eine Serie beginnt: Rückblick, Eröffnungsszene (nie übersprungen) oder nur Intro. Du kannst es auch im Player-Menü wählen und das Ende eines Rückblicks markieren.",
+        "ru": "Cinevo распознаёт, как начинается сериал: краткое содержание, вступительная сцена (никогда не пропускается) или только заставка. Это можно выбрать в меню плеера и отметить конец краткого содержания."
+      },
+      {
+        "plateforme": "tous",
+        "texte": "Bibliothèque plus fluide : les séries ne sont plus recalculées à chaque affichage.",
+        "en": "Smoother library: series are no longer recalculated on every redraw.",
+        "es": "Biblioteca más fluida: las series ya no se recalculan en cada vista.",
+        "de": "Flüssigere Mediathek: Serien werden nicht mehr bei jeder Anzeige neu berechnet.",
+        "ru": "Библиотека работает плавнее: сериалы больше не пересчитываются при каждом показе."
+      },
       {
         "plateforme": "tous",
         "texte": "« Passer l'intro » reste visible même quand les commandes sont cachées, et apparaît au début de chaque épisode, même sans générique repéré.",

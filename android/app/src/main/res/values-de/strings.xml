@@ -636,4 +636,11 @@
     <string name="films_mark_unseen">Als ungesehen markieren</string>
     <string name="films_remove">Aus Filme entfernen</string>
     <string name="films_add">Zu Filme verschieben</string>
+    <string name="skip_recap">Rückblick überspringen</string>
+    <string name="recap_end_here">Der Rückblick endet hier</string>
+    <string name="recap_saved">Rückblick für diese Folge gespeichert.</string>
+    <string name="opening_title">Beginn der Folgen</string>
+    <string name="opening_recap">Rückblick, dann Intro</string>
+    <string name="opening_cold">Eröffnungsszene, dann Intro</string>
+    <string name="opening_intro">Nur Intro</string>
 </resources>

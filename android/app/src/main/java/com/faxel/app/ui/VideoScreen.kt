@@ -215,19 +215,46 @@ fun VideoScreen(onClose: () -> Unit) {
     // « Passer l'intro » automatique : sans générique mémorisé, on compare le son de cet épisode
     // avec un épisode voisin de la même série pour trouver le générique commun.
     val introFoundText = str(R.string.intro_auto_found)
+    val recapSavedText = str(R.string.recap_saved)
+    // Analyse automatique : on compare le début de CET épisode à ses voisins pour trouver son
+    // intro (un récapitulatif de longueur variable peut la repousser), puis on regarde comment
+    // s'ouvre le premier épisode : intro tout de suite → ce qui précède l'intro ailleurs est un
+    // récapitulatif ; une scène avant l'intro dès le premier épisode → scène d'ouverture.
     LaunchedEffect(seriesName, VideoState.current?.absolutePath) {
         val name = seriesName ?: return@LaunchedEffect
         val current = VideoState.current ?: return@LaunchedEffect
-        if (SeriesStore.intro(name) != null || !AutoIntro.tried.add(name)) return@LaunchedEffect
-        val others = VideoState.files.filter {
-            it.absolutePath != current.absolutePath && SeriesStore.parse(it.nameWithoutExtension)?.name == name
-        }.take(3)
-        val found = withContext(Dispatchers.IO) {
-            others.firstNotNullOfOrNull { runCatching { IntroFinder.common(current, it) }.getOrNull() }
+        val videos = com.faxel.app.engine.Engine.entries.filter { it.exists && it.isVideo }
+        val episodes = SeriesStore.groups(videos).firstOrNull { g -> g.episodes.any { it.entry.path == current.absolutePath } }
+            ?.episodes?.map { File(it.entry.path) } ?: return@LaunchedEffect
+        if (episodes.size < 2) return@LaunchedEffect
+        val position = episodes.indexOfFirst { it.absolutePath == current.absolutePath }.coerceAtLeast(0)
+        val neighbours = episodes.drop(position + 1).take(2) + episodes.take(position).takeLast(2).reversed()
+        val needEpisode = SeriesStore.episodeIntros[current.absolutePath] == null && AutoIntro.tried.add(current.absolutePath)
+        val needOpening = SeriesStore.opening(name) == null && AutoIntro.tried.add("opening $name")
+        if (!needEpisode && !needOpening) return@LaunchedEffect
+        val first = episodes[0]
+        val firstKnown = SeriesStore.episodeIntros[first.absolutePath]
+        var foundHere: LongArray? = null
+        if (needEpisode) {
+            foundHere = withContext(Dispatchers.IO) {
+                neighbours.firstNotNullOfOrNull { runCatching { IntroFinder.common(current, it) }.getOrNull() }
+            }
+            val found = foundHere
+            if (found != null && found.size >= 2) {
+                SeriesStore.setEpisodeIntro(current.absolutePath, found[0], found[1])
+                if (SeriesStore.intro(name) == null && found[0] < 25_000L) SeriesStore.setIntro(name, found[0], found[1])
+                notice = introFoundText
+            }
         }
-        if (found != null && found.size >= 2 && SeriesStore.intro(name) == null) {
-            SeriesStore.setIntro(name, found[0], found[1])
-            notice = introFoundText
+        if (needOpening) {
+            val firstIntro: Pair<Long, Long>? = firstKnown
+                ?: foundHere?.takeIf { first.absolutePath == current.absolutePath && it.size >= 2 }?.let { it[0] to it[1] }
+                ?: withContext(Dispatchers.IO) { runCatching { IntroFinder.common(first, episodes[1]) }.getOrNull() }
+                    ?.takeIf { it.size >= 2 }?.let { it[0] to it[1] }
+            if (firstIntro != null) {
+                SeriesStore.setEpisodeIntro(first.absolutePath, firstIntro.first, firstIntro.second)
+                SeriesStore.setOpening(name, if (firstIntro.first >= 25_000L) "cold" else "recap")
+            }
         }
     }
 
@@ -695,16 +722,23 @@ fun VideoScreen(onClose: () -> Unit) {
         // sont cachées (comme Netflix). Générique mémorisé (série ou film) : saut à sa fin.
         // Épisode sans générique connu : le bouton est proposé au début et avance de 85 s.
         if (!pip && !locked) {
-            val intro = introKey?.let { SeriesStore.intro(it) }
-            val target: Long? = when {
-                intro != null && position in intro.first..(intro.second - 1_000L) -> intro.second
-                intro == null && seriesName != null && duration > 10 * 60_000L && position in 5_000L..150_000L ->
-                    (position + 85_000L).coerceAtMost(duration - 5_000L)
+            val file = VideoState.current
+            val (recap, intro) = when {
+                file == null -> null to null
+                seriesName != null -> SeriesStore.openingOf(file, seriesName)
+                else -> null to introKey?.let { SeriesStore.intro(it) }
+            }
+            val skip: Pair<Int, Long>? = when {
+                recap != null && position in maxOf(1_000L, recap.first)..(recap.second - 1_000L) -> R.string.skip_recap to recap.second
+                intro != null -> if (position in intro.first..(intro.second - 1_000L)) R.string.skip_intro to intro.second else null
+                seriesName != null && file != null && duration > 10 * 60_000L &&
+                    position in 5_000L..150_000L -> R.string.skip_intro to (position + 85_000L).coerceAtMost(duration - 5_000L)
                 else -> null
             }
-            if (target != null) {
+            if (skip != null) {
+                val target = skip.second
                 Text(
-                    stringResource(R.string.skip_intro),
+                    stringResource(skip.first),
                     color = Color.White,
                     fontSize = 15.sp,
                     fontWeight = FontWeight.SemiBold,
@@ -818,11 +852,22 @@ fun VideoScreen(onClose: () -> Unit) {
                                 val name = introKey
                                 val end = VideoState.player?.currentPosition ?: 0L
                                 if (name != null) {
-                                    SeriesStore.setIntro(name, if (introStart >= 0) introStart else 0L, end)
+                                    val begin = if (introStart >= 0) introStart else 0L
+                                    SeriesStore.setIntro(name, begin, end)
+                                    VideoState.current?.let { SeriesStore.setEpisodeIntro(it.absolutePath, begin, end) }
                                     introStart = -1L
                                     notice = introSavedText
                                 }
                             },
+                            onRecapEnd = if (seriesName == null) null else ({
+                                val file = VideoState.current
+                                if (file != null) {
+                                    SeriesStore.setRecapEnd(file.absolutePath, VideoState.player?.currentPosition ?: 0L)
+                                    seriesName?.let { SeriesStore.setOpening(it, "recap") }
+                                    notice = recapSavedText
+                                }
+                            }),
+                            onOpening = if (seriesName == null) null else ({ style -> seriesName?.let { SeriesStore.setOpening(it, style) } }),
                             zoomed = zoom > 1.01f,
                             onResetZoom = {
                                 zoom = 1f
@@ -1281,6 +1326,8 @@ private fun MoreMenu(
     introStarted: Boolean,
     onIntroStart: () -> Unit,
     onIntroEnd: () -> Unit,
+    onRecapEnd: (() -> Unit)? = null,
+    onOpening: ((String) -> Unit)? = null,
     zoomed: Boolean,
     onResetZoom: () -> Unit,
 ) {
@@ -1373,6 +1420,19 @@ private fun MoreMenu(
                         text = { Text(stringResource(if (introStarted) R.string.intro_end_here else R.string.intro_start_here)) },
                         onClick = { if (introStarted) { onClose(); onIntroEnd() } else onIntroStart() },
                     )
+                }
+                // Récapitulatif marqué à la main, et façon dont s'ouvrent les épisodes de la série.
+                if (onRecapEnd != null) {
+                    DropdownMenuItem(text = { Text(str(R.string.recap_end_here)) }, onClick = { onClose(); onRecapEnd() })
+                }
+                if (onOpening != null) {
+                    var openingMenu by remember { mutableStateOf(false) }
+                    DropdownMenuItem(text = { Text(str(R.string.opening_title) + "…") }, onClick = { openingMenu = true })
+                    DropdownMenu(openingMenu, onDismissRequest = { openingMenu = false }) {
+                        listOf("recap" to R.string.opening_recap, "cold" to R.string.opening_cold, "intro" to R.string.opening_intro).forEach { (id, label) ->
+                            DropdownMenuItem(text = { Text(str(label)) }, onClick = { openingMenu = false; onClose(); onOpening(id) })
+                        }
+                    }
                 }
                 DropdownMenuItem(text = { Text(stringResource(R.string.v_screenshot)) }, onClick = { onClose(); onShot() })
                 DropdownMenuItem(text = { Text(str(R.string.ve_title)) }, onClick = { onClose(); onEdit() })

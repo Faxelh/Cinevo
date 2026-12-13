@@ -1169,4 +1169,12 @@ let DE: [String: String] = [
     "Vert": "Grün",
     "Orange": "Orange",
     "Couleur des sous-titres": "Untertitelfarbe",
+    "Passer le récapitulatif": "Rückblick überspringen",
+    "Le récapitulatif se termine ici": "Der Rückblick endet hier",
+    "Récapitulatif mémorisé pour cet épisode.": "Rückblick für diese Folge gespeichert.",
+    "Début des épisodes": "Beginn der Folgen",
+    "Récapitulatif puis intro": "Rückblick, dann Intro",
+    "Scène d'ouverture puis intro": "Eröffnungsszene, dann Intro",
+    "Intro seulement": "Nur Intro",
+    "Générique repéré : « Passer l'intro » est prêt.": "Vorspann erkannt: „Intro überspringen“ ist bereit.",
 ]

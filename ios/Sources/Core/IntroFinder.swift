@@ -39,7 +39,8 @@ enum IntroFinder {
     /// (le générique peut commencer quelques secondes plus tôt ou plus tard selon l'épisode).
     private static func match(_ a: [Float], _ b: [Float]) -> (start: Double, end: Double)? {
         let step = AudioSilence.step
-        let slack = Int(20 / step)              // ± 20 secondes de décalage possible
+        // ± 150 s : un récapitulatif de longueur variable peut repousser l'intro.
+        let slack = Int(150 / step)
         let minRun = Int(shortest / step)
         let maxRun = Int(longest / step)
         let tolerance: Float = 0.42             // écart toléré entre les deux courbes

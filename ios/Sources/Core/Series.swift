@@ -48,6 +48,69 @@ final class SeriesStore: ObservableObject {
         }
         watched = Set(UserDefaults.standard.stringArray(forKey: watchedKey) ?? [])
         intros = UserDefaults.standard.dictionary(forKey: introsKey) as? [String: [Double]] ?? [:]
+        episodeIntros = UserDefaults.standard.dictionary(forKey: "episodeIntros") as? [String: [Double]] ?? [:]
+        recapEnds = UserDefaults.standard.dictionary(forKey: "recapEnds") as? [String: Double] ?? [:]
+        openings = UserDefaults.standard.dictionary(forKey: "seriesOpenings") as? [String: String] ?? [:]
+    }
+
+    // MARK: - Récapitulatif et intro, épisode par épisode
+
+    /// Intro trouvée dans un épisode précis (secondes). Elle ne commence pas au même moment
+    /// partout : un récapitulatif de longueur variable peut la précéder.
+    @Published private(set) var episodeIntros: [String: [Double]] = [:]
+    /// Fin du récapitulatif marquée à la main, par épisode.
+    @Published private(set) var recapEnds: [String: Double] = [:]
+    /// Comment s'ouvrent les épisodes d'une série : « recap » (récapitulatif puis intro),
+    /// « cold » (une scène de l'épisode avant l'intro, à ne pas sauter) ou « intro ».
+    @Published private(set) var openings: [String: String] = [:]
+
+    func setEpisodeIntro(path: String, start: Double, end: Double) {
+        guard end > start else { return }
+        episodeIntros[path] = [start, end]
+        UserDefaults.standard.set(episodeIntros, forKey: "episodeIntros")
+    }
+
+    func forgetEpisodeIntro(path: String) {
+        episodeIntros[path] = nil
+        UserDefaults.standard.set(episodeIntros, forKey: "episodeIntros")
+    }
+
+    func episodeIntro(path: String) -> (start: Double, end: Double)? {
+        guard let values = episodeIntros[path], values.count == 2 else { return nil }
+        return (values[0], values[1])
+    }
+
+    func setRecapEnd(path: String, end: Double?) {
+        recapEnds[path] = end
+        UserDefaults.standard.set(recapEnds, forKey: "recapEnds")
+    }
+
+    func recapEnd(path: String) -> Double? { recapEnds[path] }
+
+    func setOpening(series: String, _ style: String) {
+        openings[SeriesStore.key(series)] = style
+        UserDefaults.standard.set(openings, forKey: "seriesOpenings")
+    }
+
+    func opening(series: String) -> String? { openings[SeriesStore.key(series)] }
+
+    /// Ce qu'on peut sauter au début d'un épisode : le récapitulatif (s'il y en a un)
+    /// et l'intro. Décidé à partir de ce qui a été trouvé ou marqué, sans rien deviner au hasard.
+    func opening(for track: Track, series: String?) -> (recap: (start: Double, end: Double)?, intro: (start: Double, end: Double)?) {
+        let own = episodeIntro(path: track.path)
+        var intro = own
+        // Générique commun de la série : valable seulement si les épisodes n'ont pas de récapitulatif
+        // (sinon l'intro ne tombe pas au même moment d'un épisode à l'autre).
+        if intro == nil, let series, opening(series: series) != "recap" { intro = self.intro(for: series) }
+        var recap: (start: Double, end: Double)?
+        if let end = recapEnd(path: track.path), end > 3 {
+            recap = (0, end)
+        } else if let own, own.start >= 25, own.start <= 240, let series, opening(series: series) != "cold" {
+            let number = SeriesStore.parse(track.fileURL.deletingPathExtension().lastPathComponent)
+            // Jamais de récapitulatif au tout premier épisode.
+            if (number?.episode ?? 2) > 1 || (number?.season ?? 1) > 1 { recap = (0, own.start) }
+        }
+        return (recap, intro)
     }
 
     private func saveOverrides() {
@@ -240,7 +303,24 @@ final class SeriesStore: ObservableObject {
     }
 
     /// Toutes les séries des vidéos données : celles reconnues (au moins 2 épisodes) et celles faites à la main.
+    /// Dernier calcul des séries : la Bibliothèque, Films et le lecteur le demandent souvent
+    /// avec les mêmes vidéos, on ne refait pas tout à chaque affichage.
+    private var groupsCache: (key: Int, value: [SeriesGroup])?
+
     func groups(from videos: [Track]) -> [SeriesGroup] {
+        var hasher = Hasher()
+        hasher.combine(videos.count)
+        for track in videos { hasher.combine(track.path) }
+        hasher.combine(overrides.count)
+        for (path, value) in overrides { hasher.combine(path); hasher.combine(value.series); hasher.combine(value.season); hasher.combine(value.episode) }
+        let key = hasher.finalize()
+        if let cached = groupsCache, cached.key == key { return cached.value }
+        let value = computeGroups(from: videos)
+        groupsCache = (key, value)
+        return value
+    }
+
+    private func computeGroups(from videos: [Track]) -> [SeriesGroup] {
         var buckets: [String: [SeriesEpisode]] = [:]
         var names: [String: [String: Int]] = [:]
         var manualKeys: Set<String> = []

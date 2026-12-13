@@ -636,4 +636,11 @@
     <string name="films_mark_unseen">Marcar como no vista</string>
     <string name="films_remove">Quitar de Películas</string>
     <string name="films_add">Mover a Películas</string>
+    <string name="skip_recap">Saltar resumen</string>
+    <string name="recap_end_here">El resumen termina aquí</string>
+    <string name="recap_saved">Resumen guardado para este episodio.</string>
+    <string name="opening_title">Inicio de los episodios</string>
+    <string name="opening_recap">Resumen y luego intro</string>
+    <string name="opening_cold">Escena de apertura y luego intro</string>
+    <string name="opening_intro">Solo intro</string>
 </resources>

@@ -46,6 +46,89 @@ object SeriesStore {
         overrides = readOverrides()
         watched = prefs.getStringSet("watched", emptySet())?.toSet() ?: emptySet()
         intros = readIntros()
+        episodeIntros = readPairs("episodeIntros")
+        recapEnds = runCatching {
+            val json = JSONObject(prefs.getString("recapEnds", "{}") ?: "{}")
+            buildMap { for (k in json.keys()) put(k, json.getLong(k)) }
+        }.getOrDefault(emptyMap())
+        openings = runCatching {
+            val json = JSONObject(prefs.getString("openings", "{}") ?: "{}")
+            buildMap { for (k in json.keys()) put(k, json.getString(k)) }
+        }.getOrDefault(emptyMap())
+    }
+
+    // ---------- Récapitulatif et intro, épisode par épisode ----------
+
+    /** Intro trouvée dans un épisode précis (ms) : un récapitulatif peut la repousser. */
+    var episodeIntros by mutableStateOf<Map<String, Pair<Long, Long>>>(emptyMap())
+        private set
+    /** Fin du récapitulatif marquée à la main, par épisode (ms). */
+    var recapEnds by mutableStateOf<Map<String, Long>>(emptyMap())
+        private set
+    /** Début des épisodes d'une série : « recap », « cold » (scène d'ouverture) ou « intro ». */
+    var openings by mutableStateOf<Map<String, String>>(emptyMap())
+        private set
+
+    private fun readPairs(name: String): Map<String, Pair<Long, Long>> = runCatching {
+        val json = JSONObject(prefs.getString(name, "{}") ?: "{}")
+        buildMap {
+            for (k in json.keys()) {
+                val parts = json.getString(k).split("|")
+                if (parts.size == 2) put(k, (parts[0].toLongOrNull() ?: 0L) to (parts[1].toLongOrNull() ?: 0L))
+            }
+        }
+    }.getOrDefault(emptyMap())
+
+    fun setEpisodeIntro(path: String, start: Long, end: Long) {
+        if (!ready || end <= start) return
+        episodeIntros = episodeIntros + (path to (start to end))
+        val json = JSONObject()
+        episodeIntros.forEach { (k, v) -> json.put(k, "${v.first}|${v.second}") }
+        prefs.edit().putString("episodeIntros", json.toString()).apply()
+    }
+
+    fun forgetEpisode(path: String) {
+        if (!ready) return
+        episodeIntros = episodeIntros - path
+        recapEnds = recapEnds - path
+        val a = JSONObject(); episodeIntros.forEach { (k, v) -> a.put(k, "${v.first}|${v.second}") }
+        val b = JSONObject(); recapEnds.forEach { (k, v) -> b.put(k, v) }
+        prefs.edit().putString("episodeIntros", a.toString()).putString("recapEnds", b.toString()).apply()
+    }
+
+    fun setRecapEnd(path: String, end: Long) {
+        if (!ready) return
+        recapEnds = recapEnds + (path to end)
+        val json = JSONObject(); recapEnds.forEach { (k, v) -> json.put(k, v) }
+        prefs.edit().putString("recapEnds", json.toString()).apply()
+    }
+
+    fun setOpening(series: String, style: String) {
+        if (!ready) return
+        openings = openings + (key(series) to style)
+        val json = JSONObject(); openings.forEach { (k, v) -> json.put(k, v) }
+        prefs.edit().putString("openings", json.toString()).apply()
+    }
+
+    fun opening(series: String): String? = openings[key(series)]
+
+    /**
+     * Ce qu'on peut sauter au début d'un épisode : le récapitulatif (s'il y en a un) puis l'intro.
+     * Jamais de récapitulatif au premier épisode, ni quand la série s'ouvre sur une scène.
+     */
+    fun openingOf(file: java.io.File, series: String?): Pair<Pair<Long, Long>?, Pair<Long, Long>?> {
+        val own = episodeIntros[file.absolutePath]
+        var intro = own
+        if (intro == null && series != null && opening(series) != "recap") intro = intro(series)
+        var recap: Pair<Long, Long>? = null
+        val manual = recapEnds[file.absolutePath]
+        if (manual != null && manual > 3_000L) {
+            recap = 0L to manual
+        } else if (own != null && own.first in 25_000L..240_000L && series != null && opening(series) != "cold") {
+            val number = parse(file.nameWithoutExtension)
+            if ((number?.number ?: 2) > 1 || (number?.season ?: 1) > 1) recap = 0L to own.first
+        }
+        return recap to intro
     }
 
     private fun readOverrides(): Map<String, Triple<String, Int, Int>> = runCatching {
@@ -184,7 +267,20 @@ object SeriesStore {
     }
 
     /** Toutes les séries des vidéos données (au moins deux épisodes, ou rangées à la main). */
+    /** Dernier calcul : la bibliothèque, Films et le lecteur le redemandent souvent à l'identique. */
+    private var groupsCache: Pair<Int, List<SeriesGroup>>? = null
+
     fun groups(videos: List<Entry>): List<SeriesGroup> {
+        var key = videos.size
+        for (entry in videos) key = 31 * key + entry.path.hashCode()
+        key = 31 * key + overrides.hashCode()
+        groupsCache?.let { (k, v) -> if (k == key) return v }
+        val value = computeGroups(videos)
+        groupsCache = key to value
+        return value
+    }
+
+    private fun computeGroups(videos: List<Entry>): List<SeriesGroup> {
         val byKey = linkedMapOf<String, Pair<String, MutableList<SeriesEpisode>>>()
         for (entry in videos) {
             val found = parsed(entry) ?: continue

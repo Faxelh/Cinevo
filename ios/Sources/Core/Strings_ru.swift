@@ -1169,4 +1169,12 @@ let RU: [String: String] = [
     "Vert": "Зелёный",
     "Orange": "Оранжевый",
     "Couleur des sous-titres": "Цвет субтитров",
+    "Passer le récapitulatif": "Пропустить краткое содержание",
+    "Le récapitulatif se termine ici": "Краткое содержание заканчивается здесь",
+    "Récapitulatif mémorisé pour cet épisode.": "Краткое содержание сохранено для этой серии.",
+    "Début des épisodes": "Начало серий",
+    "Récapitulatif puis intro": "Краткое содержание, затем заставка",
+    "Scène d'ouverture puis intro": "Вступительная сцена, затем заставка",
+    "Intro seulement": "Только заставка",
+    "Générique repéré : « Passer l'intro » est prêt.": "Заставка найдена: «Пропустить заставку» готова.",
 ]

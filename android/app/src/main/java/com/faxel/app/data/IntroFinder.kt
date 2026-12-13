@@ -137,7 +137,8 @@ object IntroFinder {
 
     /** Le plus long passage commun, en essayant plusieurs décalages entre les deux épisodes. */
     private fun match(a: DoubleArray, b: DoubleArray): LongArray? {
-        val slack = (20_000L / STEP_MS).toInt()
+        // ± 150 s : un récapitulatif de longueur variable peut repousser l'intro.
+        val slack = (150_000L / STEP_MS).toInt()
         val minRun = (SHORTEST_MS / STEP_MS).toInt()
         val maxRun = (LONGEST_MS / STEP_MS).toInt()
         var bestStart = -1

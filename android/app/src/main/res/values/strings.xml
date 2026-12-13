@@ -638,4 +638,11 @@
     <string name="films_mark_unseen">Marquer comme non vu</string>
     <string name="films_remove">Retirer des films</string>
     <string name="films_add">Ranger dans Films</string>
+    <string name="skip_recap">Passer le récapitulatif</string>
+    <string name="recap_end_here">Le récapitulatif se termine ici</string>
+    <string name="recap_saved">Récapitulatif mémorisé pour cet épisode.</string>
+    <string name="opening_title">Début des épisodes</string>
+    <string name="opening_recap">Récapitulatif puis intro</string>
+    <string name="opening_cold">Scène d\'ouverture puis intro</string>
+    <string name="opening_intro">Intro seulement</string>
 </resources>

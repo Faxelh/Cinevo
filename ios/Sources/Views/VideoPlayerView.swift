@@ -136,16 +136,16 @@ struct VideoPlayerView: View {
                     .allowsHitTesting(false)
                 }
 
-                // « Passer l'intro » : apparaît pendant le générique mémorisé pour la série.
-                if let target = introTarget {
+                // « Passer le récapitulatif » puis « Passer l'intro », comme sur Netflix.
+                if let skip = skipAction {
                     VStack {
                         Spacer()
                         HStack {
                             Spacer()
                             Button {
-                                video.seek(to: target)
+                                video.seek(to: skip.target)
                             } label: {
-                                Text(L("Passer l'intro"))
+                                Text(skip.label)
                                     .font(.ui(size: 15, weight: .semibold))
                                     .foregroundColor(.white)
                                     .padding(.horizontal, 18)
@@ -352,22 +352,34 @@ struct VideoPlayerView: View {
         return SeriesStore.shared.seriesName(forFileNamed: track.fileURL.deletingPathExtension().lastPathComponent)
     }
 
-    /// Le générique mémorisé pour cette série.
+    /// Le générique de la vidéo : celui de l'épisode s'il a été trouvé, sinon celui de la
+    /// série (quand ses épisodes n'ont pas de récapitulatif), ou celui marqué pour un film.
     private var introRange: (start: Double, end: Double)? {
+        guard let track = video.current else { return nil }
+        if seriesName != nil { return SeriesStore.shared.opening(for: track, series: seriesName).intro }
         guard let name = introKey else { return nil }
         return SeriesStore.shared.intro(for: name)
     }
 
-    /// Où « Passer l'intro » emmène, ou nil s'il ne doit pas s'afficher maintenant.
-    /// Générique mémorisé (série ou film) : sa fin. Épisode sans générique connu : le bouton
-    /// est proposé au début de l'épisode et avance de 85 s, comme sur Netflix.
-    private var introTarget: Double? {
+    private var recapRange: (start: Double, end: Double)? {
+        guard let track = video.current, seriesName != nil else { return nil }
+        return SeriesStore.shared.opening(for: track, series: seriesName).recap
+    }
+
+    /// Le bouton à montrer maintenant, ou nil.
+    /// 1. Pendant le récapitulatif : « Passer le récapitulatif » (jusqu'au début de l'intro).
+    /// 2. Pendant l'intro : « Passer l'intro » (jusqu'à sa fin).
+    /// 3. Intro pas (encore) trouvée : « Passer l'intro » au début, qui avance de 85 s.
+    private var skipAction: (label: String, target: Double)? {
         let now = video.currentTime
+        if let recap = recapRange, now >= max(1, recap.start), now < recap.end - 1 {
+            return (L("Passer le récapitulatif"), recap.end)
+        }
         if let range = introRange {
-            return now >= range.start && now < range.end - 1 ? range.end : nil
+            return now >= range.start && now < range.end - 1 ? (L("Passer l'intro"), range.end) : nil
         }
         guard seriesName != nil, video.duration > 600, now >= 5, now <= 150 else { return nil }
-        return min(now + 85, video.duration - 5)
+        return (L("Passer l'intro"), min(now + 85, video.duration - 5))
     }
 
     /// Clé du générique : la série, ou pour un film (ou toute vidéo seule) la vidéo elle-même.
@@ -377,33 +389,56 @@ struct VideoPlayerView: View {
         return "film " + track.fileURL.deletingPathExtension().lastPathComponent
     }
 
-    /// Prépare l'aperçu d'images et récupère les chapitres déjà trouvés pour cette vidéo.
-    /// Séries déjà analysées pendant cette session (on ne recommence pas à chaque épisode).
+    /// Épisodes déjà analysés pendant cette session.
     private static var introTried: Set<String> = []
 
-    /// « Passer l'intro » automatique : à l'ouverture d'un épisode, si la série n'a pas encore
-    /// de générique mémorisé, Cinevo compare le son de cet épisode et d'un épisode voisin
-    /// pour trouver le générique commun, en arrière-plan.
+    /// Analyse automatique, en arrière-plan, à l'ouverture d'un épisode :
+    /// on compare son début à celui d'épisodes voisins pour trouver SON intro (qui peut
+    /// commencer plus ou moins tard à cause d'un récapitulatif), puis on regarde comment
+    /// s'ouvre le premier épisode pour savoir si ce qui précède l'intro est un récapitulatif
+    /// (absent du premier épisode) ou une scène d'ouverture à ne pas sauter.
     private func autoFindIntro() {
-        guard let name = seriesName, SeriesStore.shared.intro(for: name) == nil,
-              !Self.introTried.contains(name), let track = video.current else { return }
-        let sameSeries = video.items.filter {
-            $0.id != track.id
-                && SeriesStore.shared.seriesName(forFileNamed: $0.fileURL.deletingPathExtension().lastPathComponent) == name
-        }
-        guard !sameSeries.isEmpty else { return }
-        Self.introTried.insert(name)
-        let first = track.fileURL
-        let others = Array(sameSeries.prefix(3)).map(\.fileURL)
+        guard let name = seriesName, let track = video.current else { return }
+        let store = SeriesStore.shared
+        let episodes = store.groups(from: model.videos).first { $0.episodes.contains { $0.track.path == track.path } }?.episodes ?? []
+        guard episodes.count >= 2 else { return }
+        let position = episodes.firstIndex { $0.track.path == track.path } ?? 0
+        // Les épisodes suivants d'abord : leurs récapitulatifs ne reprennent pas celui-ci.
+        let neighbours = (Array(episodes[(position + 1)...].prefix(2)) + Array(episodes[..<position].suffix(2).reversed()))
+            .map(\.track.fileURL)
+        let needEpisode = store.episodeIntro(path: track.path) == nil && !Self.introTried.contains(track.path)
+        let first = episodes[0].track
+        let needOpening = store.opening(series: name) == nil && !Self.introTried.contains("opening " + name)
+        guard needEpisode || needOpening else { return }
+        if needEpisode { Self.introTried.insert(track.path) }
+        if needOpening { Self.introTried.insert("opening " + name) }
+        let current = track
+        let second = episodes[1].track.fileURL
+        let firstKnown = store.episodeIntro(path: first.path).map { ($0.start, $0.end) }
         DispatchQueue.global(qos: .utility).async {
-            for other in others {
-                if let found = IntroFinder.common(between: first, and: other) {
-                    DispatchQueue.main.async {
-                        guard SeriesStore.shared.intro(for: name) == nil else { return }
-                        SeriesStore.shared.setIntro(series: name, start: found.start, end: found.end)
-                        showNotice(L("Générique repéré : « Passer l'intro » est prêt pour toute la série."))
+            var currentFound: (Double, Double)?
+            if needEpisode {
+                for other in neighbours {
+                    if let found = IntroFinder.common(between: current.fileURL, and: other) {
+                        currentFound = (found.start, found.end)
+                        DispatchQueue.main.async {
+                            store.setEpisodeIntro(path: current.path, start: found.start, end: found.end)
+                            showNotice(L("Générique repéré : « Passer l'intro » est prêt."))
+                        }
+                        break
                     }
-                    return
+                }
+            }
+            if needOpening {
+                // Premier épisode : intro tout de suite → ce qui précède l'intro ailleurs est un
+                // récapitulatif. Scène avant l'intro dès le premier épisode → scène d'ouverture.
+                let found = firstKnown ?? (first.path == current.path ? currentFound : nil)
+                let firstIntro = found ?? IntroFinder.common(between: first.fileURL, and: second).map { ($0.start, $0.end) }
+                if let firstIntro {
+                    DispatchQueue.main.async {
+                        store.setEpisodeIntro(path: first.path, start: firstIntro.0, end: firstIntro.1)
+                        store.setOpening(series: name, firstIntro.0 >= 25 ? "cold" : "recap")
+                    }
                 }
             }
         }
@@ -1709,6 +1744,9 @@ struct VideoPlayerView: View {
                                     noticeText = L("Début de l'intro noté. Touchez à nouveau à la fin.")
                                 } else {
                                     SeriesStore.shared.setIntro(series: name, start: introStart, end: video.currentTime)
+                                    if let path = video.current?.path {
+                                        SeriesStore.shared.setEpisodeIntro(path: path, start: introStart, end: video.currentTime)
+                                    }
                                     introStart = -1
                                     noticeText = seriesName == nil ? L("Intro mémorisée pour cette vidéo.") : L("Intro mémorisée pour cette série.")
                                 }
@@ -1716,8 +1754,31 @@ struct VideoPlayerView: View {
                                 Label(introStart < 0 ? L("L'intro commence ici") : L("L'intro se termine ici"),
                                       systemImage: "forward.end.alt")
                             }
-                            if SeriesStore.shared.intro(for: name) != nil {
+                            // Récapitulatif marqué à la main : du début de l'épisode jusqu'ici.
+                            if seriesName != nil, let path = video.current?.path {
+                                Button {
+                                    SeriesStore.shared.setRecapEnd(path: path, end: video.currentTime)
+                                    if let series = seriesName { SeriesStore.shared.setOpening(series: series, "recap") }
+                                    noticeText = L("Récapitulatif mémorisé pour cet épisode.")
+                                } label: {
+                                    Label(L("Le récapitulatif se termine ici"), systemImage: "backward.end.alt")
+                                }
+                                if let series = seriesName {
+                                    Menu {
+                                        Button(L("Récapitulatif puis intro")) { SeriesStore.shared.setOpening(series: series, "recap") }
+                                        Button(L("Scène d'ouverture puis intro")) { SeriesStore.shared.setOpening(series: series, "cold") }
+                                        Button(L("Intro seulement")) { SeriesStore.shared.setOpening(series: series, "intro") }
+                                    } label: {
+                                        Label(L("Début des épisodes"), systemImage: "film.stack")
+                                    }
+                                }
+                            }
+                            if SeriesStore.shared.intro(for: name) != nil || introRange != nil {
                                 Button(role: .destructive) {
+                                    if let path = video.current?.path {
+                                        SeriesStore.shared.setRecapEnd(path: path, end: nil)
+                                        SeriesStore.shared.forgetEpisodeIntro(path: path)
+                                    }
                                     SeriesStore.shared.forgetIntro(series: name)
                                     noticeText = L("Intro oubliée.")
                                 } label: { Label(L("Oublier l'intro"), systemImage: "xmark.circle") }
