@@ -74,7 +74,7 @@ object VideoState {
         private set
     private var secondCues: List<com.faxel.app.data.SubtitleFormat.Cue> = emptyList()
 
-    fun setSecondSubtitle(file: File?) {
+    fun chooseSecondSubtitle(file: File?) {
         secondSubtitle = file
         secondCues = file?.let { runCatching { com.faxel.app.data.SubtitleFormat.parse(it.readText()) }.getOrNull() }.orEmpty()
     }
@@ -224,7 +224,7 @@ object VideoState {
             title = mediaItem?.mediaMetadata?.title?.toString() ?: ""
             index = player?.currentMediaItemIndex ?: index
             if (reason != Player.MEDIA_ITEM_TRANSITION_REASON_REPEAT) {
-                setSecondSubtitle(null)
+                chooseSecondSubtitle(null)
                 handler.removeCallbacks(countdownTick)
                 nextCountdown = null
                 cancelAutoNext = false

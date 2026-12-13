@@ -1,74 +1,155 @@
 import SwiftUI
 
-/// Mini-lecteur posé au-dessus de la barre d'onglets.
+/// Mini-lecteur posé au-dessus de la barre d'onglets, avec le comportement de Music :
+/// barre : glisser à gauche/droite change de morceau, vers le haut ouvre le lecteur,
+/// vers le bas la range en bulle ; bulle : anneau de progression, se déplace où l'on veut
+/// (position gardée), toucher ouvre le lecteur, appui long rouvre la barre.
 struct MiniPlayer: View {
     @EnvironmentObject var player: AudioPlayer
     @ObservedObject private var library = MediaLibrary.shared
     let open: () -> Void
     @AppStorage("faxelMiniCollapsed") private var collapsed = false
+    @AppStorage("faxelBubbleX") private var bubbleX: Double = 0
+    @AppStorage("faxelBubbleY") private var bubbleY: Double = 0
+    @State private var bubbleDrag: CGSize = .zero
+    @State private var dragX: CGFloat = 0
+    @State private var dragY: CGFloat = 0
 
     var body: some View {
         if let track = player.current {
             Group {
-                if collapsed {
-                    ZStack(alignment: .bottomTrailing) {
-                        Button(action: open) {
-                            TrackArtwork(track: track, width: 64, height: 64, radius: 32)
-                                .clipShape(Circle())
-                                .overlay(Circle().stroke(.white.opacity(0.22), lineWidth: 1))
-                        }
-                        .buttonStyle(.plain)
-                        Button { player.toggle() } label: {
-                            Image(systemName: player.isPlaying ? "pause.fill" : "play.fill")
-                                .font(.ui(size: 12, weight: .bold))
-                                .foregroundStyle(.white)
-                                .frame(width: 26, height: 26)
-                                .background(Color.brand, in: Circle())
-                        }
-                        .buttonStyle(.plain)
-                        .offset(x: 3, y: 3)
-                    }
-                    .frame(width: 70, height: 70)
-                } else {
-                    VStack(spacing: 0) {
-                        HStack(spacing: 10) {
-                            Button(action: open) {
-                                HStack(spacing: 10) {
-                                    TrackArtwork(track: track, width: 42, height: 42, radius: 7)
-                                    VStack(alignment: .leading, spacing: 2) {
-                                        Text(library.title(track)).font(.ui(size: 15, weight: .semibold)).lineLimit(1)
-                                        Text(library.artist(track)).font(.ui(size: 12)).foregroundColor(.secondary).lineLimit(1)
-                                    }
-                                }
-                                .contentShape(Rectangle())
-                            }
-                            .buttonStyle(.plain)
-                            Spacer(minLength: 2)
-                            Button { player.toggle() } label: {
-                                Image(systemName: player.isPlaying ? "pause.fill" : "play.fill")
-                                    .font(.ui(size: 20)).foregroundColor(.primary).frame(width: 40, height: 44)
-                            }.buttonStyle(.plain)
-                            Button { player.next() } label: {
-                                Image(systemName: "forward.fill").font(.ui(size: 18)).foregroundColor(.primary).frame(width: 36, height: 44)
-                            }.buttonStyle(.plain)
-                            Button { withAnimation(.spring(response: 0.3)) { collapsed = true } } label: {
-                                Image(systemName: "minus.circle.fill").font(.ui(size: 19)).foregroundColor(.secondary).frame(width: 30, height: 44)
-                            }.buttonStyle(.plain).accessibilityLabel(L("Réduire le mini-lecteur"))
-                        }
-                        .padding(.horizontal, 10).padding(.vertical, 6)
-                        ClockProgressLine(clock: player.clock)
-                    }
-                    .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(.regularMaterial)
-                        .shadow(color: .black.opacity(0.15), radius: 10, y: 3))
-                    .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-                }
+                if collapsed { bubble(track) } else { bar(track) }
             }
-            .padding(.horizontal, 8)
-            .padding(.bottom, 6)
             .animation(.spring(response: 0.32, dampingFraction: 0.82), value: collapsed)
         }
     }
 
+    private func bubble(_ track: Track) -> some View {
+        ZStack(alignment: .bottomTrailing) {
+            ZStack {
+                TrackArtwork(track: track, width: 54, height: 54, radius: 27)
+                    .clipShape(Circle())
+                MiniBubbleRing(clock: player.clock)
+                    .frame(width: 60, height: 60)
+            }
+            .frame(width: 62, height: 62)
+            .overlay(Circle().stroke(.white.opacity(0.22), lineWidth: 1).padding(4))
+            .contentShape(Circle())
+            .onTapGesture(perform: open)
+            .onLongPressGesture {
+                UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+                withAnimation(.spring(response: 0.4, dampingFraction: 0.8)) { collapsed = false }
+            }
+            Button {
+                player.toggle()
+                UIImpactFeedbackGenerator(style: .light).impactOccurred()
+            } label: {
+                Image(systemName: player.isPlaying ? "pause.fill" : "play.fill")
+                    .font(.ui(size: 11, weight: .bold))
+                    .foregroundColor(.white)
+                    .frame(width: 26, height: 26)
+                    .background(Color.brand, in: Circle())
+                    .overlay(Circle().stroke(Color.black.opacity(0.25), lineWidth: 1))
+            }
+            .buttonStyle(.plain)
+            .offset(x: 4, y: 4)
+            .accessibilityLabel(player.isPlaying ? L("Pause") : L("Lecture"))
+        }
+        .frame(width: 66, height: 66)
+        .shadow(color: .black.opacity(0.35), radius: 10, y: 4)
+        .frame(maxWidth: .infinity, alignment: .trailing)
+        .padding(.trailing, 8)
+        .offset(x: bubbleX + bubbleDrag.width, y: bubbleY + bubbleDrag.height)
+        .gesture(
+            DragGesture()
+                .onChanged { value in bubbleDrag = value.translation }
+                .onEnded { value in
+                    // Reste toujours à l'écran (au-dessus de la barre d'onglets).
+                    let screen = UIScreen.main.bounds
+                    bubbleX = min(0, max(-Double(screen.width) + 100, bubbleX + value.translation.width))
+                    bubbleY = min(0, max(-Double(screen.height) + 260, bubbleY + value.translation.height))
+                    bubbleDrag = .zero
+                }
+        )
+        .transition(.scale.combined(with: .opacity))
+    }
+
+    private func bar(_ track: Track) -> some View {
+        VStack(spacing: 0) {
+            HStack(spacing: 10) {
+                TrackArtwork(track: track, width: 42, height: 42, radius: 7)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(library.title(track)).font(.ui(size: 15, weight: .semibold)).lineLimit(1)
+                    Text(library.artist(track)).font(.ui(size: 12)).foregroundColor(.secondary).lineLimit(1)
+                }
+                .offset(x: dragX * 0.4)
+                .opacity(1 - Double(min(abs(dragX), 120) / 200))
+                Spacer(minLength: 2)
+                Button { player.toggle() } label: {
+                    Image(systemName: player.isPlaying ? "pause.fill" : "play.fill")
+                        .font(.ui(size: 20)).foregroundColor(.primary).frame(width: 40, height: 44)
+                }.buttonStyle(.plain)
+                Button { player.next() } label: {
+                    Image(systemName: "forward.fill").font(.ui(size: 18)).foregroundColor(.primary).frame(width: 36, height: 44)
+                }.buttonStyle(.plain)
+                Button { withAnimation(.spring(response: 0.3)) { collapsed = true } } label: {
+                    Image(systemName: "minus.circle.fill").font(.ui(size: 19)).foregroundColor(.secondary).frame(width: 30, height: 44)
+                }.buttonStyle(.plain).accessibilityLabel(L("Réduire le mini-lecteur"))
+            }
+            .padding(.horizontal, 10).padding(.vertical, 6)
+            ClockProgressLine(clock: player.clock)
+        }
+        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(.regularMaterial)
+            .shadow(color: .black.opacity(0.15), radius: 10, y: 3))
+        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .padding(.horizontal, 8)
+        .padding(.bottom, 6)
+        .offset(y: max(0, dragY))
+        .contentShape(Rectangle())
+        .onTapGesture(perform: open)
+        .gesture(
+            DragGesture(minimumDistance: 20)
+                .onChanged { value in
+                    if abs(value.translation.width) > abs(value.translation.height) {
+                        dragX = value.translation.width
+                    } else {
+                        dragY = value.translation.height
+                    }
+                }
+                .onEnded { value in
+                    if value.translation.width < -80 {
+                        player.next()
+                    } else if value.translation.width > 80 {
+                        player.previous()
+                    } else if value.translation.height < -40 {
+                        open()
+                    } else if value.translation.height > 40 {
+                        withAnimation(.spring(response: 0.4, dampingFraction: 0.8)) { collapsed = true }
+                    }
+                    withAnimation(.spring()) {
+                        dragX = 0
+                        dragY = 0
+                    }
+                }
+        )
+        .transition(.move(edge: .bottom).combined(with: .opacity))
+    }
+}
+
+/// Anneau de progression autour de la bulle.
+struct MiniBubbleRing: View {
+    @ObservedObject var clock: PlaybackClock
+
+    var body: some View {
+        let progress = clock.duration > 0 ? min(1, max(0, clock.currentTime / clock.duration)) : 0
+        ZStack {
+            Circle().stroke(Color.white.opacity(0.25), lineWidth: 3)
+            Circle()
+                .trim(from: 0, to: progress)
+                .stroke(Color.brand, style: StrokeStyle(lineWidth: 3, lineCap: .round))
+                .rotationEffect(.degrees(-90))
+        }
+    }
 }
 
 /// Lecteur plein écran : fond animé tiré de la pochette, pochette qui bat au rythme

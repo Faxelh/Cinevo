@@ -9,6 +9,22 @@
     "items": [
       {
         "plateforme": "ios",
+        "texte": "Mini-lecteur comme dans Music : glisser à gauche ou à droite change de morceau, vers le haut ouvre le lecteur, vers le bas le range en bulle. La bulle montre la progression, se déplace où vous voulez et garde sa place ; un appui long rouvre la barre.",
+        "en": "Mini player as in Music: swipe left or right to change songs, up to open the player, down to tuck it into a bubble. The bubble shows progress, moves anywhere and keeps its place; a long press reopens the bar.",
+        "es": "Minirreproductor como en Music: desliza a izquierda o derecha para cambiar de canción, hacia arriba para abrir el reproductor y hacia abajo para convertirlo en burbuja. La burbuja muestra el progreso, se mueve a donde quieras y conserva su sitio; una pulsación larga reabre la barra.",
+        "de": "Mini-Player wie in Music: nach links oder rechts wischen wechselt den Titel, nach oben öffnet den Player, nach unten wird er zur Blase. Die Blase zeigt den Fortschritt, lässt sich frei verschieben und behält ihren Platz; langes Drücken öffnet die Leiste wieder.",
+        "ru": "Мини-плеер как в Music: смахните влево или вправо, чтобы сменить песню, вверх — открыть плеер, вниз — свернуть в пузырь. Пузырь показывает прогресс, перемещается куда угодно и запоминает место; долгое нажатие снова открывает панель."
+      },
+      {
+        "plateforme": "android",
+        "texte": "Android : correction de la compilation (deuxième langue de sous-titres).",
+        "en": "Android: build fix (second subtitle language).",
+        "es": "Android: corrección de compilación (segundo idioma de subtítulos).",
+        "de": "Android: Build-Korrektur (zweite Untertitelsprache).",
+        "ru": "Android: исправление сборки (второй язык субтитров)."
+      },
+      {
+        "plateforme": "ios",
         "texte": "Musique de l'iPhone : les morceaux se lisent enfin (ils affichaient « Fichier introuvable »).",
         "en": "iPhone music: songs now play (they showed “File not found”).",
         "es": "Música del iPhone: las canciones ya se reproducen (mostraban «Archivo no encontrado»).",

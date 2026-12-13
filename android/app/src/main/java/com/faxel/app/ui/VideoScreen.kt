@@ -1133,12 +1133,12 @@ private fun TrackMenu(open: Boolean, type: Int, allowOff: Boolean, onAi: () -> U
                 Text(str(R.string.v_second_language), color = Muted, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp))
                 DropdownMenuItem(
                     text = { Text((if (VideoState.secondSubtitle == null) "✓ " else "") + stringResource(R.string.v_subs_off)) },
-                    onClick = { VideoState.setSecondSubtitle(null); onClose() },
+                    onClick = { VideoState.chooseSecondSubtitle(null); onClose() },
                 )
                 others.forEach { sub ->
                     DropdownMenuItem(
                         text = { Text((if (VideoState.secondSubtitle == sub.file) "✓ " else "") + sub.label) },
-                        onClick = { VideoState.setSecondSubtitle(sub.file); onClose() },
+                        onClick = { VideoState.chooseSecondSubtitle(sub.file); onClose() },
                     )
                 }
             }

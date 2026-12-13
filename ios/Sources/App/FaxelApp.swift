@@ -127,20 +127,11 @@ struct RootView: View {
         mainTabs
         .safeAreaInset(edge: .bottom, spacing: 0) { faxelDock }
         .overlay(alignment: .bottom) {
+            // Comportement de Music : la barre réagit aux glissements, la bulle se déplace elle-même.
             MiniPlayer { model.showNowPlaying = true }
                 .frame(maxWidth: 360)
                 .padding(.horizontal, 8)
                 .padding(.bottom, 62)
-                .offset(x: miniPlayerOffset.width, y: miniPlayerOffset.height)
-                .simultaneousGesture(DragGesture(minimumDistance: 10)
-                    .onChanged { value in
-                        miniPlayerOffset = CGSize(width: miniPlayerDragOrigin.width + value.translation.width,
-                                                  height: miniPlayerDragOrigin.height + value.translation.height)
-                    }
-                    .onEnded { value in
-                        miniPlayerDragOrigin = CGSize(width: miniPlayerDragOrigin.width + value.translation.width,
-                                                      height: miniPlayerDragOrigin.height + value.translation.height)
-                    })
         }
         .overlay {
             if model.showBrowser {
