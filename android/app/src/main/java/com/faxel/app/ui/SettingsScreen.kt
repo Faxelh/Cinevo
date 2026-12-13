@@ -224,16 +224,29 @@ fun SettingsScreen() {
             item {
                 ChoiceText(
                     stringResource(R.string.player_cover),
-                    listOf("cassette" to stringResource(R.string.cover_cassette), "vinyl" to stringResource(R.string.cover_vinyl), "square" to stringResource(R.string.cover_square)),
+                    listOf("cassette" to stringResource(R.string.cover_cassette), "vinyl" to stringResource(R.string.cover_vinyl), "square" to stringResource(R.string.cover_square)) +
+                        extraCoverLabels.map { (id, label) -> id to stringResource(label) },
                     Prefs.playerCover.value,
                 ) { Prefs.playerCover.value = it }
             }
             item {
                 ChoiceText(
                     stringResource(R.string.visualizer),
-                    listOf("bars" to stringResource(R.string.visualizer_bars), "wave" to stringResource(R.string.visualizer_wave), "none" to stringResource(R.string.visualizer_none)),
+                    listOf("bars" to stringResource(R.string.visualizer_bars), "wave" to stringResource(R.string.visualizer_wave)) +
+                        extraVisualizerLabels.map { (id, label) -> id to stringResource(label) } +
+                        listOf("none" to stringResource(R.string.visualizer_none)),
                     Prefs.visualizerStyle.value,
                 ) { Prefs.visualizerStyle.value = it }
+            }
+            // Changement automatique (manuel, à chaque morceau, toutes les 10 s, 30 s, 1 min, 5 min).
+            item {
+                val intervals = autoIntervalLabels.map { (value, label) -> value to stringResource(label) }
+                Column {
+                    Text(stringResource(R.string.st_auto_title), color = Muted, fontSize = 13.sp, modifier = Modifier.padding(start = 16.dp, top = 8.dp))
+                    ChoiceText(stringResource(R.string.st_auto_cover), intervals, Prefs.autoCover.value) { Prefs.autoCover.value = it }
+                    ChoiceText(stringResource(R.string.st_auto_visualizer), intervals, Prefs.autoVisualizer.value) { Prefs.autoVisualizer.value = it }
+                    ChoiceText(stringResource(R.string.st_auto_background), intervals, Prefs.autoBackground.value) { Prefs.autoBackground.value = it }
+                }
             }
             item { Toggle(stringResource(R.string.dim_player_background), "", Prefs.dimPlayerBackground.value) { Prefs.dimPlayerBackground.value = it } }
             item { Toggle(stringResource(R.string.auto_subtitles), stringResource(R.string.auto_subtitles_hint), Prefs.autoSubtitles.value) { Prefs.autoSubtitles.value = it } }

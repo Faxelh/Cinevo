@@ -79,6 +79,10 @@ object Prefs {
     val playerBackground = StringPref("playerBackground", "artwork")
     val playerBackgroundPhoto = StringPref("playerBackgroundPhoto", "")
     val visualizerStyle = StringPref("visualizerStyle", "bars")
+    /** Changement automatique : "0" manuel, "-1" à chaque morceau, sinon des secondes. */
+    val autoCover = StringPref("autoCover", "0")
+    val autoVisualizer = StringPref("autoVisualizer", "0")
+    val autoBackground = StringPref("autoBackground", "0")
     val profilePhoto = StringPref("profilePhoto", "")
     val profileName = StringPref("profileName", "Faxel")
     val playerAnimations = BoolPref("playerAnimations", true)
@@ -111,7 +115,7 @@ object Prefs {
             prefs.edit().putString("accent", "0EA5E9").apply()
         }
         listOf(defaultMedia, defaultQuality, accent, appFont, theme, homePage, searchEngine, playerCover, playerBackground,
-            playerBackgroundPhoto, visualizerStyle, profilePhoto, profileName).forEach { it.load(prefs) }
+            playerBackgroundPhoto, visualizerStyle, autoCover, autoVisualizer, autoBackground, profilePhoto, profileName).forEach { it.load(prefs) }
         homeTitleSize.load(prefs)
         LinkedFolders.load()
         textScale.load(prefs)

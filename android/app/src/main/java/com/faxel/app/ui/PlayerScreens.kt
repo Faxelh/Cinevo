@@ -176,6 +176,12 @@ private fun PlayerArtwork(entry: com.faxel.app.data.Entry, size: androidx.compos
                 }
             }
         }
+        in ExtraStyles.covers -> Box(modifier) {
+            val bass = AudioFx.spectrum.take(4).let { if (it.isEmpty()) 0f else it.average().toFloat() }.coerceIn(0f, 1f)
+            ExtraCover(style, size, bass, AudioConnection.isPlaying, accent) { side, shape, mod ->
+                Thumb(entry.thumbnail, entry.path, side, shape = shape, audio = true, modifier = mod)
+            }
+        }
         else -> Thumb(entry.thumbnail, entry.path, size, shape = RoundedCornerShape(18.dp), audio = true, modifier = modifier)
     }
 }
@@ -185,6 +191,13 @@ private fun PlayerVisualizer(modifier: Modifier = Modifier) {
     val style = Prefs.visualizerStyle.value
     if (style == "none") return
     val spectrum = AudioFx.spectrum
+    if (style in ExtraStyles.visualizers) {
+        val time = rememberStyleClock(AudioConnection.isPlaying)
+        val levels = (0 until 26).map { spectrum.getOrElse(it) { 0f }.coerceIn(0f, 1f) }
+        val bass = levels.take(4).average().toFloat()
+        Canvas(modifier) { drawExtraVisualizer(style, levels, time, bass, accent) }
+        return
+    }
     Canvas(modifier) {
         val count = 26
         val gap = 3.dp.toPx()
@@ -204,9 +217,60 @@ private fun PlayerVisualizer(modifier: Modifier = Modifier) {
     }
 }
 
+private val coverIds = listOf("cassette", "vinyl", "square") + ExtraStyles.covers
+private val visualizerIds = listOf("bars", "wave") + ExtraStyles.visualizers
+private val backgroundIds = listOf("artwork", "gradient", "black")
+
+/** Petits boutons sous la pochette : pochette, visuel et fond suivants, et changement automatique. */
+@Composable
+private fun StyleChips(modifier: Modifier = Modifier) {
+    var autoMenu by remember { mutableStateOf(false) }
+    val auto = Prefs.autoCover.value != "0" || Prefs.autoVisualizer.value != "0" || Prefs.autoBackground.value != "0"
+    Row(modifier, horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        StyleChip(stringResource(R.string.st_chip_cover), false) { Prefs.playerCover.value = nextStyle(Prefs.playerCover.value, coverIds) }
+        StyleChip(stringResource(R.string.st_chip_visual), false) { Prefs.visualizerStyle.value = nextStyle(Prefs.visualizerStyle.value, visualizerIds) }
+        StyleChip(stringResource(R.string.st_chip_background), false) { Prefs.playerBackground.value = nextStyle(Prefs.playerBackground.value, backgroundIds) }
+        Box {
+            StyleChip(stringResource(if (auto) R.string.st_chip_auto else R.string.st_chip_manual), auto) { autoMenu = true }
+            DropdownMenu(autoMenu, onDismissRequest = { autoMenu = false }) {
+                autoIntervalLabels.forEach { (value, label) ->
+                    val chosen = Prefs.autoCover.value == value && Prefs.autoVisualizer.value == value && Prefs.autoBackground.value == value
+                    DropdownMenuItem(
+                        text = { Text((if (chosen) "✓ " else "") + stringResource(label)) },
+                        onClick = {
+                            Prefs.autoCover.value = value
+                            Prefs.autoVisualizer.value = value
+                            Prefs.autoBackground.value = value
+                            autoMenu = false
+                        },
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun StyleChip(label: String, active: Boolean, onClick: () -> Unit) {
+    Text(
+        label, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
+        modifier = Modifier.clip(RoundedCornerShape(50)).background(if (active) accent else Color.White.copy(alpha = 0.14f))
+            .clickable(onClick = onClick).padding(horizontal = 12.dp, vertical = 6.dp),
+    )
+}
+
 @Composable
 fun AudioScreen(onClose: () -> Unit) {
     val entry = AudioConnection.current ?: return
+    AutoStyleRotation(
+        trackKey = entry.path,
+        coverEvery = Prefs.autoCover.value,
+        visualizerEvery = Prefs.autoVisualizer.value,
+        backgroundEvery = Prefs.autoBackground.value,
+        onCover = { Prefs.playerCover.value = randomStyle(Prefs.playerCover.value, coverIds) },
+        onVisualizer = { Prefs.visualizerStyle.value = randomStyle(Prefs.visualizerStyle.value, visualizerIds) },
+        onBackground = { Prefs.playerBackground.value = randomStyle(Prefs.playerBackground.value, backgroundIds) },
+    )
     val (position, duration) = rememberAudioPosition()
     val context = LocalContext.current
     val visualizerPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { allowed ->
@@ -253,6 +317,7 @@ fun AudioScreen(onClose: () -> Unit) {
                         Header(onClose)
                         PlayerArtwork(entry, minOf(boxH * 0.5f, 360.dp), Modifier.align(Alignment.CenterHorizontally))
                         PlayerVisualizer(Modifier.fillMaxWidth().height(28.dp).padding(horizontal = 24.dp))
+                        StyleChips(Modifier.align(Alignment.CenterHorizontally).padding(top = 8.dp))
                         Spacer(Modifier.height(12.dp))
                         Controls(position, duration)
                     }
@@ -266,6 +331,7 @@ fun AudioScreen(onClose: () -> Unit) {
                             PlayerArtwork(entry, minOf(boxW - 44.dp, boxH * 0.4f))
                             Spacer(Modifier.height(14.dp))
                             PlayerVisualizer(Modifier.width(minOf(boxW - 72.dp, 320.dp)).height(32.dp))
+                            StyleChips(Modifier.padding(top = 10.dp))
                         }
                     }
                     Controls(position, duration)
