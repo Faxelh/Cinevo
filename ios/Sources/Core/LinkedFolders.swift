@@ -146,7 +146,9 @@ struct SourcesView: View {
                 HStack {
                     SettingsLabel(title: L("Dossier de Cinevo"), icon: "folder.fill", color: .blue)
                     Spacer()
-                    Text("\(model.tracks.filter { $0.exists && !$0.isFolder }.count - linked.tracks.count - ipod.tracks.count)")
+                    // Fichiers propres à Cinevo : ni dans un dossier relié, ni de la Musique de l'iPhone.
+                    let outside = Set(linked.tracks.map { $0.path }).union(ipod.tracks.map { $0.path })
+                    Text("\(model.tracks.filter { $0.exists && !$0.isFolder && !outside.contains($0.path) }.count)")
                         .foregroundColor(.secondary)
                 }
             }

@@ -1083,4 +1083,5 @@ let DE: [String: String] = [
     "Mode voiture": "Automodus",
     "Fenêtre flottante": "Schwebendes Fenster",
     "Glissez pour changer de morceau, touchez pour mettre en pause.": "Wischen zum Wechseln, tippen zum Pausieren.",
+    "Manuel": "Manuell",
 ]

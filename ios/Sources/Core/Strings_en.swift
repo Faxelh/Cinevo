@@ -1083,4 +1083,5 @@ let EN: [String: String] = [
     "Mode voiture": "Car mode",
     "Fenêtre flottante": "Floating window",
     "Glissez pour changer de morceau, touchez pour mettre en pause.": "Swipe to change songs, tap to pause.",
+    "Manuel": "Manual",
 ]

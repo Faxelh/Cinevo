@@ -162,11 +162,52 @@ struct NowPlayingView: View {
     @AppStorage("faxelCoverStyle") private var coverStyle = "cassette"
     @AppStorage("faxelVisualizer") private var visualizer = "bars"
     @AppStorage("faxelBackground") private var backgroundStyle = "artwork"
+    /// Changement automatique de pochette et de fond à chaque morceau.
+    @AppStorage("faxelStyleAuto") private var styleAuto = false
     @State private var showQueue = false
     @State private var showLyrics = false
     @State private var showEqualizer = false
     @State private var showCar = false
     @State private var picking: Track?
+
+    static let coverStyles = ["square", "vinyl", "round", "neon", "cd", "cassette", "polaroid", "floating"]
+    static let backgroundStyles = ["artwork", "aurora", "rainbow", "black"]
+
+    /// Petits boutons : pochette suivante, fond suivant, et changement automatique.
+    private var styleButtons: some View {
+        HStack(spacing: 10) {
+            styleChip(icon: "square.stack.fill", title: L("Pochette"), active: false) {
+                coverStyle = Self.next(after: coverStyle, in: Self.coverStyles)
+            }
+            styleChip(icon: "paintpalette.fill", title: L("Fond"), active: false) {
+                backgroundStyle = Self.next(after: backgroundStyle, in: Self.backgroundStyles)
+            }
+            styleChip(icon: "wand.and.stars", title: styleAuto ? L("Auto") : L("Manuel"), active: styleAuto) {
+                styleAuto.toggle()
+            }
+        }
+    }
+
+    private func styleChip(icon: String, title: String, active: Bool, action: @escaping () -> Void) -> some View {
+        Button {
+            UISelectionFeedbackGenerator().selectionChanged()
+            withAnimation(.spring(response: 0.45, dampingFraction: 0.8)) { action() }
+        } label: {
+            HStack(spacing: 5) {
+                Image(systemName: icon).font(.ui(size: 11, weight: .bold))
+                Text(title).font(.ui(size: 12, weight: .semibold))
+            }
+            .padding(.horizontal, 10)
+            .frame(height: 28)
+            .background(Capsule().fill(active ? Color.brand.opacity(0.85) : Color.white.opacity(0.14)))
+        }
+        .buttonStyle(.plain)
+    }
+
+    private static func next(after value: String, in list: [String]) -> String {
+        guard let index = list.firstIndex(of: value) else { return list.first ?? value }
+        return list[(index + 1) % list.count]
+    }
 
     var body: some View {
         GeometryReader { geometry in
@@ -201,6 +242,8 @@ struct NowPlayingView: View {
                         PlayerVisualizerView(meter: player.meter, style: visualizer, playing: player.isPlaying)
                             .frame(width: cover, height: visualizer == "none" ? 0 : 38)
                             .padding(.top, 12)
+                        styleButtons
+                            .padding(.top, 10)
                     }
                     Spacer(minLength: 10)
                     titleRow(track)
@@ -231,6 +274,15 @@ struct NowPlayingView: View {
         .background {
             PlayerBackground(track: player.current, meter: player.meter, style: backgroundStyle)
                 .ignoresSafeArea()
+                .animation(.easeInOut(duration: 0.6), value: backgroundStyle)
+        }
+        .onChange(of: player.index) { _ in
+            // Mode automatique : nouvelle pochette et nouveau fond à chaque morceau.
+            guard styleAuto else { return }
+            withAnimation(.spring(response: 0.5, dampingFraction: 0.85)) {
+                coverStyle = Self.coverStyles.filter { $0 != coverStyle }.randomElement() ?? coverStyle
+                backgroundStyle = Self.backgroundStyles.filter { $0 != backgroundStyle }.randomElement() ?? backgroundStyle
+            }
         }
         .preferredColorScheme(.dark)
         .onAppear { player.spectrumWanted = true }

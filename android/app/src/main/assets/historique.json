@@ -9,6 +9,30 @@
     "items": [
       {
         "plateforme": "ios",
+        "texte": "Lecteur : petits boutons sous la pochette pour changer la pochette et le fond d'un toucher, et un mode Auto qui les change à chaque morceau (Manuel pour les garder).",
+        "en": "Player: small buttons under the cover to change the cover and background with one tap, and an Auto mode that changes them with every song (Manual keeps them).",
+        "es": "Reproductor: botones pequeños bajo la portada para cambiar la portada y el fondo con un toque, y un modo Auto que los cambia en cada canción (Manual los mantiene).",
+        "de": "Player: kleine Tasten unter dem Cover, um Cover und Hintergrund per Tipp zu wechseln, und ein Auto-Modus, der sie bei jedem Titel ändert (Manuell behält sie).",
+        "ru": "Плеер: маленькие кнопки под обложкой меняют обложку и фон одним касанием, а режим «Авто» меняет их с каждой песней («Вручную» оставляет)."
+      },
+      {
+        "plateforme": "ios",
+        "texte": "Sources : le nombre de fichiers du dossier de Cinevo est juste, même avec la Musique de l'iPhone activée.",
+        "en": "Sources: the file count for the Cinevo folder is correct, even with iPhone music on.",
+        "es": "Fuentes: el número de archivos de la carpeta de Cinevo es correcto, incluso con la Música del iPhone activada.",
+        "de": "Quellen: Die Dateianzahl des Cinevo-Ordners stimmt, auch mit aktivierter iPhone-Musik.",
+        "ru": "Источники: число файлов в папке Cinevo верное, даже с включённой музыкой iPhone."
+      },
+      {
+        "plateforme": "ios",
+        "texte": "Fenêtre flottante plus petite : la pochette en cercle et le titre à côté, dans une fenêtre large et basse.",
+        "en": "Smaller floating window: the round cover with the title beside it, in a wide, short window.",
+        "es": "Ventana flotante más pequeña: la portada en círculo y el título al lado, en una ventana ancha y baja.",
+        "de": "Kleineres schwebendes Fenster: rundes Cover mit Titel daneben, in einem breiten, flachen Fenster.",
+        "ru": "Плавающее окно меньше: круглая обложка и название рядом, в широком низком окне."
+      },
+      {
+        "plateforme": "ios",
         "texte": "Bibliothèque : pendant une sélection, la barre d'onglets et la bulle s'effacent ; les actions (Galerie, Fichiers, Partager, Supprimer) ne sont plus cachées. Le bouton « Sélectionner » passe à droite, loin du bouton Retour.",
         "en": "Library: during a selection, the tab bar and the bubble step aside; the actions (Gallery, Files, Share, Delete) are no longer hidden. The “Select” button moves to the right, away from Back.",
         "es": "Biblioteca: durante una selección, la barra de pestañas y la burbuja se apartan; las acciones (Galería, Archivos, Compartir, Eliminar) ya no quedan ocultas. El botón «Seleccionar» pasa a la derecha, lejos de Atrás.",
