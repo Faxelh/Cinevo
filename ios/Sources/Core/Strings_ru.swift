@@ -1204,4 +1204,5 @@ let RU: [String: String] = [
     "Transcription studio (Whisper)": "Студийная расшифровка (Whisper)",
     "Ajoutez une clé OpenAI dans le panneau Doublage pour l'activer.": "Добавьте ключ OpenAI в панели «Дубляж», чтобы включить её.",
     "Le son de la vidéo n'a pas pu être lu.": "Не удалось прочитать звук видео.",
+    "Relecture IA (orthographe, mots mal entendus)": "ИИ-вычитка (орфография, неверно услышанные слова)",
 ]

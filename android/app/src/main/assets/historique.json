@@ -1,12 +1,20 @@
 [
   {
-    "date": "2026-12-16T08:08:47Z",
+    "date": "2026-12-16T11:22:27Z",
     "titre": "Nouveautés du 16 décembre",
     "titre_en": "What's new on 16 December",
     "titre_es": "Novedades del 16 de diciembre",
     "titre_de": "Neu am 16. Dezember",
     "titre_ru": "Новое 16 декабря",
     "items": [
+      {
+        "plateforme": "tous",
+        "texte": "Sous-titres : « Relecture IA » relit le texte généré comme un sous-titreur professionnel (mots mal entendus, orthographe, accords, ponctuation, noms propres) sans changer le minutage. Avec la clé OpenAI du doublage.",
+        "en": "Subtitles: “AI proofreading” reviews the generated text like a professional subtitler (misheard words, spelling, agreement, punctuation, proper names) without changing the timing. Uses the dubbing OpenAI key.",
+        "es": "Subtítulos: la «Revisión IA» relee el texto generado como un subtitulador profesional (palabras mal oídas, ortografía, concordancia, puntuación, nombres propios) sin cambiar los tiempos. Con la clave de OpenAI del doblaje.",
+        "de": "Untertitel: Die „KI-Korrektur“ prüft den erzeugten Text wie ein professioneller Untertitler (falsch verstandene Wörter, Rechtschreibung, Satzzeichen, Namen), ohne das Timing zu ändern. Mit dem OpenAI-Schlüssel der Synchronisation.",
+        "ru": "Субтитры: «ИИ-вычитка» проверяет созданный текст как профессиональный редактор субтитров (неверно услышанные слова, орфография, пунктуация, имена), не меняя тайминг. С ключом OpenAI из дубляжа."
+      },
       {
         "plateforme": "tous",
         "texte": "Sous-titres : nouvelle « Transcription studio (Whisper) », bien plus précise (ponctuation, mots rapides, accents, voix sur musique). Elle utilise la clé OpenAI du doublage ; sans réseau, le téléphone prend le relais.",

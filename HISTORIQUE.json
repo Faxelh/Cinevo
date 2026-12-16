@@ -1,5 +1,15 @@
 [
   {
+    "date": "2026-12-16T11:22:27Z",
+    "titre": "Sous-titres : relecture IA du texte généré (iPhone et Android)",
+    "items": [
+      {
+        "plateforme": "tous",
+        "texte": "Sous-titres : « Relecture IA » relit le texte généré comme un sous-titreur professionnel (mots mal entendus, orthographe, accords, ponctuation, noms propres) sans changer le minutage. Avec la clé OpenAI du doublage."
+      }
+    ]
+  },
+  {
     "date": "2026-12-16T08:08:47Z",
     "titre": "Sous-titres : transcription studio Whisper (iPhone et Android), repli sur le téléphone",
     "items": [

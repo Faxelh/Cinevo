@@ -97,6 +97,8 @@ object Prefs {
     val subtitlePolish = BoolPref("subtitlePolish", true)
     /** Sous-titres transcrits par Whisper (en ligne, clé OpenAI du doublage). */
     val subtitleWhisper = BoolPref("subtitleWhisper", false)
+    /** Relecture IA des sous-titres générés (clé OpenAI du doublage). */
+    val subtitleReview = BoolPref("subtitleReview", false)
     val visualizerPermissionAsked = BoolPref("visualizerPermissionAsked", false)
     /** Taille du titre de l'accueil, réglable comme sur iPhone. */
     val homeTitleSize = FloatPref("homeTitleSize", 22f)
@@ -128,7 +130,7 @@ object Prefs {
         LinkedFolders.load()
         textScale.load(prefs)
         subtitleTextSize.load(prefs)
-        listOf(askDownload, floatingBubble, downloadWifiOnly, downloadChargeOnly, downloadNightOnly, oneTapShare, autoSubtitles, subtitleSounds, subtitleWhisper, autoPip, askedStorage, playerAnimations, dimPlayerBackground, hideCover, visualizerPermissionAsked).forEach { it.load(prefs) }
+        listOf(askDownload, floatingBubble, downloadWifiOnly, downloadChargeOnly, downloadNightOnly, oneTapShare, autoSubtitles, subtitleSounds, subtitleWhisper, subtitleReview, autoPip, askedStorage, playerAnimations, dimPlayerBackground, hideCover, visualizerPermissionAsked).forEach { it.load(prefs) }
         bookmarks.value = readLinks("bookmarks")
         history.value = readLinks("history")
     }

@@ -28,6 +28,7 @@ struct VideoPlayerView: View {
     @AppStorage("videoNightLevel") private var nightLevel: Double = 0
     @AppStorage("subtitlesOnline") private var subtitlesOnline = false
     @AppStorage("subtitleWhisper") private var subtitleWhisper = false
+    @AppStorage("subtitleReview") private var subtitleReview = false
     @AppStorage("subtitleSounds") private var subtitleSounds = true
 
     @State private var controlsVisible = true
@@ -1399,6 +1400,10 @@ struct VideoPlayerView: View {
                     // Whisper : la meilleure précision (clé OpenAI des voix IA du doublage).
                     Toggle(isOn: $subtitleWhisper) {
                         Label(L("Transcription studio (Whisper)"), systemImage: "sparkles")
+                    }
+                    .disabled(generatingSubtitles || CloudVoice.apiKey == nil)
+                    Toggle(isOn: $subtitleReview) {
+                        Label(L("Relecture IA (orthographe, mots mal entendus)"), systemImage: "text.badge.checkmark")
                     }
                     .disabled(generatingSubtitles || CloudVoice.apiKey == nil)
                     if CloudVoice.apiKey == nil {

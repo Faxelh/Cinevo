@@ -137,10 +137,16 @@ enum AISubtitleGenerator {
                     completion(result)
                 }
             }
-            if case .success(let srt) = result, SoundTagger.enabled, !cancelled {
+            if case .success(let srt) = result, !cancelled, SoundTagger.enabled || SubtitleReviewer.enabled {
                 DispatchQueue.global(qos: .userInitiated).async {
                     DispatchQueue.main.async { progress?(-1, 0) }
-                    SoundTagger.annotate(srt, video: videoURL, language: localeIdentifier)
+                    // Relecture IA du texte (orthographe, mots mal entendus), minutage inchangé.
+                    if SubtitleReviewer.enabled {
+                        SubtitleReviewer.review(srt, language: localeIdentifier, title: titleWords.joined(separator: " "))
+                    }
+                    if SoundTagger.enabled {
+                        SoundTagger.annotate(srt, video: videoURL, language: localeIdentifier)
+                    }
                     deliver()
                 }
             } else {

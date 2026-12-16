@@ -79,7 +79,9 @@ object SpeechSubtitles {
         language: String = "fr",
         progress: (Float) -> Unit = {},
     ): File? {
-        val cues = transcribe(context, video, language, progress) ?: return null
+        var cues = transcribe(context, video, language, progress) ?: return null
+        // Relecture IA du texte (orthographe, mots mal entendus), minutage inchangé.
+        if (SubtitleReviewer.enabled && !cancelled) cues = SubtitleReviewer.review(cues, language, video.nameWithoutExtension)
         val output = File(video.parentFile, video.nameWithoutExtension + "." + language + ".srt")
         val body = SubtitleFormat.polish(SubtitleFormat.write(cues), french = language.startsWith("fr"))
         val written = runCatching {
