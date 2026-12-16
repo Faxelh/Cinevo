@@ -130,6 +130,13 @@ fun AiSubtitlesDialog(onClose: () -> Unit) {
                 } else {
                     Text(str(R.string.ai_voice_ready, languageName(language)), fontSize = 13.sp, color = accent)
                 }
+                // Transcription studio (Whisper) : la plus précise, avec la clé OpenAI du doublage.
+                val hasKey = com.faxel.app.playback.CloudVoice.apiKey != null
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(str(R.string.ai_whisper), fontSize = 14.sp, modifier = Modifier.weight(1f))
+                    Switch(checked = Prefs.subtitleWhisper.value && hasKey, onCheckedChange = { Prefs.subtitleWhisper.value = it }, enabled = !busy && hasKey)
+                }
+                if (!hasKey) Text(str(R.string.ai_whisper_need_key), fontSize = 12.sp, color = androidx.compose.ui.graphics.Color.Gray)
                 // 3. Sons de la scène
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(str(R.string.ai_sounds), fontSize = 14.sp, modifier = Modifier.weight(1f))

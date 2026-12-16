@@ -1,12 +1,20 @@
 [
   {
-    "date": "2026-12-16T05:58:31Z",
+    "date": "2026-12-16T08:08:47Z",
     "titre": "Nouveautés du 16 décembre",
     "titre_en": "What's new on 16 December",
     "titre_es": "Novedades del 16 de diciembre",
     "titre_de": "Neu am 16. Dezember",
     "titre_ru": "Новое 16 декабря",
     "items": [
+      {
+        "plateforme": "tous",
+        "texte": "Sous-titres : nouvelle « Transcription studio (Whisper) », bien plus précise (ponctuation, mots rapides, accents, voix sur musique). Elle utilise la clé OpenAI du doublage ; sans réseau, le téléphone prend le relais.",
+        "en": "Subtitles: new “Studio transcription (Whisper)”, far more accurate (punctuation, fast words, accents, voices over music). It uses the dubbing OpenAI key; offline, the phone takes over.",
+        "es": "Subtítulos: nueva «Transcripción de estudio (Whisper)», mucho más precisa (puntuación, palabras rápidas, acentos, voces sobre música). Usa la clave de OpenAI del doblaje; sin red, el teléfono toma el relevo.",
+        "de": "Untertitel: neue „Studio-Transkription (Whisper)“, viel genauer (Satzzeichen, schnelle Wörter, Akzente, Stimmen über Musik). Sie nutzt den OpenAI-Schlüssel der Synchronisation; offline übernimmt das Telefon.",
+        "ru": "Субтитры: новая «Студийная расшифровка (Whisper)», гораздо точнее (пунктуация, быстрая речь, акценты, голос поверх музыки). Использует ключ OpenAI из дубляжа; без сети работает телефон."
+      },
       {
         "plateforme": "ios",
         "texte": "Fenêtre flottante : les boutons « -10 s / +10 s » qu'iOS impose passent maintenant au morceau précédent et au suivant.",

@@ -1201,4 +1201,7 @@ let RU: [String: String] = [
     "{n} sur {total}": "{n} из {total}",
     "Pochettes trouvées en ligne": "Обложки из интернета",
     "Pour les morceaux sans pochette, Cinevo cherche la pochette dans le catalogue public d'iTunes (seuls le titre et l'artiste sont envoyés).": "Для песен без обложки Cinevo ищет её в общедоступном каталоге iTunes (отправляются только название и исполнитель).",
+    "Transcription studio (Whisper)": "Студийная расшифровка (Whisper)",
+    "Ajoutez une clé OpenAI dans le panneau Doublage pour l'activer.": "Добавьте ключ OpenAI в панели «Дубляж», чтобы включить её.",
+    "Le son de la vidéo n'a pas pu être lu.": "Не удалось прочитать звук видео.",
 ]

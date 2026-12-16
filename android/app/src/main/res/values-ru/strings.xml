@@ -661,4 +661,6 @@
     <string name="sd_start">Дублировать оригинальными голосами</string>
     <string name="audio_language">Язык звука</string>
     <string name="audio_language_original">Оригинальный голос</string>
+    <string name="ai_whisper">Студийная расшифровка (Whisper)</string>
+    <string name="ai_whisper_need_key">Добавьте ключ OpenAI в панели «Дубляж», чтобы включить её.</string>
 </resources>

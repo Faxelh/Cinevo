@@ -1,5 +1,15 @@
 [
   {
+    "date": "2026-12-16T08:08:47Z",
+    "titre": "Sous-titres : transcription studio Whisper (iPhone et Android), repli sur le téléphone",
+    "items": [
+      {
+        "plateforme": "tous",
+        "texte": "Sous-titres : nouvelle « Transcription studio (Whisper) », bien plus précise (ponctuation, mots rapides, accents, voix sur musique). Elle utilise la clé OpenAI du doublage ; sans réseau, le téléphone prend le relais."
+      }
+    ]
+  },
+  {
     "date": "2026-12-16T05:58:31Z",
     "titre": "Fenêtre flottante précédent/suivant, vidéos du navigateur, sous-titres sans mots sautés, pochette Dynamic Island",
     "items": [

@@ -661,4 +661,6 @@
     <string name="sd_start">Doblar con las voces originales</string>
     <string name="audio_language">Idioma del audio</string>
     <string name="audio_language_original">Voz original</string>
+    <string name="ai_whisper">Transcripción de estudio (Whisper)</string>
+    <string name="ai_whisper_need_key">Añade una clave de OpenAI en el panel Doblaje para activarla.</string>
 </resources>

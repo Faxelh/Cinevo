@@ -147,6 +147,7 @@ enum AISubtitleGenerator {
                 deliver()
             }
         }
+        func onDevice() {
         SFSpeechRecognizer.requestAuthorization { status in
             guard status == .authorized else {
                 finish(.failure(Failure.permissionDenied))
@@ -185,6 +186,83 @@ enum AISubtitleGenerator {
                         index: start, parts: start > 0 ? saved.parts : [], lastError: nil, retried: false,
                         progress: progress, finish: finish)
             }
+        }
+        }
+        // Transcription studio (Whisper, en ligne) quand elle est choisie et qu'une clé existe :
+        // bien plus précise que la reconnaissance de l'iPhone (ponctuation, mots rapides, accents,
+        // musique de fond). En cas d'échec, on repasse automatiquement par l'iPhone.
+        if WhisperSubtitles.enabled {
+            queue.async {
+                whisper(videoURL, language: localeIdentifier, progress: progress) { result in
+                    switch result {
+                    case .success(let parts) where !parts.isEmpty && !cancelled:
+                        writeSubtitles(parts, chunks: [], completion: finish)
+                    default:
+                        if cancelled { finish(.failure(Failure.noSpeech)); return }
+                        onDevice()
+                    }
+                }
+            }
+            return
+        }
+        onDevice()
+    }
+
+    // MARK: - Transcription studio (Whisper)
+
+    /// Le son est découpé en passages de 8 minutes (16 kHz mono, nettoyé), chacun envoyé à
+    /// Whisper avec la fin du passage précédent comme contexte. Les phrases reviennent avec leur
+    /// ponctuation et leur minutage ; chaque mot reçoit sa place dans la phrase.
+    private static func whisper(_ videoURL: URL, language: String, progress: ((Int, Int) -> Void)?,
+                                done: @escaping (Result<[CuePart], Error>) -> Void) {
+        let asset = AVURLAsset(url: videoURL)
+        let total = CMTimeGetSeconds(asset.duration)
+        guard total.isFinite, total > 0 else { done(.failure(Failure.audioExtraction)); return }
+        let chunk = 480.0
+        let count = Int((total / chunk).rounded(.up))
+        var parts: [CuePart] = []
+        var context = titleWords.joined(separator: " ")
+        let code = String(language.prefix(2)).lowercased()
+        func step(_ index: Int) {
+            if cancelled { done(.success(parts)); return }
+            guard index < count else { done(.success(parts)); return }
+            DispatchQueue.main.async { progress?(index, count) }
+            let start = Double(index) * chunk
+            let length = min(chunk, total - start)
+            let clip = FileManager.default.temporaryDirectory.appendingPathComponent("faxel-whisper-\(UUID().uuidString).wav")
+            guard length > 0.5, AudioPrep.speechClip(from: asset, start: start, length: length, to: clip) else {
+                try? FileManager.default.removeItem(at: clip)
+                queue.async { step(index + 1) }
+                return
+            }
+            WhisperSubtitles.transcribe(clip, language: code, prompt: context) { result in
+                try? FileManager.default.removeItem(at: clip)
+                switch result {
+                case .success(let segments):
+                    for segment in segments {
+                        parts += words(of: segment.text, from: start + segment.start, to: start + segment.end)
+                    }
+                    context = String(segments.map(\.text).joined(separator: " ").suffix(220))
+                    queue.async { step(index + 1) }
+                case .failure(let error):
+                    // Un passage raté au tout début : on rend la main à l'iPhone.
+                    if parts.isEmpty { done(.failure(error)) } else { queue.async { step(index + 1) } }
+                }
+            }
+        }
+        step(0)
+    }
+
+    /// Répartit les mots d'une phrase sur sa durée, selon leur longueur.
+    private static func words(of text: String, from start: Double, to end: Double) -> [CuePart] {
+        let list = text.split(whereSeparator: { $0 == " " || $0 == "\n" }).map(String.init).filter { !$0.isEmpty }
+        guard !list.isEmpty, end > start else { return [] }
+        let letters = Double(list.reduce(0) { $0 + $1.count + 1 })
+        var time = start
+        return list.map { word in
+            let duration = (end - start) * Double(word.count + 1) / letters
+            defer { time += duration }
+            return CuePart(start: time, duration: max(0.05, duration * 0.95), text: word)
         }
     }
 

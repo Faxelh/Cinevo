@@ -661,4 +661,6 @@
     <string name="sd_start">Dub with the original voices</string>
     <string name="audio_language">Audio language</string>
     <string name="audio_language_original">Original voice</string>
+    <string name="ai_whisper">Studio transcription (Whisper)</string>
+    <string name="ai_whisper_need_key">Add an OpenAI key in the Dubbing panel to turn it on.</string>
 </resources>

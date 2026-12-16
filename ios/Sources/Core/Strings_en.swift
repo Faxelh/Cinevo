@@ -1201,4 +1201,7 @@ let EN: [String: String] = [
     "{n} sur {total}": "{n} of {total}",
     "Pochettes trouvées en ligne": "Covers found online",
     "Pour les morceaux sans pochette, Cinevo cherche la pochette dans le catalogue public d'iTunes (seuls le titre et l'artiste sont envoyés).": "For songs without a cover, Cinevo looks it up in the public iTunes catalog (only the title and artist are sent).",
+    "Transcription studio (Whisper)": "Studio transcription (Whisper)",
+    "Ajoutez une clé OpenAI dans le panneau Doublage pour l'activer.": "Add an OpenAI key in the Dubbing panel to turn it on.",
+    "Le son de la vidéo n'a pas pu être lu.": "The video's sound could not be read.",
 ]

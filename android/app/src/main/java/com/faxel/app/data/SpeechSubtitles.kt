@@ -108,6 +108,15 @@ object SpeechSubtitles {
         cancelled = false
         lastReason = null
         lastError = -1
+        // Transcription studio (Whisper, en ligne) si elle est choisie : bien plus précise.
+        // En cas d'échec, on repasse par la reconnaissance du téléphone.
+        if (Prefs.subtitleWhisper.value && com.faxel.app.playback.CloudVoice.apiKey != null) {
+            val speech = segments(video)
+            if (speech != null && speech.isNotEmpty()) {
+                val viaWhisper = runCatching { whisper(speech, language, video.nameWithoutExtension, progress) }.getOrNull()
+                if (!viaWhisper.isNullOrEmpty()) return viaWhisper
+            }
+        }
         val useVosk = VoskEngine.ready(context, language) && VoskEngine.open(context, language)
         if (!useVosk && !systemAvailable(context)) {
             lastReason = str(R.string.ai_need_model)
@@ -142,6 +151,120 @@ object SpeechSubtitles {
             return null
         }
         return cues
+    }
+
+    // ---------- Transcription studio (Whisper) ----------
+
+    /**
+     * Les répliques sont regroupées en paquets d'environ 5 minutes de parole (avec un court
+     * silence entre deux répliques), envoyés à Whisper. Chaque phrase revient à sa vraie place
+     * grâce à la table des décalages, avec sa ponctuation.
+     */
+    private fun whisper(speech: List<Speech>, language: String, title: String, progress: (Float) -> Unit): List<SubtitleFormat.Cue>? {
+        val key = com.faxel.app.playback.CloudVoice.apiKey ?: return null
+        val gap = ShortArray(RATE * 3 / 10)
+        val batches = mutableListOf<List<Speech>>()
+        var current = mutableListOf<Speech>()
+        var length = 0
+        for (segment in speech) {
+            if (length + segment.samples.size > RATE * 300 && current.isNotEmpty()) {
+                batches.add(current); current = mutableListOf(); length = 0
+            }
+            current.add(segment); length += segment.samples.size + gap.size
+        }
+        if (current.isNotEmpty()) batches.add(current)
+        val cues = mutableListOf<SubtitleFormat.Cue>()
+        var prompt = title
+        for ((index, batch) in batches.withIndex()) {
+            if (cancelled) break
+            // Assemblage du paquet et table : position dans le paquet -> position dans la vidéo.
+            val table = mutableListOf<Triple<Double, Double, Long>>() // début, fin (s, paquet), début réel (ms)
+            val total = batch.sumOf { it.samples.size + gap.size }
+            val pcm = ShortArray(total)
+            var at = 0
+            for (segment in batch) {
+                val cleaned = clean(segment.samples)
+                System.arraycopy(cleaned, 0, pcm, at, cleaned.size)
+                table.add(Triple(at.toDouble() / RATE, (at + cleaned.size).toDouble() / RATE, segment.start))
+                at += cleaned.size + gap.size
+            }
+            fun real(seconds: Double): Long {
+                val row = table.lastOrNull { seconds >= it.first } ?: table.first()
+                return row.third + ((seconds - row.first).coerceAtLeast(0.0) * 1000).toLong()
+            }
+            val segments = whisperRequest(key, wav(pcm), language, prompt) ?: return if (cues.isEmpty()) null else cues
+            for ((start, end, text) in segments) {
+                cues.add(SubtitleFormat.Cue(real(start), maxOf(real(end), real(start) + 400), text))
+            }
+            prompt = segments.joinToString(" ") { it.third }.takeLast(220).ifBlank { title }
+            progress((index + 1).toFloat() / batches.size)
+        }
+        return cues
+    }
+
+    private fun wav(samples: ShortArray): ByteArray {
+        val data = samples.size * 2
+        val out = java.io.ByteArrayOutputStream(44 + data)
+        fun int(v: Int) { out.write(v and 0xFF); out.write(v shr 8 and 0xFF); out.write(v shr 16 and 0xFF); out.write(v shr 24 and 0xFF) }
+        fun short(v: Int) { out.write(v and 0xFF); out.write(v shr 8 and 0xFF) }
+        out.write("RIFF".toByteArray()); int(36 + data); out.write("WAVE".toByteArray())
+        out.write("fmt ".toByteArray()); int(16); short(1); short(1); int(RATE); int(RATE * 2); short(2); short(16)
+        out.write("data".toByteArray()); int(data)
+        val bytes = ByteArray(data)
+        var j = 0
+        for (v in samples) { bytes[j++] = (v.toInt() and 0xFF).toByte(); bytes[j++] = (v.toInt() shr 8 and 0xFF).toByte() }
+        out.write(bytes)
+        return out.toByteArray()
+    }
+
+    /** Envoie un paquet à Whisper ; renvoie (début s, fin s, texte) par phrase, ou null. */
+    private fun whisperRequest(key: String, audio: ByteArray, language: String, prompt: String): List<Triple<Double, Double, String>>? {
+        repeat(2) { attempt ->
+            val boundary = "Cinevo-" + java.util.UUID.randomUUID()
+            val body = java.io.ByteArrayOutputStream()
+            fun field(name: String, value: String) {
+                body.write("--$boundary\r\nContent-Disposition: form-data; name=\"$name\"\r\n\r\n$value\r\n".toByteArray())
+            }
+            field("model", "whisper-1")
+            field("response_format", "verbose_json")
+            field("temperature", "0")
+            if (language.length >= 2) field("language", language.take(2).lowercase())
+            if (prompt.isNotBlank()) field("prompt", prompt.takeLast(220))
+            body.write("--$boundary\r\nContent-Disposition: form-data; name=\"file\"; filename=\"audio.wav\"\r\nContent-Type: audio/wav\r\n\r\n".toByteArray())
+            body.write(audio)
+            body.write("\r\n--$boundary--\r\n".toByteArray())
+            val connection = java.net.URL("https://api.openai.com/v1/audio/transcriptions").openConnection() as java.net.HttpURLConnection
+            try {
+                connection.requestMethod = "POST"
+                connection.doOutput = true
+                connection.connectTimeout = 30_000
+                connection.readTimeout = 300_000
+                connection.setRequestProperty("Authorization", "Bearer $key")
+                connection.setRequestProperty("Content-Type", "multipart/form-data; boundary=$boundary")
+                connection.outputStream.use { it.write(body.toByteArray()) }
+                val code = connection.responseCode
+                if (code in 200..299) {
+                    val json = org.json.JSONObject(connection.inputStream.bufferedReader().readText())
+                    val list = json.optJSONArray("segments") ?: return emptyList()
+                    return (0 until list.length()).mapNotNull { i ->
+                        val item = list.getJSONObject(i)
+                        val text = item.optString("text").trim()
+                        val silent = item.optDouble("no_speech_prob", 0.0)
+                        val unsure = item.optDouble("avg_logprob", 0.0)
+                        // Phrase « imaginée » sur un silence : écartée.
+                        if (text.isEmpty() || (silent > 0.6 && unsure < -1)) null
+                        else Triple(item.optDouble("start"), item.optDouble("end"), text)
+                    }
+                }
+                if (code == 401) { lastReason = str(R.string.cv_key_refused); return null }
+                if (code != 429 && code < 500) return null
+            } catch (_: Throwable) {
+            } finally {
+                connection.disconnect()
+            }
+            if (attempt == 0) Thread.sleep(3_000)
+        }
+        return null
     }
 
     // ---------- Découpage en répliques ----------
