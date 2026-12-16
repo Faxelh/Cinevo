@@ -897,6 +897,35 @@ final class VideoPlayerModel: NSObject, ObservableObject, AVPictureInPictureCont
 
     // MARK: - Écran verrouillé
 
+    private var nowPlayingArtwork: MPMediaItemArtwork?
+    private var nowPlayingArtworkPath = ""
+
+    /// Miniature de la vidéo (celle de la bibliothèque, sinon une image prise à 3 s).
+    private func loadNowPlayingArtwork(for track: Track) {
+        guard nowPlayingArtworkPath != track.path else { return }
+        nowPlayingArtworkPath = track.path
+        nowPlayingArtwork = nil
+        let link = MediaLibrary.shared.artwork(track)
+        DispatchQueue.global(qos: .utility).async { [weak self] in
+            var image: UIImage?
+            if let link, let url = URL(string: link), url.isFileURL { image = UIImage(contentsOfFile: url.path) }
+            if image == nil {
+                let generator = AVAssetImageGenerator(asset: AVURLAsset(url: track.fileURL))
+                generator.appliesPreferredTrackTransform = true
+                generator.maximumSize = CGSize(width: 600, height: 600)
+                if let frame = try? generator.copyCGImage(at: CMTime(seconds: 3, preferredTimescale: 600), actualTime: nil) {
+                    image = UIImage(cgImage: frame)
+                }
+            }
+            guard let image else { return }
+            DispatchQueue.main.async {
+                guard let self, self.current?.path == track.path else { return }
+                self.nowPlayingArtwork = MPMediaItemArtwork(boundsSize: image.size) { _ in image }
+                self.updateNowPlaying()
+            }
+        }
+    }
+
     func updateNowPlaying() {
         guard VideoPlayerModel.active === self, let track = current else { return }
         MPRemoteCommandCenter.shared().likeCommand.isEnabled = false
@@ -911,6 +940,12 @@ final class VideoPlayerModel: NSObject, ObservableObject, AVPictureInPictureCont
         }
         if !track.uploader.isEmpty {
             info[MPMediaItemPropertyArtist] = track.uploader
+        }
+        // Image de la vidéo sur l'écran verrouillé, le Centre de contrôle et l'encoche.
+        if let nowPlayingArtwork, nowPlayingArtworkPath == track.path {
+            info[MPMediaItemPropertyArtwork] = nowPlayingArtwork
+        } else {
+            loadNowPlayingArtwork(for: track)
         }
         MPNowPlayingInfoCenter.default().nowPlayingInfo = info
         MPNowPlayingInfoCenter.default().playbackState = isPlaying ? .playing : .paused

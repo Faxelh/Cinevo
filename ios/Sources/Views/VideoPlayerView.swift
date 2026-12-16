@@ -1041,7 +1041,8 @@ struct VideoPlayerView: View {
     private static let secondLanguageColor = Color(red: 1.0, green: 0.86, blue: 0.45)
 
     private func subtitleBlock(landscape: Bool) -> some View {
-        let main = landscape ? subtitleFont + 2 : subtitleFont
+        // Taille lisible comme au cinéma : jamais en dessous de 16 (portrait) ou 19 (paysage).
+        let main = landscape ? max(19, subtitleFont + 3) : max(16, subtitleFont)
         return VStack(spacing: 5) {
             if let text = video.subtitleText {
                 subtitleLine(text, size: main, weight: .semibold, color: SubtitleColors.color(subtitleColor), italic: false)
@@ -1055,13 +1056,17 @@ struct VideoPlayerView: View {
     }
 
     private func subtitleLine(_ text: String, size: CGFloat, weight: Font.Weight, color: Color, italic: Bool) -> some View {
+        // Police du système (pas la police décorative choisie pour l'app), contour noir net
+        // comme sur Netflix : lisible sur n'importe quelle image, même sans fond.
         Text(text)
-            .font(.ui(size: size, weight: weight))
+            .font(.system(size: size, weight: weight == .semibold ? .bold : weight))
             .italic(italic)
             .foregroundColor(color)
             .multilineTextAlignment(.center)
-            .lineSpacing(1)
-            .shadow(color: .black.opacity(0.9), radius: 2, x: 0, y: 1)
+            .lineSpacing(2)
+            .shadow(color: .black, radius: 0.6, x: 0, y: 0)
+            .shadow(color: .black, radius: 1.2, x: 0, y: 0)
+            .shadow(color: .black.opacity(0.85), radius: 2.5, x: 0, y: 1)
             .padding(.horizontal, 10)
             .padding(.vertical, 3)
             .background(

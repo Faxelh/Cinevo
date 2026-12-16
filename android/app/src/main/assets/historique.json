@@ -1,12 +1,36 @@
 [
   {
-    "date": "2026-12-16T14:01:28Z",
+    "date": "2026-12-16T14:27:45Z",
     "titre": "Nouveautés du 16 décembre",
     "titre_en": "What's new on 16 December",
     "titre_es": "Novedades del 16 de diciembre",
     "titre_de": "Neu am 16. Dezember",
     "titre_ru": "Новое 16 декабря",
     "items": [
+      {
+        "plateforme": "ios",
+        "texte": "Sous-titres IA : seconde passe sur les trous. Les passages où le son existe mais où rien n'a été reconnu sont réécoutés seuls, en petits morceaux : beaucoup de phrases manquantes reviennent.",
+        "en": "AI subtitles: a second pass over the gaps. Passages with sound where nothing was recognised are listened to again on their own, in small pieces: many missing sentences come back.",
+        "es": "Subtítulos IA: segunda pasada por los huecos. Los pasajes con sonido donde no se reconoció nada se vuelven a escuchar solos, en trozos pequeños: vuelven muchas frases que faltaban.",
+        "de": "KI-Untertitel: zweiter Durchgang über die Lücken. Stellen mit Ton, an denen nichts erkannt wurde, werden einzeln in kleinen Stücken erneut angehört: Viele fehlende Sätze kommen zurück.",
+        "ru": "ИИ-субтитры: второй проход по пропускам. Места со звуком, где ничего не распознано, прослушиваются заново маленькими кусками: многие пропущенные фразы возвращаются."
+      },
+      {
+        "plateforme": "tous",
+        "texte": "Sous-titres plus lisibles, comme sur Netflix : texte plus grand, en gras, contour noir net, police du système au lieu de la police décorative.",
+        "en": "More readable subtitles, like Netflix: larger, bold text with a crisp black outline, in the system font instead of the decorative font.",
+        "es": "Subtítulos más legibles, como en Netflix: texto más grande, en negrita, con contorno negro nítido y la fuente del sistema en lugar de la decorativa.",
+        "de": "Besser lesbare Untertitel wie bei Netflix: größer, fett, mit klarer schwarzer Kontur und Systemschrift statt Zierschrift.",
+        "ru": "Более читаемые субтитры, как в Netflix: крупнее, жирным, с чётким чёрным контуром и системным шрифтом вместо декоративного."
+      },
+      {
+        "plateforme": "ios",
+        "texte": "Vidéos : l'image de la vidéo s'affiche dans le Centre de contrôle, sur l'écran verrouillé et dans l'encoche.",
+        "en": "Videos: the video's picture shows in Control Center, on the lock screen and in the Dynamic Island.",
+        "es": "Vídeos: la imagen del vídeo aparece en el Centro de control, la pantalla bloqueada y la Dynamic Island.",
+        "de": "Videos: Das Videobild erscheint im Kontrollzentrum, auf dem Sperrbildschirm und in der Dynamic Island.",
+        "ru": "Видео: кадр видео отображается в Пункте управления, на экране блокировки и в Dynamic Island."
+      },
       {
         "plateforme": "ios",
         "texte": "Sous-titres gratuits et plus précis : sur iOS 26 et plus, Cinevo utilise le nouveau moteur de transcription d'Apple, fait pour les films (ponctuation, phrases complètes). Sans compte, sans clé, hors ligne.",

@@ -471,7 +471,8 @@ fun VideoScreen(onClose: () -> Unit) {
                 if (playerView.player !== VideoState.player) playerView.player = VideoState.player
                 playerView.subtitleView?.setFixedTextSize(
                     android.util.TypedValue.COMPLEX_UNIT_SP,
-                    Prefs.subtitleTextSize.value.coerceIn(10f, 36f),
+                    // Lisible comme au cinéma : jamais en dessous de 16.
+                    Prefs.subtitleTextSize.value.coerceIn(16f, 36f),
                 )
                 // Couleur choisie dans les Réglages, fond légèrement sombre et ombre pour rester lisible.
                 playerView.subtitleView?.setStyle(
@@ -479,9 +480,9 @@ fun VideoScreen(onClose: () -> Unit) {
                         SubtitleColors.argb(Prefs.subtitleColor.value),
                         0x73000000,
                         android.graphics.Color.TRANSPARENT,
-                        androidx.media3.ui.CaptionStyleCompat.EDGE_TYPE_DROP_SHADOW,
+                        androidx.media3.ui.CaptionStyleCompat.EDGE_TYPE_OUTLINE,
                         android.graphics.Color.BLACK,
-                        null,
+                        android.graphics.Typeface.DEFAULT_BOLD,
                     )
                 )
                 playerView.resizeMode = when (VideoState.resize) {

@@ -1,5 +1,23 @@
 [
   {
+    "date": "2026-12-16T14:27:45Z",
+    "titre": "Sous-titres : seconde passe sur les trous, affichage façon Netflix ; image vidéo dans le Centre de contrôle",
+    "items": [
+      {
+        "plateforme": "ios",
+        "texte": "Sous-titres IA : seconde passe sur les trous. Les passages où le son existe mais où rien n'a été reconnu sont réécoutés seuls, en petits morceaux : beaucoup de phrases manquantes reviennent."
+      },
+      {
+        "plateforme": "tous",
+        "texte": "Sous-titres plus lisibles, comme sur Netflix : texte plus grand, en gras, contour noir net, police du système au lieu de la police décorative."
+      },
+      {
+        "plateforme": "ios",
+        "texte": "Vidéos : l'image de la vidéo s'affiche dans le Centre de contrôle, sur l'écran verrouillé et dans l'encoche."
+      }
+    ]
+  },
+  {
     "date": "2026-12-16T14:01:28Z",
     "titre": "Sous-titres : moteur gratuit SpeechAnalyzer d'Apple (iOS 26+), Xcode 26 dans le build iPhone",
     "items": [

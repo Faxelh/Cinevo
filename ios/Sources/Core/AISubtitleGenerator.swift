@@ -371,9 +371,12 @@ enum AISubtitleGenerator {
                     finish(.failure(lastError == nil || code == 1110 ? Failure.noSpeech : lastError!))
                 }
             } else {
-                // Terminé : on efface la reprise, le fichier de sous-titres suffit.
-                forget(source)
-                writeSubtitles(parts, chunks: [], completion: finish)
+                // Terminé : seconde passe sur les trous (passages avec du son où rien n'a été
+                // reconnu), puis on efface la reprise : le fichier de sous-titres suffit.
+                fillGaps(asset: asset, recognizer: recognizer, total: total, parts: parts) { all in
+                    forget(source)
+                    writeSubtitles(all, chunks: [], completion: finish)
+                }
             }
             return
         }
@@ -445,6 +448,58 @@ enum AISubtitleGenerator {
                 next(segmentParts, error)
             }
         }
+    }
+
+    /// Seconde passe : la reconnaissance du téléphone abandonne souvent une phrase entière
+    /// (musique, accent, voix lointaine). On repère les trous de plus de 3 s où il y a pourtant
+    /// du son, et on les réécoute seuls, en petits passages de 12 s : beaucoup de phrases
+    /// manquantes reviennent. Au plus 80 trous, pour ne pas rallonger sans fin.
+    private static func fillGaps(asset: AVAsset, recognizer: SFSpeechRecognizer, total: Double,
+                                 parts: [CuePart], done: @escaping ([CuePart]) -> Void) {
+        let sorted = parts.sorted { $0.start < $1.start }
+        var gaps: [(Double, Double)] = []
+        var cursor = 0.0
+        for part in sorted {
+            if part.start - cursor > 3 { gaps.append((cursor, part.start)) }
+            cursor = max(cursor, part.start + part.duration)
+        }
+        if total - cursor > 3 { gaps.append((cursor, total)) }
+        // Découpe en fenêtres de 12 s et ne garde que celles où il y a du son.
+        var windows: [(Double, Double)] = []
+        for (from, to) in gaps {
+            var start = max(0, from - 0.3)
+            while start < to - 1, windows.count < 80 {
+                let length = min(12, to - start + 0.3)
+                if !AudioSilence.isSilent(from: start, length: length, levels: levels, threshold: silenceThreshold) {
+                    windows.append((start, length))
+                }
+                start += 12
+            }
+        }
+        guard !windows.isEmpty, !cancelled else { done(parts); return }
+        var found: [CuePart] = []
+        func step(_ index: Int) {
+            guard index < windows.count, !cancelled else {
+                done(parts + found)
+                return
+            }
+            let (start, length) = windows[index]
+            let clip = FileManager.default.temporaryDirectory.appendingPathComponent("faxel-gap-\(UUID().uuidString).wav")
+            guard AudioPrep.speechClip(from: asset, start: start, length: length, to: clip) else {
+                try? FileManager.default.removeItem(at: clip)
+                queue.async { step(index + 1) }
+                return
+            }
+            transcribe(clip, offset: start, recognizer: recognizer) { more, _ in
+                try? FileManager.default.removeItem(at: clip)
+                // Seulement ce qui tombe vraiment dans le trou (pas de doublon avec les voisins).
+                found += more.filter { part in
+                    !sorted.contains { abs($0.start - part.start) < 0.4 && $0.text.lowercased() == part.text.lowercased() }
+                }
+                queue.async { step(index + 1) }
+            }
+        }
+        step(0)
     }
 
     /// Transcrit un segment. Un segment muet (erreur « aucune parole ») est simplement ignoré, et la
