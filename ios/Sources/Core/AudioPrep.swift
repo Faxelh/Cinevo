@@ -54,7 +54,8 @@ enum AudioPrep {
 
     /// Extrait de secours, sans nettoyage : l'ancien chemin, au cas où la lecture directe
     /// du son échoue sur un fichier particulier. Mieux vaut une transcription moyenne que rien.
-    static func fallbackClip(from asset: AVAsset, start: Double, length: Double, to url: URL) -> Bool {
+    static func fallbackClip(from asset: AVAsset, start: Double, length: Double, to url: URL,
+                             timeout: Double = 60) -> Bool {
         guard let export = AVAssetExportSession(asset: asset, presetName: AVAssetExportPresetAppleM4A) else { return false }
         export.outputURL = url
         export.outputFileType = .m4a
@@ -62,7 +63,7 @@ enum AudioPrep {
                                        duration: CMTime(seconds: length, preferredTimescale: 600))
         let wait = DispatchSemaphore(value: 0)
         export.exportAsynchronously { wait.signal() }
-        _ = wait.wait(timeout: .now() + 60)
+        _ = wait.wait(timeout: .now() + timeout)
         return export.status == .completed
     }
 

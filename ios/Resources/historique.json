@@ -1,12 +1,20 @@
 [
   {
-    "date": "2026-12-16T13:45:20Z",
+    "date": "2026-12-16T14:01:28Z",
     "titre": "Nouveautés du 16 décembre",
     "titre_en": "What's new on 16 December",
     "titre_es": "Novedades del 16 de diciembre",
     "titre_de": "Neu am 16. Dezember",
     "titre_ru": "Новое 16 декабря",
     "items": [
+      {
+        "plateforme": "ios",
+        "texte": "Sous-titres gratuits et plus précis : sur iOS 26 et plus, Cinevo utilise le nouveau moteur de transcription d'Apple, fait pour les films (ponctuation, phrases complètes). Sans compte, sans clé, hors ligne.",
+        "en": "Free, more accurate subtitles: on iOS 26 and later, Cinevo uses Apple's new transcription engine, built for films (punctuation, full sentences). No account, no key, offline.",
+        "es": "Subtítulos gratuitos y más precisos: en iOS 26 o superior, Cinevo usa el nuevo motor de transcripción de Apple, pensado para películas (puntuación, frases completas). Sin cuenta, sin clave, sin conexión.",
+        "de": "Kostenlose, genauere Untertitel: Ab iOS 26 nutzt Cinevo Apples neue Transkriptions-Engine für Filme (Satzzeichen, ganze Sätze). Ohne Konto, ohne Schlüssel, offline.",
+        "ru": "Бесплатные и более точные субтитры: на iOS 26 и новее Cinevo использует новый движок расшифровки Apple для фильмов (пунктуация, целые фразы). Без аккаунта, без ключа, офлайн."
+      },
       {
         "plateforme": "ios",
         "texte": "Vidéo en image dans l'image : les boutons « 10 s » passent à la vidéo suivante ou précédente quand il y en a une (épisodes, liste).",

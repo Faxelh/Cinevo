@@ -197,7 +197,7 @@ enum AISubtitleGenerator {
         // Transcription studio (Whisper, en ligne) quand elle est choisie et qu'une clé existe :
         // bien plus précise que la reconnaissance de l'iPhone (ponctuation, mots rapides, accents,
         // musique de fond). En cas d'échec, on repasse automatiquement par l'iPhone.
-        if WhisperSubtitles.enabled {
+        if WhisperSubtitles.enabled || AppleTranscriber.available {
             queue.async {
                 whisper(videoURL, language: localeIdentifier, progress: progress) { result in
                     switch result {
@@ -211,7 +211,52 @@ enum AISubtitleGenerator {
             }
             return
         }
+        // Nouveau moteur d'Apple (iOS 26 et plus) : gratuit, sur l'iPhone, fait pour les films.
+        // En cas d'échec (langue non prise en charge, modèle indisponible), l'ancien moteur prend le relais.
+        if ModernTranscriber.available && (UserDefaults.standard.object(forKey: "subtitleModern") as? Bool ?? true) {
+            queue.async {
+                modern(videoURL, language: localeIdentifier, progress: progress) { parts in
+                    if let parts, !parts.isEmpty, !cancelled {
+                        writeSubtitles(parts, chunks: [], completion: finish)
+                    } else if cancelled {
+                        finish(.failure(Failure.noSpeech))
+                    } else {
+                        onDevice()
+                    }
+                }
+            }
+            return
+        }
         onDevice()
+    }
+
+    // MARK: - Nouveau moteur d'Apple (iOS 26+)
+
+    /// Le son est extrait une fois (m4a), puis transcrit d'un seul tenant par SpeechAnalyzer :
+    /// plus de découpage en passages, donc plus de phrases coupées ni perdues aux jointures.
+    private static func modern(_ videoURL: URL, language: String, progress: ((Int, Int) -> Void)?,
+                               done: @escaping ([CuePart]?) -> Void) {
+        let asset = AVURLAsset(url: videoURL)
+        let total = CMTimeGetSeconds(asset.duration)
+        guard total.isFinite, total > 0 else { done(nil); return }
+        let audio = FileManager.default.temporaryDirectory.appendingPathComponent("faxel-modern-\(UUID().uuidString).m4a")
+        guard AudioPrep.fallbackClip(from: asset, start: 0, length: total, to: audio, timeout: 900) else {
+            try? FileManager.default.removeItem(at: audio)
+            done(nil)
+            return
+        }
+        Task {
+            let phrases = try? await ModernTranscriber.transcribe(audio, language: language, total: total) { fraction in
+                DispatchQueue.main.async { progress?(Int(fraction * 100), 100) }
+            }
+            try? FileManager.default.removeItem(at: audio)
+            guard let phrases else { done(nil); return }
+            var parts: [CuePart] = []
+            for phrase in phrases {
+                parts += words(of: phrase.text, from: phrase.start, to: phrase.end)
+            }
+            done(parts)
+        }
     }
 
     // MARK: - Transcription studio (Whisper)
@@ -241,7 +286,17 @@ enum AISubtitleGenerator {
                 queue.async { step(index + 1) }
                 return
             }
-            WhisperSubtitles.transcribe(clip, language: code, prompt: context) { result in
+            // Whisper (clé OpenAI) s'il est choisi ; sinon le nouveau moteur gratuit d'Apple.
+            let engine: (@escaping (Result<[WhisperSubtitles.Segment], Error>) -> Void) -> Void = { reply in
+                if WhisperSubtitles.enabled {
+                    WhisperSubtitles.transcribe(clip, language: code, prompt: context, done: reply)
+                } else {
+                    AppleTranscriber.transcribe(clip, language: language) { result in
+                        reply(result.map { list in list.map { WhisperSubtitles.Segment(start: $0.start, end: $0.end, text: $0.text) } })
+                    }
+                }
+            }
+            engine { result in
                 try? FileManager.default.removeItem(at: clip)
                 switch result {
                 case .success(let segments):

@@ -1,5 +1,15 @@
 [
   {
+    "date": "2026-12-16T14:01:28Z",
+    "titre": "Sous-titres : moteur gratuit SpeechAnalyzer d'Apple (iOS 26+), Xcode 26 dans le build iPhone",
+    "items": [
+      {
+        "plateforme": "ios",
+        "texte": "Sous-titres gratuits et plus précis : sur iOS 26 et plus, Cinevo utilise le nouveau moteur de transcription d'Apple, fait pour les films (ponctuation, phrases complètes). Sans compte, sans clé, hors ligne."
+      }
+    ]
+  },
+  {
     "date": "2026-12-16T13:45:20Z",
     "titre": "Image dans l'image vidéo : suivante/précédente ; clé OpenAI dans le panneau des sous-titres",
     "items": [
