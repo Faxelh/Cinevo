@@ -190,7 +190,9 @@ enum AISubtitleGenerator {
 
     /// Segments d'au plus 45 s (limite des requêtes Speech), traités un par un : on extrait le son
     /// du segment, on le transcrit, on le supprime, puis on passe au suivant. Rien ne s'accumule sur le disque.
-    private static let segmentLength = 45.0
+    /// 30 s : la reconnaissance du téléphone s'arrête parfois au premier long silence d'un segment ;
+    /// des segments plus courts, coupés sur les silences, perdent beaucoup moins de phrases.
+    private static let segmentLength = 30.0
     /// Les segments se chevauchent : un mot coupé en deux à la jointure est quand même reconnu.
     private static let overlap = 3.0
 
@@ -242,8 +244,12 @@ enum AISubtitleGenerator {
         let length = min(segmentLength, max(0, min(total, nextStart + overlap) - start))
         /// On ignore ce qui a déjà été entendu dans le segment précédent (moitié du recouvrement).
         let keepFrom = index == 0 ? 0 : start + overlap / 2
+        /// … et ce que le segment suivant entendra (l'autre moitié) : plus de mots en double à la jointure.
+        let keepUntil = index + 1 < count ? nextStart + overlap / 2 : .greatestFiniteMagnitude
         func next(_ more: [CuePart], _ error: Error?) {
-            let kept = more.filter { $0.start >= keepFrom && !$0.text.trimmingCharacters(in: .whitespaces).isEmpty }
+            let kept = more.filter {
+                $0.start >= keepFrom && $0.start < keepUntil && !$0.text.trimmingCharacters(in: .whitespaces).isEmpty
+            }
             let all = parts + kept
             // On note l'avancement après chaque segment : rien n'est perdu si on coupe.
             save(Saved(nextIndex: index + 1, parts: all), for: source)
@@ -339,10 +345,10 @@ enum AISubtitleGenerator {
                     }
                     return score(left) < score(right)
                 } ?? result.bestTranscription
-                // On écarte les mots dont la reconnaissance doute vraiment (confiance connue
-                // et très basse) : mieux vaut un mot manquant qu'un contresens à l'écran.
+                // Tous les mots sont gardés : écarter ceux dont la confiance était basse faisait
+                // sauter des mots au milieu des phrases. Seuls les très douteux (< 5 %) sont retirés.
                 let parts = best.segments
-                    .filter { $0.confidence == 0 || $0.confidence >= 0.2 }
+                    .filter { $0.confidence == 0 || $0.confidence >= 0.05 }
                     .map { CuePart(start: offset + $0.timestamp, duration: $0.duration, text: $0.substring) }
                 complete(parts, nil)
             } else if let error = error {

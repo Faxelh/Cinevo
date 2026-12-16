@@ -148,24 +148,26 @@ object Browser {
     private const val VIDEO_FRAME_FIX = """
 (function () {
   if (window.__faxelFrameFix) return; window.__faxelFrameFix = true;
-  function fix(root) {
-    if (!root) return;
-    if (root.matches && root.matches('video')) setFit(root);
-    var videos = root.querySelectorAll ? root.querySelectorAll('video') : [];
-    for (var i = 0; i < videos.length; i++) setFit(videos[i]);
-  }
-  function setFit(video) {
-    if (getComputedStyle(video).objectFit !== 'contain') video.style.setProperty('object-fit', 'contain', 'important');
-    if (getComputedStyle(video).objectPosition !== 'center center') video.style.setProperty('object-position', 'center center', 'important');
-    video.style.setProperty('max-width', '100%', 'important');
-    video.style.setProperty('max-height', '100%', 'important');
-    video.style.setProperty('transform', 'none', 'important');
-  }
-  fix(document);
-  new MutationObserver(function (changes) {
-    for (var i = 0; i < changes.length; i++) for (var j = 0; j < changes[i].addedNodes.length; j++) {
-      var node = changes[i].addedNodes[j]; if (node.nodeType === 1) fix(node);
+  // Seulement sur les sites de reels, et seulement le cadrage : les anciennes retouches
+  // (transform, tailles maximales) cassaient certains lecteurs (écran noir, image figée).
+  var host = location.hostname || '';
+  if (!/(facebook\.com|instagram\.com|fb\.watch|tiktok\.com)${'$'}/.test(host)) return;
+  function fix() {
+    var videos = document.getElementsByTagName('video');
+    for (var i = 0; i < videos.length; i++) {
+      var v = videos[i];
+      if (v.__faxelFit) continue;
+      v.__faxelFit = true;
+      v.style.setProperty('object-fit', 'contain', 'important');
+      v.style.setProperty('object-position', 'center center', 'important');
     }
+  }
+  fix();
+  var pending = false;
+  new MutationObserver(function () {
+    if (pending) return;
+    pending = true;
+    setTimeout(function () { pending = false; fix(); }, 400);
   }).observe(document.documentElement, { childList: true, subtree: true });
 })();
 """
@@ -383,7 +385,8 @@ object Browser {
         web.settings.apply {
             javaScriptEnabled = true
             domStorageEnabled = true
-            mediaPlaybackRequiresUserGesture = true
+            // Les reels démarrent seuls ; sans cela certains restaient figés sur la première image.
+            mediaPlaybackRequiresUserGesture = false
             loadWithOverviewMode = true
             useWideViewPort = true
             builtInZoomControls = true

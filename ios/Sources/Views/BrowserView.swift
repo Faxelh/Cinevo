@@ -189,22 +189,27 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
     static let videoFrameFix = """
     (function () {
       if (window.__faxelFrameFix) return; window.__faxelFrameFix = true;
-      function fix(root) {
-        var videos = (root || document).querySelectorAll ? (root || document).querySelectorAll('video') : [];
+      // Seulement sur les sites de reels, et seulement le cadrage : les anciennes retouches
+      // (transform, tailles maximales) cassaient certains lecteurs (écran noir, image figée).
+      var host = location.hostname || '';
+      if (!/(facebook\\.com|instagram\\.com|fb\\.watch|tiktok\\.com)$/.test(host)) return;
+      function fix() {
+        var videos = document.getElementsByTagName('video');
         for (var i = 0; i < videos.length; i++) {
           var v = videos[i];
-          if (getComputedStyle(v).objectFit !== 'contain') v.style.setProperty('object-fit', 'contain', 'important');
-          if (getComputedStyle(v).objectPosition !== 'center center') v.style.setProperty('object-position', 'center center', 'important');
-          v.style.setProperty('max-width', '100%', 'important');
-          v.style.setProperty('max-height', '100%', 'important');
-          v.style.setProperty('transform', 'none', 'important');
+          if (v.__faxelFit) continue;
+          v.__faxelFit = true;
+          v.style.setProperty('object-fit', 'contain', 'important');
+          v.style.setProperty('object-position', 'center center', 'important');
         }
       }
-      fix(document);
-      new MutationObserver(function (changes) {
-        for (var i = 0; i < changes.length; i++) for (var j = 0; j < changes[i].addedNodes.length; j++) {
-          var node = changes[i].addedNodes[j]; if (node.nodeType === 1) fix(node);
-        }
+      fix();
+      // Regroupé : au plus une passe toutes les 400 ms, au lieu d'une à chaque changement de la page.
+      var pending = false;
+      new MutationObserver(function () {
+        if (pending) return;
+        pending = true;
+        setTimeout(function () { pending = false; fix(); }, 400);
       }).observe(document.documentElement, { childList: true, subtree: true });
     })();
     """
@@ -416,6 +421,8 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
             configuration = WKWebViewConfiguration()
             configuration.allowsInlineMediaPlayback = true
             configuration.allowsPictureInPictureMediaPlayback = true
+            // Les reels démarrent seuls, comme dans Safari ; sans cela certains restaient figés sur la première image.
+            configuration.mediaTypesRequiringUserActionForPlayback = []
             configuration.websiteDataStore = privateMode ? .nonPersistent() : .default()
             WebShield.apply(to: configuration)
             let script = WKUserScript(source: BrowserModel.touchFix, injectionTime: .atDocumentEnd, forMainFrameOnly: true)

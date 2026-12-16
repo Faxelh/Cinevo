@@ -5,6 +5,8 @@ import UIKit
 /// sans compte). Seuls le titre et l'artiste sont envoyés. La pochette trouvée est gardée sur
 /// le téléphone comme une pochette choisie à la main ; on peut la retirer ou la changer.
 enum OnlineArtwork {
+    /// Envoyée quand une pochette a été trouvée (objet : chemin du morceau).
+    static let found = Notification.Name("CinevoOnlineArtworkFound")
     private static var tried: Set<String> = []
     private static var waits: [String: Int] = [:]
 
@@ -41,6 +43,7 @@ enum OnlineArtwork {
             await MainActor.run {
                 guard !library.hasCustomCover(track) else { return }
                 library.setCustomCover(image, for: track)
+                NotificationCenter.default.post(name: OnlineArtwork.found, object: track.path)
             }
         }
     }

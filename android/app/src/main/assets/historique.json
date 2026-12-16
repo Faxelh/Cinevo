@@ -1,5 +1,47 @@
 [
   {
+    "date": "2026-12-16T05:58:31Z",
+    "titre": "Nouveautés du 16 décembre",
+    "titre_en": "What's new on 16 December",
+    "titre_es": "Novedades del 16 de diciembre",
+    "titre_de": "Neu am 16. Dezember",
+    "titre_ru": "Новое 16 декабря",
+    "items": [
+      {
+        "plateforme": "ios",
+        "texte": "Fenêtre flottante : les boutons « -10 s / +10 s » qu'iOS impose passent maintenant au morceau précédent et au suivant.",
+        "en": "Floating window: the “-10 s / +10 s” buttons iOS imposes now go to the previous and next song.",
+        "es": "Ventana flotante: los botones «-10 s / +10 s» que impone iOS pasan ahora a la canción anterior y siguiente.",
+        "de": "Schwebendes Fenster: Die von iOS vorgegebenen Tasten „-10 s / +10 s“ springen jetzt zum vorherigen und nächsten Titel.",
+        "ru": "Плавающее окно: кнопки «-10 с / +10 с», которые навязывает iOS, теперь переключают на предыдущую и следующую песню."
+      },
+      {
+        "plateforme": "tous",
+        "texte": "Navigateur : les vidéos des sites ne restent plus figées ni noires (retouche d'image allégée, lecture automatique des reels comme dans Safari).",
+        "en": "Browser: site videos no longer freeze or go black (lighter picture fix, reels autoplay like in Safari).",
+        "es": "Navegador: los vídeos de los sitios ya no se congelan ni se quedan en negro (ajuste de imagen más ligero, reels con reproducción automática como en Safari).",
+        "de": "Browser: Videos auf Websites frieren nicht mehr ein und bleiben nicht schwarz (leichtere Bildanpassung, Reels starten automatisch wie in Safari).",
+        "ru": "Браузер: видео на сайтах больше не зависают и не становятся чёрными (облегчённая подгонка изображения, автозапуск reels как в Safari)."
+      },
+      {
+        "plateforme": "ios",
+        "texte": "Sous-titres IA : plus de mots sautés ni de mots en double à la jointure des passages, et des passages plus courts pour ne plus perdre de phrases.",
+        "en": "AI subtitles: no more skipped or doubled words where passages join, and shorter passages so no sentences are lost.",
+        "es": "Subtítulos IA: ya no faltan ni se repiten palabras en las uniones, y pasajes más cortos para no perder frases.",
+        "de": "KI-Untertitel: keine ausgelassenen oder doppelten Wörter mehr an den Übergängen, kürzere Abschnitte, damit keine Sätze verloren gehen.",
+        "ru": "ИИ-субтитры: больше нет пропущенных или повторяющихся слов на стыках, а более короткие отрезки не теряют фразы."
+      },
+      {
+        "plateforme": "ios",
+        "texte": "Écran verrouillé et encoche de l'iPhone (Dynamic Island) : une pochette s'affiche toujours, même pour un morceau qui n'en a pas, et l'artiste est lu dans le nom du fichier.",
+        "en": "Lock screen and iPhone Dynamic Island: a cover always shows, even for a song without one, and the artist is read from the file name.",
+        "es": "Pantalla bloqueada y Dynamic Island: siempre aparece una portada, incluso sin portada propia, y el artista se lee del nombre del archivo.",
+        "de": "Sperrbildschirm und Dynamic Island: Es wird immer ein Cover angezeigt, auch ohne eigenes, und der Interpret wird aus dem Dateinamen gelesen.",
+        "ru": "Экран блокировки и Dynamic Island: обложка показывается всегда, даже если её нет, а исполнитель берётся из имени файла."
+      }
+    ]
+  },
+  {
     "date": "2026-12-13T13:41:50Z",
     "titre": "Nouveautés du 13 décembre",
     "titre_en": "What's new on December 13",

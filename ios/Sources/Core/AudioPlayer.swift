@@ -1,6 +1,7 @@
 import Accelerate
 import AVFoundation
 import MediaPlayer
+import SwiftUI
 import UIKit
 
 /// Temps de lecture (observé seulement par les barres de progression).
@@ -121,6 +122,10 @@ final class AudioPlayer: NSObject, ObservableObject {
 
     override init() {
         super.init()
+        NotificationCenter.default.addObserver(forName: OnlineArtwork.found, object: nil, queue: .main) { [weak self] note in
+            guard let self, let path = note.object as? String, let track = self.current, track.path == path else { return }
+            self.coverChanged(for: track)
+        }
         engine.attach(node)
         engine.attach(pitch)
         engine.attach(equalizer)
@@ -996,7 +1001,8 @@ final class AudioPlayer: NSObject, ObservableObject {
             MPNowPlayingInfoPropertyElapsedPlaybackTime: isPlaying ? position() : pausedTime,
             MPNowPlayingInfoPropertyPlaybackRate: isPlaying ? Double(rate) : 0.0,
         ]
-        if let artist = library.knownArtist(track) {
+        if let artist = library.knownArtist(track)
+            ?? (track.isAudio ? MediaLibrary.splitArtistTitle(library.title(track), artist: nil).artist : nil) {
             info[MPMediaItemPropertyArtist] = artist
         }
         if let album = library.album(track) {
@@ -1012,11 +1018,51 @@ final class AudioPlayer: NSObject, ObservableObject {
         MPNowPlayingInfoCenter.default().playbackState = isPlaying ? .playing : .paused
     }
 
+    /// Pochette dessinée pour un morceau qui n'en a pas (même dégradé que dans l'app).
+    private static func placeholderArtwork(for seed: String) -> UIImage? {
+        let side: CGFloat = 600
+        let colors = artworkColors(seed).map { UIColor($0).cgColor }
+        let format = UIGraphicsImageRendererFormat.default()
+        format.opaque = true
+        let renderer = UIGraphicsImageRenderer(size: CGSize(width: side, height: side), format: format)
+        return renderer.image { context in
+            if colors.count >= 2,
+               let gradient = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: colors as CFArray, locations: [0, 1]) {
+                context.cgContext.drawLinearGradient(gradient, start: .zero, end: CGPoint(x: side, y: side), options: [])
+            } else {
+                UIColor.darkGray.setFill()
+                context.fill(CGRect(x: 0, y: 0, width: side, height: side))
+            }
+            if let note = UIImage(systemName: "music.note")?
+                .withConfiguration(UIImage.SymbolConfiguration(pointSize: side * 0.34, weight: .semibold))
+                .withTintColor(UIColor.white.withAlphaComponent(0.9), renderingMode: .alwaysOriginal) {
+                note.draw(in: CGRect(x: (side - note.size.width) / 2, y: (side - note.size.height) / 2,
+                                     width: note.size.width, height: note.size.height))
+            }
+        }
+    }
+
+    /// Une pochette vient d'arriver (trouvée en ligne ou choisie) : l'écran verrouillé la reprend.
+    func coverChanged(for track: Track) {
+        guard current?.id == track.id else { return }
+        artworkKey = nil
+        loadArtwork(for: track)
+    }
+
     private func loadArtwork(for track: Track) {
         guard artworkKey != track.id else { return }
         artwork = nil
         artworkKey = nil
-        guard let link = MediaLibrary.shared.artwork(track), let url = URL(string: link) else { return }
+        guard let link = MediaLibrary.shared.artwork(track), let url = URL(string: link) else {
+            // Morceau sans pochette : on en dessine une (dégradé et note). Sans elle, l'écran
+            // verrouillé et l'encoche de l'iPhone (Dynamic Island) restaient vides.
+            artworkKey = track.id
+            if let drawn = AudioPlayer.placeholderArtwork(for: track.id) {
+                artwork = MPMediaItemArtwork(boundsSize: drawn.size) { _ in drawn }
+                updateNowPlaying()
+            }
+            return
+        }
         URLSession.shared.dataTask(with: url) { [weak self] data, _, _ in
             guard let data = data, let image = UIImage(data: data) else { return }
             DispatchQueue.main.async {
