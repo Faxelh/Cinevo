@@ -1069,6 +1069,19 @@ struct VideoPlayerView: View {
         return (size.height + height) / 2
     }
 
+    /// Marge sous les sous-titres : commandes visibles ou non, marge choisie, position « plus haut ».
+    private func subtitleBottomPadding(landscape: Bool) -> CGFloat {
+        let withControls: CGFloat = landscape ? 96 : 150
+        let without: CGFloat = landscape ? 26 : 60
+        var value: CGFloat = (controlsVisible && !touchLocked) ? withControls : without
+        value += CGFloat(subtitleMargin)
+        if subtitlePosition == "raised" {
+            let raise: CGFloat = landscape ? 40 : 90
+            value += raise
+        }
+        return value
+    }
+
     @ViewBuilder
     private func subtitleLayer(landscape: Bool, size: CGSize) -> some View {
         let hasText = video.subtitleText != nil || video.secondSubtitleText != nil
@@ -1079,7 +1092,7 @@ struct VideoPlayerView: View {
                 if hasText { subtitleBlock(landscape: landscape) }
                 Spacer(minLength: 0)
             }
-            .padding(.top, (landscape ? 24 : 90) + CGFloat(subtitleMargin))
+            .padding(.top, CGFloat(landscape ? 24 : 90) + CGFloat(subtitleMargin))
             .allowsHitTesting(false)
         } else if !landscape, subtitlePosition == "bottom", let bottom = pictureBottom(in: size), size.height - bottom > 110 {
             VStack(spacing: 0) {
@@ -1093,8 +1106,7 @@ struct VideoPlayerView: View {
                 Spacer(minLength: 0)
                 if hasText { subtitleBlock(landscape: landscape) }
             }
-            .padding(.bottom, (controlsVisible && !touchLocked ? (landscape ? 96 : 150) : (landscape ? 26 : 60))
-                     + CGFloat(subtitleMargin) + (subtitlePosition == "raised" ? (landscape ? 40 : 90) : 0))
+            .padding(.bottom, subtitleBottomPadding(landscape: landscape))
             .animation(.easeOut(duration: 0.2), value: controlsVisible)
             .allowsHitTesting(false)
         }
@@ -1691,7 +1703,8 @@ struct VideoPlayerView: View {
                     } label: {
                         optionRow(L("Sous-titres IA"), "sparkles", .purple, chevron: true)
                     }
-                    .buttonStyle(.plain)                    NavigationLink {
+                    .buttonStyle(.plain)
+                    NavigationLink {
                         VideoQuizView(load: { video.quizCues() }, title: video.current?.title ?? "") { time in
                             video.seek(to: max(0, time - 1))
                             playerPanel = nil

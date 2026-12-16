@@ -134,13 +134,18 @@ struct SubtitleLookSettings: View {
         }
     }
 
+    private var previewPadding: CGFloat {
+        let raise: CGFloat = position == "raised" ? 30 : 0
+        return 14 + CGFloat(margin) * 0.4 + raise
+    }
+
     private var preview: some View {
         ZStack(alignment: position == "top" ? .top : .bottom) {
             LinearGradient(colors: [Color(red: 0.18, green: 0.28, blue: 0.42), Color(red: 0.62, green: 0.45, blue: 0.3)],
                            startPoint: .topLeading, endPoint: .bottomTrailing)
             SubtitleText(text: L("- Tu viens ce soir ?\n- Oui, je serai là."), size: CGFloat(max(14, points)))
                 .padding(.horizontal, 16)
-                .padding(position == "top" ? .top : .bottom, 14 + CGFloat(margin) * 0.4 + (position == "raised" ? 30 : 0))
+                .padding(position == "top" ? .top : .bottom, previewPadding)
         }
         .frame(height: 170)
         .clipped()
