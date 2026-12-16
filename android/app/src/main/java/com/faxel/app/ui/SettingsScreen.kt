@@ -293,26 +293,17 @@ fun SettingsScreen() {
             item { Toggle(stringResource(R.string.dim_player_background), "", Prefs.dimPlayerBackground.value) { Prefs.dimPlayerBackground.value = it } }
             item { Toggle(stringResource(R.string.auto_subtitles), stringResource(R.string.auto_subtitles_hint), Prefs.autoSubtitles.value) { Prefs.autoSubtitles.value = it } }
             item {
-                SizeSlider(stringResource(R.string.subtitle_text_size), Prefs.subtitleTextSize.value, 10f..36f, 18f, { "${it.roundToInt()}" }) {
-                    Prefs.subtitleTextSize.value = it.roundToInt().toFloat()
-                }
-            }
-            item {
-                // Couleur du texte des sous-titres.
-                Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 10.dp)) {
-                    Text(stringResource(R.string.subtitle_color), color = Ink, fontSize = 15.sp)
-                    Spacer(Modifier.height(8.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        SubtitleColors.all.forEach { (id, argb) ->
-                            val chosen = Prefs.subtitleColor.value == id
-                            Box(
-                                Modifier.size(30.dp).clip(CircleShape).background(Color(argb))
-                                    .border(if (chosen) 3.dp else 1.dp, if (chosen) MaterialTheme.colorScheme.primary else Ink.copy(alpha = 0.25f), CircleShape)
-                                    .clickable { Prefs.subtitleColor.value = id },
-                            )
-                        }
+                // Style des sous-titres : styles tout faits, police, fond, contour, position.
+                var open by remember { mutableStateOf(false) }
+                Row(Modifier.fillMaxWidth().clickable { open = true }.padding(horizontal = 20.dp, vertical = 14.dp),
+                    verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(stringResource(R.string.ss_title), color = Ink, fontSize = 15.sp)
+                        Text(stringResource(R.string.ss_hint), color = Muted, fontSize = 13.sp)
                     }
+                    Text("›", color = Muted, fontSize = 20.sp)
                 }
+                if (open) SubtitleStyleDialog { open = false }
             }
             item { Toggle(stringResource(R.string.subtitle_polish), stringResource(R.string.subtitle_polish_hint), Prefs.subtitlePolish.value) { Prefs.subtitlePolish.value = it } }
             item { Toggle(stringResource(R.string.auto_pip), "", Prefs.autoPip.value) { Prefs.autoPip.value = it } }

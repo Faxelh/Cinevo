@@ -104,6 +104,14 @@ object Prefs {
     val homeTitleSize = FloatPref("homeTitleSize", 22f)
     val textScale = FloatPref("textScale", 1f)
     val subtitleTextSize = FloatPref("subtitleTextSize", 18f)
+    /** Style des sous-titres (styles tout faits, police, fond, contour, position). */
+    val subtitlePreset = StringPref("subtitlePreset", "netflix")
+    val subtitleFontName = StringPref("subtitleFontName", "system")
+    val subtitleBold = BoolPref("subtitleBold", true)
+    val subtitleBgOpacity = FloatPref("subtitleBgOpacity", 0f)
+    val subtitleOutline = FloatPref("subtitleOutline", 1.4f)
+    val subtitlePosition = StringPref("subtitlePosition", "bottom")
+    val subtitleMargin = FloatPref("subtitleMargin", 0f)
 
     /** Mode nuit du lecteur vidéo : 0 = normal, jusqu'à 0,85 = très sombre. */
     fun videoNight(): Float = prefs.getFloat("videoNight", 0f)
@@ -130,6 +138,9 @@ object Prefs {
         LinkedFolders.load()
         textScale.load(prefs)
         subtitleTextSize.load(prefs)
+        listOf(subtitlePreset, subtitleFontName, subtitlePosition).forEach { it.load(prefs) }
+        listOf(subtitleBgOpacity, subtitleOutline, subtitleMargin).forEach { it.load(prefs) }
+        subtitleBold.load(prefs)
         listOf(askDownload, floatingBubble, downloadWifiOnly, downloadChargeOnly, downloadNightOnly, oneTapShare, autoSubtitles, subtitleSounds, subtitleWhisper, subtitleReview, autoPip, askedStorage, playerAnimations, dimPlayerBackground, hideCover, visualizerPermissionAsked).forEach { it.load(prefs) }
         bookmarks.value = readLinks("bookmarks")
         history.value = readLinks("history")

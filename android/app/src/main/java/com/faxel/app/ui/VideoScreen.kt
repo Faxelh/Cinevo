@@ -195,6 +195,7 @@ fun VideoScreen(onClose: () -> Unit) {
     var preview by remember(player) { mutableStateOf<ImageBitmap?>(null) }
     var chaptersOpen by remember { mutableStateOf(false) }
     var searchOpen by remember { mutableStateOf(false) }
+    var quizOpen by remember { mutableStateOf(false) }
     // Répliques du fichier de sous-titres de la vidéo : sert à nommer les chapitres
     // et à chercher une phrase dans le film.
     val cues = remember(VideoState.current?.absolutePath) {
@@ -279,6 +280,13 @@ fun VideoScreen(onClose: () -> Unit) {
         preview = bitmap?.asImageBitmap()
     }
 
+    if (quizOpen) {
+        VideoQuizDialog(cues, onReplay = { ms ->
+            quizOpen = false
+            VideoState.seekTo((ms - 1000).coerceAtLeast(0))
+            VideoState.player?.play()
+        }) { quizOpen = false }
+    }
     if (searchOpen) {
         var query by remember { mutableStateOf("") }
         AlertDialog(
@@ -472,19 +480,10 @@ fun VideoScreen(onClose: () -> Unit) {
                 playerView.subtitleView?.setFixedTextSize(
                     android.util.TypedValue.COMPLEX_UNIT_SP,
                     // Lisible comme au cinéma : jamais en dessous de 16.
-                    Prefs.subtitleTextSize.value.coerceIn(16f, 36f),
+                    Prefs.subtitleTextSize.value.coerceIn(10f, 36f),
                 )
-                // Couleur choisie dans les Réglages, fond légèrement sombre et ombre pour rester lisible.
-                playerView.subtitleView?.setStyle(
-                    androidx.media3.ui.CaptionStyleCompat(
-                        SubtitleColors.argb(Prefs.subtitleColor.value),
-                        0x73000000,
-                        android.graphics.Color.TRANSPARENT,
-                        androidx.media3.ui.CaptionStyleCompat.EDGE_TYPE_OUTLINE,
-                        android.graphics.Color.BLACK,
-                        android.graphics.Typeface.DEFAULT_BOLD,
-                    )
-                )
+                // Style choisi (Netflix, Cinéma, fond noir…), police, contour et position.
+                playerView.subtitleView?.let { SubtitleStyle.applyTo(it) }
                 playerView.resizeMode = when (VideoState.resize) {
                     1 -> AspectRatioFrameLayout.RESIZE_MODE_ZOOM
                     2 -> AspectRatioFrameLayout.RESIZE_MODE_FILL
@@ -846,6 +845,7 @@ fun VideoScreen(onClose: () -> Unit) {
                             },
                             onChapters = { chaptersOpen = true },
                             onFindLine = { searchOpen = true },
+                            onQuiz = { quizOpen = true },
                             seriesIntro = introKey != null,
                             introStarted = introStart >= 0,
                             onIntroStart = { introStart = VideoState.player?.currentPosition ?: 0L },
@@ -1158,6 +1158,7 @@ private fun TrackMenu(open: Boolean, type: Int, allowOff: Boolean, onAi: () -> U
     val version = VideoState.tracksVersion
     val choices = remember(version, open) { VideoState.choices(type) }
     var translateDialog by remember { mutableStateOf(false) }
+    var styleDialog by remember { mutableStateOf(false) }
     var targetLanguage by remember { mutableStateOf("fr") }
     var languageMenu by remember { mutableStateOf(false) }
     var sourceLanguage by remember(version, open) {
@@ -1204,19 +1205,9 @@ private fun TrackMenu(open: Boolean, type: Int, allowOff: Boolean, onAi: () -> U
                     )
                 }
             }
-            // Couleur du texte des sous-titres, directement depuis le lecteur.
+            // Style des sous-titres, directement depuis le lecteur.
             HorizontalDivider()
-            Text(str(R.string.subtitle_color), color = Muted, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp))
-            Row(Modifier.padding(horizontal = 16.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                SubtitleColors.all.forEach { (id, argb) ->
-                    val chosen = Prefs.subtitleColor.value == id
-                    Box(
-                        Modifier.size(28.dp).clip(CircleShape).background(Color(argb))
-                            .border(if (chosen) 3.dp else 1.dp, if (chosen) accent else Color.Gray, CircleShape)
-                            .clickable { Prefs.subtitleColor.value = id },
-                    )
-                }
-            }
+            DropdownMenuItem(text = { Text(str(R.string.ss_title)) }, onClick = { onClose(); styleDialog = true })
             HorizontalDivider()
             DropdownMenuItem(text = { Text(str(R.string.ai_menu)) }, onClick = { onClose(); onAi() })
             DropdownMenuItem(text = { Text(str(R.string.ai_my_subtitles)) }, onClick = { onClose(); onLibrary() })
@@ -1232,6 +1223,7 @@ private fun TrackMenu(open: Boolean, type: Int, allowOff: Boolean, onAi: () -> U
         HorizontalDivider()
         DropdownMenuItem(text = { Text(stringResource(R.string.close)) }, onClick = onClose)
     }
+    if (styleDialog) SubtitleStyleDialog { styleDialog = false }
     if (translateDialog) {
         AlertDialog(
             onDismissRequest = { if (!translating) translateDialog = false },
@@ -1323,6 +1315,7 @@ private fun MoreMenu(
     onNight: (Float) -> Unit,
     onChapters: () -> Unit,
     onFindLine: () -> Unit,
+    onQuiz: () -> Unit = {},
     seriesIntro: Boolean,
     introStarted: Boolean,
     onIntroStart: () -> Unit,
@@ -1416,6 +1409,7 @@ private fun MoreMenu(
                 HorizontalDivider()
                 DropdownMenuItem(text = { Text(stringResource(R.string.v_chapters) + "…") }, onClick = { onClose(); onChapters() })
                 DropdownMenuItem(text = { Text(stringResource(R.string.v_find_line) + "…") }, onClick = { onClose(); onFindLine() })
+                DropdownMenuItem(text = { Text(stringResource(R.string.vq_title)) }, onClick = { onClose(); onQuiz() })
                 if (seriesIntro) {
                     DropdownMenuItem(
                         text = { Text(stringResource(if (introStarted) R.string.intro_end_here else R.string.intro_start_here)) },

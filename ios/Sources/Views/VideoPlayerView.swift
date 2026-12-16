@@ -19,6 +19,8 @@ struct VideoPlayerView: View {
 
     @AppStorage("subtitlePoints") private var subtitlePoints = 15.0
     @AppStorage("subtitleBackground") private var subtitleBackground = true
+    @AppStorage("subtitlePosition") private var subtitlePosition = "bottom"
+    @AppStorage("subtitleMargin") private var subtitleMargin = 0.0
     @AppStorage("subtitleColor") private var subtitleColor = "white"
     @AppStorage("videoSpeechLanguage") private var videoSpeechLanguage = "fr-FR"
     @AppStorage("subtitleTargetLanguage") private var subtitleTargetLanguage = "fr"
@@ -1056,24 +1058,8 @@ struct VideoPlayerView: View {
     }
 
     private func subtitleLine(_ text: String, size: CGFloat, weight: Font.Weight, color: Color, italic: Bool) -> some View {
-        // Police du système (pas la police décorative choisie pour l'app), contour noir net
-        // comme sur Netflix : lisible sur n'importe quelle image, même sans fond.
-        Text(text)
-            .font(.system(size: size, weight: weight == .semibold ? .bold : weight))
-            .italic(italic)
-            .foregroundColor(color)
-            .multilineTextAlignment(.center)
-            .lineSpacing(2)
-            .shadow(color: .black, radius: 0.6, x: 0, y: 0)
-            .shadow(color: .black, radius: 1.2, x: 0, y: 0)
-            .shadow(color: .black.opacity(0.85), radius: 2.5, x: 0, y: 1)
-            .padding(.horizontal, 10)
-            .padding(.vertical, 3)
-            .background(
-                RoundedRectangle(cornerRadius: 6, style: .continuous)
-                    .fill(Color.black.opacity(subtitleBackground ? 0.55 : 0))
-            )
-            .fixedSize(horizontal: false, vertical: true)
+        // Style choisi dans « Style des sous-titres » ; la deuxième langue garde sa couleur.
+        SubtitleText(text: text, size: size, italic: italic, colorOverride: italic ? color : nil)
     }
 
     /// Bas de l'image dans l'écran (mode « Ajuster »), ou nil si on ne le connaît pas.
@@ -1088,7 +1074,14 @@ struct VideoPlayerView: View {
         let hasText = video.subtitleText != nil || video.secondSubtitleText != nil
         // Portrait avec une bande noire sous l'image : les sous-titres se posent juste sous
         // l'image, à une place fixe, au lieu de flotter tout en bas de l'écran.
-        if !landscape, let bottom = pictureBottom(in: size), size.height - bottom > 110 {
+        if subtitlePosition == "top" {
+            VStack(spacing: 0) {
+                if hasText { subtitleBlock(landscape: landscape) }
+                Spacer(minLength: 0)
+            }
+            .padding(.top, (landscape ? 24 : 90) + CGFloat(subtitleMargin))
+            .allowsHitTesting(false)
+        } else if !landscape, subtitlePosition == "bottom", let bottom = pictureBottom(in: size), size.height - bottom > 110 {
             VStack(spacing: 0) {
                 if hasText { subtitleBlock(landscape: false) }
                 Spacer(minLength: 0)
@@ -1100,7 +1093,8 @@ struct VideoPlayerView: View {
                 Spacer(minLength: 0)
                 if hasText { subtitleBlock(landscape: landscape) }
             }
-            .padding(.bottom, controlsVisible && !touchLocked ? (landscape ? 96 : 150) : (landscape ? 26 : 60))
+            .padding(.bottom, (controlsVisible && !touchLocked ? (landscape ? 96 : 150) : (landscape ? 26 : 60))
+                     + CGFloat(subtitleMargin) + (subtitlePosition == "raised" ? (landscape ? 40 : 90) : 0))
             .animation(.easeOut(duration: 0.2), value: controlsVisible)
             .allowsHitTesting(false)
         }
@@ -1319,40 +1313,8 @@ struct VideoPlayerView: View {
                 } header: {
                     Text(L("Mode nuit"))
                 }
-                Section(L("Apparence")) {
-                    VStack(alignment: .leading, spacing: 6) {
-                        HStack {
-                            Text(L("Taille du texte"))
-                            Spacer()
-                            Text("\(Int(subtitlePoints))").foregroundColor(.secondary).monospacedDigit()
-                        }
-                        Slider(value: $subtitlePoints, in: 10...36, step: 1)
-                    }
-                    Toggle(L("Fond sombre"), isOn: $subtitleBackground)
-                    // Couleur du texte des sous-titres.
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text(L("Couleur du texte"))
-                        HStack(spacing: 12) {
-                            ForEach(SubtitleColors.all, id: \.id) { option in
-                                Button {
-                                    subtitleColor = option.id
-                                } label: {
-                                    Circle()
-                                        .fill(option.color)
-                                        .frame(width: 28, height: 28)
-                                        .overlay(Circle().stroke(Color.primary.opacity(0.25), lineWidth: 1))
-                                        .overlay(
-                                            Image(systemName: "checkmark")
-                                                .font(.ui(size: 12, weight: .bold))
-                                                .foregroundColor(.black)
-                                                .opacity(subtitleColor == option.id ? 1 : 0)
-                                        )
-                                }
-                                .buttonStyle(.plain)
-                                .accessibilityLabel(L(option.name))
-                            }
-                        }
-                    }
+                SubtitleLookSettings()
+                Section(L("Synchronisation")) {
                     if video.selectedExternal != nil {
                         VStack(alignment: .leading, spacing: 6) {
                             HStack {
@@ -1729,7 +1691,14 @@ struct VideoPlayerView: View {
                     } label: {
                         optionRow(L("Sous-titres IA"), "sparkles", .purple, chevron: true)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.plain)                    NavigationLink {
+                        VideoQuizView(load: { video.quizCues() }, title: video.current?.title ?? "") { time in
+                            video.seek(to: max(0, time - 1))
+                            playerPanel = nil
+                        }
+                    } label: {
+                        optionRow(L("Quiz de la vidéo"), "questionmark.bubble.fill", .pink)
+                    }
                 }
                 Section {
                     NavigationLink {

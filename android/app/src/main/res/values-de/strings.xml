@@ -668,4 +668,118 @@
     <string name="pip_next">Nächstes Video</string>
     <string name="pip_play">Abspielen</string>
     <string name="pip_pause">Pause</string>
+    <string name="ss_title">Untertitelstil</string>
+    <string name="ss_hint">Netflix, Kino, schwarzer Hintergrund, Schrift, Kontur, Position</string>
+    <string name="ss_netflix">Netflix</string>
+    <string name="ss_cinema">Kino</string>
+    <string name="ss_box">Schwarzer Hintergrund</string>
+    <string name="ss_outline">Dicke Kontur</string>
+    <string name="ss_minimal">Minimal</string>
+    <string name="ss_classic">Klassisch</string>
+    <string name="ss_typewriter">Schreibmaschine</string>
+    <string name="ss_font_system">System</string>
+    <string name="ss_font_rounded">Abgerundet</string>
+    <string name="ss_font_serif">Elegant (Serif)</string>
+    <string name="ss_font_mono">Schreibmaschine</string>
+    <string name="ss_pos_bottom">Unten</string>
+    <string name="ss_pos_raised">Höher</string>
+    <string name="ss_pos_top">Oben</string>
+    <string name="ss_font">Schrift</string>
+    <string name="ss_bold">Fett</string>
+    <string name="ss_background">Hintergrund</string>
+    <string name="ss_none">Keiner</string>
+    <string name="ss_outline_level">Kontur</string>
+    <string name="ss_position">Position</string>
+    <string name="ss_margin">Abstand</string>
+    <string name="ss_sample">- Kommst du heute Abend?\n- Ja, ich bin da.</string>
+    <string name="g_best_streak">beste Serie</string>
+
+    <string name="g_blind">Titel raten</string>
+
+    <string name="g_blind_intro">Zehn zufällige Ausschnitte aus deinen Titeln. Finde den richtigen unter vier Titeln.</string>
+
+    <string name="g_blind_title2">Ein Blindtest mit deiner Bibliothek</string>
+
+    <string name="g_correct">Richtig!</string>
+
+    <string name="g_duel">Titel-Duell</string>
+
+    <string name="g_duels_count">%1$d Duell(e)</string>
+
+    <string name="g_easy">Leicht</string>
+
+    <string name="g_hard">Schwer</string>
+
+    <string name="g_level_fmt">%1$s · %2$d s</string>
+
+    <string name="g_need_four">Zum Spielen braucht es mindestens vier Titel.</string>
+
+    <string name="g_next">Weiter</string>
+
+    <string name="g_normal">Normal</string>
+
+    <string name="g_not_enough">Nicht genug Titel</string>
+
+    <string name="g_not_enough_duel">Füge mindestens zwei Titel hinzu, um ein Duell zu starten.</string>
+
+    <string name="g_play_again">Nochmal spielen</string>
+
+    <string name="g_play_ranking">Rangliste abspielen</string>
+
+    <string name="g_points">Punkte</string>
+
+    <string name="g_question_n">Frage %1$d von %2$d</string>
+
+    <string name="g_ranking">Rangliste</string>
+
+    <string name="g_ranking_empty">Spiele ein paar Duelle, um deine Rangliste zu sehen.</string>
+
+    <string name="g_replay">Nochmal hören</string>
+
+    <string name="g_reset">Rangliste zurücksetzen</string>
+
+    <string name="g_reset_confirm">Die ganze Rangliste löschen?</string>
+
+    <string name="g_reset_ok">Zurücksetzen</string>
+
+    <string name="g_score_fmt">%1$d von %2$d</string>
+
+    <string name="g_see_result">Ergebnis ansehen</string>
+
+    <string name="g_skip">Überspringen</string>
+
+    <string name="g_start">Starten</string>
+
+    <string name="g_to_replay">Zum Nochmal-Hören</string>
+
+    <string name="g_verdict_gold">Goldenes Ohr: Du kennst deine Musik in- und auswendig.</string>
+
+    <string name="g_verdict_good">Gutes Gehör! Noch ein Versuch für die volle Punktzahl.</string>
+
+    <string name="g_verdict_low">Deine Bibliothek birgt noch Geheimnisse.</string>
+
+    <string name="g_verdict_ok">Nicht schlecht. Hör dir die verpassten Titel nochmal an und versuch es erneut.</string>
+
+    <string name="g_which">Welchen magst du lieber?</string>
+
+    <string name="g_wrong">Daneben…</string>
+
+    <string name="g_your_top">Dein Top</string>
+    <string name="vq_title">Video-Quiz</string>
+    <string name="vq_start">Am Anfang</string>
+    <string name="vq_middle">In der Mitte</string>
+    <string name="vq_end">Gegen Ende</string>
+    <string name="vq_empty_title">Nicht genug Untertitel</string>
+    <string name="vq_empty">Das Quiz entsteht aus den Untertiteln des Videos. Füge eine Untertiteldatei hinzu oder erstelle sie mit KI-Untertiteln.</string>
+    <string name="vq_score">Punkte: %1$d</string>
+    <string name="vq_best_streak">Beste Serie: %1$d</string>
+    <string name="vq_record">Rekord: %1$d</string>
+    <string name="vq_again">Nochmal spielen</string>
+    <string name="vq_question_n">Frage %1$d von %2$d</string>
+    <string name="vq_blank">Vervollständige den Satz</string>
+    <string name="vq_next">Welcher Satz kommt direkt danach?</string>
+    <string name="vq_moment">Wann hört man diesen Satz?</string>
+    <string name="vq_replay">Szene nochmal ansehen</string>
+    <string name="vq_following">Weiter</string>
+    <string name="vq_result">Ergebnis ansehen</string>
 </resources>

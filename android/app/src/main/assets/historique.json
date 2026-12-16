@@ -1,12 +1,44 @@
 [
   {
-    "date": "2026-12-16T14:27:45Z",
+    "date": "2026-12-16T15:57:00Z",
     "titre": "Nouveautés du 16 décembre",
     "titre_en": "What's new on 16 December",
     "titre_es": "Novedades del 16 de diciembre",
     "titre_de": "Neu am 16. Dezember",
     "titre_ru": "Новое 16 декабря",
     "items": [
+      {
+        "plateforme": "tous",
+        "texte": "Style des sous-titres : sept styles tout faits (Netflix, Cinéma en jaune, Fond noir, Contour épais, Minimal, Classique, Machine à écrire), avec un aperçu en direct.",
+        "en": "Subtitle style: seven ready-made styles (Netflix, yellow Cinema, Black box, Thick outline, Minimal, Classic, Typewriter), with a live preview.",
+        "es": "Estilo de subtítulos: siete estilos listos (Netflix, Cine en amarillo, Fondo negro, Contorno grueso, Mínimo, Clásico, Máquina de escribir), con vista previa en directo.",
+        "de": "Untertitelstil: sieben fertige Stile (Netflix, gelbes Kino, schwarzer Hintergrund, dicke Kontur, Minimal, Klassisch, Schreibmaschine) mit Live-Vorschau.",
+        "ru": "Стиль субтитров: семь готовых стилей (Netflix, жёлтое Кино, Чёрный фон, Толстый контур, Минимальный, Классический, Пишущая машинка) с живым предпросмотром."
+      },
+      {
+        "plateforme": "tous",
+        "texte": "Sous-titres à votre goût : police (système, arrondie, serif, machine à écrire), gras, couleur, taille, fond plus ou moins sombre, contour, et position (en bas, plus haut ou en haut) avec une marge réglable. Dans le lecteur et dans les Réglages.",
+        "en": "Subtitles your way: font (system, rounded, serif, typewriter), bold, colour, size, darker or lighter background, outline, and position (bottom, raised or top) with an adjustable margin. In the player and in Settings.",
+        "es": "Subtítulos a tu gusto: fuente (sistema, redondeada, serif, máquina de escribir), negrita, color, tamaño, fondo más o menos oscuro, contorno y posición (abajo, más arriba o arriba) con margen ajustable. En el reproductor y en Ajustes.",
+        "de": "Untertitel nach Wunsch: Schrift (System, abgerundet, Serif, Schreibmaschine), fett, Farbe, Größe, dunklerer oder hellerer Hintergrund, Kontur und Position (unten, höher oder oben) mit einstellbarem Abstand. Im Player und in den Einstellungen.",
+        "ru": "Субтитры по вкусу: шрифт (системный, скруглённый, с засечками, пишущая машинка), жирный, цвет, размер, фон темнее или светлее, контур и положение (внизу, выше или вверху) с настраиваемым отступом. В плеере и в настройках."
+      },
+      {
+        "plateforme": "tous",
+        "texte": "Quiz de la vidéo : dix questions tirées des sous-titres du film ou de l'épisode (compléter une réplique, trouver la suivante, situer une scène), avec score, séries et record. Un bouton permet de revoir le passage.",
+        "en": "Video quiz: ten questions taken from the film's or episode's subtitles (complete a line, find the next one, place a scene), with score, streaks and a record. A button lets you watch the scene again.",
+        "es": "Quiz del vídeo: diez preguntas sacadas de los subtítulos de la película o del episodio (completar una frase, encontrar la siguiente, situar una escena), con puntuación, rachas y récord. Un botón permite volver a ver la escena.",
+        "de": "Video-Quiz: zehn Fragen aus den Untertiteln des Films oder der Folge (Satz vervollständigen, den nächsten finden, eine Szene einordnen) mit Punkten, Serien und Rekord. Ein Knopf zeigt die Szene noch einmal.",
+        "ru": "Викторина по видео: десять вопросов по субтитрам фильма или серии (закончить реплику, найти следующую, определить момент сцены) со счётом, сериями и рекордом. Кнопка позволяет пересмотреть отрывок."
+      },
+      {
+        "plateforme": "tous",
+        "texte": "Les jeux de Music arrivent dans Cinevo : Duel de morceaux (votre classement se construit à chaque choix) et Blind test sur vos sons, depuis la liste Musique.",
+        "en": "Music's games come to Cinevo: Song duel (your ranking builds with every pick) and a Blind test on your sounds, from the Music list.",
+        "es": "Los juegos de Music llegan a Cinevo: Duelo de canciones (tu clasificación se construye con cada elección) y Blind test con tus sonidos, desde la lista Música.",
+        "de": "Die Spiele von Music kommen zu Cinevo: Song-Duell (deine Rangliste wächst mit jeder Wahl) und ein Blindtest mit deinen Titeln, aus der Musikliste.",
+        "ru": "Игры из Music теперь в Cinevo: Дуэль треков (ваш рейтинг растёт с каждым выбором) и «Угадай мелодию» по вашим трекам, из списка Музыка."
+      },
       {
         "plateforme": "ios",
         "texte": "Sous-titres IA : seconde passe sur les trous. Les passages où le son existe mais où rien n'a été reconnu sont réécoutés seuls, en petits morceaux : beaucoup de phrases manquantes reviennent.",

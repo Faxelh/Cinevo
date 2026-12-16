@@ -420,6 +420,8 @@ struct PlaylistsListView: View {
 
 struct SongsView: View {
     @EnvironmentObject var model: AppModel
+    @EnvironmentObject var player: AudioPlayer
+    @State private var game: SongGame?
     @ObservedObject private var library = MediaLibrary.shared
     @AppStorage("songsSort") private var sort = "title"
     @State private var query = ""
@@ -523,9 +525,34 @@ struct SongsView: View {
                     CircleIcon(systemName: "arrow.up.arrow.down")
                 }
             }
+            // Jeux sur vos sons (repris de Music) : Duel et Blind test.
+            ToolbarItem(placement: .navigationBarTrailing) {
+                Menu {
+                    Button { game = .duel } label: { Label(L("Duel de morceaux"), systemImage: "bolt.horizontal.circle") }
+                    Button { game = .blind } label: { Label(L("Blind test"), systemImage: "music.quarternote.3") }
+                } label: {
+                    CircleIcon(systemName: "gamecontroller.fill")
+                }
+            }
         }
         .trackSheets(picking: $picking, deleting: $deleting)
+        .sheet(item: $game) { kind in
+            Group {
+                switch kind {
+                case .duel: DuelView()
+                case .blind: BlindTestView()
+                }
+            }
+            .environmentObject(model)
+            .environmentObject(player)
+        }
     }
+}
+
+/// Jeux proposés depuis la liste des sons.
+enum SongGame: String, Identifiable {
+    case duel, blind
+    var id: String { rawValue }
 }
 
 // MARK: - Vidéos

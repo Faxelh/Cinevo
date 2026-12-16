@@ -241,6 +241,7 @@ fun LibraryScreen(onOpenAudio: () -> Unit) {
     }
     LaunchedEffect(model.section, model.folder, model.playlist) { selection.finish() }
 
+    var game by remember { mutableStateOf<SongGame?>(null) }
     Box(Modifier.fillMaxSize()) {
     LazyVerticalGrid(
         gridCells,
@@ -254,7 +255,11 @@ fun LibraryScreen(onOpenAudio: () -> Unit) {
             Section.Videos -> videos(all, context)
             Section.Series -> series(all, context)
             Section.Films -> films(all, context)
-            Section.Music -> list(all.filter { it.isAudio }, context, onOpenAudio, showPlayAll = true)
+            Section.Music -> {
+                // Jeux sur vos sons (repris de Music) : Duel et Blind test.
+                if (all.count { it.isAudio } >= 2) full { SongGamesRow { game = it } }
+                list(all.filter { it.isAudio }, context, onOpenAudio, showPlayAll = true)
+            }
             Section.Favorites -> list(all.filter { it.path in Engine.favorites }, context, onOpenAudio, showPlayAll = false)
             Section.Playlists -> playlists(all, context, onOpenAudio)
             Section.Photos -> photos(all)
@@ -263,6 +268,7 @@ fun LibraryScreen(onOpenAudio: () -> Unit) {
     if (selection.active) {
         LibrarySelectionBar(selectable, model.section == Section.Favorites, Modifier.align(Alignment.BottomCenter))
     }
+    GameHost(game, all.filter { it.isAudio }) { game = null }
     }
 }
 

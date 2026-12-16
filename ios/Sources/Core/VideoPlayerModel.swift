@@ -85,7 +85,7 @@ final class VideoPlayerModel: NSObject, ObservableObject, AVPictureInPictureCont
     /// Doublage en français (voix de synthèse) — voir VoiceDubber.
     let dubber = VoiceDubber()
     private var dubberObserver: AnyCancellable?
-    private var cues: [SubtitleCue] = []
+    private(set) var cues: [SubtitleCue] = []
     /// Deuxième piste affichée sous la première (sous-titres bilingues).
     private var secondCues: [SubtitleCue] = []
     @Published private(set) var secondSubtitle: URL?
@@ -314,6 +314,16 @@ final class VideoPlayerModel: NSObject, ObservableObject, AVPictureInPictureCont
     func pause() {
         player.pause()
         savePosition()
+    }
+
+    /// Répliques pour le quiz : les sous-titres affichés, sinon le premier fichier trouvé à côté de la vidéo.
+    func quizCues() -> [SubtitleCue] {
+        if !cues.isEmpty { return cues }
+        for url in externalSubtitles {
+            let parsed = SubtitleParser.load(url)
+            if parsed.count >= 12 { return parsed }
+        }
+        return []
     }
 
     func seek(to seconds: Double) {

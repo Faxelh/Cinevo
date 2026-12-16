@@ -247,7 +247,13 @@ struct SettingsView: View {
                         }
                         Slider(value: $subtitlePoints, in: 10...36, step: 1)
                     }
-                    subtitleColorRow
+                    NavigationLink {
+                        Form { SubtitleLookSettings() }
+                            .navigationTitle(L("Style des sous-titres"))
+                            .navigationBarTitleDisplayMode(.inline)
+                    } label: {
+                        SettingsLabel(title: L("Style des sous-titres"), icon: "captions.bubble.fill", color: .pink)
+                    }
                     Toggle(isOn: $subtitlePolish) {
                         SettingsLabel(title: L("Sous-titres soignés"), icon: "text.alignleft", color: .indigo)
                     }

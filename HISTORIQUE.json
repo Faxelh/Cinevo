@@ -1,5 +1,27 @@
 [
   {
+    "date": "2026-12-16T15:57:00Z",
+    "titre": "Style des sous-titres complet, quiz de la vidéo, jeux de Music dans Cinevo",
+    "items": [
+      {
+        "plateforme": "tous",
+        "texte": "Style des sous-titres : sept styles tout faits (Netflix, Cinéma en jaune, Fond noir, Contour épais, Minimal, Classique, Machine à écrire), avec un aperçu en direct."
+      },
+      {
+        "plateforme": "tous",
+        "texte": "Sous-titres à votre goût : police (système, arrondie, serif, machine à écrire), gras, couleur, taille, fond plus ou moins sombre, contour, et position (en bas, plus haut ou en haut) avec une marge réglable. Dans le lecteur et dans les Réglages."
+      },
+      {
+        "plateforme": "tous",
+        "texte": "Quiz de la vidéo : dix questions tirées des sous-titres du film ou de l'épisode (compléter une réplique, trouver la suivante, situer une scène), avec score, séries et record. Un bouton permet de revoir le passage."
+      },
+      {
+        "plateforme": "tous",
+        "texte": "Les jeux de Music arrivent dans Cinevo : Duel de morceaux (votre classement se construit à chaque choix) et Blind test sur vos sons, depuis la liste Musique."
+      }
+    ]
+  },
+  {
     "date": "2026-12-16T14:27:45Z",
     "titre": "Sous-titres : seconde passe sur les trous, affichage façon Netflix ; image vidéo dans le Centre de contrôle",
     "items": [
