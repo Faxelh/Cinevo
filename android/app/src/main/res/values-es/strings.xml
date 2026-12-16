@@ -664,4 +664,8 @@
     <string name="ai_whisper">Transcripción de estudio (Whisper)</string>
     <string name="ai_whisper_need_key">Añade una clave de OpenAI en el panel Doblaje para activarla.</string>
     <string name="ai_review">Revisión IA (ortografía, palabras mal oídas)</string>
+    <string name="pip_previous">Vídeo anterior</string>
+    <string name="pip_next">Vídeo siguiente</string>
+    <string name="pip_play">Reproducir</string>
+    <string name="pip_pause">Pausa</string>
 </resources>

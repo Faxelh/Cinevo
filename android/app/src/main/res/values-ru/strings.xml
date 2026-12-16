@@ -664,4 +664,8 @@
     <string name="ai_whisper">Студийная расшифровка (Whisper)</string>
     <string name="ai_whisper_need_key">Добавьте ключ OpenAI в панели «Дубляж», чтобы включить её.</string>
     <string name="ai_review">ИИ-вычитка (орфография, неверно услышанные слова)</string>
+    <string name="pip_previous">Предыдущее видео</string>
+    <string name="pip_next">Следующее видео</string>
+    <string name="pip_play">Воспроизвести</string>
+    <string name="pip_pause">Пауза</string>
 </resources>

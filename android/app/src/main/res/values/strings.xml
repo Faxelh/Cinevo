@@ -666,4 +666,8 @@
     <string name="ai_whisper">Transcription studio (Whisper)</string>
     <string name="ai_whisper_need_key">Ajoutez une clé OpenAI dans le panneau Doublage pour l\'activer.</string>
     <string name="ai_review">Relecture IA (orthographe, mots mal entendus)</string>
+    <string name="pip_previous">Vidéo précédente</string>
+    <string name="pip_next">Vidéo suivante</string>
+    <string name="pip_play">Lecture</string>
+    <string name="pip_pause">Pause</string>
 </resources>

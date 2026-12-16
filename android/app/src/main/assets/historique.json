@@ -1,12 +1,44 @@
 [
   {
-    "date": "2026-12-16T13:35:23Z",
+    "date": "2026-12-16T13:45:20Z",
     "titre": "Nouveautés du 16 décembre",
     "titre_en": "What's new on 16 December",
     "titre_es": "Novedades del 16 de diciembre",
     "titre_de": "Neu am 16. Dezember",
     "titre_ru": "Новое 16 декабря",
     "items": [
+      {
+        "plateforme": "ios",
+        "texte": "Vidéo en image dans l'image : les boutons « 10 s » passent à la vidéo suivante ou précédente quand il y en a une (épisodes, liste).",
+        "en": "Video picture-in-picture: the “10 s” buttons go to the next or previous video when there is one (episodes, list).",
+        "es": "Vídeo en imagen en imagen: los botones «10 s» pasan al vídeo siguiente o anterior cuando lo hay (episodios, lista).",
+        "de": "Video-Bild-in-Bild: Die „10 s“-Tasten springen zum nächsten oder vorherigen Video, wenn es eines gibt (Folgen, Liste).",
+        "ru": "Видео «картинка в картинке»: кнопки «10 с» переключают на следующее или предыдущее видео, если оно есть (серии, список)."
+      },
+      {
+        "plateforme": "android",
+        "texte": "Vidéo en image dans l'image : vrais boutons Précédent, Lecture/Pause et Suivant.",
+        "en": "Video picture-in-picture: real Previous, Play/Pause and Next buttons.",
+        "es": "Vídeo en imagen en imagen: botones reales Anterior, Reproducir/Pausa y Siguiente.",
+        "de": "Video-Bild-in-Bild: echte Tasten Zurück, Wiedergabe/Pause und Weiter.",
+        "ru": "Видео «картинка в картинке»: настоящие кнопки Назад, Воспроизведение/Пауза и Далее."
+      },
+      {
+        "plateforme": "tous",
+        "texte": "Sous-titres IA : la clé OpenAI se saisit directement dans le panneau ; Whisper et la Relecture IA s'activent aussitôt.",
+        "en": "AI subtitles: the OpenAI key can be entered right in the panel; Whisper and AI proofreading turn on at once.",
+        "es": "Subtítulos IA: la clave de OpenAI se introduce directamente en el panel; Whisper y la revisión IA se activan al instante.",
+        "de": "KI-Untertitel: Der OpenAI-Schlüssel wird direkt im Bereich eingegeben; Whisper und KI-Korrektur werden sofort aktiviert.",
+        "ru": "ИИ-субтитры: ключ OpenAI вводится прямо в панели; Whisper и ИИ-вычитка сразу включаются."
+      },
+      {
+        "plateforme": "ios",
+        "texte": "Fenêtre flottante plus simple : les boutons « 10 s » d'iOS sont retirés, il reste Lecture/Pause, fermer et agrandir. Retour et Suivant sont sur l'écran verrouillé et le Centre de contrôle.",
+        "en": "Simpler floating window: iOS's “10 s” buttons are removed, leaving Play/Pause, close and expand. Back and Next are on the lock screen and in Control Center.",
+        "es": "Ventana flotante más sencilla: se quitan los botones «10 s» de iOS; quedan Reproducir/Pausa, cerrar y ampliar. Anterior y Siguiente están en la pantalla bloqueada y el Centro de control.",
+        "de": "Einfacheres schwebendes Fenster: Die „10 s“-Tasten von iOS sind entfernt; es bleiben Wiedergabe/Pause, Schließen und Vergrößern. Zurück und Weiter sind auf dem Sperrbildschirm und im Kontrollzentrum.",
+        "ru": "Плавающее окно проще: кнопки «10 с» от iOS убраны, остались Воспроизведение/Пауза, закрыть и развернуть. Назад и Далее — на экране блокировки и в Пункте управления."
+      },
       {
         "plateforme": "ios",
         "texte": "Fenêtre flottante : changer de morceau ne met plus la musique en pause, la lecture continue sur le morceau suivant.",

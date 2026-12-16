@@ -1,5 +1,33 @@
 [
   {
+    "date": "2026-12-16T13:45:20Z",
+    "titre": "Image dans l'image vidéo : suivante/précédente ; clé OpenAI dans le panneau des sous-titres",
+    "items": [
+      {
+        "plateforme": "ios",
+        "texte": "Vidéo en image dans l'image : les boutons « 10 s » passent à la vidéo suivante ou précédente quand il y en a une (épisodes, liste)."
+      },
+      {
+        "plateforme": "android",
+        "texte": "Vidéo en image dans l'image : vrais boutons Précédent, Lecture/Pause et Suivant."
+      },
+      {
+        "plateforme": "tous",
+        "texte": "Sous-titres IA : la clé OpenAI se saisit directement dans le panneau ; Whisper et la Relecture IA s'activent aussitôt."
+      }
+    ]
+  },
+  {
+    "date": "2026-12-16T13:39:03Z",
+    "titre": "Fenêtre flottante sans boutons « 10 s »",
+    "items": [
+      {
+        "plateforme": "ios",
+        "texte": "Fenêtre flottante plus simple : les boutons « 10 s » d'iOS sont retirés, il reste Lecture/Pause, fermer et agrandir. Retour et Suivant sont sur l'écran verrouillé et le Centre de contrôle."
+      }
+    ]
+  },
+  {
     "date": "2026-12-16T13:35:23Z",
     "titre": "Fenêtre flottante : plus de pause en changeant de morceau",
     "items": [

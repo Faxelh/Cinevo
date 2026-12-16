@@ -664,4 +664,8 @@
     <string name="ai_whisper">Studio-Transkription (Whisper)</string>
     <string name="ai_whisper_need_key">Füge im Bereich Synchronisation einen OpenAI-Schlüssel hinzu, um sie zu aktivieren.</string>
     <string name="ai_review">KI-Korrektur (Rechtschreibung, falsch verstandene Wörter)</string>
+    <string name="pip_previous">Vorheriges Video</string>
+    <string name="pip_next">Nächstes Video</string>
+    <string name="pip_play">Abspielen</string>
+    <string name="pip_pause">Pause</string>
 </resources>

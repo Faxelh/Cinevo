@@ -131,7 +131,8 @@ fun AiSubtitlesDialog(onClose: () -> Unit) {
                     Text(str(R.string.ai_voice_ready, languageName(language)), fontSize = 13.sp, color = accent)
                 }
                 // Transcription studio (Whisper) : la plus précise, avec la clé OpenAI du doublage.
-                val hasKey = com.faxel.app.playback.CloudVoice.apiKey != null
+                var hasKey by remember { mutableStateOf(com.faxel.app.playback.CloudVoice.apiKey != null) }
+                var keyText by remember { mutableStateOf("") }
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(str(R.string.ai_whisper), fontSize = 14.sp, modifier = Modifier.weight(1f))
                     Switch(checked = Prefs.subtitleWhisper.value && hasKey, onCheckedChange = { Prefs.subtitleWhisper.value = it }, enabled = !busy && hasKey)
@@ -140,7 +141,21 @@ fun AiSubtitlesDialog(onClose: () -> Unit) {
                     Text(str(R.string.ai_review), fontSize = 14.sp, modifier = Modifier.weight(1f))
                     Switch(checked = Prefs.subtitleReview.value && hasKey, onCheckedChange = { Prefs.subtitleReview.value = it }, enabled = !busy && hasKey)
                 }
-                if (!hasKey) Text(str(R.string.ai_whisper_need_key), fontSize = 12.sp, color = androidx.compose.ui.graphics.Color.Gray)
+                // Clé OpenAI directement ici (la même que pour les voix IA du doublage).
+                if (!hasKey) {
+                    androidx.compose.material3.OutlinedTextField(
+                        value = keyText, onValueChange = { keyText = it }, singleLine = true,
+                        label = { Text(str(R.string.cv_key_hint)) },
+                        visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(),
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    androidx.compose.material3.TextButton(enabled = keyText.trim().length >= 20, onClick = {
+                        com.faxel.app.playback.CloudVoice.apiKey = keyText
+                        keyText = ""
+                        hasKey = com.faxel.app.playback.CloudVoice.apiKey != null
+                        if (hasKey) { Prefs.subtitleWhisper.value = true; Prefs.subtitleReview.value = true }
+                    }) { Text(str(R.string.cv_save_key)) }
+                }
                 // 3. Sons de la scène
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(str(R.string.ai_sounds), fontSize = 14.sp, modifier = Modifier.weight(1f))

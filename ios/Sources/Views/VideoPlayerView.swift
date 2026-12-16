@@ -29,6 +29,8 @@ struct VideoPlayerView: View {
     @AppStorage("subtitlesOnline") private var subtitlesOnline = false
     @AppStorage("subtitleWhisper") private var subtitleWhisper = false
     @AppStorage("subtitleReview") private var subtitleReview = false
+    @State private var openAIKeyText = ""
+    @State private var hasOpenAIKey = CloudVoice.apiKey != nil
     @AppStorage("subtitleSounds") private var subtitleSounds = true
 
     @State private var controlsVisible = true
@@ -1401,14 +1403,25 @@ struct VideoPlayerView: View {
                     Toggle(isOn: $subtitleWhisper) {
                         Label(L("Transcription studio (Whisper)"), systemImage: "sparkles")
                     }
-                    .disabled(generatingSubtitles || CloudVoice.apiKey == nil)
+                    .disabled(generatingSubtitles || !hasOpenAIKey)
                     Toggle(isOn: $subtitleReview) {
                         Label(L("Relecture IA (orthographe, mots mal entendus)"), systemImage: "text.badge.checkmark")
                     }
-                    .disabled(generatingSubtitles || CloudVoice.apiKey == nil)
-                    if CloudVoice.apiKey == nil {
-                        Text(L("Ajoutez une clé OpenAI dans le panneau Doublage pour l'activer."))
-                            .font(.ui(.caption)).foregroundStyle(.secondary)
+                    .disabled(generatingSubtitles || !hasOpenAIKey)
+                    // Clé OpenAI directement ici (la même que pour les voix IA du doublage).
+                    if !hasOpenAIKey {
+                        SecureField(L("Clé OpenAI (sk-…)"), text: $openAIKeyText)
+                            .textInputAutocapitalization(.never)
+                            .autocorrectionDisabled()
+                        Button(L("Enregistrer la clé")) {
+                            CloudVoice.apiKey = openAIKeyText
+                            openAIKeyText = ""
+                            hasOpenAIKey = CloudVoice.apiKey != nil
+                            if hasOpenAIKey { subtitleWhisper = true; subtitleReview = true }
+                        }
+                        .disabled(openAIKeyText.trimmingCharacters(in: .whitespaces).count < 20)
+                        Link(L("Créer une clé sur platform.openai.com"),
+                             destination: URL(string: "https://platform.openai.com/api-keys")!)
                     }
                     Toggle(isOn: $subtitleSounds) {
                         Label(L("Décrire les sons (acclamations, rires, musique…)"), systemImage: "waveform.badge.plus")

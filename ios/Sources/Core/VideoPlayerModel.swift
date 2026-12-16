@@ -307,6 +307,7 @@ final class VideoPlayerModel: NSObject, ObservableObject, AVPictureInPictureCont
     }
 
     func seek(to seconds: Double) {
+        ownSeekUntil = Date().addingTimeInterval(1.5)
         let target = max(0, duration > 0 ? min(seconds, duration) : seconds)
         currentTime = target
         player.seek(to: CMTime(seconds: target, preferredTimescale: 600),
@@ -373,6 +374,30 @@ final class VideoPlayerModel: NSObject, ObservableObject, AVPictureInPictureCont
     }
 
     var hasNext: Bool { index + 1 < items.count }
+
+    // MARK: Boutons « 10 s » de l'image dans l'image
+
+    /// iOS dessine « -10 s / +10 s » dans la mini-fenêtre et avance la vidéo lui-même, sans
+    /// prévenir l'app. On repère ce saut (10 à 15 s d'un coup, pendant l'image dans l'image,
+    /// sans qu'on l'ait demandé) : en avant → vidéo suivante, en arrière → vidéo précédente.
+    private var ownSeekUntil = Date.distantPast
+    private var lastTick: (time: Double, at: Date)?
+
+    private func pipSkipCheck(_ seconds: Double) {
+        defer { lastTick = (seconds, Date()) }
+        guard pipActive, items.count > 1, Date() > ownSeekUntil, let last = lastTick else { return }
+        let elapsed = Date().timeIntervalSince(last.at) * Double(isPlaying ? max(rate, 0.1) : 0)
+        let jump = seconds - last.time - elapsed
+        guard abs(jump) >= 8.5, abs(jump) <= 16.5 else { return }
+        ownSeekUntil = Date().addingTimeInterval(2)
+        if jump > 0, hasNext {
+            next()
+        } else if jump < 0, hasPrevious {
+            savePosition()
+            index -= 1
+            load()
+        }
+    }
 
     private var autoNextAllowed: Bool {
         autoNextEnabled && hasNext && !repeatOne && !cancelAutoNext && !sleepAtEnd && duration > 30
@@ -507,7 +532,10 @@ final class VideoPlayerModel: NSObject, ObservableObject, AVPictureInPictureCont
 
     private func tick(_ time: CMTime) {
         let seconds = time.seconds
-        if seconds.isFinite { currentTime = seconds }
+        if seconds.isFinite {
+            pipSkipCheck(seconds)
+            currentTime = seconds
+        }
         if let itemDuration = player.currentItem?.duration.seconds, itemDuration.isFinite, itemDuration > 0,
            abs(itemDuration - duration) > 0.5 {
             duration = itemDuration
