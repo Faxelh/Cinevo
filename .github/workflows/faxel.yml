@@ -139,6 +139,16 @@ jobs:
           test -d ios/build-python/app_packages/yt_dlp
           echo "- Python pour iPhone vérifié" >> "$GITHUB_STEP_SUMMARY"
 
+      # Xcode 26 (s'il est installé sur la machine) : il apporte le nouveau moteur de
+      # transcription gratuit d'Apple (SpeechAnalyzer) pour les sous-titres. Sinon, on garde
+      # le Xcode par défaut et Cinevo utilise la reconnaissance habituelle.
+      - name: Xcode récent
+        shell: bash
+        run: |
+          latest=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
+          if [ -n "$latest" ]; then sudo xcode-select -s "$latest/Contents/Developer"; fi
+          xcodebuild -version
+
       - name: Projet Xcode
         shell: bash
         run: |
