@@ -126,6 +126,13 @@ final class VideoPlayerModel: NSObject, ObservableObject, AVPictureInPictureCont
         ) { [weak self] time in
             self?.tick(time)
         }
+        // Saut de temps fait par iOS (boutons « 10 s » de l'image dans l'image) : vérifié aussi
+        // ici, car en arrière-plan la mise à jour régulière de la position peut être espacée.
+        jumpObserver = NotificationCenter.default.addObserver(forName: AVPlayerItem.timeJumpedNotification, object: nil, queue: .main) { [weak self] note in
+            guard let self, let item = note.object as? AVPlayerItem, item === self.player.currentItem else { return }
+            let seconds = item.currentTime().seconds
+            if seconds.isFinite { self.pipSkipCheck(seconds) }
+        }
         controlObserver = player.observe(\.timeControlStatus, options: [.initial, .new]) { [weak self] player, _ in
             let status = player.timeControlStatus
             DispatchQueue.main.async {
@@ -164,6 +171,9 @@ final class VideoPlayerModel: NSObject, ObservableObject, AVPictureInPictureCont
     }
 
     private func load() {
+        // Nouvelle vidéo : la position repart d'ailleurs, ce n'est pas un saut « 10 s ».
+        lastTick = nil
+        ownSeekUntil = Date().addingTimeInterval(2.5)
         guard let track = current else { return }
         stopCountdown()
         cancelAutoNext = false
@@ -381,6 +391,7 @@ final class VideoPlayerModel: NSObject, ObservableObject, AVPictureInPictureCont
     /// prévenir l'app. On repère ce saut (10 à 15 s d'un coup, pendant l'image dans l'image,
     /// sans qu'on l'ait demandé) : en avant → vidéo suivante, en arrière → vidéo précédente.
     private var ownSeekUntil = Date.distantPast
+    private var jumpObserver: NSObjectProtocol?
     private var lastTick: (time: Double, at: Date)?
 
     private func pipSkipCheck(_ seconds: Double) {
@@ -388,7 +399,7 @@ final class VideoPlayerModel: NSObject, ObservableObject, AVPictureInPictureCont
         guard pipActive, items.count > 1, Date() > ownSeekUntil, let last = lastTick else { return }
         let elapsed = Date().timeIntervalSince(last.at) * Double(isPlaying ? max(rate, 0.1) : 0)
         let jump = seconds - last.time - elapsed
-        guard abs(jump) >= 8.5, abs(jump) <= 16.5 else { return }
+        guard abs(jump) >= 5, abs(jump) <= 35 else { return }
         ownSeekUntil = Date().addingTimeInterval(2)
         if jump > 0, hasNext {
             next()
