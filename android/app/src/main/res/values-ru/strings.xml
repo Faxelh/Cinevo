@@ -810,4 +810,10 @@
     <string name="rt_failed">Не удалось создать рингтон из этого файла.</string>
     <string name="rt_permission">Отрывок сохранён в рингтонах. Чтобы установить его автоматически, разрешите приложению изменять системные настройки и снова нажмите «Установить».</string>
     <string name="rt_allow">Разрешить</string>
+    <string name="ps_title">Найти реплику</string>
+    <string name="ps_hint">Фраза из фильма…</string>
+    <string name="ps_about">Поиск по субтитрам видео (файлы рядом с видео или ИИ-субтитры).</string>
+    <string name="ps_none">Ни одно видео не содержит эту фразу.</string>
+    <string name="rt_daily">Рингтон дня</string>
+    <string name="rt_daily_hint">Каждый день припев одного из избранных треков становится рингтоном (при первом открытии приложения).</string>
 </resources>

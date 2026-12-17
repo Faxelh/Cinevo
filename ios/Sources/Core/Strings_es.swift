@@ -1297,4 +1297,8 @@ let ES: [String: String] = [
     "Créer la sonnerie": "Crear el tono",
     "Puis touchez « Partager », « Plus », puis « Utiliser comme sonnerie » (iOS 26 et plus). Avant iOS 26, enregistrez-la dans Fichiers puis importez-la avec GarageBand.": "Luego toca «Compartir», «Más» y «Usar como tono» (iOS 26 o posterior). Antes de iOS 26, guárdalo en Archivos e impórtalo con GarageBand.",
     "Définir comme sonnerie": "Usar como tono",
+    "Trouver une réplique": "Buscar una frase",
+    "Une phrase entendue dans un film…": "Una frase oída en una película…",
+    "La recherche se fait dans les sous-titres des vidéos (fichiers à côté des vidéos ou sous-titres IA).": "La búsqueda se hace en los subtítulos de los vídeos (archivos junto a los vídeos o subtítulos IA).",
+    "Aucune vidéo ne contient cette phrase.": "Ningún vídeo contiene esta frase.",
 ]

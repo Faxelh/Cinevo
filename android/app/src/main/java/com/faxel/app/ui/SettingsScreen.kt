@@ -247,6 +247,15 @@ fun SettingsScreen() {
                 }
             }
             item {
+                // Sonnerie du jour : un favori différent chaque jour.
+                var daily by remember { mutableStateOf(DailyRingtone.enabled(context)) }
+                Toggle(stringResource(R.string.rt_daily), stringResource(R.string.rt_daily_hint), daily) { on ->
+                    daily = on
+                    DailyRingtone.setEnabled(context, on)
+                    if (on && !RingtoneMaker.canSet(context)) RingtoneMaker.askPermission(context)
+                }
+            }
+            item {
                 ChoiceText(
                     stringResource(R.string.player_background),
                     listOf(

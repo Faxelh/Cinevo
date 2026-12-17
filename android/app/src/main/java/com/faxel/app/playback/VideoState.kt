@@ -120,6 +120,9 @@ object VideoState {
         if (::appContext.isInitialized) positions.getLong(path, 0L) else 0L
     private val translatedSubtitles = mutableMapOf<String, MutableList<SubtitleFile>>()
 
+    /** Début demandé pour la prochaine vidéo ouverte (« Trouver une réplique ») : chemin et ms. */
+    var pendingStart: Pair<String, Long>? = null
+
     fun play(context: Context, files: List<File>, start: Int) {
         appContext = context.applicationContext
         if (files.isEmpty()) return
@@ -141,7 +144,9 @@ object VideoState {
         val items = files.map { item(it) }
         val index = start.coerceIn(items.indices)
         val saved = positions.getLong(files[index].absolutePath, 0L)
-        exo.setMediaItems(items, index, if (saved > 10_000) saved else 0L)
+        val asked = pendingStart?.takeIf { it.first == files[index].absolutePath }?.second
+        pendingStart = null
+        exo.setMediaItems(items, index, asked?.let { (it - 1_500).coerceAtLeast(0L) } ?: if (saved > 10_000) saved else 0L)
         exo.repeatMode = if (repeatOne) Player.REPEAT_MODE_ONE else Player.REPEAT_MODE_OFF
         handler.removeCallbacks(countdownTick)
         nextCountdown = null

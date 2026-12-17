@@ -810,4 +810,10 @@
     <string name="rt_failed">Klingelton für diese Datei konnte nicht erstellt werden.</string>
     <string name="rt_permission">Der Ausschnitt liegt bei den Klingeltönen. Um ihn automatisch festzulegen, erlaube der App, Systemeinstellungen zu ändern, und tippe erneut auf „Festlegen“.</string>
     <string name="rt_allow">Erlauben</string>
+    <string name="ps_title">Einen Satz finden</string>
+    <string name="ps_hint">Ein Satz aus einem Film…</string>
+    <string name="ps_about">Sucht in den Untertiteln der Videos (Dateien neben den Videos oder KI-Untertitel).</string>
+    <string name="ps_none">Kein Video enthält diesen Satz.</string>
+    <string name="rt_daily">Klingelton des Tages</string>
+    <string name="rt_daily_hint">Jeden Tag wird der Refrain eines deiner Favoriten zum Klingelton (beim ersten Öffnen der App).</string>
 </resources>

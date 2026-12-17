@@ -1298,4 +1298,8 @@ let DE: [String: String] = [
     "Créer la sonnerie": "Klingelton erstellen",
     "Puis touchez « Partager », « Plus », puis « Utiliser comme sonnerie » (iOS 26 et plus). Avant iOS 26, enregistrez-la dans Fichiers puis importez-la avec GarageBand.": "Dann tippe auf „Teilen“, „Mehr“ und „Als Klingelton verwenden“ (ab iOS 26). Vor iOS 26 in Dateien sichern und mit GarageBand importieren.",
     "Définir comme sonnerie": "Als Klingelton festlegen",
+    "Trouver une réplique": "Einen Satz finden",
+    "Une phrase entendue dans un film…": "Ein Satz aus einem Film…",
+    "La recherche se fait dans les sous-titres des vidéos (fichiers à côté des vidéos ou sous-titres IA).": "Gesucht wird in den Untertiteln der Videos (Dateien neben den Videos oder KI-Untertitel).",
+    "Aucune vidéo ne contient cette phrase.": "Kein Video enthält diesen Satz.",
 ]

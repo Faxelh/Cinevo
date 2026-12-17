@@ -1298,4 +1298,8 @@ let RU: [String: String] = [
     "Créer la sonnerie": "Создать рингтон",
     "Puis touchez « Partager », « Plus », puis « Utiliser comme sonnerie » (iOS 26 et plus). Avant iOS 26, enregistrez-la dans Fichiers puis importez-la avec GarageBand.": "Затем нажмите «Поделиться», «Ещё», «Использовать как рингтон» (iOS 26 и новее). До iOS 26 сохраните в «Файлы» и импортируйте через GarageBand.",
     "Définir comme sonnerie": "Сделать рингтоном",
+    "Trouver une réplique": "Найти реплику",
+    "Une phrase entendue dans un film…": "Фраза из фильма…",
+    "La recherche se fait dans les sous-titres des vidéos (fichiers à côté des vidéos ou sous-titres IA).": "Поиск идёт по субтитрам видео (файлы рядом с видео или ИИ-субтитры).",
+    "Aucune vidéo ne contient cette phrase.": "Ни одно видео не содержит эту фразу.",
 ]

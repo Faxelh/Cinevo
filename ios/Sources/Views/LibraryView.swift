@@ -17,6 +17,7 @@ struct LibraryView: View {
     @AppStorage("libraryOrder") private var orderRaw = ""
     @AppStorage("libraryHidden") private var hiddenRaw = ""
     @State private var customizing = false
+    @State private var phraseSearch = false
     @State private var picking: Track?
     @State private var deleting: Track?
 
@@ -116,6 +117,9 @@ struct LibraryView: View {
             }
             .dockClearance()
             .listStyle(.plain)
+            .sheet(isPresented: $phraseSearch) {
+                PhraseSearchView().environmentObject(model)
+            }
             .navigationTitle(L("Bibliothèque"))
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
@@ -135,6 +139,11 @@ struct LibraryView: View {
                             creating = true
                         } label: {
                             Label(L("Nouvelle playlist"), systemImage: "music.note.list")
+                        }
+                        Button {
+                            phraseSearch = true
+                        } label: {
+                            Label(L("Trouver une réplique"), systemImage: "text.magnifyingglass")
                         }
                         Button {
                             model.rescan(force: true)

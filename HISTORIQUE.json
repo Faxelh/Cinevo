@@ -1,5 +1,19 @@
 [
   {
+    "date": "2026-12-17T21:00:00Z",
+    "titre": "Sonnerie du jour, trouver une réplique",
+    "items": [
+      {
+        "plateforme": "tous",
+        "texte": "Trouver une réplique : tapez une phrase entendue, Cinevo cherche dans les sous-titres de toutes vos vidéos et ouvre la bonne vidéo juste avant le moment où elle est dite. Bibliothèque › menu (iPhone) ou loupe à texte (Android)."
+      },
+      {
+        "plateforme": "android",
+        "texte": "Sonnerie du jour (Réglages) : chaque jour, à la première ouverture de l'app, le refrain d'un de vos favoris devient la sonnerie. L'ancienne sonnerie du jour est retirée."
+      }
+    ]
+  },
+  {
     "date": "2026-12-17T20:00:00Z",
     "titre": "Définir un morceau comme sonnerie",
     "items": [

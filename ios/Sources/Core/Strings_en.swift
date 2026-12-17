@@ -1298,4 +1298,8 @@ let EN: [String: String] = [
     "Créer la sonnerie": "Create the ringtone",
     "Puis touchez « Partager », « Plus », puis « Utiliser comme sonnerie » (iOS 26 et plus). Avant iOS 26, enregistrez-la dans Fichiers puis importez-la avec GarageBand.": "Then tap “Share”, “More”, then “Use as Ringtone” (iOS 26 and later). Before iOS 26, save it to Files, then import it with GarageBand.",
     "Définir comme sonnerie": "Set as ringtone",
+    "Trouver une réplique": "Find a line",
+    "Une phrase entendue dans un film…": "A line heard in a film…",
+    "La recherche se fait dans les sous-titres des vidéos (fichiers à côté des vidéos ou sous-titres IA).": "The search looks in the videos' subtitles (files next to the videos or AI subtitles).",
+    "Aucune vidéo ne contient cette phrase.": "No video contains this line.",
 ]

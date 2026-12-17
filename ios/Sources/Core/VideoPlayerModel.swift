@@ -231,7 +231,13 @@ final class VideoPlayerModel: NSObject, ObservableObject, AVPictureInPictureCont
         }
         loadSelectionGroups(item.asset, item: item, path: track.path)
 
-        if let position = savedPosition(track) {
+        if let pending = VideoPlayerModel.pendingStart, pending.path == track.path {
+            // Ouverte depuis « Trouver une réplique » : on démarre juste avant la phrase.
+            VideoPlayerModel.pendingStart = nil
+            let position = max(0, pending.time - 1.5)
+            player.seek(to: CMTime(seconds: position, preferredTimescale: 600))
+            currentTime = position
+        } else if let position = savedPosition(track) {
             player.seek(to: CMTime(seconds: position, preferredTimescale: 600))
             currentTime = position
             notice = L("Reprise à {time}", ["time": Fmt.clock(position)])
@@ -756,6 +762,9 @@ final class VideoPlayerModel: NSObject, ObservableObject, AVPictureInPictureCont
     // MARK: - Reprise de la lecture
 
     private static let positionsKey = "videoPositions"
+
+    /// Début demandé pour la prochaine vidéo ouverte (recherche de réplique).
+    static var pendingStart: (path: String, time: Double)?
 
     /// Vidéos commencées (chemin → seconde), pour « Continuer à regarder ».
     static var allSavedPositions: [String: Double] {

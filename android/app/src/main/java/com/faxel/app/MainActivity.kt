@@ -74,6 +74,16 @@ class MainActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         com.faxel.app.playback.FloatingBubble.hide(this)
+        runDailyRingtone()
+    }
+
+    /** Sonnerie du jour : un son favori (sinon un son au hasard), une fois par jour. */
+    private fun runDailyRingtone() {
+        val sounds = Engine.entries.filter { it.isAudio && it.exists }
+        val pool = sounds.filter { it.path in Engine.favorites }.ifEmpty { sounds }
+        com.faxel.app.ui.DailyRingtone.maybeRun(this, pool.map {
+            Triple(android.net.Uri.fromFile(java.io.File(it.path)), it.title, ((it.duration ?: 0.0) * 1000).toLong())
+        })
     }
 
     override fun onUserLeaveHint() {

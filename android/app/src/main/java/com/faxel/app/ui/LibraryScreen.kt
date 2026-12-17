@@ -8,6 +8,7 @@ import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material.icons.rounded.Checklist
+import androidx.compose.material.icons.rounded.ManageSearch
 import androidx.compose.material.icons.rounded.PhotoLibrary
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.rememberCoroutineScope
@@ -353,6 +354,8 @@ private fun LazyGridScope.full(content: @Composable () -> Unit) {
 private fun Header(context: Context, canSelect: Boolean) {
     val model = LibraryModel
     var layoutMenu by remember { mutableStateOf(false) }
+    var phraseSearch by remember { mutableStateOf(false) }
+    if (phraseSearch) PhraseSearchDialog { phraseSearch = false }
     Column {
         val title = when {
             model.series != null -> model.series.orEmpty()
@@ -381,6 +384,8 @@ private fun Header(context: Context, canSelect: Boolean) {
                     Icon(if (model.selection.active) Icons.Rounded.Close else Icons.Rounded.Checklist, null, tint = accent)
                 }
             }
+            // Trouver une réplique dans les sous-titres de toutes les vidéos.
+            IconButton(onClick = { phraseSearch = true }) { Icon(Icons.Rounded.ManageSearch, null, tint = accent) }
             IconButton(onClick = { Engine.rescan() }) { Icon(Icons.Rounded.Refresh, null, tint = accent) }
         }
         if (model.searching) {
