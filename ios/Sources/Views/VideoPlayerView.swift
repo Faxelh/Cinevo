@@ -71,6 +71,9 @@ struct VideoPlayerView: View {
     @State private var generatingSubtitles = false
     @State private var detectingLanguage = false
     @State private var playerPanel: PlayerPanel?
+    /// Dernier toucher sur l'image (double toucher = ±10 s, sans retarder le toucher simple).
+    @State private var lastTap: (time: Date, forward: Bool, visibleBefore: Bool)?
+    @State private var seekingUntil = Date.distantPast
     @State private var confirmRepair = false
     @State private var sleepChoice = 0
 
@@ -589,25 +592,41 @@ struct VideoPlayerView: View {
 
     // MARK: - Gestes
 
+    private func handleTap(at location: CGPoint, width: CGFloat) {
+        if touchLocked {
+            showControls()
+            return
+        }
+        let now = Date()
+        let forward = location.x > width / 2
+        if let last = lastTap, last.forward == forward,
+           now.timeIntervalSince(last.time) < 0.3 || now < seekingUntil {
+            let firstSeek = now >= seekingUntil
+            video.skip(by: forward ? 10 : -10)
+            flashSeek(forward)
+            // Les commandes reviennent comme avant le premier toucher.
+            if firstSeek {
+                if last.visibleBefore { showControls() } else { withAnimation(.easeOut(duration: 0.2)) { controlsVisible = false } }
+            }
+            seekingUntil = now.addingTimeInterval(0.65)
+            lastTap = (now, forward, last.visibleBefore)
+            return
+        }
+        lastTap = (now, forward, controlsVisible)
+        if controlsVisible {
+            withAnimation(.easeOut(duration: 0.2)) { controlsVisible = false }
+        } else {
+            showControls()
+        }
+    }
+
     private func gestureLayer(size: CGSize) -> some View {
         Color.clear
             .contentShape(Rectangle())
-            .onTapGesture(count: 2) { location in
-                guard !touchLocked else { return }
-                let forward = location.x > size.width / 2
-                video.skip(by: forward ? 10 : -10)
-                flashSeek(forward)
-            }
-            .onTapGesture { _ in
-                if touchLocked {
-                    showControls()
-                    return
-                }
-                if controlsVisible {
-                    withAnimation(.easeOut(duration: 0.2)) { controlsVisible = false }
-                } else {
-                    showControls()
-                }
+            // Un toucher agit tout de suite (plus d'attente pour savoir si un 2e suit) ;
+            // deux touchers rapprochés du même côté : ±10 s, et chaque toucher suivant ajoute 10 s.
+            .onTapGesture { location in
+                handleTap(at: location, width: size.width)
             }
             // Appui long : vitesse ×2 tant que le doigt reste posé (comme YouTube).
             .onLongPressGesture(minimumDuration: 0.45, maximumDistance: 12, perform: {

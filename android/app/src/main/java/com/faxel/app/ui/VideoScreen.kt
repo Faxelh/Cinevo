@@ -567,17 +567,32 @@ fun VideoScreen(onClose: () -> Unit) {
                             }
                         }
                         .pointerInput(locked) {
+                            // Un toucher agit tout de suite (plus d'attente pour savoir si un 2e suit) ;
+                            // deux touchers rapprochés du même côté : ±10 s, et chaque toucher suivant ajoute 10 s.
+                            var lastTap = 0L
+                            var lastForward = false
+                            var visibleBefore = false
+                            var seekingUntil = 0L
                             detectTapGestures(
-                                onTap = {
-                                    if (controls && !locked) controls = false else show()
-                                },
-                                onDoubleTap = { offset ->
-                                    if (locked) return@detectTapGestures
+                                onTap = { offset ->
+                                    val now = System.currentTimeMillis()
                                     val forward = offset.x > widthPx / 2
-                                    VideoState.seekBy(if (forward) 10_000 else -10_000)
-                                    val amount = (flash?.takeIf { it.first == forward }?.second ?: 0) + 10
-                                    flash = forward to amount
-                                    flashTick++
+                                    if (!locked && forward == lastForward && (now - lastTap < 300 || now < seekingUntil)) {
+                                        val firstSeek = now >= seekingUntil
+                                        VideoState.seekBy(if (forward) 10_000 else -10_000)
+                                        val amount = (flash?.takeIf { it.first == forward }?.second ?: 0) + 10
+                                        flash = forward to amount
+                                        flashTick++
+                                        // Les commandes reviennent comme avant le premier toucher.
+                                        if (firstSeek) { if (visibleBefore) show() else controls = false }
+                                        seekingUntil = now + 650
+                                        lastTap = now
+                                        return@detectTapGestures
+                                    }
+                                    visibleBefore = controls
+                                    lastTap = now
+                                    lastForward = forward
+                                    if (controls && !locked) controls = false else show()
                                 },
                                 onLongPress = {
                                     if (!locked && VideoState.isPlaying) VideoState.setBoost(true)

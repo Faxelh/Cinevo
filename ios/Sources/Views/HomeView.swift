@@ -438,7 +438,9 @@ struct HomeView: View {
                 }
             }
 
-            let recentPlayed = player.recent.compactMap { path in songs.first { $0.path == path } }
+            // Index par chemin : une recherche directe au lieu de parcourir tous les sons pour chaque titre.
+            let byPath = Dictionary(songs.map { ($0.path, $0) }, uniquingKeysWith: { first, _ in first })
+            let recentPlayed = player.recent.prefix(30).compactMap { byPath[$0] }
             if !recentPlayed.isEmpty {
                 shelf(L("Écoutés récemment"), route: nil) {
                     ForEach(Array(recentPlayed.prefix(15).enumerated()), id: \.element.id) { index, track in

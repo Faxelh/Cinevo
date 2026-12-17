@@ -40,8 +40,8 @@ object StudioDubbing {
     @Volatile private var cancelled = false
 
     var apiKey: String?
-        get() = Prefs.prefs.getString("studioDubKey", null)?.takeIf { it.isNotBlank() }
-        set(value) { Prefs.prefs.edit().putString("studioDubKey", value?.trim()?.takeIf { it.isNotEmpty() }).apply() }
+        get() = com.faxel.app.data.Secrets.get("studioDubKey")
+        set(value) { com.faxel.app.data.Secrets.set("studioDubKey", value) }
 
     val busy: Boolean get() = stage == "upload" || stage == "dubbing" || stage == "download"
 

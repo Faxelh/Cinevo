@@ -1,5 +1,23 @@
 [
   {
+    "date": "2026-12-17T22:00:00Z",
+    "titre": "Toucher instantané dans le lecteur, titres mis en cache, grille mémorisée, sauvegardes sans clés",
+    "items": [
+      {
+        "plateforme": "tous",
+        "texte": "Lecteur vidéo : un toucher sur l'image réagit tout de suite (avant, l'app attendait un instant pour savoir si un deuxième toucher suivait). Les commandes et le bouton « vidéo suivante » arrivent donc sans délai. Le double toucher garde ±10 s, et chaque toucher suivant du même côté ajoute 10 s."
+      },
+      {
+        "plateforme": "ios",
+        "texte": "Fluidité : les titres affichés ne sont plus recalculés à chaque fois (le tri d'une longue liste les recalculait des milliers de fois), et les listes de sons et de vidéos ne sont refaites qu'à la mise à jour de la bibliothèque. Les écrans s'ouvrent plus vite."
+      },
+      {
+        "plateforme": "android",
+        "texte": "Fluidité : la grille des vidéos n'est plus recalculée à chaque toucher ou défilement. Sécurité : les données de l'app (dont les clés des services en ligne) ne partent plus dans les sauvegardes Android."
+      }
+    ]
+  },
+  {
     "date": "2026-12-17T21:00:00Z",
     "titre": "Sonnerie du jour, trouver une réplique",
     "items": [

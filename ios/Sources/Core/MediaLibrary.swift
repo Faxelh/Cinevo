@@ -278,11 +278,34 @@ final class MediaLibrary: ObservableObject {
         metas[track.path]
     }
 
+    /// Titres lisibles déjà calculés : le tri d'une longue liste appelait l'expression régulière
+    /// des milliers de fois, d'où des écrans lents à s'ouvrir.
+    private var titleCache: [String: String] = [:]
+    private let titleLock = NSLock()
+
     func title(_ track: Track) -> String {
         if track.isAudio, let title = metas[track.path]?.title { return title }
         let raw = track.title.isEmpty ? track.fileURL.deletingPathExtension().lastPathComponent : track.title
-        return MediaLibrary.readableTitle(raw, track: track)
+        let key = track.path + "\u{1}" + raw
+        titleLock.lock()
+        if let cached = titleCache[key] {
+            titleLock.unlock()
+            return cached
+        }
+        titleLock.unlock()
+        let value = MediaLibrary.readableTitle(raw, track: track)
+        titleLock.lock()
+        if titleCache.count > 20_000 { titleCache.removeAll() }
+        titleCache[key] = value
+        titleLock.unlock()
+        return value
     }
+
+    private static let shortDate: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.dateFormat = "d MMM HH:mm"
+        return formatter
+    }()
 
     /// « Facebook 2026-10-10 02h39 » n'est pas un vrai titre (publication sans légende) :
     /// on affiche « Vidéo Facebook · 10/10/2026 » à la place.
@@ -299,9 +322,8 @@ final class MediaLibrary: ObservableObject {
         if bareSiteNames.contains(trimmed.lowercased()) {
             let uploader = track.uploader.trimmingCharacters(in: .whitespaces)
             if !uploader.isEmpty && !bareSiteNames.contains(uploader.lowercased()) { return uploader }
-            let formatter = DateFormatter()
+            let formatter = shortDate
             formatter.locale = Lang.locale
-            formatter.dateFormat = "d MMM HH:mm"
             let site = trimmed.isEmpty ? "" : trimmed.prefix(1).uppercased() + trimmed.dropFirst()
             return L("Vidéo {site} · {date}", ["site": site.isEmpty ? "Faxel" : site,
                                                "date": formatter.string(from: track.addedDate)])

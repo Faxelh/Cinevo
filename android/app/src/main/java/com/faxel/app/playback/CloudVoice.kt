@@ -24,8 +24,8 @@ object CloudVoice {
     private val prefs get() = Prefs.prefs
 
     var apiKey: String?
-        get() = prefs.getString("dubCloudKey", null)?.takeIf { it.isNotBlank() }
-        set(value) { prefs.edit().putString("dubCloudKey", value?.trim()?.takeIf { it.isNotEmpty() }).apply() }
+        get() = com.faxel.app.data.Secrets.get("dubCloudKey")
+        set(value) { com.faxel.app.data.Secrets.set("dubCloudKey", value) }
 
     var wanted: Boolean
         get() = prefs.getBoolean("dubCloud", false)

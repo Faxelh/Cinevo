@@ -989,7 +989,8 @@ struct BrowserView: View {
     @EnvironmentObject var model: AppModel
     @EnvironmentObject var browser: BrowserModel
     @Environment(\.dismiss) private var dismiss
-    @EnvironmentObject var jobStore: JobStore
+    /// Seulement les compteurs : la barre du navigateur ne se redessine plus à chaque pourcentage.
+    @ObservedObject private var counts = JobCounts.shared
     @FocusState private var editing: Bool
     @State private var quick: QuickLink?
     @State private var showTabs = false
@@ -1253,7 +1254,7 @@ struct BrowserView: View {
     // MARK: Téléchargement et barre d'outils
 
     private var floatingDownload: some View {
-        let active = jobStore.jobs.filter { $0.active }.count
+        let active = counts.active
         return Button {
             downloadPage()
         } label: {
@@ -1284,7 +1285,7 @@ struct BrowserView: View {
     }
 
     private var downloadBar: some View {
-        let active = jobStore.jobs.filter { $0.active }.count
+        let active = counts.active
         return HStack(spacing: 10) {
             Button {
                 downloadPage()

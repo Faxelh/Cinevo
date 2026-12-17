@@ -614,11 +614,27 @@ private fun LazyGridScope.series(all: List<Entry>, context: Context) {
     }
 }
 
+/**
+ * Vidéos simples (sans épisodes de séries ni films), gardées tant que la bibliothèque et la liste
+ * des films ne changent pas : la grille n'est plus recalculée à chaque défilement ou toucher.
+ */
+private var plainKey: Triple<List<Entry>, Set<String>, Set<String>>? = null
+private var plainValue: List<Entry> = emptyList()
+
+private fun plainVideos(all: List<Entry>): List<Entry> {
+    val key = Triple(all, com.faxel.app.data.FilmStore.added, com.faxel.app.data.FilmStore.removed)
+    val previous = plainKey
+    if (previous != null && previous.first === all && previous.second == key.second && previous.third == key.third) return plainValue
+    val episodes = SeriesStore.episodePaths(all.filter { it.isVideo })
+    plainValue = all.filter { it.isVideo && it.path !in episodes && !com.faxel.app.data.FilmStore.isFilm(it) }
+    plainKey = key
+    return plainValue
+}
+
 private fun LazyGridScope.videos(all: List<Entry>, context: Context) {
     // Les épisodes de séries ont leur propre onglet : on ne les répète pas ici.
     // Les films ont aussi leur onglet.
-    val episodes = SeriesStore.episodePaths(all.filter { it.isVideo })
-    val videos = all.filter { it.isVideo && it.path !in episodes && !com.faxel.app.data.FilmStore.isFilm(it) }
+    val videos = plainVideos(all)
     val model = LibraryModel
     if (videos.isEmpty()) {
         full { EmptyState(stringResourceSafe(R.string.no_videos), stringResourceSafe(R.string.no_videos_hint)) }

@@ -1,12 +1,36 @@
 [
   {
-    "date": "2026-12-17T21:00:00Z",
+    "date": "2026-12-17T22:00:00Z",
     "titre": "Nouveautés du 17 décembre",
     "titre_en": "What's new on 17 December",
     "titre_es": "Novedades del 17 de diciembre",
     "titre_de": "Neu am 17. Dezember",
     "titre_ru": "Новое 17 декабря",
     "items": [
+      {
+        "plateforme": "tous",
+        "texte": "Lecteur vidéo : un toucher sur l'image réagit tout de suite (avant, l'app attendait un instant pour savoir si un deuxième toucher suivait). Les commandes et le bouton « vidéo suivante » arrivent donc sans délai. Le double toucher garde ±10 s, et chaque toucher suivant du même côté ajoute 10 s.",
+        "en": "Video player: a tap on the picture now reacts instantly (before, the app waited a moment to see if a second tap followed). Controls and the “next video” button appear without delay. Double tap still skips ±10 s, and each further tap on the same side adds 10 s.",
+        "es": "Reproductor: un toque en la imagen reacciona al instante (antes la app esperaba un momento por si llegaba un segundo toque). Los controles y el botón «siguiente vídeo» aparecen sin demora. El doble toque sigue saltando ±10 s y cada toque más del mismo lado suma 10 s.",
+        "de": "Videoplayer: Ein Tippen aufs Bild reagiert sofort (vorher wartete die App kurz auf ein zweites Tippen). Steuerung und „Nächstes Video“ erscheinen ohne Verzögerung. Doppeltippen springt weiter ±10 s, jedes weitere Tippen auf derselben Seite fügt 10 s hinzu.",
+        "ru": "Видеоплеер: касание изображения срабатывает сразу (раньше приложение ждало, не будет ли второго касания). Кнопки и «следующее видео» появляются без задержки. Двойное касание по-прежнему перематывает на ±10 с, а каждое следующее касание с той же стороны добавляет 10 с."
+      },
+      {
+        "plateforme": "ios",
+        "texte": "Fluidité : les titres affichés ne sont plus recalculés à chaque fois (le tri d'une longue liste les recalculait des milliers de fois), et les listes de sons et de vidéos ne sont refaites qu'à la mise à jour de la bibliothèque. Les écrans s'ouvrent plus vite.",
+        "en": "Smoothness: displayed titles are no longer recalculated every time (sorting a long list recalculated them thousands of times), and the sound and video lists are only rebuilt when the library updates. Screens open faster.",
+        "es": "Fluidez: los títulos ya no se recalculan cada vez (ordenar una lista larga los recalculaba miles de veces) y las listas de sonidos y vídeos solo se rehacen al actualizar la biblioteca. Las pantallas se abren más rápido.",
+        "de": "Flüssiger: Angezeigte Titel werden nicht mehr jedes Mal neu berechnet (das Sortieren einer langen Liste tat das tausendfach), und die Ton- und Videolisten werden nur bei Bibliotheksänderungen neu erstellt. Bildschirme öffnen sich schneller.",
+        "ru": "Плавность: названия больше не пересчитываются каждый раз (сортировка длинного списка пересчитывала их тысячи раз), а списки звуков и видео обновляются только при изменении библиотеки. Экраны открываются быстрее."
+      },
+      {
+        "plateforme": "android",
+        "texte": "Fluidité : la grille des vidéos n'est plus recalculée à chaque toucher ou défilement. Sécurité : les données de l'app (dont les clés des services en ligne) ne partent plus dans les sauvegardes Android.",
+        "en": "Smoothness: the video grid is no longer recalculated on every tap or scroll. Security: the app's data (including online service keys) is no longer included in Android backups.",
+        "es": "Fluidez: la cuadrícula de vídeos ya no se recalcula con cada toque o desplazamiento. Seguridad: los datos de la app (incluidas las claves de servicios en línea) ya no van en las copias de seguridad de Android.",
+        "de": "Flüssiger: Das Videoraster wird nicht mehr bei jedem Tippen oder Scrollen neu berechnet. Sicherheit: App-Daten (auch Schlüssel von Online-Diensten) landen nicht mehr in Android-Backups.",
+        "ru": "Плавность: сетка видео больше не пересчитывается при каждом касании или прокрутке. Безопасность: данные приложения (включая ключи онлайн-сервисов) больше не попадают в резервные копии Android."
+      },
       {
         "plateforme": "tous",
         "texte": "Trouver une réplique : tapez une phrase entendue, Cinevo cherche dans les sous-titres de toutes vos vidéos et ouvre la bonne vidéo juste avant le moment où elle est dite. Bibliothèque › menu (iPhone) ou loupe à texte (Android).",

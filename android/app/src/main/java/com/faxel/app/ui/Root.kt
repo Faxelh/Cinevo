@@ -229,7 +229,7 @@ fun FaxelRoot() {
                             Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
                                 DockIcon(Icons.Rounded.Home, tab == Tab.Home && !compressionOpen, stringResource(R.string.tab_home), Modifier.weight(1f)) { compressionOpen = false; tab = Tab.Home; searchOpen = false }
                                 DockIcon(Icons.Rounded.SmartDisplay, tab == Tab.Library && !compressionOpen, stringResource(R.string.tab_library), Modifier.weight(1f)) { compressionOpen = false; tab = Tab.Library; searchOpen = false }
-                                DockIcon(Icons.Rounded.Storefront, tab == Tab.Download && !compressionOpen, stringResource(R.string.tab_download), Modifier.weight(1f), Engine.jobs.count { it.active }) { compressionOpen = false; tab = Tab.Download; searchOpen = false }
+                                DockIcon(Icons.Rounded.Storefront, tab == Tab.Download && !compressionOpen, stringResource(R.string.tab_download), Modifier.weight(1f), Engine.activeJobs) { compressionOpen = false; tab = Tab.Download; searchOpen = false }
                                 DockIcon(Icons.Rounded.AccountCircle, tab == Tab.Settings && !compressionOpen, stringResource(R.string.tab_settings), Modifier.weight(1f), photo = Prefs.profilePhoto.value) { compressionOpen = false; tab = Tab.Settings; searchOpen = false }
                                 DockIcon(Icons.Rounded.Language, tab == Tab.Browser && !compressionOpen, stringResource(R.string.tab_browser), Modifier.weight(1f)) { compressionOpen = false; tab = Tab.Browser; searchOpen = false }
                             }
@@ -296,7 +296,7 @@ fun FaxelRoot() {
 
 @Composable
 private fun TabIcon(item: Tab) {
-    val running = Engine.jobs.count { it.active }
+    val running = Engine.activeJobs
     if (item == Tab.Download && running > 0) {
         BadgedBox(badge = { Badge { Text("$running") } }) { Icon(item.icon, null) }
     } else {

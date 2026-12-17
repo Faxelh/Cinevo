@@ -34,7 +34,7 @@ struct FaxelApp: App {
     var body: some Scene {
         WindowGroup {
             let _ = Lang.apply(language)
-            RootView()
+            RootView(video: video, browser: browser, counts: model.jobStore.counts)
                 .environmentObject(model)
                 .environmentObject(player)
                 .environmentObject(video)
@@ -96,9 +96,11 @@ struct RootView: View {
     @AppStorage("faxelBottomSpace") private var storedBottomSpace: Double = 60
     @EnvironmentObject var model: AppModel
     @EnvironmentObject var player: AudioPlayer
-    @EnvironmentObject var video: VideoPlayerModel
-    @EnvironmentObject var browser: BrowserModel
-    @EnvironmentObject var jobStore: JobStore
+    /// Passés sans être observés : la vidéo (5 mises à jour par seconde en lecture) et le
+    /// navigateur (progression de chargement) ne redessinent plus toute l'app à chaque changement.
+    let video: VideoPlayerModel
+    let browser: BrowserModel
+    @ObservedObject var counts: JobCounts
     @ObservedObject private var selecting = SelectionState.shared
     @State private var showQueue = false
     @State private var showCompression = false
@@ -117,11 +119,11 @@ struct RootView: View {
     }
 
     private var activeCount: Int {
-        jobStore.jobs.filter { $0.active }.count
+        counts.active
     }
 
     private var failedCount: Int {
-        jobStore.jobs.filter(\.isFailed).count
+        counts.failed
     }
 
     var body: some View {
@@ -145,7 +147,7 @@ struct RootView: View {
                 BrowserView()
                     .environmentObject(model)
                     .environmentObject(browser)
-                    .environmentObject(jobStore)
+                    .environmentObject(model.jobStore)
                     .background(Color(.systemBackground).ignoresSafeArea())
                     .transition(.move(edge: .trailing))
                     .zIndex(1)
@@ -184,12 +186,12 @@ struct RootView: View {
                 .environmentObject(player)
                 .environmentObject(video)
                 .environmentObject(browser)
-                .environmentObject(jobStore)
+                .environmentObject(model.jobStore)
         }
         .sheet(isPresented: $showQueue) {
             DownloadQueueView()
                 .environmentObject(model)
-                .environmentObject(jobStore)
+                .environmentObject(model.jobStore)
         }
         .sheet(isPresented: $showCompression) {
             CompressionView().environmentObject(model)

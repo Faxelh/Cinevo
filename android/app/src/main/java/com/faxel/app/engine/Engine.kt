@@ -58,6 +58,12 @@ object Engine {
         private set
 
     var jobs by mutableStateOf<List<Job>>(emptyList())
+    /**
+     * Nombre de téléchargements en cours, pour les badges : il ne change qu'au début ou à la fin
+     * d'un téléchargement, la barre d'onglets ne se recompose plus à chaque pourcentage.
+     */
+    var activeJobs by mutableStateOf(0)
+        private set
         private set
     var active by mutableStateOf(false)
         private set
@@ -146,6 +152,8 @@ object Engine {
                 val result = call("poll")
                 if (!result.has("error")) {
                     jobs = result.optJSONArray("jobs").objects().map { Job.from(it) }
+                    val running = jobs.count { it.active }
+                    if (running != activeJobs) activeJobs = running
                     val wasActive = active
                     active = result.optBoolean("active")
                     handleEvents(result.optJSONArray("events"))

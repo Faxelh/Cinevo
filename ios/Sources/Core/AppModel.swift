@@ -5,7 +5,25 @@ import SwiftUI
 import UIKit
 
 final class JobStore: ObservableObject {
-    @Published var jobs: [Job] = []
+    @Published var jobs: [Job] = [] {
+        didSet {
+            // Les compteurs de la barre ne changent que lorsqu'un téléchargement commence,
+            // finit ou échoue : la barre (et toute l'app autour) ne se redessine plus
+            // à chaque pourcentage de progression.
+            let active = jobs.filter { $0.active }.count
+            let failed = jobs.filter(\.isFailed).count
+            if active != counts.active { counts.active = active }
+            if failed != counts.failed { counts.failed = failed }
+        }
+    }
+    let counts = JobCounts.shared
+}
+
+/// Nombre de téléchargements en cours et en échec (badges de la barre d'onglets).
+final class JobCounts: ObservableObject {
+    static let shared = JobCounts()
+    @Published var active = 0
+    @Published var failed = 0
 }
 
 struct Toast: Identifiable, Equatable {
@@ -29,7 +47,15 @@ final class AppModel: ObservableObject {
     @Published private(set) var engineInfo: [String: String] = [:]
 
     // Bibliothèque
-    @Published private(set) var tracks: [Track] = []
+    @Published private(set) var tracks: [Track] = [] {
+        // Sons et vidéos calculés une fois par mise à jour de la bibliothèque (et non à chaque affichage).
+        didSet {
+            songs = tracks.filter { $0.isAudio && $0.exists }
+            videos = tracks.filter { $0.isVideo && $0.exists }
+        }
+    }
+    private(set) var songs: [Track] = []
+    private(set) var videos: [Track] = []
     @Published private(set) var favorites: Set<String> = []
     @Published private(set) var favoriteTracks: [Track] = []
     @Published private(set) var vault: [Track] = []
@@ -321,8 +347,7 @@ final class AppModel: ObservableObject {
 
     // MARK: - Listes de la bibliothèque
 
-    var songs: [Track] { tracks.filter { $0.isAudio && $0.exists } }
-    var videos: [Track] { tracks.filter { $0.isVideo && $0.exists } }
+
     var downloads: [Track] { tracks.filter { $0.isDownloaded } }
 
     var recentlyAdded: [Track] {
