@@ -1,5 +1,15 @@
 [
   {
+    "date": "2026-12-17T10:30:00Z",
+    "titre": "Style des sous-titres : taille dès 10 respectée, Marge visible",
+    "items": [
+      {
+        "plateforme": "tous",
+        "texte": "Style des sous-titres : la taille choisie est maintenant respectée dès 10, dans le lecteur comme dans l'aperçu (avant, le lecteur ne descendait pas sous 16). Sur iPhone, la barre du bas ne cache plus le réglage « Marge »."
+      }
+    ]
+  },
+  {
     "date": "2026-12-17T10:05:00Z",
     "titre": "Stabilité et performances : incrustation à mémoire faible, lectures de fichiers en arrière-plan",
     "items": [

@@ -161,7 +161,7 @@ fun SubtitleStyleDialog(onDismiss: () -> Unit) {
                 }
                 val ol = Prefs.subtitleOutline.value
                 StyleSlider(stringResource(R.string.ss_outline_level), ol, 0f..3f,
-                    if (ol < 0.1f) stringResource(R.string.ss_none) else String.format("%.1f", ol)) {
+                    if (ol < 0.1f) stringResource(R.string.ss_none) else String.format(java.util.Locale.getDefault(), "%.1f", ol)) {
                     Prefs.subtitleOutline.value = it; custom()
                 }
                 StyleLabel(stringResource(R.string.ss_position))
@@ -221,7 +221,7 @@ private fun SubtitlePreview() {
             stringResource(R.string.ss_sample),
             style = TextStyle(
                 color = Color(SubtitleColors.argb(Prefs.subtitleColor.value)),
-                fontSize = Prefs.subtitleTextSize.value.coerceIn(12f, 22f).sp,
+                fontSize = Prefs.subtitleTextSize.value.coerceIn(10f, 36f).sp,
                 fontFamily = SubtitleStyle.family(),
                 fontWeight = if (Prefs.subtitleBold.value) FontWeight.Bold else FontWeight.Medium,
                 textAlign = TextAlign.Center,

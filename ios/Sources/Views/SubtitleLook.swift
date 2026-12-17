@@ -99,7 +99,7 @@ struct SubtitleLookSettings: View {
             slider(L("Fond"), value: custom($background), range: 0...0.9, step: 0.05,
                    text: background < 0.02 ? L("Aucun") : "\(Int(background * 100)) %")
             slider(L("Contour"), value: custom($outline), range: 0...3, step: 0.2,
-                   text: outline < 0.1 ? L("Aucun") : String(format: "%.1f", outline))
+                   text: outline < 0.1 ? L("Aucun") : outline.formatted(.number.precision(.fractionLength(1))))
             Picker(L("Position"), selection: $position) {
                 ForEach(SubtitleLook.positions, id: \.id) { Text(L($0.name)).tag($0.id) }
             }
@@ -143,7 +143,8 @@ struct SubtitleLookSettings: View {
         ZStack(alignment: position == "top" ? .top : .bottom) {
             LinearGradient(colors: [Color(red: 0.18, green: 0.28, blue: 0.42), Color(red: 0.62, green: 0.45, blue: 0.3)],
                            startPoint: .topLeading, endPoint: .bottomTrailing)
-            SubtitleText(text: L("- Tu viens ce soir ?\n- Oui, je serai là."), size: CGFloat(max(14, points)))
+            // Taille réelle : l'aperçu montre ce que donnera « 10 » comme « 30 ».
+            SubtitleText(text: L("- Tu viens ce soir ?\n- Oui, je serai là."), size: CGFloat(min(max(points, 10), 36)))
                 .padding(.horizontal, 16)
                 .padding(position == "top" ? .top : .bottom, previewPadding)
         }

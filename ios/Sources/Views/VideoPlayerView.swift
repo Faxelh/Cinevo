@@ -1043,8 +1043,8 @@ struct VideoPlayerView: View {
     private static let secondLanguageColor = Color(red: 1.0, green: 0.86, blue: 0.45)
 
     private func subtitleBlock(landscape: Bool) -> some View {
-        // Taille lisible comme au cinéma : jamais en dessous de 16 (portrait) ou 19 (paysage).
-        let main = landscape ? max(19, subtitleFont + 3) : max(16, subtitleFont)
+        // La taille choisie est respectée (dès 10) ; un peu plus grand en paysage.
+        let main = landscape ? subtitleFont + 3 : subtitleFont
         return VStack(spacing: 5) {
             if let text = video.subtitleText {
                 subtitleLine(text, size: main, weight: .semibold, color: SubtitleColors.color(subtitleColor), italic: false)

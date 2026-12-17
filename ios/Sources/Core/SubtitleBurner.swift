@@ -253,6 +253,7 @@ struct SubtitleBurnView: View {
             }
             NavigationLink {
                 Form { SubtitleLookSettings() }
+                    .dockClearance()
                     .navigationTitle(L("Style des sous-titres"))
                     .navigationBarTitleDisplayMode(.inline)
             } label: {

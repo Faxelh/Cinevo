@@ -1,12 +1,20 @@
 [
   {
-    "date": "2026-12-17T10:05:00Z",
+    "date": "2026-12-17T10:30:00Z",
     "titre": "Nouveautés du 17 décembre",
     "titre_en": "What's new on 17 December",
     "titre_es": "Novedades del 17 de diciembre",
     "titre_de": "Neu am 17. Dezember",
     "titre_ru": "Новое 17 декабря",
     "items": [
+      {
+        "plateforme": "tous",
+        "texte": "Style des sous-titres : la taille choisie est maintenant respectée dès 10, dans le lecteur comme dans l'aperçu (avant, le lecteur ne descendait pas sous 16). Sur iPhone, la barre du bas ne cache plus le réglage « Marge ».",
+        "en": "Subtitle style: the chosen size is now respected from 10, in the player and in the preview (before, the player didn't go below 16). On iPhone, the bottom bar no longer hides the “Margin” setting.",
+        "es": "Estilo de subtítulos: el tamaño elegido ahora se respeta desde 10, en el reproductor y en la vista previa (antes, el reproductor no bajaba de 16). En iPhone, la barra inferior ya no tapa el ajuste «Margen».",
+        "de": "Untertitelstil: Die gewählte Größe wird jetzt ab 10 eingehalten, im Player und in der Vorschau (vorher ging der Player nicht unter 16). Auf dem iPhone verdeckt die untere Leiste die Einstellung „Abstand“ nicht mehr.",
+        "ru": "Стиль субтитров: выбранный размер теперь соблюдается начиная с 10 — в плеере и в предпросмотре (раньше плеер не опускался ниже 16). На iPhone нижняя панель больше не закрывает настройку «Отступ»."
+      },
       {
         "plateforme": "ios",
         "texte": "Stabilité : l'incrustation des sous-titres ne dessine plus qu'une réplique à la fois. Un long film ne risque plus de saturer la mémoire et de fermer l'app.",

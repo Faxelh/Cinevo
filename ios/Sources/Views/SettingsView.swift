@@ -249,6 +249,7 @@ struct SettingsView: View {
                     }
                     NavigationLink {
                         Form { SubtitleLookSettings() }
+                            .dockClearance()
                             .navigationTitle(L("Style des sous-titres"))
                             .navigationBarTitleDisplayMode(.inline)
                     } label: {
