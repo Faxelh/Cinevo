@@ -782,4 +782,14 @@
     <string name="vq_replay">Watch the scene again</string>
     <string name="vq_following">Next</string>
     <string name="vq_result">See the result</string>
+    <string name="wm_last_zones">Zones from last time</string>
+    <string name="sb_title">Burn in subtitles</string>
+    <string name="sb_intro">Creates a copy of the video with the subtitles shown in the picture, in your style. Ideal for sharing on social networks.</string>
+    <string name="sb_none">No subtitles found for this video. Add a file or generate them with AI subtitles.</string>
+    <string name="sb_count">%1$d lines found</string>
+    <string name="sb_progress">Creating the copy… %1$d%%</string>
+    <string name="sb_done">Copy created: %1$s</string>
+    <string name="sb_kept">The original is kept. The copy appears in the library, next to the video.</string>
+    <string name="sb_create">Create</string>
+    <string name="sb_suffix">subtitles</string>
 </resources>

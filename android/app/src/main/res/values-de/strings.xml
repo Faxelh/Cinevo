@@ -782,4 +782,14 @@
     <string name="vq_replay">Szene nochmal ansehen</string>
     <string name="vq_following">Weiter</string>
     <string name="vq_result">Ergebnis ansehen</string>
+    <string name="wm_last_zones">Zonen vom letzten Mal</string>
+    <string name="sb_title">Untertitel einbrennen</string>
+    <string name="sb_intro">Erstellt eine Kopie des Videos mit den Untertiteln im Bild, in deinem Stil. Ideal zum Teilen in sozialen Netzwerken.</string>
+    <string name="sb_none">Keine Untertitel für dieses Video gefunden. Füge eine Datei hinzu oder erstelle sie mit KI-Untertiteln.</string>
+    <string name="sb_count">%1$d Zeilen gefunden</string>
+    <string name="sb_progress">Kopie wird erstellt… %1$d %%</string>
+    <string name="sb_done">Kopie erstellt: %1$s</string>
+    <string name="sb_kept">Das Original bleibt erhalten. Die Kopie erscheint in der Bibliothek neben dem Video.</string>
+    <string name="sb_create">Erstellen</string>
+    <string name="sb_suffix">Untertitel</string>
 </resources>

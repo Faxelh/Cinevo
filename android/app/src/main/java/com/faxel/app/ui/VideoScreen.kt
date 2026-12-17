@@ -196,6 +196,7 @@ fun VideoScreen(onClose: () -> Unit) {
     var chaptersOpen by remember { mutableStateOf(false) }
     var searchOpen by remember { mutableStateOf(false) }
     var quizOpen by remember { mutableStateOf(false) }
+    var burnOpen by remember { mutableStateOf(false) }
     // Répliques du fichier de sous-titres de la vidéo : sert à nommer les chapitres
     // et à chercher une phrase dans le film.
     val cues = remember(VideoState.current?.absolutePath) {
@@ -280,6 +281,10 @@ fun VideoScreen(onClose: () -> Unit) {
         preview = bitmap?.asImageBitmap()
     }
 
+    if (burnOpen) {
+        val file = VideoState.current
+        if (file == null) burnOpen = false else SubtitleBurnDialog(file, cues) { burnOpen = false }
+    }
     if (quizOpen) {
         VideoQuizDialog(cues, onReplay = { ms ->
             quizOpen = false
@@ -846,6 +851,7 @@ fun VideoScreen(onClose: () -> Unit) {
                             onChapters = { chaptersOpen = true },
                             onFindLine = { searchOpen = true },
                             onQuiz = { quizOpen = true },
+                            onBurn = { VideoState.pause(); burnOpen = true },
                             seriesIntro = introKey != null,
                             introStarted = introStart >= 0,
                             onIntroStart = { introStart = VideoState.player?.currentPosition ?: 0L },
@@ -1316,6 +1322,7 @@ private fun MoreMenu(
     onChapters: () -> Unit,
     onFindLine: () -> Unit,
     onQuiz: () -> Unit = {},
+    onBurn: () -> Unit = {},
     seriesIntro: Boolean,
     introStarted: Boolean,
     onIntroStart: () -> Unit,
@@ -1410,6 +1417,7 @@ private fun MoreMenu(
                 DropdownMenuItem(text = { Text(stringResource(R.string.v_chapters) + "…") }, onClick = { onClose(); onChapters() })
                 DropdownMenuItem(text = { Text(stringResource(R.string.v_find_line) + "…") }, onClick = { onClose(); onFindLine() })
                 DropdownMenuItem(text = { Text(stringResource(R.string.vq_title)) }, onClick = { onClose(); onQuiz() })
+                DropdownMenuItem(text = { Text(stringResource(R.string.sb_title)) }, onClick = { onClose(); onBurn() })
                 if (seriesIntro) {
                     DropdownMenuItem(
                         text = { Text(stringResource(if (introStarted) R.string.intro_end_here else R.string.intro_start_here)) },

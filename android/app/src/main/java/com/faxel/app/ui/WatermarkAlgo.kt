@@ -242,7 +242,9 @@ object WatermarkDetector {
         if (durationMs <= 500) return Detection(emptyList(), false)
         val grabber = runCatching { Grabber(file) }.getOrNull() ?: return Detection(emptyList(), false)
         grabber.use { g ->
-            val windows = max(1, min(5, (durationMs / 3000).toInt()))
+            // Tranches plus fines : le logo TikTok change de coin toutes les quelques secondes.
+            val windows = max(1, min(16, (durationMs / 2500).toInt()))
+            val perWindow = if (windows > 8) 5 else 8
             val found = ArrayList<WmZone>()
             var previous = listOf<Pair<RectF, Int>>()
             var staticWindows = 0
@@ -251,8 +253,8 @@ object WatermarkDetector {
                 val t0 = durationMs * wi / windows
                 val t1 = durationMs * (wi + 1) / windows
                 val frames = ArrayList<IntArray>()
-                for (k in 0 until 8) {
-                    val t = min(t0 + (t1 - t0) * (k + 0.5) / 8, max(0L, durationMs - 50).toDouble()).toLong()
+                for (k in 0 until perWindow) {
+                    val t = min(t0 + (t1 - t0) * (k + 0.5) / perWindow, max(0L, durationMs - 50).toDouble()).toLong()
                     g.gray(t)?.let { frames.add(it) }
                 }
                 if (frames.size < 4 || g.h == 0) {

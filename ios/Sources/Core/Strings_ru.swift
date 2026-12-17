@@ -1274,4 +1274,11 @@ let RU: [String: String] = [
     "Suivante": "Далее",
     "Au début": "В начале",
     "Record : {n}": "Рекорд: {n}",
+    "Zones de la dernière fois": "Зоны с прошлого раза",
+    "Incruster les sous-titres": "Вшить субтитры",
+    "Crée une copie de la vidéo avec les sous-titres affichés dans l'image, avec votre style. Idéal pour partager sur les réseaux, où les sous-titres d'un fichier à part ne s'affichent pas.": "Создаёт копию видео с субтитрами прямо в изображении, в вашем стиле. Удобно для соцсетей, где отдельный файл субтитров не показывается.",
+    "{count} répliques trouvées": "Найдено реплик: {count}",
+    "Créer la vidéo sous-titrée": "Создать видео с субтитрами",
+    "Cette vidéo n'a pas de sous-titres à incruster.": "У этого видео нет субтитров для вшивания.",
+    "sous-titres": "субтитры",
 ]

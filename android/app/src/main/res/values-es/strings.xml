@@ -782,4 +782,14 @@
     <string name="vq_replay">Volver a ver la escena</string>
     <string name="vq_following">Siguiente</string>
     <string name="vq_result">Ver el resultado</string>
+    <string name="wm_last_zones">Zonas de la última vez</string>
+    <string name="sb_title">Incrustar subtítulos</string>
+    <string name="sb_intro">Crea una copia del vídeo con los subtítulos en la imagen, con tu estilo. Ideal para compartir en redes.</string>
+    <string name="sb_none">No se encontraron subtítulos para este vídeo. Añade un archivo o genéralos con los subtítulos IA.</string>
+    <string name="sb_count">%1$d frases encontradas</string>
+    <string name="sb_progress">Creando la copia… %1$d %%</string>
+    <string name="sb_done">Copia creada: %1$s</string>
+    <string name="sb_kept">El original se conserva. La copia aparece en la biblioteca, junto al vídeo.</string>
+    <string name="sb_create">Crear</string>
+    <string name="sb_suffix">subtítulos</string>
 </resources>

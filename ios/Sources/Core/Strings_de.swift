@@ -1274,4 +1274,11 @@ let DE: [String: String] = [
     "Suivante": "Weiter",
     "Au début": "Am Anfang",
     "Record : {n}": "Rekord: {n}",
+    "Zones de la dernière fois": "Zonen vom letzten Mal",
+    "Incruster les sous-titres": "Untertitel einbrennen",
+    "Crée une copie de la vidéo avec les sous-titres affichés dans l'image, avec votre style. Idéal pour partager sur les réseaux, où les sous-titres d'un fichier à part ne s'affichent pas.": "Erstellt eine Kopie des Videos mit den Untertiteln im Bild, in deinem Stil. Ideal zum Teilen in sozialen Netzwerken, wo eine separate Untertiteldatei nicht angezeigt wird.",
+    "{count} répliques trouvées": "{count} Zeilen gefunden",
+    "Créer la vidéo sous-titrée": "Untertiteltes Video erstellen",
+    "Cette vidéo n'a pas de sous-titres à incruster.": "Dieses Video hat keine Untertitel zum Einbrennen.",
+    "sous-titres": "Untertitel",
 ]

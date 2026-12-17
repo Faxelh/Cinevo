@@ -1274,4 +1274,11 @@ let EN: [String: String] = [
     "Suivante": "Next",
     "Au début": "At the start",
     "Record : {n}": "Record: {n}",
+    "Zones de la dernière fois": "Zones from last time",
+    "Incruster les sous-titres": "Burn in subtitles",
+    "Crée une copie de la vidéo avec les sous-titres affichés dans l'image, avec votre style. Idéal pour partager sur les réseaux, où les sous-titres d'un fichier à part ne s'affichent pas.": "Creates a copy of the video with the subtitles shown in the picture, in your style. Ideal for sharing on social networks, where a separate subtitle file isn't shown.",
+    "{count} répliques trouvées": "{count} lines found",
+    "Créer la vidéo sous-titrée": "Create the subtitled video",
+    "Cette vidéo n'a pas de sous-titres à incruster.": "This video has no subtitles to burn in.",
+    "sous-titres": "subtitles",
 ]

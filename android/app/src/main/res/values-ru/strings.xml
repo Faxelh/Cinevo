@@ -782,4 +782,14 @@
     <string name="vq_replay">Пересмотреть отрывок</string>
     <string name="vq_following">Далее</string>
     <string name="vq_result">Посмотреть результат</string>
+    <string name="wm_last_zones">Зоны с прошлого раза</string>
+    <string name="sb_title">Вшить субтитры</string>
+    <string name="sb_intro">Создаёт копию видео с субтитрами прямо в изображении, в вашем стиле. Удобно для соцсетей.</string>
+    <string name="sb_none">Субтитры для этого видео не найдены. Добавьте файл или создайте их с помощью ИИ-субтитров.</string>
+    <string name="sb_count">Найдено реплик: %1$d</string>
+    <string name="sb_progress">Создание копии… %1$d %%</string>
+    <string name="sb_done">Копия создана: %1$s</string>
+    <string name="sb_kept">Оригинал сохраняется. Копия появится в библиотеке рядом с видео.</string>
+    <string name="sb_create">Создать</string>
+    <string name="sb_suffix">субтитры</string>
 </resources>

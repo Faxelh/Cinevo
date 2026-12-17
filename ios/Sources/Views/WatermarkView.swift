@@ -63,6 +63,21 @@ struct WatermarkZone: Identifiable, Equatable {
     }
 }
 
+/// Les zones de la dernière copie créée, pour enchaîner plusieurs vidéos d'une même source.
+enum WatermarkMemory {
+    private static let key = "watermarkLastZones"
+
+    static func remember(_ zones: [WatermarkZone]) {
+        let values = zones.prefix(8).map { [Double($0.rect.minX), Double($0.rect.minY), Double($0.rect.width), Double($0.rect.height)] }
+        UserDefaults.standard.set(values, forKey: key)
+    }
+
+    static func last() -> [CGRect] {
+        let values = UserDefaults.standard.array(forKey: key) as? [[Double]] ?? []
+        return values.compactMap { v in v.count == 4 ? CGRect(x: v[0], y: v[1], width: v[2], height: v[3]) : nil }
+    }
+}
+
 // MARK: - Zones types par plateforme
 
 /// Endroits où chaque plateforme pose son logo ou son pseudo.
@@ -247,8 +262,10 @@ enum WatermarkDetector {
         generator.requestedTimeToleranceBefore = .zero
         generator.requestedTimeToleranceAfter = .zero
 
-        let windows = max(1, min(5, Int(duration / 3)))
-        let perWindow = 8
+        // Tranches plus fines sur les longues vidéos : le logo TikTok change de coin toutes
+        // les quelques secondes, une tranche trop longue mélange deux positions et le rate.
+        let windows = max(1, min(16, Int(duration / 2.5)))
+        let perWindow = windows > 8 ? 5 : 8
         var found: [WatermarkZone] = []
         var size: (Int, Int)?
         var previous: [(rect: CGRect, index: Int)] = []
@@ -751,7 +768,10 @@ struct WatermarkView: View {
         }
         .preferredColorScheme(.dark)
         .onChange(of: exporter.result) { result in
-            if result != nil { model.rescan(force: true) }
+            if result != nil {
+                WatermarkMemory.remember(zones)
+                model.rescan(force: true)
+            }
         }
         .onChange(of: zones) { _ in renderPreview() }
         .onChange(of: mode) { _ in renderPreview() }
@@ -1039,6 +1059,13 @@ struct WatermarkView: View {
                     Menu(L("Positions")) {
                         ForEach(WatermarkPreset.corners) { preset in
                             Button(preset.name) { add(preset.rects.map { WatermarkZone(rect: $0) }) }
+                        }
+                    }
+                    if !WatermarkMemory.last().isEmpty {
+                        Button {
+                            add(WatermarkMemory.last().map { WatermarkZone(rect: $0) })
+                        } label: {
+                            Label(L("Zones de la dernière fois"), systemImage: "clock.arrow.circlepath")
                         }
                     }
                 } label: {

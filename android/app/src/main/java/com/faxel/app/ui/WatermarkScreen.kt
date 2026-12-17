@@ -404,6 +404,23 @@ private fun positionPresets(): List<WmPreset> = listOf(
     ),
 )
 
+/** Les zones de la dernière copie créée, pour enchaîner plusieurs vidéos d'une même source. */
+object WatermarkMemory {
+    private const val KEY = "watermarkLastZones"
+
+    fun remember(zones: List<WmZone>) {
+        val text = zones.take(8).joinToString(";") { z -> "${z.rect.left},${z.rect.top},${z.rect.right},${z.rect.bottom}" }
+        com.faxel.app.data.Prefs.prefs.edit().putString(KEY, text).apply()
+    }
+
+    fun last(): List<RectF> = runCatching {
+        (com.faxel.app.data.Prefs.prefs.getString(KEY, "") ?: "").split(";").filter { it.isNotBlank() }.mapNotNull { part ->
+            val v = part.split(",").mapNotNull { it.toFloatOrNull() }
+            if (v.size == 4) RectF(v[0], v[1], v[2], v[3]) else null
+        }
+    }.getOrDefault(emptyList())
+}
+
 // MARK: Export
 
 /** « Ma vidéo (sans filigrane).mp4 » à côté de l'original. */
@@ -608,6 +625,7 @@ fun WatermarkScreen(file: File, onClose: () -> Unit) {
                 override fun onCompleted(composition: Composition, exportResult: ExportResult) {
                     transformer = null
                     result = target
+                    WatermarkMemory.remember(zones)
                     if (Storage.isPublic) Storage.scan(context, target.absolutePath)
                     Engine.rescan()
                 }
@@ -816,6 +834,10 @@ fun WatermarkScreen(file: File, onClose: () -> Unit) {
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     positions.forEach { preset ->
                         Chip(preset.name, false) { addZones(preset.rects.map { WmZone(rect = RectF(it)) }) }
+                    }
+                    val last = remember { WatermarkMemory.last() }
+                    if (last.isNotEmpty()) {
+                        Chip(stringResource(R.string.wm_last_zones), false) { addZones(last.map { WmZone(rect = RectF(it)) }) }
                     }
                     if (zones.isNotEmpty()) {
                         Chip(stringResource(R.string.wm_clear), false) {

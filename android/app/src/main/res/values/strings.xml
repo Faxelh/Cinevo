@@ -784,4 +784,14 @@
     <string name="vq_replay">Revoir le passage</string>
     <string name="vq_following">Suivante</string>
     <string name="vq_result">Voir le résultat</string>
+    <string name="wm_last_zones">Zones de la dernière fois</string>
+    <string name="sb_title">Incruster les sous-titres</string>
+    <string name="sb_intro">Crée une copie de la vidéo avec les sous-titres affichés dans l’image, avec votre style. Idéal pour partager sur les réseaux.</string>
+    <string name="sb_none">Aucun sous-titre trouvé pour cette vidéo. Ajoutez un fichier ou générez-les avec les sous-titres IA.</string>
+    <string name="sb_count">%1$d répliques trouvées</string>
+    <string name="sb_progress">Création de la copie… %1$d %%</string>
+    <string name="sb_done">Copie créée : %1$s</string>
+    <string name="sb_kept">L’original est conservé. La copie apparaît dans la bibliothèque, à côté de la vidéo.</string>
+    <string name="sb_create">Créer</string>
+    <string name="sb_suffix">sous-titres</string>
 </resources>

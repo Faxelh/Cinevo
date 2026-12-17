@@ -1712,6 +1712,12 @@ struct VideoPlayerView: View {
                     } label: {
                         optionRow(L("Quiz de la vidéo"), "questionmark.bubble.fill", .pink)
                     }
+                    NavigationLink {
+                        SubtitleBurnView(source: video.current?.fileURL, load: { video.quizCues() })
+                            .environmentObject(model)
+                    } label: {
+                        optionRow(L("Incruster les sous-titres"), "captions.bubble.fill", .indigo)
+                    }
                 }
                 Section {
                     NavigationLink {
