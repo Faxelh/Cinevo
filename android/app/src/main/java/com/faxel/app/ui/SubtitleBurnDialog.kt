@@ -58,6 +58,12 @@ private class CueOverlay(cues: List<SubtitleFormat.Cue>, videoHeight: Int) : Tex
     private val texts = arrayOfNulls<SpannableString>(cues.size)
     private val raw = cues.map { SubtitleBurn.plain(it.text) }
     private val blank = SpannableString(" ")
+    // Style figé au lancement : l'export lit ces valeurs depuis son propre fil, sans toucher aux réglages.
+    private val color = SubtitleColors.argb(Prefs.subtitleColor.value)
+    private val fontName = Prefs.subtitleFontName.value
+    private val bold = Prefs.subtitleBold.value
+    private val outline = Prefs.subtitleOutline.value
+    private val background = Prefs.subtitleBgOpacity.value
     private val sizePx = (videoHeight * 0.052f * (Prefs.subtitleTextSize.value.coerceIn(10f, 36f) / 18f)).toInt().coerceAtLeast(18)
     private val settings: OverlaySettings = run {
         val margin = Prefs.subtitleMargin.value / 300f
@@ -72,19 +78,18 @@ private class CueOverlay(cues: List<SubtitleFormat.Cue>, videoHeight: Int) : Tex
         val s = SpannableString(text)
         val all = Spanned.SPAN_INCLUSIVE_EXCLUSIVE
         s.setSpan(AbsoluteSizeSpan(sizePx), 0, text.length, all)
-        s.setSpan(ForegroundColorSpan(SubtitleColors.argb(Prefs.subtitleColor.value)), 0, text.length, all)
+        s.setSpan(ForegroundColorSpan(color), 0, text.length, all)
         s.setSpan(AlignmentSpan.Standard(Layout.Alignment.ALIGN_CENTER), 0, text.length, all)
-        val family = when (Prefs.subtitleFontName.value) {
+        val family = when (fontName) {
             "serif" -> "serif"
             "mono" -> "monospace"
             "rounded" -> "sans-serif-medium"
             else -> "sans-serif"
         }
         s.setSpan(TypefaceSpan(family), 0, text.length, all)
-        if (Prefs.subtitleBold.value) s.setSpan(android.text.style.StyleSpan(Typeface.BOLD), 0, text.length, all)
-        val outline = Prefs.subtitleOutline.value
+        if (bold) s.setSpan(android.text.style.StyleSpan(Typeface.BOLD), 0, text.length, all)
         if (outline > 0.05f) s.setSpan(OutlineSpan(sizePx * 0.06f * outline.coerceAtMost(3f)), 0, text.length, all)
-        val bg = (Prefs.subtitleBgOpacity.value.coerceIn(0f, 0.9f) * 255).toInt()
+        val bg = (background.coerceIn(0f, 0.9f) * 255).toInt()
         if (bg > 4) s.setSpan(BackgroundColorSpan(bg shl 24), 0, text.length, all)
         return s
     }

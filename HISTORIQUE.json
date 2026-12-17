@@ -1,5 +1,27 @@
 [
   {
+    "date": "2026-12-17T10:05:00Z",
+    "titre": "Stabilité et performances : incrustation à mémoire faible, lectures de fichiers en arrière-plan",
+    "items": [
+      {
+        "plateforme": "ios",
+        "texte": "Stabilité : l'incrustation des sous-titres ne dessine plus qu'une réplique à la fois. Un long film ne risque plus de saturer la mémoire et de fermer l'app."
+      },
+      {
+        "plateforme": "ios",
+        "texte": "Fichiers : le contenu d'un dossier se lit en arrière-plan, et le nombre d'éléments des sous-dossiers n'est plus recalculé à chaque affichage. Les gros dossiers ne figent plus l'écran."
+      },
+      {
+        "plateforme": "android",
+        "texte": "Fluidité : les sous-titres d'une vidéo se lisent en arrière-plan (l'ouverture ne bloque plus sur un gros fichier), la bibliothèque n'est refiltrée que lorsqu'elle change, et les dossiers de photos ne sont plus relus à chaque défilement."
+      },
+      {
+        "plateforme": "tous",
+        "texte": "Stabilité : le quiz et l'incrustation lisent les sous-titres du lecteur sans conflit entre les fils de l'app, et l'export Android fige le style au lancement."
+      }
+    ]
+  },
+  {
     "date": "2026-12-17T09:20:00Z",
     "titre": "Incrustation des sous-titres, détection de filigrane plus fine, zones de la dernière fois",
     "items": [

@@ -15,7 +15,7 @@ final class SubtitleBurner: ObservableObject {
     private var timer: Timer?
 
     /// Style lu dans les réglages « Style des sous-titres ».
-    private struct Style {
+    fileprivate struct Style {
         let font: UIFont
         let color: UIColor
         let background: CGFloat
@@ -71,23 +71,15 @@ final class SubtitleBurner: ObservableObject {
         result = nil
         failed = nil
         let asset = AVURLAsset(url: source)
-        let composition = AVMutableVideoComposition(propertiesOf: asset)
-        let size = composition.renderSize
-        guard size.width > 1, size.height > 1 else {
-            finish(error: L("Export impossible pour cette vidéo."))
-            return
+        let sorted = usable.sorted { $0.start < $1.start }
+        let renderer = CueRenderer(cues: sorted)
+        // Une seule réplique dessinée à la fois (mise en cache) : la mémoire reste faible même sur un long film.
+        let composition = AVMutableVideoComposition(asset: asset) { request in
+            let image = request.sourceImage
+            let output = renderer.overlay(at: request.compositionTime.seconds, extent: image.extent)
+                .map { $0.composited(over: image) } ?? image
+            request.finish(with: output.cropped(to: image.extent), context: nil)
         }
-        let parent = CALayer()
-        parent.frame = CGRect(origin: .zero, size: size)
-        let videoLayer = CALayer()
-        videoLayer.frame = parent.frame
-        parent.addSublayer(videoLayer)
-        let style = Style.current(videoSize: size)
-        for cue in usable {
-            parent.addSublayer(Self.layer(for: cue, style: style, in: size))
-        }
-        composition.animationTool = AVVideoCompositionCoreAnimationTool(postProcessingAsVideoLayer: videoLayer, in: parent)
-
         guard let export = AVAssetExportSession(asset: asset, presetName: AVAssetExportPresetHighestQuality) else {
             finish(error: L("Export impossible pour cette vidéo."))
             return
@@ -134,66 +126,6 @@ final class SubtitleBurner: ObservableObject {
         if let error = error { failed = error }
     }
 
-    /// Une réplique : un calque texte visible seulement pendant sa durée.
-    private static func layer(for cue: SubtitleCue, style: Style, in size: CGSize) -> CALayer {
-        let text = plain(cue.text)
-        let maxWidth = size.width * 0.86
-        let paragraph = NSMutableParagraphStyle()
-        paragraph.alignment = .center
-        paragraph.lineBreakMode = .byWordWrapping
-        var attributes: [NSAttributedString.Key: Any] = [
-            .font: style.font,
-            .foregroundColor: style.color,
-            .paragraphStyle: paragraph,
-        ]
-        if style.outline > 0.05 {
-            // Contour noir autour des lettres (largeur négative : lettre remplie + contour).
-            attributes[.strokeColor] = UIColor.black
-            attributes[.strokeWidth] = -min(8, 2 + style.outline * 2.2)
-        }
-        let string = NSAttributedString(string: text, attributes: attributes)
-        let bounds = string.boundingRect(with: CGSize(width: maxWidth, height: .greatestFiniteMagnitude),
-                                         options: [.usesLineFragmentOrigin, .usesFontLeading], context: nil)
-        let pad = style.font.pointSize * 0.3
-        let width = min(maxWidth, ceil(bounds.width)) + pad * 2
-        let height = ceil(bounds.height) + pad
-        // Repère des calques vidéo : origine en bas à gauche.
-        let base: CGFloat
-        switch style.position {
-        case "top": base = size.height - height - size.height * 0.06 - style.margin
-        case "raised": base = size.height * 0.2 + style.margin
-        default: base = size.height * 0.07 + style.margin
-        }
-        let box = CALayer()
-        box.frame = CGRect(x: (size.width - width) / 2, y: max(0, base), width: width, height: height)
-        box.backgroundColor = UIColor.black.withAlphaComponent(style.background).cgColor
-        box.cornerRadius = style.font.pointSize * 0.25
-
-        let textLayer = CATextLayer()
-        textLayer.string = string
-        textLayer.isWrapped = true
-        textLayer.alignmentMode = .center
-        textLayer.contentsScale = 1
-        textLayer.frame = CGRect(x: pad, y: pad / 2, width: width - pad * 2, height: ceil(bounds.height))
-        if style.outline > 0.05 {
-            textLayer.shadowColor = UIColor.black.cgColor
-            textLayer.shadowOpacity = 0.9
-            textLayer.shadowRadius = style.font.pointSize * 0.08 * min(style.outline, 3)
-            textLayer.shadowOffset = .zero
-        }
-        box.addSublayer(textLayer)
-
-        box.opacity = 0
-        let show = CABasicAnimation(keyPath: "opacity")
-        show.fromValue = 1
-        show.toValue = 1
-        show.beginTime = AVCoreAnimationBeginTimeAtZero + max(0, cue.start)
-        show.duration = max(0.05, cue.end - cue.start)
-        show.isRemovedOnCompletion = true
-        box.add(show, forKey: "show")
-        return box
-    }
-
     /// « Ma vidéo (sous-titres).mp4 » à côté de l'original, sans écraser un fichier existant.
     static func targetURL(for source: URL) -> URL {
         let folder = source.deletingLastPathComponent()
@@ -205,6 +137,94 @@ final class SubtitleBurner: ObservableObject {
             n += 1
         }
         return candidate
+    }
+}
+
+/// Dessine la réplique affichée à un instant donné, au style choisi, et la garde en cache.
+private final class CueRenderer {
+    private let cues: [SubtitleCue]
+    private let lock = NSLock()
+    private var style: SubtitleBurner.Style?
+    private var cachedIndex = -1
+    private var cached: CIImage?
+    private var cachedExtent: CGRect = .zero
+
+    init(cues: [SubtitleCue]) {
+        self.cues = cues
+    }
+
+    private func index(at time: Double) -> Int? {
+        var lo = 0
+        var hi = cues.count - 1
+        while lo <= hi {
+            let mid = (lo + hi) / 2
+            if cues[mid].start <= time { lo = mid + 1 } else { hi = mid - 1 }
+        }
+        guard hi >= 0, time <= cues[hi].end else { return nil }
+        return hi
+    }
+
+    func overlay(at time: Double, extent: CGRect) -> CIImage? {
+        guard let i = index(at: time) else { return nil }
+        lock.lock()
+        defer { lock.unlock() }
+        if i == cachedIndex, extent == cachedExtent { return cached }
+        if style == nil || extent != cachedExtent { style = SubtitleBurner.Style.current(videoSize: extent.size) }
+        cachedIndex = i
+        cachedExtent = extent
+        cached = style.flatMap { draw(SubtitleBurner.plain(cues[i].text), style: $0, extent: extent) }
+        return cached
+    }
+
+    private func draw(_ text: String, style: SubtitleBurner.Style, extent: CGRect) -> CIImage? {
+        guard !text.isEmpty else { return nil }
+        let maxWidth = extent.width * 0.86
+        let paragraph = NSMutableParagraphStyle()
+        paragraph.alignment = .center
+        paragraph.lineBreakMode = .byWordWrapping
+        var attributes: [NSAttributedString.Key: Any] = [
+            .font: style.font,
+            .foregroundColor: style.color,
+            .paragraphStyle: paragraph,
+        ]
+        if style.outline > 0.05 {
+            // Contour noir (largeur négative : lettre remplie + contour) et légère ombre.
+            attributes[.strokeColor] = UIColor.black
+            attributes[.strokeWidth] = -min(8, 2 + style.outline * 2.2)
+            let shadow = NSShadow()
+            shadow.shadowColor = UIColor.black.withAlphaComponent(0.85)
+            shadow.shadowBlurRadius = style.font.pointSize * 0.08 * min(style.outline, 3)
+            shadow.shadowOffset = .zero
+            attributes[.shadow] = shadow
+        }
+        let string = NSAttributedString(string: text, attributes: attributes)
+        let bounds = string.boundingRect(with: CGSize(width: maxWidth, height: .greatestFiniteMagnitude),
+                                         options: [.usesLineFragmentOrigin, .usesFontLeading], context: nil)
+        let pad = style.font.pointSize * 0.3
+        let textHeight = ceil(bounds.height)
+        let size = CGSize(width: min(maxWidth, ceil(bounds.width)) + pad * 2, height: textHeight + pad)
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        format.opaque = false
+        let picture = UIGraphicsImageRenderer(size: size, format: format).image { _ in
+            if style.background > 0.02 {
+                UIColor.black.withAlphaComponent(style.background).setFill()
+                UIBezierPath(roundedRect: CGRect(origin: .zero, size: size), cornerRadius: style.font.pointSize * 0.25).fill()
+            }
+            string.draw(with: CGRect(x: pad, y: pad / 2, width: size.width - pad * 2, height: textHeight),
+                        options: [.usesLineFragmentOrigin, .usesFontLeading], context: nil)
+        }
+        guard let cg = picture.cgImage else { return nil }
+        // Repère Core Image : origine en bas à gauche.
+        let bottom: CGFloat
+        switch style.position {
+        case "top": bottom = extent.height - size.height - extent.height * 0.06 - style.margin
+        case "raised": bottom = extent.height * 0.2 + style.margin
+        default: bottom = extent.height * 0.07 + style.margin
+        }
+        let x = extent.minX + (extent.width - size.width) / 2
+        let y = extent.minY + max(0, bottom)
+        return CIImage(cgImage: cg).transformed(by: CGAffineTransform(translationX: x, y: y))
     }
 }
 

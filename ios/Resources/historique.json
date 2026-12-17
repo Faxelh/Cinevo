@@ -1,12 +1,44 @@
 [
   {
-    "date": "2026-12-17T09:20:00Z",
+    "date": "2026-12-17T10:05:00Z",
     "titre": "Nouveautés du 17 décembre",
     "titre_en": "What's new on 17 December",
     "titre_es": "Novedades del 17 de diciembre",
     "titre_de": "Neu am 17. Dezember",
     "titre_ru": "Новое 17 декабря",
     "items": [
+      {
+        "plateforme": "ios",
+        "texte": "Stabilité : l'incrustation des sous-titres ne dessine plus qu'une réplique à la fois. Un long film ne risque plus de saturer la mémoire et de fermer l'app.",
+        "en": "Stability: burning in subtitles now draws only one line at a time. A long film no longer risks filling the memory and closing the app.",
+        "es": "Estabilidad: al incrustar subtítulos solo se dibuja una frase a la vez. Una película larga ya no corre el riesgo de llenar la memoria y cerrar la app.",
+        "de": "Stabilität: Beim Einbrennen der Untertitel wird nur noch eine Zeile auf einmal gezeichnet. Ein langer Film füllt den Speicher nicht mehr und schließt die App nicht.",
+        "ru": "Стабильность: при вшивании субтитров теперь рисуется только одна реплика за раз. Длинный фильм больше не переполняет память и не закрывает приложение."
+      },
+      {
+        "plateforme": "ios",
+        "texte": "Fichiers : le contenu d'un dossier se lit en arrière-plan, et le nombre d'éléments des sous-dossiers n'est plus recalculé à chaque affichage. Les gros dossiers ne figent plus l'écran.",
+        "en": "Files: a folder's contents are read in the background, and sub-folder item counts are no longer recalculated on every refresh. Large folders no longer freeze the screen.",
+        "es": "Archivos: el contenido de una carpeta se lee en segundo plano y el número de elementos de las subcarpetas ya no se recalcula en cada visualización. Las carpetas grandes ya no congelan la pantalla.",
+        "de": "Dateien: Der Ordnerinhalt wird im Hintergrund gelesen, und die Anzahl der Elemente in Unterordnern wird nicht mehr bei jeder Anzeige neu berechnet. Große Ordner frieren den Bildschirm nicht mehr ein.",
+        "ru": "Файлы: содержимое папки читается в фоне, а число элементов во вложенных папках больше не пересчитывается при каждом показе. Большие папки больше не подвешивают экран."
+      },
+      {
+        "plateforme": "android",
+        "texte": "Fluidité : les sous-titres d'une vidéo se lisent en arrière-plan (l'ouverture ne bloque plus sur un gros fichier), la bibliothèque n'est refiltrée que lorsqu'elle change, et les dossiers de photos ne sont plus relus à chaque défilement.",
+        "en": "Smoothness: a video's subtitles are read in the background (opening no longer stalls on a big file), the library is only refiltered when it changes, and photo folders are no longer re-read while scrolling.",
+        "es": "Fluidez: los subtítulos de un vídeo se leen en segundo plano (abrirlo ya no se bloquea con un archivo grande), la biblioteca solo se vuelve a filtrar cuando cambia y las carpetas de fotos ya no se releen al desplazarse.",
+        "de": "Flüssiger: Die Untertitel eines Videos werden im Hintergrund gelesen (das Öffnen hängt nicht mehr bei großen Dateien), die Bibliothek wird nur bei Änderungen neu gefiltert, und Fotoordner werden beim Scrollen nicht mehr neu gelesen.",
+        "ru": "Плавность: субтитры видео читаются в фоне (открытие больше не зависает на большом файле), библиотека перефильтровывается только при изменениях, а папки с фото не перечитываются при прокрутке."
+      },
+      {
+        "plateforme": "tous",
+        "texte": "Stabilité : le quiz et l'incrustation lisent les sous-titres du lecteur sans conflit entre les fils de l'app, et l'export Android fige le style au lancement.",
+        "en": "Stability: the quiz and burn-in read the player's subtitles without clashes between the app's threads, and the Android export locks the style when it starts.",
+        "es": "Estabilidad: el quiz y la incrustación leen los subtítulos del reproductor sin conflictos entre los hilos de la app, y la exportación en Android fija el estilo al empezar.",
+        "de": "Stabilität: Quiz und Einbrennen lesen die Untertitel des Players ohne Konflikte zwischen den Threads der App, und der Android-Export friert den Stil beim Start ein.",
+        "ru": "Стабильность: викторина и вшивание читают субтитры плеера без конфликтов между потоками приложения, а экспорт на Android фиксирует стиль при запуске."
+      },
       {
         "plateforme": "tous",
         "texte": "Incruster les sous-titres : crée une copie de la vidéo avec les sous-titres dans l'image, au style choisi (police, couleur, contour, fond, position). Idéal pour partager sur les réseaux. Dans le lecteur, menu Options (iPhone) ou ⋮ (Android).",

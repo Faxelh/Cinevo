@@ -199,12 +199,14 @@ fun VideoScreen(onClose: () -> Unit) {
     var burnOpen by remember { mutableStateOf(false) }
     // Répliques du fichier de sous-titres de la vidéo : sert à nommer les chapitres
     // et à chercher une phrase dans le film.
-    val cues = remember(VideoState.current?.absolutePath) {
-        VideoState.current?.let { file ->
+    // Lu en arrière-plan : un gros fichier .srt ne fige plus l'ouverture de la vidéo.
+    val cues by androidx.compose.runtime.produceState(emptyList<SubtitleFormat.Cue>(), VideoState.current?.absolutePath) {
+        val file = VideoState.current
+        value = if (file == null) emptyList() else kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
             Subtitles.find(file).firstOrNull()?.file?.let { sub ->
                 runCatching { SubtitleFormat.parse(sub.readText(Charsets.UTF_8)) }.getOrDefault(emptyList())
-            }
-        } ?: emptyList()
+            } ?: emptyList()
+        }
     }
     val scanScope = rememberCoroutineScope()
     // Série de la vidéo en cours, pour « Passer l'intro ».
@@ -282,8 +284,8 @@ fun VideoScreen(onClose: () -> Unit) {
     }
 
     if (burnOpen) {
-        val file = VideoState.current
-        if (file == null) burnOpen = false else SubtitleBurnDialog(file, cues) { burnOpen = false }
+        // Pas d'écriture d'état pendant l'affichage : sans vidéo, rien n'est montré.
+        VideoState.current?.let { file -> SubtitleBurnDialog(file, cues) { burnOpen = false } }
     }
     if (quizOpen) {
         VideoQuizDialog(cues, onReplay = { ms ->

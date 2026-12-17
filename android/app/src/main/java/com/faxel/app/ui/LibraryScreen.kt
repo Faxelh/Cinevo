@@ -210,8 +210,12 @@ fun LibraryScreen(onOpenAudio: () -> Unit) {
 
     val query = model.query.trim()
     LaunchedEffect(Unit) { if (model.videoLayout == "grid8") model.videoLayout = "grid6" }
-    val all = Engine.entries.filter { it.exists }.filter {
-        query.isEmpty() || it.title.contains(query, true) || it.uploader.contains(query, true) || it.folder.contains(query, true)
+    // Filtré seulement quand la bibliothèque ou la recherche change (pas à chaque recomposition).
+    val entries = Engine.entries
+    val all = remember(entries, query) {
+        entries.filter { it.exists }.filter {
+            query.isEmpty() || it.title.contains(query, true) || it.uploader.contains(query, true) || it.folder.contains(query, true)
+        }
     }
     val minCell = if (Layout.wide) 200.dp else 160.dp
     val gridCells = when {
@@ -928,7 +932,10 @@ private fun LazyGridScope.photos(all: List<Entry>) {
         return
     }
     items(folders, key = { "ph-" + it.path }) { entry ->
-        val first = File(entry.path).listFiles()?.filter { it.extension.lowercase() in setOf("jpg", "jpeg", "png", "webp") }?.minByOrNull { it.name }
+        // Lu une fois par dossier, pas à chaque recomposition de la grille.
+        val first = remember(entry.path) {
+            File(entry.path).listFiles()?.filter { it.extension.lowercase() in setOf("jpg", "jpeg", "png", "webp") }?.minByOrNull { it.name }
+        }
         val selection = LibraryModel.selection
         Column(Modifier.clip(RoundedCornerShape(14.dp)).clickable {
             if (selection.active) selection.toggle(entry.path) else LibraryModel.gallery = entry.path

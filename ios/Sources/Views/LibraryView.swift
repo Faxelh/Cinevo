@@ -1497,6 +1497,8 @@ struct FilesView: View {
     @EnvironmentObject var model: AppModel
     let path: String
     @State private var entries: [URL] = []
+    /// Dossiers et nombre d'éléments, calculés une fois au chargement (pas à chaque affichage).
+    @State private var folderCounts: [URL: Int] = [:]
     @State private var previewURL: URL?
     @State private var importing = false
 
@@ -1511,10 +1513,10 @@ struct FilesView: View {
                     .listRowSeparator(.hidden)
             } else {
                 ForEach(entries, id: \.self) { url in
-                    if isDirectory(url) {
+                    if folderCounts[url] != nil {
                         NavigationLink(value: LibraryRoute.files(url.path)) {
                             fileRow(url, icon: "folder.fill", color: .blue,
-                                    detail: L("{count} élément(s)", ["count": "\(count(url))"]))
+                                    detail: L("{count} élément(s)", ["count": "\(folderCounts[url] ?? 0)"]))
                         }
                     } else {
                         Button {
@@ -1568,19 +1570,37 @@ struct FilesView: View {
                 model.rescan(force: true)
             }
         }
-        .quickLookPreview($previewURL, in: entries.filter { !isDirectory($0) })
+        .quickLookPreview($previewURL, in: entries.filter { folderCounts[$0] == nil })
     }
 
     private func reload() {
-        let base = URL(fileURLWithPath: path)
-        let names = (try? FileManager.default.contentsOfDirectory(atPath: path)) ?? []
-        let urls = names.filter { !$0.hasPrefix(".") }.map { base.appendingPathComponent($0) }
-        entries = urls.sorted { lhs, rhs in
-            let left = isDirectory(lhs)
-            let right = isDirectory(rhs)
-            if left != right { return left }
-            return lhs.lastPathComponent.localizedCaseInsensitiveCompare(rhs.lastPathComponent) == .orderedAscending
+        let folder = path
+        // Lecture du dossier hors du fil principal : un gros dossier ne fige plus l'écran.
+        DispatchQueue.global(qos: .userInitiated).async {
+            let base = URL(fileURLWithPath: folder)
+            let names = (try? FileManager.default.contentsOfDirectory(atPath: folder)) ?? []
+            let urls = names.filter { !$0.hasPrefix(".") }.map { base.appendingPathComponent($0) }
+            var counts: [URL: Int] = [:]
+            for url in urls where Self.directory(url) {
+                counts[url] = ((try? FileManager.default.contentsOfDirectory(atPath: url.path)) ?? []).filter { !$0.hasPrefix(".") }.count
+            }
+            let sorted = urls.sorted { lhs, rhs in
+                let left = counts[lhs] != nil
+                let right = counts[rhs] != nil
+                if left != right { return left }
+                return lhs.lastPathComponent.localizedCaseInsensitiveCompare(rhs.lastPathComponent) == .orderedAscending
+            }
+            DispatchQueue.main.async {
+                guard folder == path else { return }
+                folderCounts = counts
+                entries = sorted
+            }
         }
+    }
+
+    private static func directory(_ url: URL) -> Bool {
+        var flag: ObjCBool = false
+        return FileManager.default.fileExists(atPath: url.path, isDirectory: &flag) && flag.boolValue
     }
 
     private func isDirectory(_ url: URL) -> Bool {

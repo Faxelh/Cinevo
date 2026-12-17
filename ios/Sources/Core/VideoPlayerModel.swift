@@ -318,8 +318,16 @@ final class VideoPlayerModel: NSObject, ObservableObject, AVPictureInPictureCont
 
     /// Répliques pour le quiz : les sous-titres affichés, sinon le premier fichier trouvé à côté de la vidéo.
     func quizCues() -> [SubtitleCue] {
-        if !cues.isEmpty { return cues }
-        for url in externalSubtitles {
+        // Appelé en arrière-plan : l'état du lecteur se lit sur le fil principal (pas de lecture concurrente).
+        var shown: [SubtitleCue] = []
+        var files: [URL] = []
+        let read = {
+            shown = self.cues
+            files = self.externalSubtitles
+        }
+        if Thread.isMainThread { read() } else { DispatchQueue.main.sync(execute: read) }
+        if !shown.isEmpty { return shown }
+        for url in files {
             let parsed = SubtitleParser.load(url)
             if parsed.count >= 12 { return parsed }
         }
