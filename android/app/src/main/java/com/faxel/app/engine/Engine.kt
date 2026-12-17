@@ -58,12 +58,12 @@ object Engine {
         private set
 
     var jobs by mutableStateOf<List<Job>>(emptyList())
+        private set
     /**
      * Nombre de téléchargements en cours, pour les badges : il ne change qu'au début ou à la fin
      * d'un téléchargement, la barre d'onglets ne se recompose plus à chaque pourcentage.
      */
     var activeJobs by mutableStateOf(0)
-        private set
         private set
     var active by mutableStateOf(false)
         private set
