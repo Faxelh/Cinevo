@@ -792,4 +792,8 @@
     <string name="sb_kept">The original is kept. The copy appears in the library, next to the video.</string>
     <string name="sb_create">Create</string>
     <string name="sb_suffix">subtitles</string>
+    <string name="lyrics_earlier">Earlier (−0.5 s)</string>
+    <string name="lyrics_later">Later (+0.5 s)</string>
+    <string name="lyrics_shift_hint">Lyrics before the voice: “Later”. After the voice: “Earlier”.</string>
+    <string name="lyrics_match">Matches</string>
 </resources>

@@ -1281,4 +1281,10 @@ let RU: [String: String] = [
     "Créer la vidéo sous-titrée": "Создать видео с субтитрами",
     "Cette vidéo n'a pas de sous-titres à incruster.": "У этого видео нет субтитров для вшивания.",
     "sous-titres": "субтитры",
+    "Paroles avancées de 0,5 s.": "Текст сдвинут на 0,5 с раньше.",
+    "Paroles retardées de 0,5 s.": "Текст сдвинут на 0,5 с позже.",
+    "Plus tôt": "Раньше",
+    "Décalage des paroles": "Сдвиг текста",
+    "Si les paroles s'affichent avant la voix, touchez « Plus tard » ; après la voix, « Plus tôt ».": "Если текст появляется раньше голоса, нажмите «Позже»; позже голоса — «Раньше».",
+    "Correspond": "Совпадает",
 ]

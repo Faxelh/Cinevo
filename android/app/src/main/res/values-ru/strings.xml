@@ -792,4 +792,8 @@
     <string name="sb_kept">Оригинал сохраняется. Копия появится в библиотеке рядом с видео.</string>
     <string name="sb_create">Создать</string>
     <string name="sb_suffix">субтитры</string>
+    <string name="lyrics_earlier">Раньше (−0,5 с)</string>
+    <string name="lyrics_later">Позже (+0,5 с)</string>
+    <string name="lyrics_shift_hint">Текст раньше голоса — «Позже». Позже голоса — «Раньше».</string>
+    <string name="lyrics_match">Совпадает</string>
 </resources>

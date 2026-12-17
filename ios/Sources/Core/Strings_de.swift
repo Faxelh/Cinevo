@@ -1281,4 +1281,10 @@ let DE: [String: String] = [
     "Créer la vidéo sous-titrée": "Untertiteltes Video erstellen",
     "Cette vidéo n'a pas de sous-titres à incruster.": "Dieses Video hat keine Untertitel zum Einbrennen.",
     "sous-titres": "Untertitel",
+    "Paroles avancées de 0,5 s.": "Songtext 0,5 s früher.",
+    "Paroles retardées de 0,5 s.": "Songtext 0,5 s später.",
+    "Plus tôt": "Früher",
+    "Décalage des paroles": "Songtext-Versatz",
+    "Si les paroles s'affichent avant la voix, touchez « Plus tard » ; après la voix, « Plus tôt ».": "Erscheint der Text vor der Stimme, tippe auf „Später“; danach, auf „Früher“.",
+    "Correspond": "Passt",
 ]

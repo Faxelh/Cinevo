@@ -792,4 +792,8 @@
     <string name="sb_kept">El original se conserva. La copia aparece en la biblioteca, junto al vídeo.</string>
     <string name="sb_create">Crear</string>
     <string name="sb_suffix">subtítulos</string>
+    <string name="lyrics_earlier">Antes (−0,5 s)</string>
+    <string name="lyrics_later">Después (+0,5 s)</string>
+    <string name="lyrics_shift_hint">Letra antes que la voz: «Después». Después de la voz: «Antes».</string>
+    <string name="lyrics_match">Coincide</string>
 </resources>

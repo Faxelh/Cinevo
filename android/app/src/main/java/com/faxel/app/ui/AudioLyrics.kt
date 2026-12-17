@@ -146,6 +146,14 @@ fun AudioLyricsSheet(entry: Entry, onDismiss: () -> Unit) {
             if (LyricsStore.lyrics != null) {
                 TextButton(onClick = { LyricsStore.delete(entry); onDismiss() }) { Text(stringResource(R.string.lyrics_remove)) }
             }
+            // Décalage : les paroles arrivent trop tôt ou trop tard ? Un toucher les recale.
+            if (LyricsStore.lyrics?.isSynced == true && LyricsStore.songId == entry.key) {
+                Text(stringResource(R.string.lyrics_shift_hint), color = Color.Gray, fontSize = 12.sp)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    androidx.compose.material3.OutlinedButton(onClick = { LyricsStore.shift(-0.5, entry) }) { Text(stringResource(R.string.lyrics_earlier)) }
+                    androidx.compose.material3.OutlinedButton(onClick = { LyricsStore.shift(0.5, entry) }) { Text(stringResource(R.string.lyrics_later)) }
+                }
+            }
             if (LyricsStore.searching) {
                 Text(stringResource(R.string.lyrics_searching), color = Color.Gray, modifier = Modifier.padding(12.dp))
             } else if (LyricsStore.searched && LyricsStore.results.isEmpty()) {
@@ -160,6 +168,10 @@ fun AudioLyricsSheet(entry: Entry, onDismiss: () -> Unit) {
                         Text(result.track, fontWeight = FontWeight.SemiBold)
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(result.artist, color = Color.Gray, fontSize = 13.sp, modifier = Modifier.weight(1f))
+                            if (result.id in LyricsStore.matching) {
+                                Text(stringResource(R.string.lyrics_match), fontSize = 11.sp, color = androidx.compose.material3.MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.padding(end = 6.dp))
+                            }
                             if (result.hasSynced) {
                                 Box(Modifier.background(Color(0x332E7DFF), RoundedCornerShape(6.dp)).padding(horizontal = 6.dp, vertical = 2.dp)) {
                                     Text(stringResource(R.string.lyrics_synced), fontSize = 11.sp, color = Color(0xFF2E7DFF))

@@ -593,6 +593,31 @@ struct LyricsSearchSheet: View {
                         }
                     }
                 }
+                // Décalage : les paroles arrivent trop tôt ou trop tard ? Un toucher les recale.
+                if store.trackPath == track.path, store.lyrics?.isSynced == true {
+                    Section {
+                        HStack(spacing: 10) {
+                            Button {
+                                store.shift(by: -0.5, for: track)
+                                message = L("Paroles avancées de 0,5 s.")
+                            } label: {
+                                Label(L("Plus tôt"), systemImage: "backward.fill").frame(maxWidth: .infinity)
+                            }
+                            .buttonStyle(.bordered)
+                            Button {
+                                store.shift(by: 0.5, for: track)
+                                message = L("Paroles retardées de 0,5 s.")
+                            } label: {
+                                Label(L("Plus tard"), systemImage: "forward.fill").frame(maxWidth: .infinity)
+                            }
+                            .buttonStyle(.bordered)
+                        }
+                    } header: {
+                        Text(L("Décalage des paroles"))
+                    } footer: {
+                        Text(L("Si les paroles s'affichent avant la voix, touchez « Plus tard » ; après la voix, « Plus tôt »."))
+                    }
+                }
                 // Pas de paroles en ligne ? Cinevo écoute le morceau et les écrit lui-même.
                 Section {
                     Picker(L("Langue chantée"), selection: $language) {
@@ -641,9 +666,16 @@ struct LyricsSearchSheet: View {
                                 Text(result.artist + (result.duration > 0 ? " · " + Fmt.clock(result.duration) : ""))
                                     .font(.ui(size: 13))
                                     .foregroundColor(.secondary)
-                                Text(result.hasSynced ? L("Synchronisées") : L("Texte simple"))
-                                    .font(.ui(size: 11, weight: .bold))
-                                    .foregroundColor(result.hasSynced ? .green : .orange)
+                                HStack(spacing: 8) {
+                                    Text(result.hasSynced ? L("Synchronisées") : L("Texte simple"))
+                                        .font(.ui(size: 11, weight: .bold))
+                                        .foregroundColor(result.hasSynced ? .green : .orange)
+                                    if store.matching.contains(result.id) {
+                                        Text(L("Correspond"))
+                                            .font(.ui(size: 11, weight: .bold))
+                                            .foregroundColor(.accentColor)
+                                    }
+                                }
                             }
                         }
                     }

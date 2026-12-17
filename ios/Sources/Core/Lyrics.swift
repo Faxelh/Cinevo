@@ -26,7 +26,8 @@ struct Lyrics: Equatable {
         var found: Int?
         for (offset, line) in lines.enumerated() {
             guard let time = line.time else { continue }
-            if time <= seconds + 0.15 { found = offset } else { break }
+            // Ligne affichée un peu avant la voix (0,3 s) : on la lit au moment où elle est chantée.
+            if time <= seconds + 0.3 { found = offset } else { break }
         }
         return found
     }
@@ -46,6 +47,7 @@ enum LyricsParser {
         let text = raw.replacingOccurrences(of: "\r\n", with: "\n").replacingOccurrences(of: "\r", with: "\n")
         var timed: [(Double, String)] = []
         var plain: [String] = []
+        var offset = 0.0
         for rawLine in text.components(separatedBy: "\n") {
             var line = Substring(rawLine.trimmingCharacters(in: .whitespaces))
             var times: [Double] = []
@@ -55,6 +57,11 @@ enum LyricsParser {
                     times.append(seconds)
                     line = line[line.index(after: close)...]
                 } else {
+                    // [offset:+500] : décalage en millisecondes (positif = paroles plus tôt).
+                    let name = tag.lowercased()
+                    if name.hasPrefix("offset:"), let ms = Double(name.dropFirst(7).trimmingCharacters(in: .whitespaces)) {
+                        offset = ms / 1000
+                    }
                     line = ""
                     break
                 }
@@ -68,7 +75,7 @@ enum LyricsParser {
         }
         if !timed.isEmpty {
             return timed.sorted { $0.0 < $1.0 }.enumerated()
-                .map { LyricLine(id: $0.offset, time: $0.element.0, text: $0.element.1) }
+                .map { LyricLine(id: $0.offset, time: max(0, $0.element.0 - offset), text: $0.element.1) }
         }
         while plain.first?.isEmpty == true { plain.removeFirst() }
         while plain.last?.isEmpty == true { plain.removeLast() }
@@ -108,6 +115,8 @@ final class LyricsStore: ObservableObject {
     @Published private(set) var trackPath: String?
     @Published private(set) var loading = false
     @Published private(set) var results: [OnlineLyrics] = []
+    /// Résultats qui correspondent au morceau (titre, artiste, durée).
+    @Published private(set) var matching: Set<Int> = []
     @Published private(set) var searching = false
     @Published private(set) var searched = false
     @Published private(set) var generating = false
@@ -259,44 +268,64 @@ final class LyricsStore: ObservableObject {
         let duration = MediaLibrary.shared.duration(track) ?? 0
         searching = true
         URLSession.shared.dataTask(with: request) { data, _, _ in
-            var found = data.map { LyricsStore.decode($0) } ?? []
-            found.sort { lhs, rhs in
-                if lhs.hasSynced != rhs.hasSynced { return lhs.hasSynced }
-                return abs(lhs.duration - duration) < abs(rhs.duration - duration)
+            let found = data.map { LyricsStore.decode($0) } ?? []
+            // Les plus ressemblantes (titre, artiste, durée) d'abord ; les autres restent proposées.
+            let scored: [(result: OnlineLyrics, score: Double?)] = found.map { item in
+                let score = LyricsMatch.score(track: item.track, artist: item.artist, duration: item.duration, synced: item.hasSynced,
+                                              title: guess.title, wantedArtist: guess.artist, wantedDuration: duration)
+                return (result: item, score: score)
             }
+            let ranked = scored.sorted { ($0.score ?? -1) > ($1.score ?? -1) }
             DispatchQueue.main.async {
                 self.searching = false
                 self.searched = true
-                self.results = found
+                self.results = ranked.map { $0.result }
+                self.matching = Set(ranked.filter { $0.score != nil }.map { $0.result.id })
                 completion?()
             }
         }.resume()
     }
 
-    /// Recherche automatique, puis sans l'artiste si rien n'est trouvé.
+    /// Recherche automatique : un résultat n'est pris que s'il correspond vraiment au morceau,
+    /// puis une recherche plus large (artiste + titre) si rien ne convient.
     func fetchBest(_ track: Track) {
-        let duration = MediaLibrary.shared.duration(track) ?? 0
         search(track) { [weak self] in
             guard let self = self, self.trackPath == track.path, self.lyrics == nil else { return }
-            if let best = self.results.first,
-               duration <= 0 || best.duration <= 0 || abs(best.duration - duration) < 8 {
-                self.use(best, for: track)
-            } else if self.results.isEmpty {
-                self.search(track, query: LyricsStore.guess(track).title) {
-                    guard self.trackPath == track.path, self.lyrics == nil, let best = self.results.first,
-                          duration <= 0 || best.duration <= 0 || abs(best.duration - duration) < 5 else { return }
-                    self.use(best, for: track)
-                }
+            if let best = self.results.first, self.matching.contains(best.id) {
+                self.use(best, for: track, automatic: true)
+                return
+            }
+            let guess = LyricsStore.guess(track)
+            let query = [guess.artist, guess.title].compactMap { $0 }.joined(separator: " ")
+            self.search(track, query: query) { [weak self] in
+                guard let self = self, self.trackPath == track.path, self.lyrics == nil,
+                      let best = self.results.first, self.matching.contains(best.id) else { return }
+                self.use(best, for: track, automatic: true)
             }
         }
     }
 
-    func use(_ result: OnlineLyrics, for track: Track) {
-        let text = result.hasSynced ? (result.synced ?? "") : (result.plain ?? "")
-        let lines = LyricsParser.parse(text)
+    /// `automatic` : choisi par l'app. Les temps ne sont gardés que si la durée correspond,
+    /// sinon le texte est affiché sans défilement (mieux que des paroles décalées).
+    func use(_ result: OnlineLyrics, for track: Track, automatic: Bool = false) {
+        let duration = MediaLibrary.shared.duration(track) ?? 0
+        let synced = result.hasSynced && (!automatic || LyricsMatch.keepsSync(duration: result.duration, wantedDuration: duration))
+        let text = synced ? (result.synced ?? "") : (result.plain ?? result.synced ?? "")
+        var lines = LyricsParser.parse(text)
+        if !synced { lines = lines.enumerated().map { LyricLine(id: $0.offset, time: nil, text: $0.element.text) } }
         guard !lines.isEmpty else { return }
         save(Lyrics(lines: lines, source: .online), for: track)
     }
+
+    /// Décale toutes les lignes (secondes, positif = plus tard) et enregistre.
+    func shift(by seconds: Double, for track: Track) {
+        guard let current = lyrics, current.isSynced, trackPath == track.path else { return }
+        let lines = current.lines.map { line in
+            LyricLine(id: line.id, time: line.time.map { max(0, $0 + seconds) }, text: line.text)
+        }
+        save(Lyrics(lines: lines, source: current.source), for: track)
+    }
+
     // MARK: - Génération par reconnaissance vocale (comme dans Music)
 
     /// Écoute le morceau et en tire des paroles synchronisées. Marche mieux quand la voix est claire.
