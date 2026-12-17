@@ -785,6 +785,15 @@ private fun EntryMenu(entry: Entry, open: Boolean, playlistId: String? = null, o
     var converting by remember { mutableStateOf(false) }
     var editRequested by remember { mutableStateOf(false) }
     var editing by remember { mutableStateOf(false) }
+    var ringtoneRequested by remember { mutableStateOf(false) }
+    var ringtone by remember { mutableStateOf(false) }
+    LaunchedEffect(ringtoneRequested, open) {
+        if (ringtoneRequested && !open) {
+            delay(250)
+            ringtone = true
+            ringtoneRequested = false
+        }
+    }
     LaunchedEffect(convertRequested, open) {
         if (convertRequested && !open) {
             delay(250)
@@ -806,6 +815,7 @@ private fun EntryMenu(entry: Entry, open: Boolean, playlistId: String? = null, o
                     overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(bottom = 8.dp))
                 if (entry.isAudio) MenuAction(stringResource(R.string.play_next)) { AudioConnection.playNext(entry); onClose() }
                 if (entry.isAudio) MenuAction(str(R.string.lb_edit_audio)) { editRequested = true; onClose() }
+                MenuAction(stringResource(R.string.rt_title)) { ringtoneRequested = true; onClose() }
                 val fav = entry.path in Engine.favorites
                 MenuAction(stringResource(if (fav) R.string.remove_favorite else R.string.add_favorite)) { Engine.toggleFavorite(entry); onClose() }
                 MenuAction(stringResource(R.string.add_to_playlist)) { picking = true; onClose() }
@@ -827,6 +837,19 @@ private fun EntryMenu(entry: Entry, open: Boolean, playlistId: String? = null, o
     }
     if (converting) VideoAudioConversion(entry) { converting = false }
     if (editing) AudioEdit(entry) { editing = false }
+    if (ringtone) {
+        // Durée réelle du fichier si la bibliothèque ne la connaît pas.
+        val durationMs = remember(entry.path) {
+            entry.duration?.takeIf { it > 0 }?.let { (it * 1000).toLong() } ?: runCatching {
+                val r = android.media.MediaMetadataRetriever()
+                try {
+                    r.setDataSource(entry.path)
+                    r.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull() ?: 30_000L
+                } finally { runCatching { r.release() } }
+            }.getOrDefault(30_000L)
+        }
+        RingtoneDialog(android.net.Uri.fromFile(java.io.File(entry.path)), entry.title, durationMs) { ringtone = false }
+    }
     if (picking) PlaylistPicker(entry) { picking = false }
     if (deleting) {
         AlertDialog(

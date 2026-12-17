@@ -206,6 +206,7 @@ struct RootView: View {
         }
         .coverEditor()
         .watermarkEditor(model)
+        .ringtoneMaker()
         .clipEditor(model)
         .onChange(of: model.tab) { tab in
             if tab != .library {

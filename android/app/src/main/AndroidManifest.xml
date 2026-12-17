@@ -5,6 +5,8 @@
     <!-- Le moteur JavaScript isolé n'existe qu'à partir d'Android 8 : Faxel s'en passe avant (WebView). -->
     <uses-sdk tools:overrideLibrary="androidx.javascriptengine" />
 
+    <!-- Définir un morceau comme sonnerie (l'utilisateur l'autorise dans les réglages). -->
+    <uses-permission android:name="android.permission.WRITE_SETTINGS" tools:ignore="ProtectedPermissions" />
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- Installer les mises à jour publiées sur GitHub -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />

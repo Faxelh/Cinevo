@@ -283,6 +283,13 @@ struct TrackActions: View {
                 Label(L("Ajouter à une playlist"), systemImage: "text.badge.plus")
             }
             AddToVirtualFolderMenu(track: track)
+            if !track.isFolder {
+                Button {
+                    RingtoneCenter.shared.track = track
+                } label: {
+                    Label(L("Définir comme sonnerie"), systemImage: "bell.badge")
+                }
+            }
             CoverMenuItems(track: track)
             if track.isVideo {
                 Button {
