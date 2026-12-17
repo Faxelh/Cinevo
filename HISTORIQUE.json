@@ -1,5 +1,23 @@
 [
   {
+    "date": "2026-12-17T23:00:00Z",
+    "titre": "Plantage du lecteur vidéo corrigé (horloge séparée), positions et noms mis en cache",
+    "items": [
+      {
+        "plateforme": "ios",
+        "texte": "Plantage du lecteur vidéo corrigé : la position de lecture était annoncée 5 fois par seconde à tout l'écran du lecteur, qui se reconstruisait entièrement à chaque fois. Sur un écran chargé (panneau Épisodes ouvert, sous-titres), l'app se figeait plusieurs secondes puis iOS la fermait. Maintenant seuls la barre de temps et le bouton « Passer l'intro » suivent le temps."
+      },
+      {
+        "plateforme": "ios",
+        "texte": "Fluidité : les positions de reprise des vidéos et l'analyse des noms d'épisodes sont gardées en mémoire au lieu d'être relues à chaque affichage (liste des épisodes, films, accueil)."
+      },
+      {
+        "plateforme": "android",
+        "texte": "Fluidité : quand les commandes du lecteur sont cachées, l'écran ne se recalcule plus qu'une fois par seconde au lieu de quatre."
+      }
+    ]
+  },
+  {
     "date": "2026-12-17T22:00:00Z",
     "titre": "Toucher instantané dans le lecteur, titres mis en cache, grille mémorisée, sauvegardes sans clés",
     "items": [

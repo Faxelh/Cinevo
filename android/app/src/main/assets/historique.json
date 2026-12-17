@@ -1,12 +1,36 @@
 [
   {
-    "date": "2026-12-17T22:00:00Z",
+    "date": "2026-12-17T23:00:00Z",
     "titre": "Nouveautés du 17 décembre",
     "titre_en": "What's new on 17 December",
     "titre_es": "Novedades del 17 de diciembre",
     "titre_de": "Neu am 17. Dezember",
     "titre_ru": "Новое 17 декабря",
     "items": [
+      {
+        "plateforme": "ios",
+        "texte": "Plantage du lecteur vidéo corrigé : la position de lecture était annoncée 5 fois par seconde à tout l'écran du lecteur, qui se reconstruisait entièrement à chaque fois. Sur un écran chargé (panneau Épisodes ouvert, sous-titres), l'app se figeait plusieurs secondes puis iOS la fermait. Maintenant seuls la barre de temps et le bouton « Passer l'intro » suivent le temps.",
+        "en": "Video player crash fixed: the playback position was announced to the whole player screen 5 times a second, rebuilding it entirely each time. On a busy screen (Episodes panel open, subtitles), the app froze for several seconds and iOS closed it. Now only the time bar and the “Skip intro” button follow the time.",
+        "es": "Corregido el cierre del reproductor: la posición se anunciaba 5 veces por segundo a toda la pantalla del reproductor, que se reconstruía entera cada vez. En una pantalla cargada (panel Episodios abierto, subtítulos) la app se congelaba varios segundos y iOS la cerraba. Ahora solo la barra de tiempo y el botón «Saltar intro» siguen el tiempo.",
+        "de": "Absturz des Videoplayers behoben: Die Position wurde 5-mal pro Sekunde an den gesamten Player gemeldet, der sich jedes Mal komplett neu aufbaute. Auf einem vollen Bildschirm (Folgen-Liste offen, Untertitel) fror die App mehrere Sekunden ein und iOS schloss sie. Jetzt folgen nur Zeitleiste und „Intro überspringen“ der Zeit.",
+        "ru": "Исправлено закрытие видеоплеера: позиция воспроизведения передавалась всему экрану плеера 5 раз в секунду, и он полностью перестраивался. На загруженном экране (открыт список серий, субтитры) приложение зависало на несколько секунд, и iOS его закрывала. Теперь за временем следят только шкала и кнопка «Пропустить вступление»."
+      },
+      {
+        "plateforme": "ios",
+        "texte": "Fluidité : les positions de reprise des vidéos et l'analyse des noms d'épisodes sont gardées en mémoire au lieu d'être relues à chaque affichage (liste des épisodes, films, accueil).",
+        "en": "Smoothness: video resume positions and episode-name parsing are kept in memory instead of being re-read on every refresh (episode list, films, home).",
+        "es": "Fluidez: las posiciones de reanudación y el análisis de los nombres de episodios se guardan en memoria en vez de releerse en cada visualización (episodios, películas, inicio).",
+        "de": "Flüssiger: Fortsetzungspositionen und die Auswertung von Folgennamen bleiben im Speicher, statt bei jeder Anzeige neu gelesen zu werden (Folgen, Filme, Start).",
+        "ru": "Плавность: позиции продолжения и разбор названий серий хранятся в памяти, а не перечитываются при каждом показе (серии, фильмы, главная)."
+      },
+      {
+        "plateforme": "android",
+        "texte": "Fluidité : quand les commandes du lecteur sont cachées, l'écran ne se recalcule plus qu'une fois par seconde au lieu de quatre.",
+        "en": "Smoothness: when the player controls are hidden, the screen is recalculated once a second instead of four times.",
+        "es": "Fluidez: con los controles ocultos, la pantalla del reproductor se recalcula una vez por segundo en vez de cuatro.",
+        "de": "Flüssiger: Bei ausgeblendeter Steuerung wird der Player nur noch einmal statt viermal pro Sekunde neu berechnet.",
+        "ru": "Плавность: когда кнопки плеера скрыты, экран пересчитывается раз в секунду вместо четырёх."
+      },
       {
         "plateforme": "tous",
         "texte": "Lecteur vidéo : un toucher sur l'image réagit tout de suite (avant, l'app attendait un instant pour savoir si un deuxième toucher suivait). Les commandes et le bouton « vidéo suivante » arrivent donc sans délai. Le double toucher garde ±10 s, et chaque toucher suivant du même côté ajoute 10 s.",

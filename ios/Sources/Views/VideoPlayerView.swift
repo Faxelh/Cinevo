@@ -146,6 +146,8 @@ struct VideoPlayerView: View {
                 }
 
                 // « Passer le récapitulatif » puis « Passer l'intro », comme sur Netflix.
+                // Suit l'horloge du lecteur : seul ce bouton est recalculé quand le temps avance.
+                VideoClockReader(clock: video.clock) { _ in
                 if let skip = skipAction {
                     VStack {
                         Spacer()
@@ -172,6 +174,7 @@ struct VideoPlayerView: View {
                             .padding(.bottom, landscape ? 90 : 130)
                         }
                     }
+                }
                 }
 
                 if showNextCard {
@@ -2065,11 +2068,13 @@ struct VideoPlayerView: View {
 
     private var bottomBar: some View {
         VStack(spacing: 6) {
+            // Seule cette ligne suit l'horloge du lecteur (et pas tout l'écran).
+            VideoClockReader(clock: video.clock) { now in
             HStack(spacing: 10) {
-                Text(Fmt.clock(scrubbing ? scrubValue : video.currentTime))
+                Text(Fmt.clock(scrubbing ? scrubValue : now))
                     .frame(minWidth: 44, alignment: .leading)
                 Slider(value: Binding(
-                    get: { scrubbing ? scrubValue : min(video.currentTime, max(video.duration, 1)) },
+                    get: { scrubbing ? scrubValue : min(now, max(video.duration, 1)) },
                     set: { value in
                         scrubValue = value
                         if scrubbing {
@@ -2094,8 +2099,9 @@ struct VideoPlayerView: View {
                 })
                 .tint(.brand)
                 .overlay(alignment: .leading) { chapterMarks }
-                Text("-" + Fmt.clock(max(0, video.duration - (scrubbing ? scrubValue : video.currentTime))))
+                Text("-" + Fmt.clock(max(0, video.duration - (scrubbing ? scrubValue : now))))
                     .frame(minWidth: 50, alignment: .trailing)
+            }
             }
             .font(.system(size: 12, weight: .semibold).monospacedDigit())
             HStack(spacing: 0) {

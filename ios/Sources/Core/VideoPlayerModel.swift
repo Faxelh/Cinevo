@@ -15,6 +15,19 @@ struct VideoSession: Identifiable {
 /// Lecteur vidéo de Faxel : file de vidéos, vitesse, sous-titres (intégrés,
 /// .srt / .vtt à côté de la vidéo ou choisis dans Fichiers), pistes audio,
 /// Image dans l'image, reprise là où on s'était arrêté.
+/// Horloge du lecteur vidéo, observée seulement par les petites vues qui affichent le temps.
+final class VideoClock: ObservableObject {
+    @Published var time: Double = 0
+}
+
+/// Relit l'horloge et redessine seulement son contenu.
+struct VideoClockReader<Content: View>: View {
+    @ObservedObject var clock: VideoClock
+    @ViewBuilder var content: (Double) -> Content
+
+    var body: some View { content(clock.time) }
+}
+
 final class VideoPlayerModel: NSObject, ObservableObject, AVPictureInPictureControllerDelegate, AVPlayerItemLegibleOutputPushDelegate {
     /// Le lecteur vidéo ouvert (les commandes de l'écran verrouillé lui sont envoyées).
     static weak var active: VideoPlayerModel?
@@ -23,7 +36,15 @@ final class VideoPlayerModel: NSObject, ObservableObject, AVPictureInPictureCont
     @Published private(set) var index = 0
     @Published private(set) var isPlaying = false
     @Published private(set) var isBuffering = false
-    @Published private(set) var currentTime: Double = 0
+    /// Position de lecture. Volontairement non « publiée » : la publier 5 fois par seconde
+    /// reconstruisait tout l'écran du lecteur et pouvait le figer (puis le faire fermer par iOS).
+    /// Seuls la barre de temps et le bouton « Passer l'intro » suivent `clock`.
+    private(set) var currentTime: Double = 0 {
+        didSet {
+            if abs(clock.time - currentTime) >= 0.05 { clock.time = currentTime }
+        }
+    }
+    let clock = VideoClock()
     @Published private(set) var duration: Double = 0
     @Published private(set) var rate: Float = 1
     @Published var fill = false
@@ -767,27 +788,44 @@ final class VideoPlayerModel: NSObject, ObservableObject, AVPictureInPictureCont
     static var pendingStart: (path: String, time: Double)?
 
     /// Vidéos commencées (chemin → seconde), pour « Continuer à regarder ».
-    static var allSavedPositions: [String: Double] {
-        (UserDefaults.standard.dictionary(forKey: positionsKey) as? [String: Double]) ?? [:]
+    /// Positions gardées en mémoire : elles étaient relues dans les réglages pour chaque ligne
+    /// de chaque liste (épisodes, films, accueil) à chaque affichage.
+    private static var positionsMemory: [String: Double]?
+    private static let positionsLock = NSLock()
+
+    private static var positionsStore: [String: Double] {
+        get {
+            positionsLock.lock()
+            defer { positionsLock.unlock() }
+            if let memory = positionsMemory { return memory }
+            let loaded = (UserDefaults.standard.dictionary(forKey: positionsKey) as? [String: Double]) ?? [:]
+            positionsMemory = loaded
+            return loaded
+        }
+        set {
+            positionsLock.lock()
+            positionsMemory = newValue
+            positionsLock.unlock()
+            UserDefaults.standard.set(newValue, forKey: positionsKey)
+        }
     }
+
+    static var allSavedPositions: [String: Double] { positionsStore }
 
     /// Position enregistrée d'une vidéo en cours de visionnage (nil si pas commencée ou terminée).
     static func savedPosition(forPath path: String) -> Double? {
-        let positions = UserDefaults.standard.dictionary(forKey: positionsKey) as? [String: Double]
-        guard let value = positions?[path], value > 5 else { return nil }
+        guard let value = positionsStore[path], value > 5 else { return nil }
         return value
     }
 
     private func savedPosition(_ track: Track) -> Double? {
-        let positions = UserDefaults.standard.dictionary(forKey: VideoPlayerModel.positionsKey) as? [String: Double]
-        guard let value = positions?[track.path], value > 5 else { return nil }
-        return value
+        VideoPlayerModel.savedPosition(forPath: track.path)
     }
 
     func savePosition() {
         lastSave = Date()
         guard let track = current, duration > 60 else { return }
-        var positions = UserDefaults.standard.dictionary(forKey: VideoPlayerModel.positionsKey) as? [String: Double] ?? [:]
+        var positions = VideoPlayerModel.positionsStore
         if currentTime > 10 && currentTime < duration - 15 {
             positions[track.path] = currentTime
         } else {
@@ -799,14 +837,14 @@ final class VideoPlayerModel: NSObject, ObservableObject, AVPictureInPictureCont
             if let value = positions[track.path] { kept[track.path] = value }
             positions = kept
         }
-        UserDefaults.standard.set(positions, forKey: VideoPlayerModel.positionsKey)
+        VideoPlayerModel.positionsStore = positions
     }
 
     private func forgetPosition() {
         guard let track = current else { return }
-        var positions = UserDefaults.standard.dictionary(forKey: VideoPlayerModel.positionsKey) as? [String: Double] ?? [:]
+        var positions = VideoPlayerModel.positionsStore
         positions.removeValue(forKey: track.path)
-        UserDefaults.standard.set(positions, forKey: VideoPlayerModel.positionsKey)
+        VideoPlayerModel.positionsStore = positions
     }
 
     // MARK: - Image dans l'image

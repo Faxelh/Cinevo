@@ -429,7 +429,9 @@ fun VideoScreen(onClose: () -> Unit) {
             position = exo.currentPosition.coerceAtLeast(0)
             duration = exo.duration.takeIf { it > 0 } ?: 0L
             buffering = exo.playbackState == Player.STATE_BUFFERING
-            delay(250)
+            // Barre visible : 4 fois par seconde. Commandes cachées : une fois par seconde suffit
+            // (bouton « Passer l'intro », épisode suivant) et l'écran se recalcule 4 fois moins.
+            delay(if (controls) 250 else 1000)
         }
     }
 

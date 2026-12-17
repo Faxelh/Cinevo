@@ -252,7 +252,26 @@ final class SeriesStore: ObservableObject {
     }()
 
     /// « Power Book II_ Ghost_S03E01_Titre » → série « Power Book II: Ghost », saison 3, épisode 1.
+    /// Noms déjà analysés : le lecteur demande la série plusieurs fois à chaque affichage.
+    private static var parseMemory: [String: Parsed?] = [:]
+    private static let parseLock = NSLock()
+
     static func parse(_ fileName: String) -> Parsed? {
+        parseLock.lock()
+        if let known = parseMemory[fileName] {
+            parseLock.unlock()
+            return known
+        }
+        parseLock.unlock()
+        let value = parseUncached(fileName)
+        parseLock.lock()
+        if parseMemory.count > 20_000 { parseMemory.removeAll() }
+        parseMemory[fileName] = .some(value)
+        parseLock.unlock()
+        return value
+    }
+
+    private static func parseUncached(_ fileName: String) -> Parsed? {
         for (regex, withSeason) in patterns {
             let range = NSRange(fileName.startIndex..., in: fileName)
             guard let match = regex.firstMatch(in: fileName, range: range),
