@@ -1,5 +1,15 @@
 [
   {
+    "date": "2026-12-19T23:40:00Z",
+    "titre": "Visible sur Google TV / Android TV (bannière, lanceur TV)",
+    "items": [
+      {
+        "plateforme": "android",
+        "texte": "Google TV et Android TV : Cinevo apparaît maintenant sur l'écran d'accueil de la télé, avec sa bannière, et s'ouvre avec la télécommande."
+      }
+    ]
+  },
+  {
     "date": "2026-12-19T21:00:00Z",
     "titre": "Correctif build iPhone (variable en double) ; reconnaissance repensée : son des vidéos, écoute continue, historique",
     "items": [
