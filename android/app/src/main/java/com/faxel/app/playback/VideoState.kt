@@ -242,10 +242,14 @@ object VideoState {
         private set
     var cueStartMs = 0L
         private set
+    /** Un sous-titre est affiché en ce moment. */
+    var cueVisible by mutableStateOf(false)
+        private set
 
     private val listener = object : Player.Listener {
         override fun onCues(cueGroup: androidx.media3.common.text.CueGroup) {
             val text = cueGroup.cues.mapNotNull { it.text?.toString()?.trim() }.filter { it.isNotEmpty() }.joinToString("\n")
+            if (cueVisible != text.isNotEmpty()) cueVisible = text.isNotEmpty()
             if (text.isNotEmpty() && text != cueText) {
                 cueText = text
                 cueStartMs = player?.currentPosition ?: 0L

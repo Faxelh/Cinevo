@@ -112,6 +112,8 @@ object Prefs {
     val subtitleOutline = FloatPref("subtitleOutline", 1.4f)
     val subtitlePosition = StringPref("subtitlePosition", "bottom")
     val subtitleMargin = FloatPref("subtitleMargin", 0f)
+    /** Lisibilité automatique : fond discret quand l'image est claire derrière les sous-titres. */
+    val subtitleAutoContrast = BoolPref("subtitleAutoContrast", true)
 
     /** Mode nuit du lecteur vidéo : 0 = normal, jusqu'à 0,85 = très sombre. */
     fun videoNight(): Float = prefs.getFloat("videoNight", 0f)
@@ -141,6 +143,7 @@ object Prefs {
         listOf(subtitlePreset, subtitleFontName, subtitlePosition).forEach { it.load(prefs) }
         listOf(subtitleBgOpacity, subtitleOutline, subtitleMargin).forEach { it.load(prefs) }
         subtitleBold.load(prefs)
+        subtitleAutoContrast.load(prefs)
         listOf(askDownload, floatingBubble, downloadWifiOnly, downloadChargeOnly, downloadNightOnly, oneTapShare, autoSubtitles, subtitleSounds, subtitleWhisper, subtitleReview, autoPip, askedStorage, playerAnimations, dimPlayerBackground, hideCover, visualizerPermissionAsked).forEach { it.load(prefs) }
         bookmarks.value = readLinks("bookmarks")
         history.value = readLinks("history")

@@ -52,6 +52,7 @@ struct SubtitleLookSettings: View {
     @AppStorage("subtitlePosition") private var position = "bottom"
     @AppStorage("subtitleMargin") private var margin = 0.0
     @AppStorage("subtitlePoints") private var points = 15.0
+    @AppStorage("subtitleAutoContrast") private var autoContrast = true
 
     var body: some View {
         Section {
@@ -100,6 +101,7 @@ struct SubtitleLookSettings: View {
                    text: background < 0.02 ? L("Aucun") : "\(Int(background * 100)) %")
             slider(L("Contour"), value: custom($outline), range: 0...3, step: 0.2,
                    text: outline < 0.1 ? L("Aucun") : outline.formatted(.number.precision(.fractionLength(1))))
+            Toggle(L("Lisibilité automatique"), isOn: $autoContrast)
             Picker(L("Position"), selection: $position) {
                 ForEach(SubtitleLook.positions, id: \.id) { Text(L($0.name)).tag($0.id) }
             }
@@ -159,6 +161,8 @@ struct SubtitleText: View {
     let size: CGFloat
     var italic = false
     var colorOverride: Color?
+    /// Image claire derrière : un fond discret est ajouté pour garder le texte lisible.
+    var boost = false
     @AppStorage("subtitleFontName") private var fontName = "system"
     @AppStorage("subtitleBold") private var bold = true
     @AppStorage("subtitleColor") private var color = "white"
@@ -180,7 +184,8 @@ struct SubtitleText: View {
             .padding(.vertical, 4)
             .background(
                 RoundedRectangle(cornerRadius: 6, style: .continuous)
-                    .fill(Color.black.opacity(background))
+                    .fill(Color.black.opacity(boost ? max(background, 0.42) : background))
+                    .animation(.easeInOut(duration: 0.4), value: boost)
             )
             .fixedSize(horizontal: false, vertical: true)
     }

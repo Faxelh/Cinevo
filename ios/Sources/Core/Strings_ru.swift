@@ -1320,4 +1320,5 @@ let RU: [String: String] = [
     "Réplique": "Реплика",
     "Revoir la réplique": "Пересмотреть реплику",
     "Traduire": "Перевести",
+    "Lisibilité automatique": "Автоматическая читаемость",
 ]

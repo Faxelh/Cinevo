@@ -835,4 +835,5 @@
     <string name="cue_replay">Revoir la réplique</string>
     <string name="cue_copy">Copier</string>
     <string name="cue_translate">Traduire</string>
+    <string name="ss_auto_contrast">Lisibilité automatique</string>
 </resources>

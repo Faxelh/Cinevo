@@ -617,6 +617,25 @@ enum WatermarkDetector {
 
 /// Crée une copie de la vidéo où les zones choisies (logo, filigrane, texte) sont effacées,
 /// floutées ou pixellisées. L'original n'est pas modifié.
+/// File d'aperçus : un seul calcul à la fois, les demandes dépassées sont sautées.
+final class PreviewQueue {
+    static let shared = PreviewQueue()
+    private let queue = DispatchQueue(label: "watermark.preview", qos: .userInitiated)
+    private let lock = NSLock()
+    private var latest: UUID?
+
+    func mark(_ token: UUID) {
+        lock.lock(); latest = token; lock.unlock()
+    }
+
+    func isLatest(_ token: UUID) -> Bool {
+        lock.lock(); defer { lock.unlock() }
+        return latest == token
+    }
+
+    func submit(_ work: @escaping () -> Void) { queue.async(execute: work) }
+}
+
 final class WatermarkExporter: ObservableObject {
     @Published private(set) var running = false
     @Published private(set) var progress: Double = 0
@@ -626,7 +645,8 @@ final class WatermarkExporter: ObservableObject {
     private var session: AVAssetExportSession?
     private var timer: Timer?
 
-    func export(source: URL, zones: [WatermarkZone], mode: WatermarkMode, strength: Double) {
+    func export(source: URL, zones: [WatermarkZone], mode: WatermarkMode, strength: Double,
+                preset: String = AVAssetExportPresetHighestQuality) {
         guard !running, !zones.isEmpty else { return }
         running = true
         progress = 0
@@ -644,7 +664,7 @@ final class WatermarkExporter: ObservableObject {
             )
             request.finish(with: output.cropped(to: image.extent), context: nil)
         }
-        guard let export = AVAssetExportSession(asset: asset, presetName: AVAssetExportPresetHighestQuality) else {
+        guard let export = AVAssetExportSession(asset: asset, presetName: preset) else {
             running = false
             failed = L("Export impossible pour cette vidéo.")
             return
@@ -674,6 +694,13 @@ final class WatermarkExporter: ObservableObject {
                     try? FileManager.default.removeItem(at: target)
                 default:
                     try? FileManager.default.removeItem(at: target)
+                    self.session = nil
+                    // Certaines vidéos (HDR, 10 bits, très grande taille) refusent la qualité maximale :
+                    // un second essai en 1080p H.264 passe presque toujours.
+                    if preset != AVAssetExportPreset1920x1080 {
+                        self.export(source: source, zones: zones, mode: mode, strength: strength, preset: AVAssetExportPreset1920x1080)
+                        return
+                    }
                     self.failed = export.error?.localizedDescription ?? L("Export impossible pour cette vidéo.")
                 }
                 self.session = nil
@@ -1336,7 +1363,11 @@ struct WatermarkView: View {
             preview = nil
             return
         }
-        DispatchQueue.global(qos: .userInitiated).async {
+        // Un seul calcul à la fois, toujours le plus récent : en déplaçant une zone, les aperçus
+        // ne s'empilent plus en parallèle (ça ralentissait l'écran et faisait chauffer le téléphone).
+        PreviewQueue.shared.mark(token)
+        PreviewQueue.shared.submit {
+            guard PreviewQueue.shared.isLatest(token) else { return }
             let input = CIImage(cgImage: source)
             let output = WatermarkFilter.apply(to: input, zones: current, mode: chosen, strength: level, at: at)
             guard let rendered = WatermarkView.context.createCGImage(output, from: input.extent) else { return }

@@ -833,4 +833,5 @@
     <string name="cue_replay">Replay the line</string>
     <string name="cue_copy">Copy</string>
     <string name="cue_translate">Translate</string>
+    <string name="ss_auto_contrast">Automatic readability</string>
 </resources>

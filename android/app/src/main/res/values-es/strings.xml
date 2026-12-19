@@ -833,4 +833,5 @@
     <string name="cue_replay">Volver a ver la frase</string>
     <string name="cue_copy">Copiar</string>
     <string name="cue_translate">Traducir</string>
+    <string name="ss_auto_contrast">Legibilidad automática</string>
 </resources>

@@ -610,14 +610,16 @@ fun WatermarkScreen(file: File, onClose: () -> Unit) {
         }
     }
 
-    fun export() {
+    fun export(reduced: Boolean = false) {
         val target = targetFile(file, suffix)
         failed = null
         result = null
         progress = 0f
         val effect = WatermarkEffect(zones, mode, strength)
+        // Second essai : image ramenée à 1080p (vidéos 4K, HDR ou 10 bits que le téléphone n'arrive pas à réencoder).
+        val effects = if (reduced) listOf(effect, androidx.media3.effect.Presentation.createForHeight(1080)) else listOf(effect)
         val edited = EditedMediaItem.Builder(MediaItem.fromUri(Uri.fromFile(file)))
-            .setEffects(Effects(listOf(), listOf(effect)))
+            .setEffects(Effects(listOf(), effects))
             .build()
         val created = Transformer.Builder(context)
             .setVideoMimeType(MimeTypes.VIDEO_H264)
@@ -633,6 +635,10 @@ fun WatermarkScreen(file: File, onClose: () -> Unit) {
                 override fun onError(composition: Composition, exportResult: ExportResult, exportException: ExportException) {
                     transformer = null
                     target.delete()
+                    if (!reduced) {
+                        export(reduced = true)
+                        return
+                    }
                     failed = exportException.message ?: exportException.errorCodeName
                 }
             })

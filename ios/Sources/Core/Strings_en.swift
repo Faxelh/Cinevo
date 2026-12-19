@@ -1320,4 +1320,5 @@ let EN: [String: String] = [
     "Réplique": "Line",
     "Revoir la réplique": "Replay the line",
     "Traduire": "Translate",
+    "Lisibilité automatique": "Automatic readability",
 ]

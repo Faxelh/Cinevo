@@ -1171,7 +1171,8 @@ struct VideoPlayerView: View {
 
     private func subtitleLine(_ text: String, size: CGFloat, weight: Font.Weight, color: Color, italic: Bool) -> some View {
         // Style choisi dans « Style des sous-titres » ; la deuxième langue garde sa couleur.
-        SubtitleText(text: text, size: size, italic: italic, colorOverride: italic ? color : nil)
+        SubtitleText(text: text, size: size, italic: italic, colorOverride: italic ? color : nil,
+                     boost: video.brightBehindSubtitles)
     }
 
     /// Bas de l'image dans l'écran (mode « Ajuster »), ou nil si on ne le connaît pas.

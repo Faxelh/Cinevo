@@ -833,4 +833,5 @@
     <string name="cue_replay">Пересмотреть реплику</string>
     <string name="cue_copy">Копировать</string>
     <string name="cue_translate">Перевести</string>
+    <string name="ss_auto_contrast">Автоматическая читаемость</string>
 </resources>

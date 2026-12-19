@@ -197,6 +197,28 @@ fun VideoScreen(onClose: () -> Unit) {
     var searchOpen by remember { mutableStateOf(false) }
     var quizOpen by remember { mutableStateOf(false) }
     var cueDialog by remember { mutableStateOf<String?>(null) }
+    // Lisibilité automatique : luminosité du bas de l'image, mesurée toutes les 1,5 s pendant un sous-titre.
+    var playerRef by remember { mutableStateOf<PlayerView?>(null) }
+    var brightBehind by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(1500)
+            if (!Prefs.subtitleAutoContrast.value || !VideoState.cueVisible || !VideoState.isPlaying) continue
+            val texture = playerRef?.videoSurfaceView as? android.view.TextureView ?: continue
+            val bitmap = runCatching { texture.getBitmap(48, 27) }.getOrNull() ?: continue
+            var total = 0L
+            var count = 0
+            for (y in 20 until 27) for (x in 0 until 48) {
+                val c = bitmap.getPixel(x, y)
+                total += (android.graphics.Color.red(c) * 299 + android.graphics.Color.green(c) * 587 + android.graphics.Color.blue(c) * 114) / 1000
+                count++
+            }
+            bitmap.recycle()
+            val mean = total / maxOf(count, 1)
+            val bright = if (brightBehind) mean > 125 else mean > 160
+            if (bright != brightBehind) brightBehind = bright
+        }
+    }
     var burnOpen by remember { mutableStateOf(false) }
     // Répliques du fichier de sous-titres de la vidéo : sert à nommer les chapitres
     // et à chercher une phrase dans le film.
@@ -493,7 +515,8 @@ fun VideoScreen(onClose: () -> Unit) {
                     Prefs.subtitleTextSize.value.coerceIn(10f, 36f),
                 )
                 // Style choisi (Netflix, Cinéma, fond noir…), police, contour et position.
-                playerView.subtitleView?.let { SubtitleStyle.applyTo(it) }
+                if (playerRef !== playerView) playerRef = playerView
+                playerView.subtitleView?.let { SubtitleStyle.applyTo(it, brightBehind) }
                 playerView.resizeMode = when (VideoState.resize) {
                     1 -> AspectRatioFrameLayout.RESIZE_MODE_ZOOM
                     2 -> AspectRatioFrameLayout.RESIZE_MODE_FILL

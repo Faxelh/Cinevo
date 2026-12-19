@@ -225,6 +225,13 @@ final class VideoPlayerModel: NSObject, ObservableObject, AVPictureInPictureCont
         ) { [weak self] _ in
             self?.finished()
         }
+        // Lisibilité automatique : on lit la luminosité de l'image (plan Y, sans conversion couleur).
+        let output = AVPlayerItemVideoOutput(pixelBufferAttributes: [
+            kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_420YpCbCr8BiPlanarVideoRange,
+        ])
+        item.add(output)
+        lumaOutput = output
+        brightBehindSubtitles = false
         player.replaceCurrentItem(with: item)
         currentTime = 0
         dubber.stop(player: player)
@@ -341,6 +348,14 @@ final class VideoPlayerModel: NSObject, ObservableObject, AVPictureInPictureCont
     func pause() {
         player.pause()
         savePosition()
+    }
+
+    /// Deux personnes sur une même ligne (« - Tu viens ? - Oui. ») : une ligne chacune, comme à la télévision.
+    static func dialogue(_ text: String) -> String {
+        let trimmed = text.trimmingCharacters(in: .whitespaces)
+        guard trimmed.hasPrefix("-") || trimmed.hasPrefix("–"), !trimmed.contains("\n") else { return text }
+        let split = trimmed.replacingOccurrences(of: #"\s+[-–]\s+(?=\S)"#, with: "\n- ", options: .regularExpression)
+        return split
     }
 
     /// Rejoue la réplique affichée depuis son début (sinon recule de 3 s).
@@ -604,6 +619,45 @@ final class VideoPlayerModel: NSObject, ObservableObject, AVPictureInPictureCont
         MPNowPlayingInfoCenter.default().nowPlayingInfo = nil
     }
 
+    /// Image claire derrière les sous-titres (neige, ciel, mur blanc) : un fond discret apparaît.
+    @Published private(set) var brightBehindSubtitles = false
+    private var lumaOutput: AVPlayerItemVideoOutput?
+    private var lastLumaCheck = Date.distantPast
+
+    /// Mesure, toutes les 1,5 s et seulement quand un sous-titre est affiché, la luminosité du bas de l'image.
+    private func checkSubtitleContrast() {
+        guard UserDefaults.standard.object(forKey: "subtitleAutoContrast") as? Bool ?? true,
+              subtitleText != nil || secondSubtitleText != nil, isPlaying,
+              Date().timeIntervalSince(lastLumaCheck) > 1.5,
+              let output = lumaOutput, let item = player.currentItem else { return }
+        lastLumaCheck = Date()
+        let time = item.currentTime()
+        guard let buffer = output.copyPixelBuffer(forItemTime: time, itemTimeForDisplay: nil) else { return }
+        CVPixelBufferLockBaseAddress(buffer, .readOnly)
+        defer { CVPixelBufferUnlockBaseAddress(buffer, .readOnly) }
+        guard CVPixelBufferGetPlaneCount(buffer) > 0, let base = CVPixelBufferGetBaseAddressOfPlane(buffer, 0) else { return }
+        let width = CVPixelBufferGetWidthOfPlane(buffer, 0)
+        let height = CVPixelBufferGetHeightOfPlane(buffer, 0)
+        let stride = CVPixelBufferGetBytesPerRowOfPlane(buffer, 0)
+        guard width > 16, height > 16 else { return }
+        let pixels = base.assumingMemoryBound(to: UInt8.self)
+        // Bande du bas (là où se posent les sous-titres), 40 × 8 points.
+        var total = 0
+        var count = 0
+        for row in 0..<8 {
+            let y = height - 1 - (height * 22 / 100) * row / 8
+            for column in 0..<40 {
+                let x = width * (column * 2 + 1) / 80
+                total += Int(pixels[y * stride + x])
+                count += 1
+            }
+        }
+        let mean = Double(total) / Double(max(count, 1))
+        // Hystérésis : le fond n'apparaît et ne disparaît pas à chaque image.
+        let bright = brightBehindSubtitles ? mean > 125 : mean > 160
+        if bright != brightBehindSubtitles { brightBehindSubtitles = bright }
+    }
+
     private func tick(_ time: CMTime) {
         let seconds = time.seconds
         if seconds.isFinite {
@@ -620,6 +674,7 @@ final class VideoPlayerModel: NSObject, ObservableObject, AVPictureInPictureCont
             if abs(aspect - videoAspect) > 0.01 { videoAspect = aspect }
         }
         refreshSubtitle()
+        checkSubtitleContrast()
         dubber.tick(time: currentTime, playing: isPlaying, player: player)
         updateCountdown()
         if isPlaying && Date().timeIntervalSince(lastSave) > 10 {
@@ -642,7 +697,8 @@ final class VideoPlayerModel: NSObject, ObservableObject, AVPictureInPictureCont
         // Sous-titres bilingues : la deuxième langue a sa propre ligne et son propre style.
         var other = secondCues.isEmpty ? nil : SubtitleParser.text(at: at, in: secondCues)
         if other == text { other = nil }
-        if text != subtitleText { subtitleText = text }
+        let shown = text.map(VideoPlayerModel.dialogue)
+        if shown != subtitleText { subtitleText = shown }
         if other != secondSubtitleText { secondSubtitleText = other }
     }
 

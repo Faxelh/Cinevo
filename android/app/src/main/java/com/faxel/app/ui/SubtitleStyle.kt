@@ -76,14 +76,16 @@ object SubtitleStyle {
     }
 
     /** Applique le style au lecteur Media3. */
-    fun applyTo(view: SubtitleView) {
+    /** `boost` : image claire derrière les sous-titres, un fond discret est ajouté (lisibilité automatique). */
+    fun applyTo(view: SubtitleView, boost: Boolean = false) {
         val outline = Prefs.subtitleOutline.value
         val edge = when {
             outline < 0.1f -> CaptionStyleCompat.EDGE_TYPE_NONE
             outline < 1f -> CaptionStyleCompat.EDGE_TYPE_DROP_SHADOW
             else -> CaptionStyleCompat.EDGE_TYPE_OUTLINE
         }
-        val alpha = (Prefs.subtitleBgOpacity.value.coerceIn(0f, 0.9f) * 255).roundToInt()
+        val opacity = Prefs.subtitleBgOpacity.value.coerceIn(0f, 0.9f).let { if (boost) maxOf(it, 0.42f) else it }
+        val alpha = (opacity * 255).roundToInt()
         view.setStyle(
             CaptionStyleCompat(
                 SubtitleColors.argb(Prefs.subtitleColor.value),
@@ -163,6 +165,10 @@ fun SubtitleStyleDialog(onDismiss: () -> Unit) {
                 StyleSlider(stringResource(R.string.ss_outline_level), ol, 0f..3f,
                     if (ol < 0.1f) stringResource(R.string.ss_none) else String.format(java.util.Locale.getDefault(), "%.1f", ol)) {
                     Prefs.subtitleOutline.value = it; custom()
+                }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(stringResource(R.string.ss_auto_contrast), color = Ink, modifier = Modifier.weight(1f))
+                    Switch(checked = Prefs.subtitleAutoContrast.value, onCheckedChange = { Prefs.subtitleAutoContrast.value = it })
                 }
                 StyleLabel(stringResource(R.string.ss_position))
                 Chips(SubtitleStyle.positions, Prefs.subtitlePosition.value, accent) { Prefs.subtitlePosition.value = it }

@@ -1,12 +1,36 @@
 [
   {
-    "date": "2026-12-19T15:00:00Z",
+    "date": "2026-12-19T17:00:00Z",
     "titre": "Nouveautés du 19 décembre",
     "titre_en": "What's new on 19 December",
     "titre_es": "Novedades del 19 de diciembre",
     "titre_de": "Neu am 19. Dezember",
     "titre_ru": "Новое 19 декабря",
     "items": [
+      {
+        "plateforme": "tous",
+        "texte": "Sous-titres : lisibilité automatique. Quand l'image est claire derrière les sous-titres (neige, ciel, mur blanc), un fond discret apparaît tout seul, puis disparaît sur les scènes sombres. Réglable dans Style des sous-titres.",
+        "en": "Subtitles: automatic readability. When the picture behind the subtitles is bright (snow, sky, white wall), a subtle background appears on its own, then fades on dark scenes. Adjustable in Subtitle style.",
+        "es": "Subtítulos: legibilidad automática. Cuando la imagen detrás de los subtítulos es clara (nieve, cielo, pared blanca), aparece un fondo discreto que desaparece en escenas oscuras. Ajustable en Estilo de subtítulos.",
+        "de": "Untertitel: automatische Lesbarkeit. Ist das Bild hinter den Untertiteln hell (Schnee, Himmel, weiße Wand), erscheint von selbst ein dezenter Hintergrund, der bei dunklen Szenen verschwindet. Einstellbar unter Untertitelstil.",
+        "ru": "Субтитры: автоматическая читаемость. Если за субтитрами светлое изображение (снег, небо, белая стена), сам появляется ненавязчивый фон и исчезает в тёмных сценах. Настраивается в «Стиле субтитров»."
+      },
+      {
+        "plateforme": "ios",
+        "texte": "Sous-titres : deux personnes sur une même ligne (« - Tu viens ? - Oui. ») s'affichent sur deux lignes, comme à la télévision.",
+        "en": "Subtitles: two speakers on the same line (“- Coming? - Yes.”) are shown on two lines, like on TV.",
+        "es": "Subtítulos: dos personas en la misma línea («- ¿Vienes? - Sí.») se muestran en dos líneas, como en la tele.",
+        "de": "Untertitel: Zwei Sprecher in einer Zeile („- Kommst du? - Ja.“) werden wie im Fernsehen auf zwei Zeilen gezeigt.",
+        "ru": "Субтитры: две реплики в одной строке («- Идёшь? - Да.») показываются на двух строках, как по телевизору."
+      },
+      {
+        "plateforme": "tous",
+        "texte": "Filigrane plus robuste : si une vidéo refuse l'export (4K, HDR, 10 bits), un second essai en 1080p se lance tout seul. Sur iPhone, l'aperçu ne calcule plus plusieurs images à la fois quand on déplace une zone : plus fluide et moins de chauffe.",
+        "en": "Sturdier watermark tool: if a video refuses to export (4K, HDR, 10-bit), a second try in 1080p starts on its own. On iPhone, the preview no longer computes several images at once while moving a zone: smoother and less heat.",
+        "es": "Marca de agua más robusta: si un vídeo no se exporta (4K, HDR, 10 bits), se lanza solo un segundo intento en 1080p. En iPhone, la vista previa ya no calcula varias imágenes a la vez al mover una zona: más fluido y menos calor.",
+        "de": "Robusteres Wasserzeichen-Werkzeug: Verweigert ein Video den Export (4K, HDR, 10 Bit), startet automatisch ein zweiter Versuch in 1080p. Auf dem iPhone berechnet die Vorschau beim Verschieben einer Zone nicht mehr mehrere Bilder gleichzeitig: flüssiger und weniger Wärme.",
+        "ru": "Надёжнее удаление водяного знака: если видео не экспортируется (4K, HDR, 10 бит), автоматически запускается вторая попытка в 1080p. На iPhone предпросмотр больше не считает несколько кадров сразу при перемещении зоны: плавнее и меньше нагрева."
+      },
       {
         "plateforme": "ios",
         "texte": "Sous-titres : touchez une réplique pour la revoir depuis son début, la copier ou la traduire (fenêtre de traduction d'iOS 17.4 et plus, sinon Google Traduction). La vidéo se met en pause pendant ce temps.",

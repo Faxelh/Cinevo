@@ -1,5 +1,23 @@
 [
   {
+    "date": "2026-12-19T17:00:00Z",
+    "titre": "Lisibilité automatique des sous-titres, dialogues sur deux lignes, filigrane plus robuste",
+    "items": [
+      {
+        "plateforme": "tous",
+        "texte": "Sous-titres : lisibilité automatique. Quand l'image est claire derrière les sous-titres (neige, ciel, mur blanc), un fond discret apparaît tout seul, puis disparaît sur les scènes sombres. Réglable dans Style des sous-titres."
+      },
+      {
+        "plateforme": "ios",
+        "texte": "Sous-titres : deux personnes sur une même ligne (« - Tu viens ? - Oui. ») s'affichent sur deux lignes, comme à la télévision."
+      },
+      {
+        "plateforme": "tous",
+        "texte": "Filigrane plus robuste : si une vidéo refuse l'export (4K, HDR, 10 bits), un second essai en 1080p se lance tout seul. Sur iPhone, l'aperçu ne calcule plus plusieurs images à la fois quand on déplace une zone : plus fluide et moins de chauffe."
+      }
+    ]
+  },
+  {
     "date": "2026-12-19T15:00:00Z",
     "titre": "Sous-titres : toucher une réplique (revoir, copier, traduire), fondu doux, lignes plus courtes en paysage",
     "items": [

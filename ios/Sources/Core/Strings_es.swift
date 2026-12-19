@@ -1319,4 +1319,5 @@ let ES: [String: String] = [
     "Réplique": "Frase",
     "Revoir la réplique": "Volver a ver la frase",
     "Traduire": "Traducir",
+    "Lisibilité automatique": "Legibilidad automática",
 ]

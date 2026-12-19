@@ -833,4 +833,5 @@
     <string name="cue_replay">Satz erneut ansehen</string>
     <string name="cue_copy">Kopieren</string>
     <string name="cue_translate">Übersetzen</string>
+    <string name="ss_auto_contrast">Automatische Lesbarkeit</string>
 </resources>
