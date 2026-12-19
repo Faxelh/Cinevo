@@ -364,14 +364,18 @@ struct SettingsView: View {
                 }
 
                 Section {
-                    Picker(selection: $homePage) {
-                        ForEach(browserSites) { site in
-                            Text(site.name).tag(site.link)
-                        }
+                    NavigationLink {
+                        HomePagePicker(selection: $homePage)
                     } label: {
-                        SettingsLabel(title: L("Page d'accueil"), icon: "safari.fill", color: .blue)
+                        HStack {
+                            SettingsLabel(title: L("Page d'accueil"), icon: "safari.fill", color: .blue)
+                            Spacer()
+                            if let site = browserSites.first(where: { $0.link == homePage }) {
+                                SiteIcon(site: site, size: 22)
+                                Text(site.name).foregroundColor(.secondary)
+                            }
+                        }
                     }
-                    .pickerStyle(.navigationLink)
                     Toggle(isOn: $askDownload) {
                         SettingsLabel(title: L("Proposer de télécharger les vidéos lues"), icon: "arrow.down.app.fill",
                                       color: .brand)
@@ -489,6 +493,16 @@ struct SettingsView: View {
                         HelpView()
                     } label: {
                         SettingsLabel(title: L("Aide"), icon: "questionmark.circle.fill", color: .orange)
+                    }
+                    NavigationLink {
+                        RateAppView()
+                    } label: {
+                        SettingsLabel(title: L("Évaluer l'application"), icon: "star.fill", color: .yellow)
+                    }
+                    NavigationLink {
+                        OtherAppView()
+                    } label: {
+                        SettingsLabel(title: L("Nos applications"), icon: "square.grid.2x2.fill", color: .indigo)
                     }
                     NavigationLink {
                         AboutView()

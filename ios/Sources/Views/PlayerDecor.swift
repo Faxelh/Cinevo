@@ -26,7 +26,7 @@ struct PlayerBackground: View {
                     Color.clear.overlay(LocalImage(url: resolved).scaledToFill()).clipped()
                 } else { LinearGradient(colors: colors, startPoint: .topLeading, endPoint: .bottomTrailing) }
             case "rainbow":
-                TimelineView(.animation(minimumInterval: 1.0 / 20, paused: !animations)) { context in
+                TimelineView(.animation(minimumInterval: Energy.interval(1.0 / 20), paused: Energy.paused || !animations)) { context in
                     let angle = context.date.timeIntervalSinceReferenceDate * 12
                     AngularGradient(colors: [.red, .orange, .yellow, .green, .blue, .purple, .pink, .red],
                                     center: .center, angle: .degrees(angle))
@@ -48,7 +48,7 @@ struct PlayerBackground: View {
                     .opacity(0.9)
             }
             if style != "black" && style != "photo" && animations {
-            TimelineView(.animation(minimumInterval: 1.0 / 15, paused: !animations)) { context in
+            TimelineView(.animation(minimumInterval: Energy.interval(1.0 / 15), paused: Energy.paused || !animations)) { context in
                 let time = context.date.timeIntervalSinceReferenceDate
                 Canvas { canvas, size in
                     let blobs: [(Color, Double, Double, Double)] = [
@@ -189,7 +189,7 @@ struct PlayerCoverView: View {
 
     /// CD irisé qui tourne : reflets arc-en-ciel, pochette au centre.
     private var cd: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 30, paused: !playing || !animations)) { context in
+        TimelineView(.animation(minimumInterval: Energy.interval(1.0 / 30), paused: Energy.paused || !playing || !animations)) { context in
             let angle = context.date.timeIntervalSinceReferenceDate * 70
             ZStack {
                 Circle()
@@ -214,7 +214,7 @@ struct PlayerCoverView: View {
 
     /// Cassette : étiquette avec la pochette et le titre, bobines qui tournent.
     private var cassette: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 30, paused: !playing || !animations)) { context in
+        TimelineView(.animation(minimumInterval: Energy.interval(1.0 / 30), paused: Energy.paused || !playing || !animations)) { context in
             let angle = context.date.timeIntervalSinceReferenceDate * 120
             VStack(spacing: size * 0.05) {
                 HStack(spacing: 10) {
@@ -261,7 +261,7 @@ struct PlayerCoverView: View {
 
     /// Disque vinyle : sillons, étiquette avec la pochette, il tourne pendant la lecture.
     private var vinyl: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 30, paused: !playing || !animations)) { context in
+        TimelineView(.animation(minimumInterval: Energy.interval(1.0 / 30), paused: Energy.paused || !playing || !animations)) { context in
             let angle = context.date.timeIntervalSinceReferenceDate * 40
             ZStack {
                 Circle()

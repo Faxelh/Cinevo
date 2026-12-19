@@ -346,6 +346,16 @@ fun SettingsScreen() {
             item { Group(stringResource(R.string.about)) }
             item { Row2(stringResource(R.string.share_app), "") { shareApp(context, context.getString(R.string.share_app_text)) } }
             item { Row2(stringResource(R.string.send_feedback), "") { sendFeedback(context, "Cinevo") } }
+            item {
+                var rating by remember { mutableStateOf(false) }
+                Row2(stringResource(R.string.rate_title), "") { rating = true }
+                if (rating) RateAppDialog { rating = false }
+            }
+            item {
+                var apps by remember { mutableStateOf(false) }
+                Row2(stringResource(R.string.apps_title), "Music") { apps = true }
+                if (apps) OtherAppDialog { apps = false }
+            }
             item { com.faxel.app.update.ChangelogRow() }
             item { Row2(stringResource(R.string.settings_app_icon), "") { iconDialog = true } }
             item { com.faxel.app.update.AppNameRow() }

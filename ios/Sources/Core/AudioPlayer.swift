@@ -64,8 +64,29 @@ final class AudioPlayer: NSObject, ObservableObject {
     }
     static let bandCount = 32
     /// Le lecteur plein écran est affiché : on calcule le spectre.
+    /// App en arrière-plan (analyse du spectre suspendue).
+    private var inBackground = false
+    private var backgroundObservers: [NSObjectProtocol] = []
+
+    /// Suit le passage en arrière-plan et le retour, pour couper et relancer l'analyse du spectre.
+    private func watchBackground() {
+        guard backgroundObservers.isEmpty else { return }
+        let center = NotificationCenter.default
+        backgroundObservers.append(center.addObserver(forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: .main) { [weak self] _ in
+            self?.inBackground = true
+            self?.updateTap()
+        })
+        backgroundObservers.append(center.addObserver(forName: UIApplication.willEnterForegroundNotification, object: nil, queue: .main) { [weak self] _ in
+            self?.inBackground = false
+            self?.updateTap()
+        })
+    }
+
     var spectrumWanted = false {
-        didSet { updateTap() }
+        didSet {
+            watchBackground()
+            updateTap()
+        }
     }
 
     static let presets: [(id: String, name: String, gains: [Float])] = [
@@ -867,7 +888,9 @@ final class AudioPlayer: NSObject, ObservableObject {
     // MARK: - Spectre (visualiseur)
 
     private func updateTap() {
-        let wanted = spectrumWanted
+        // Écran éteint ou app en arrière-plan : aucun visualiseur n'est visible, l'analyse s'arrête
+        // (elle tournait pour rien et faisait chauffer le téléphone pendant l'écoute).
+        let wanted = spectrumWanted && !inBackground
         if wanted && !tapInstalled {
             let mixer = engine.mainMixerNode
             let format = mixer.outputFormat(forBus: 0)

@@ -1,5 +1,27 @@
 [
   {
+    "date": "2026-12-19T13:00:00Z",
+    "titre": "Nos applications, évaluer l'app, icônes des sites, moins de chauffe",
+    "items": [
+      {
+        "plateforme": "tous",
+        "texte": "Nos applications (Réglages) : installez Music depuis Cinevo, avec l'adresse SideStore ou la page GitHub (APK Android et iPhone)."
+      },
+      {
+        "plateforme": "tous",
+        "texte": "Évaluer l'application (Réglages) : une note sur 5 étoiles et un avis, envoyés par e-mail, publiés sur GitHub ou partagés. L'app n'est pas encore sur les stores : chaque avis aide directement."
+      },
+      {
+        "plateforme": "tous",
+        "texte": "Navigateur : la page d'accueil et les raccourcis des sites (YouTube, Facebook, Instagram, X, Threads…) s'affichent avec l'icône de chaque site au lieu du nom seul."
+      },
+      {
+        "plateforme": "tous",
+        "texte": "Moins de chauffe : les animations et visualiseurs ne dépassent plus 30 images par seconde, ralentissent quand le téléphone chauffe ou est en mode Économie d'énergie, et s'arrêtent en arrière-plan. L'analyse du son pour le visualiseur s'arrête aussi quand l'écran est éteint."
+      }
+    ]
+  },
+  {
     "date": "2026-12-17T23:00:00Z",
     "titre": "Plantage du lecteur vidéo corrigé (horloge séparée), positions et noms mis en cache",
     "items": [

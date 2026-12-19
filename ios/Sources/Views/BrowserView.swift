@@ -5,6 +5,76 @@ struct BrowserSite: Identifiable, Hashable {
     let name: String
     let link: String
     var id: String { name }
+
+    /// Icône du site (comme dans un navigateur), servie par le service d'icônes de Google.
+    var iconURL: URL? {
+        var host = URL(string: link)?.host ?? ""
+        for prefix in ["m.", "www."] where host.hasPrefix(prefix) { host = String(host.dropFirst(prefix.count)) }
+        return URL(string: "https://www.google.com/s2/favicons?domain=\(host)&sz=128")
+    }
+
+    /// Couleur de repli (avant le chargement de l'icône, ou hors connexion).
+    var tint: Color {
+        switch name {
+        case "YouTube": return Color(red: 1, green: 0, blue: 0)
+        case "Facebook": return Color(red: 0.09, green: 0.47, blue: 0.95)
+        case "Instagram": return Color(red: 0.87, green: 0.16, blue: 0.48)
+        default: return Color(white: 0.2)
+        }
+    }
+}
+
+/// Tuile d'un site : son icône, ou sa première lettre sur sa couleur.
+struct SiteIcon: View {
+    let site: BrowserSite
+    var size: CGFloat = 30
+
+    var body: some View {
+        ZStack {
+            RoundedRectangle(cornerRadius: size * 0.26, style: .continuous).fill(site.tint)
+            Text(String(site.name.prefix(1)))
+                .font(.system(size: size * 0.5, weight: .black))
+                .foregroundColor(.white)
+            AsyncImage(url: site.iconURL) { phase in
+                if let image = phase.image {
+                    image.resizable().scaledToFit()
+                        .padding(size * 0.12)
+                        .background(Color.white)
+                        .clipShape(RoundedRectangle(cornerRadius: size * 0.26, style: .continuous))
+                }
+            }
+        }
+        .frame(width: size, height: size)
+        .accessibilityHidden(true)
+    }
+}
+
+/// Choix de la page d'accueil du navigateur, avec l'icône de chaque site.
+struct HomePagePicker: View {
+    @Binding var selection: String
+
+    var body: some View {
+        List {
+            ForEach(browserSites) { site in
+                Button {
+                    selection = site.link
+                } label: {
+                    HStack(spacing: 14) {
+                        SiteIcon(site: site, size: 34)
+                        Text(site.name).foregroundColor(.primary)
+                        Spacer()
+                        if selection == site.link {
+                            Image(systemName: "checkmark").foregroundColor(.brand).font(.ui(size: 16, weight: .semibold))
+                        }
+                    }
+                    .padding(.vertical, 4)
+                }
+            }
+        }
+        .dockClearance()
+        .navigationTitle(L("Page d'accueil"))
+        .navigationBarTitleDisplayMode(.inline)
+    }
 }
 
 let browserSites: [BrowserSite] = [
@@ -1118,12 +1188,18 @@ struct BrowserView: View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
                 ForEach(browserSites) { site in
-                    Button(site.name) {
+                    Button {
                         browser.load(site.link)
+                    } label: {
+                        HStack(spacing: 6) {
+                            SiteIcon(site: site, size: 20)
+                            Text(site.name)
+                        }
                     }
                     .font(.ui(size: 14, weight: .medium))
                     .foregroundColor(.primary)
-                    .padding(.horizontal, 14)
+                    .padding(.leading, 6)
+                    .padding(.trailing, 14)
                     .frame(height: 30)
                     .background(Capsule().fill(Color(.tertiarySystemFill)))
                 }

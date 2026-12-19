@@ -103,6 +103,12 @@ import java.net.URLEncoder
 
 data class Site(val name: String, val url: String, val colors: List<Color>)
 
+/** Adresse de l'icône d'un site (service d'icônes de Google, 128 px). */
+fun siteIcon(url: String): String {
+    val host = runCatching { java.net.URI(url).host }.getOrNull()?.removePrefix("m.")?.removePrefix("www.") ?: url
+    return "https://www.google.com/s2/favicons?domain=$host&sz=128"
+}
+
 val sites = listOf(
     Site("YouTube", "https://m.youtube.com", listOf(Color(0xFFFF0000), Color(0xFFB00000))),
     Site("Instagram", "https://www.instagram.com", listOf(Color(0xFFF58529), Color(0xFFDD2A7B))),
@@ -854,6 +860,12 @@ private fun BrowserHome(onOpen: (String) -> Unit) {
                         contentAlignment = Alignment.Center,
                     ) {
                         Text(site.name.take(1), color = Color.White, fontSize = if (wide) 26.sp else 22.sp, fontWeight = FontWeight.Black)
+                        // Icône du site (comme dans un navigateur) par-dessus la tuile de couleur.
+                        coil.compose.AsyncImage(
+                            model = siteIcon(site.url),
+                            contentDescription = site.name,
+                            modifier = Modifier.size(if (wide) 40.dp else 34.dp).clip(RoundedCornerShape(9.dp)),
+                        )
                     }
                     Spacer(Modifier.height(6.dp))
                     Text(site.name, color = Ink, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)

@@ -314,7 +314,7 @@ struct JobsSection: View {
 /// Fond doux et animé pour l'onglet Télécharger (dégradé qui dérive lentement).
 struct DownloadAuroraBackground: View {
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 8)) { context in
+        TimelineView(.animation(minimumInterval: Energy.interval(1.0 / 8), paused: Energy.paused)) { context in
             let t = context.date.timeIntervalSinceReferenceDate
             Canvas { canvasContext, size in
                 let colors: [(Color, CGFloat, CGFloat)] = [
