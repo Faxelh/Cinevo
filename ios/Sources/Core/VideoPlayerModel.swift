@@ -226,11 +226,11 @@ final class VideoPlayerModel: NSObject, ObservableObject, AVPictureInPictureCont
             self?.finished()
         }
         // Lisibilité automatique : on lit la luminosité de l'image (plan Y, sans conversion couleur).
-        let output = AVPlayerItemVideoOutput(pixelBufferAttributes: [
+        let lumaVideoOutput = AVPlayerItemVideoOutput(pixelBufferAttributes: [
             kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_420YpCbCr8BiPlanarVideoRange,
         ])
-        item.add(output)
-        lumaOutput = output
+        item.add(lumaVideoOutput)
+        lumaOutput = lumaVideoOutput
         brightBehindSubtitles = false
         player.replaceCurrentItem(with: item)
         currentTime = 0

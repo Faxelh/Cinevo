@@ -1,5 +1,19 @@
 [
   {
+    "date": "2026-12-19T21:00:00Z",
+    "titre": "Correctif build iPhone (variable en double) ; reconnaissance repensée : son des vidéos, écoute continue, historique",
+    "items": [
+      {
+        "plateforme": "ios",
+        "texte": "Quel est ce morceau ? (lecteur vidéo, menu Options) : Cinevo reconnaît la musique d'une vidéo téléchargée (Reel, TikTok…) directement dans le fichier, sans micro, à l'endroit où vous êtes."
+      },
+      {
+        "plateforme": "ios",
+        "texte": "Reconnaissance repensée : écoute continue (chaque morceau qui passe est noté), historique des morceaux reconnus avec pochette et genre, lien Apple Music, et « Tout télécharger ». Les fichiers sont nommés « Artiste - Titre »."
+      }
+    ]
+  },
+  {
     "date": "2026-12-19T19:00:00Z",
     "titre": "Reconnaître un morceau puis le télécharger, 8 téléchargements simultanés sur Android (4 sur iPhone), 8K/4K/2K",
     "items": [

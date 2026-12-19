@@ -143,6 +143,7 @@ struct VideoPlayerView: View {
     @State private var noticeText: String?
     /// Réplique touchée (actions : revoir, copier, traduire).
     @State private var cueActionsFor: String?
+    @State private var recognizeMusic = false
     @State private var translateCue = false
     @State private var subtitleGenerationError: String?
     @State private var generatingSubtitles = false
@@ -1824,6 +1825,18 @@ struct VideoPlayerView: View {
                         }
                     } label: {
                         optionRow(L("Quiz de la vidéo"), "questionmark.bubble.fill", .pink)
+                    }
+                    Button {
+                        recognizeMusic = true
+                    } label: {
+                        optionRow(L("Quel est ce morceau ?"), "shazam.logo.fill", .blue, chevron: true)
+                    }
+                    .buttonStyle(.plain)
+                    .sheet(isPresented: $recognizeMusic) {
+                        if let track = video.current {
+                            SongRecognitionView(video: (track.fileURL, video.currentTime, MediaLibrary.shared.title(track)))
+                                .environmentObject(model)
+                        }
                     }
                     NavigationLink {
                         SubtitleBurnView(source: video.current?.fileURL, load: { video.quizCues() })

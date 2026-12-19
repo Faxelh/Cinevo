@@ -214,3 +214,18 @@ class ParallelLimitTest(unittest.TestCase):
         from faxel.core import formats
         self.assertIn(4320, formats.QUALITY_LADDER)
         self.assertEqual(formats.height_from_quality("4320p (8K)"), 4320)
+
+
+class FixedTitleTest(unittest.TestCase):
+    """Après une reconnaissance, le fichier porte le nom « Artiste - Titre »."""
+
+    def test_rename(self):
+        import os, tempfile
+        from faxel.engine.manager import rename_to
+        folder = tempfile.mkdtemp()
+        path = os.path.join(folder, "random upload name.m4a")
+        open(path, "w").close()
+        item = rename_to({"filepath": path, "files": [path], "title": "x"}, "Artiste - Titre: remix")
+        self.assertTrue(item["filepath"].endswith("Artiste - Titre_ remix.m4a"))
+        self.assertTrue(os.path.isfile(item["filepath"]))
+        self.assertEqual(item["files"], [item["filepath"]])

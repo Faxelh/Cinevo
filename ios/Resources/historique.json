@@ -1,12 +1,28 @@
 [
   {
-    "date": "2026-12-19T19:00:00Z",
+    "date": "2026-12-19T21:00:00Z",
     "titre": "Nouveautés du 19 décembre",
     "titre_en": "What's new on 19 December",
     "titre_es": "Novedades del 19 de diciembre",
     "titre_de": "Neu am 19. Dezember",
     "titre_ru": "Новое 19 декабря",
     "items": [
+      {
+        "plateforme": "ios",
+        "texte": "Quel est ce morceau ? (lecteur vidéo, menu Options) : Cinevo reconnaît la musique d'une vidéo téléchargée (Reel, TikTok…) directement dans le fichier, sans micro, à l'endroit où vous êtes.",
+        "en": "What's this song? (video player, Options menu): Cinevo recognises the music in a downloaded video (Reel, TikTok…) straight from the file, without the microphone, at the point you're at.",
+        "es": "¿Qué canción es? (reproductor, menú Opciones): Cinevo reconoce la música de un vídeo descargado (Reel, TikTok…) directamente en el archivo, sin micrófono, en el punto donde estás.",
+        "de": "Welcher Titel ist das? (Videoplayer, Menü Optionen): Cinevo erkennt die Musik eines heruntergeladenen Videos (Reel, TikTok…) direkt in der Datei, ohne Mikrofon, an der aktuellen Stelle.",
+        "ru": "Что это за трек? (видеоплеер, меню «Параметры»): Cinevo распознаёт музыку скачанного видео (Reel, TikTok…) прямо в файле, без микрофона, в текущем месте."
+      },
+      {
+        "plateforme": "ios",
+        "texte": "Reconnaissance repensée : écoute continue (chaque morceau qui passe est noté), historique des morceaux reconnus avec pochette et genre, lien Apple Music, et « Tout télécharger ». Les fichiers sont nommés « Artiste - Titre ».",
+        "en": "Recognition redesigned: continuous listening (every song that plays is logged), history of recognised songs with artwork and genre, Apple Music link, and “Download all”. Files are named “Artist - Title”.",
+        "es": "Reconocimiento rediseñado: escucha continua (se anota cada canción que suena), historial con carátula y género, enlace a Apple Music y «Descargar todo». Los archivos se llaman «Artista - Título».",
+        "de": "Erkennung neu gestaltet: dauerhaftes Zuhören (jeder laufende Titel wird notiert), Verlauf mit Cover und Genre, Apple-Music-Link und „Alle herunterladen“. Dateien heißen „Interpret - Titel“.",
+        "ru": "Распознавание переработано: непрерывное прослушивание (каждый звучащий трек записывается), история с обложкой и жанром, ссылка на Apple Music и «Скачать всё». Файлы называются «Исполнитель - Название»."
+      },
       {
         "plateforme": "ios",
         "texte": "Reconnaître un morceau (écran Télécharger) : Cinevo écoute la musique autour de vous (technologie Shazam intégrée à iOS 17 et plus), affiche le titre, l'artiste et la pochette, puis télécharge le son ou le clip en un toucher.",

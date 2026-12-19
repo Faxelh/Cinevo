@@ -901,19 +901,23 @@ final class AppModel: ObservableObject {
         }
     }
 
-    func download(_ result: WebResult, media: String) {
+    /// `title` : nom à donner au fichier (ex. « Artiste - Titre » après une reconnaissance).
+    func download(_ result: WebResult, media: String, title: String? = nil) {
         guard engineReady else {
             show(L("Le moteur démarre, réessayez dans un instant."), .warn)
             return
         }
-        let args: [String: Any] = ["items": [["url": result.url, "title": result.title]], "media_type": media,
+        var item: [String: Any] = ["url": result.url, "title": title ?? result.title]
+        // Nom imposé au fichier (le moteur renomme le téléchargement terminé).
+        if let title { item["fixed_title"] = title }
+        let args: [String: Any] = ["items": [item], "media_type": media,
                                    "quality": media == "audio" ? "Meilleure" : quality]
         reserveBackgroundDownload()
         engine.run("import", args) { [weak self] _ in
             guard let self = self else { return }
             self.pendingDownloadAdds = max(0, self.pendingDownloadAdds - 1)
             UIImpactFeedbackGenerator(style: .medium).impactOccurred()
-            self.show(L("Ajouté aux téléchargements : {title}", ["title": result.title]), .ok)
+            self.show(L("Ajouté aux téléchargements : {title}", ["title": title ?? result.title]), .ok)
             self.poll()
         }
     }

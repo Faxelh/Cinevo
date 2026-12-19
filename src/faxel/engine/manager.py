@@ -60,6 +60,32 @@ def is_online(timeout=3.0):
     return False
 
 
+def rename_to(item, title):
+    """Renomme le fichier téléchargé avec le titre imposé, sans écraser un fichier existant."""
+    from faxel.core import naming
+    path = item.get("filepath")
+    if not path or not os.path.isfile(path):
+        return item
+    folder, name = os.path.split(path)
+    extension = os.path.splitext(name)[1]
+    stem = naming.safe_stem(title, None)
+    target = os.path.join(folder, stem + extension)
+    number = 2
+    while os.path.exists(target) and os.path.abspath(target) != os.path.abspath(path):
+        target = os.path.join(folder, f"{stem} ({number}){extension}")
+        number += 1
+    try:
+        os.replace(path, target)
+    except OSError:
+        return item
+    renamed = dict(item)
+    renamed["filepath"] = target
+    renamed["title"] = title
+    files = renamed.get("files")
+    if isinstance(files, list):
+        renamed["files"] = [target if f == path else f for f in files]
+    return renamed
+
 class Job:
     _counter = itertools.count(1)
 
@@ -70,6 +96,7 @@ class Job:
         self.media_type = media_type
         self.quality = quality
         self.title = title or url
+        self.fixed_title = None
         self.platform = platform or platforms.detect_platform(url)
         self.thumbnail = None
         self.force = force
@@ -183,6 +210,11 @@ class DownloadManager:
                     ids.append(existing_id)
                     continue
                 job = Job(url, media_type, item.get("quality"), item.get("title"), item.get("platform"), force)
+                fixed = item.get("fixed_title")
+                if isinstance(fixed, str) and fixed.strip():
+                    # Nom imposé (ex. « Artiste - Titre » après la reconnaissance d'un morceau).
+                    job.fixed_title = fixed.strip()
+                    job.title = job.fixed_title
                 jobs.append(job)
                 ids.append(job.id)
                 if key is not None:
@@ -417,7 +449,7 @@ class DownloadManager:
                     job.eta = data.get("eta")
                     self._emit("progress", job.id, {"fraction": job.fraction, "speed": job.speed, "eta": job.eta})
                 elif kind == "name":
-                    job.title = data.get("title") or job.title
+                    job.title = job.fixed_title or data.get("title") or job.title
                     job.stem = data.get("stem") or job.stem
                     job.platform = data.get("platform") or job.platform
                     job.thumbnail = data.get("thumbnail") or job.thumbnail
@@ -452,6 +484,8 @@ class DownloadManager:
                 job.result = result
                 job.fraction = 1.0
                 items = result.get("items") or []
+                if items and job.fixed_title:
+                    items[0] = rename_to(items[0], job.fixed_title)
                 if items:
                     job.title = items[0].get("title") or job.title
                 success_items = items

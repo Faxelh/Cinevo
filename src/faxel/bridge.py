@@ -167,7 +167,7 @@ def op_import(args):
             media = item.get("media_type") or default_media
             quality = formats.BEST if media == "audio" else (item.get("quality") or default_quality)
             items.append({"url": url, "media_type": media, "quality": quality, "title": item.get("title"),
-                          "platform": item.get("platform")})
+                          "platform": item.get("platform"), "fixed_title": item.get("fixed_title")})
     ids = S.manager.add_many(items[:500]) if items else []
     return {"ids": ids, "count": len(ids)}
 
