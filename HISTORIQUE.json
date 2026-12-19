@@ -1,5 +1,27 @@
 [
   {
+    "date": "2026-12-19T19:00:00Z",
+    "titre": "Reconnaître un morceau puis le télécharger, 8 téléchargements simultanés sur Android (4 sur iPhone), 8K/4K/2K",
+    "items": [
+      {
+        "plateforme": "ios",
+        "texte": "Reconnaître un morceau (écran Télécharger) : Cinevo écoute la musique autour de vous (technologie Shazam intégrée à iOS 17 et plus), affiche le titre, l'artiste et la pochette, puis télécharge le son ou le clip en un toucher."
+      },
+      {
+        "plateforme": "android",
+        "texte": "Reconnaître un morceau (écran Télécharger) : Shazam ou la recherche de titres de Google trouve la musique, vous tapez le titre, et Cinevo télécharge le son ou le clip."
+      },
+      {
+        "plateforme": "tous",
+        "texte": "Plus de téléchargements simultanés : jusqu'à 8 sur Android et 4 sur iPhone (Réglages › Simultanés)."
+      },
+      {
+        "plateforme": "tous",
+        "texte": "Plus de qualités vidéo : 4K (2160p) et 2K (1440p) proposés aussi sur iPhone, et 8K (4320p) sur Android et quand la vidéo l'offre."
+      }
+    ]
+  },
+  {
     "date": "2026-12-19T17:00:00Z",
     "titre": "Lisibilité automatique des sous-titres, dialogues sur deux lignes, filigrane plus robuste",
     "items": [

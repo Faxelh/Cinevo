@@ -836,4 +836,13 @@
     <string name="cue_copy">Copier</string>
     <string name="cue_translate">Traduire</string>
     <string name="ss_auto_contrast">Lisibilité automatique</string>
+    <string name="rec_title">Reconnaître un morceau</string>
+    <string name="rec_subtitle">Trouvez la musique qui passe, puis téléchargez-la</string>
+    <string name="rec_how">1. Shazam (ou la recherche de titres de Google) écoute le morceau. 2. Tapez le titre trouvé. 3. Téléchargez le son ou le clip.</string>
+    <string name="rec_listen">Écouter avec Shazam ou Google</string>
+    <string name="rec_field">Titre et artiste</string>
+    <string name="rec_audio">Télécharger le son</string>
+    <string name="rec_video">Télécharger le clip</string>
+    <string name="rec_none">Aucun résultat pour ce titre.</string>
+    <string name="rec_no_app">Installez Shazam (gratuit) ou l’app Google pour reconnaître un morceau.</string>
 </resources>

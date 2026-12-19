@@ -834,4 +834,13 @@
     <string name="cue_copy">Copy</string>
     <string name="cue_translate">Translate</string>
     <string name="ss_auto_contrast">Automatic readability</string>
+    <string name="rec_title">Recognise a song</string>
+    <string name="rec_subtitle">Find the music that’s playing, then download it</string>
+    <string name="rec_how">1. Shazam (or Google’s song search) listens to the song. 2. Type the title it finds. 3. Download the audio or the video.</string>
+    <string name="rec_listen">Listen with Shazam or Google</string>
+    <string name="rec_field">Title and artist</string>
+    <string name="rec_audio">Download the audio</string>
+    <string name="rec_video">Download the video</string>
+    <string name="rec_none">No result for this title.</string>
+    <string name="rec_no_app">Install Shazam (free) or the Google app to recognise a song.</string>
 </resources>

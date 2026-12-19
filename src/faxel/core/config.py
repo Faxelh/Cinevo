@@ -25,7 +25,8 @@ HISTORY_FILE = None
 QUEUE_FILE = None
 PLAYLISTS_FILE = None
 
-MAX_PARALLEL_LIMIT = 3
+# Android : jusqu'à 8 téléchargements simultanés ; l'iPhone en propose 4 au plus dans ses réglages.
+MAX_PARALLEL_LIMIT = 8
 
 DEFAULTS = {
     "max_parallel": 2,

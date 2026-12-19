@@ -2,7 +2,7 @@
 File d'attente des téléchargements (fils de travail, sans processus :
 iOS n'autorise pas à lancer d'autres programmes).
 
-- 1 à 3 téléchargements simultanés ;
+- 1 à 8 téléchargements simultanés (4 au plus sur iPhone) ;
 - pause / reprise (le fichier partiel est repris là où il s'était arrêté),
   annulation, nouvelle tentative ;
 - relances automatiques des erreurs passagères, attente du réseau ;

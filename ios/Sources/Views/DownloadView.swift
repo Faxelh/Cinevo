@@ -6,6 +6,7 @@ import SwiftUI
 struct DownloadView: View {
     @EnvironmentObject var model: AppModel
     @EnvironmentObject var jobs: JobStore
+    @State private var recognizing = false
     @FocusState private var editing: Bool
 
     var body: some View {
@@ -13,6 +14,7 @@ struct DownloadView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     oneTapButton
+                    recognizeButton
                     linkField
                     HStack(spacing: 8) {
                         actionButton(L("Coller"), icon: "doc.on.clipboard") {
@@ -141,6 +143,39 @@ struct DownloadView: View {
                     }
                 }
             }
+        }
+    }
+
+    /// Reconnaître le morceau qui passe autour de soi, puis le télécharger.
+    private var recognizeButton: some View {
+        Button {
+            recognizing = true
+        } label: {
+            HStack(spacing: 10) {
+                Image(systemName: "shazam.logo.fill")
+                    .font(.ui(size: 18, weight: .bold))
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(L("Reconnaître un morceau"))
+                        .font(.ui(size: 16, weight: .bold))
+                    Text(L("Écoute la musique autour de vous et propose de la télécharger"))
+                        .font(.ui(size: 12))
+                        .opacity(0.85)
+                }
+                Spacer()
+            }
+            .foregroundColor(.white)
+            .padding(.horizontal, 18)
+            .padding(.vertical, 14)
+            .frame(maxWidth: .infinity)
+            .background(RoundedRectangle(cornerRadius: 18, style: .continuous)
+                .fill(LinearGradient(colors: [Color.blue, Color.purple], startPoint: .leading, endPoint: .trailing)))
+        }
+        .buttonStyle(.plain)
+        .padding(.horizontal, 16)
+        .padding(.top, -8)
+        .padding(.bottom, 18)
+        .sheet(isPresented: $recognizing) {
+            SongRecognitionView().environmentObject(model)
         }
     }
 

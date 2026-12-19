@@ -13,8 +13,9 @@ BEST = "Meilleure"
 # AV1 (YouTube en 1440p/2160p) : seulement si l'iPhone le décode (A17 Pro, M1 et plus récents).
 AV1_OK = False
 
-QUALITY_LADDER = [2160, 1440, 1080, 720, 480, 360, 240, 144]
+QUALITY_LADDER = [4320, 2160, 1440, 1080, 720, 480, 360, 240, 144]
 QUALITY_LABELS = {
+    4320: "4320p (8K)",
     2160: "2160p (4K)",
     1440: "1440p (2K)",
     1080: "1080p",

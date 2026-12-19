@@ -1,12 +1,44 @@
 [
   {
-    "date": "2026-12-19T17:00:00Z",
+    "date": "2026-12-19T19:00:00Z",
     "titre": "Nouveautés du 19 décembre",
     "titre_en": "What's new on 19 December",
     "titre_es": "Novedades del 19 de diciembre",
     "titre_de": "Neu am 19. Dezember",
     "titre_ru": "Новое 19 декабря",
     "items": [
+      {
+        "plateforme": "ios",
+        "texte": "Reconnaître un morceau (écran Télécharger) : Cinevo écoute la musique autour de vous (technologie Shazam intégrée à iOS 17 et plus), affiche le titre, l'artiste et la pochette, puis télécharge le son ou le clip en un toucher.",
+        "en": "Recognise a song (Download screen): Cinevo listens to the music around you (Shazam technology built into iOS 17+), shows the title, artist and artwork, then downloads the audio or the video in one tap.",
+        "es": "Reconocer una canción (pantalla Descargar): Cinevo escucha la música a tu alrededor (tecnología Shazam integrada en iOS 17+), muestra título, artista y carátula y descarga el audio o el videoclip en un toque.",
+        "de": "Titel erkennen (Bildschirm Herunterladen): Cinevo hört die Musik um dich herum (in iOS 17+ integrierte Shazam-Technik), zeigt Titel, Interpret und Cover und lädt Ton oder Musikvideo mit einem Tippen.",
+        "ru": "Распознать трек (экран «Скачать»): Cinevo слушает музыку вокруг (технология Shazam, встроенная в iOS 17+), показывает название, исполнителя и обложку и скачивает звук или клип одним касанием."
+      },
+      {
+        "plateforme": "android",
+        "texte": "Reconnaître un morceau (écran Télécharger) : Shazam ou la recherche de titres de Google trouve la musique, vous tapez le titre, et Cinevo télécharge le son ou le clip.",
+        "en": "Recognise a song (Download screen): Shazam or Google's song search finds the music, you type the title, and Cinevo downloads the audio or the video.",
+        "es": "Reconocer una canción (pantalla Descargar): Shazam o la búsqueda de canciones de Google encuentra la música, escribes el título y Cinevo descarga el audio o el videoclip.",
+        "de": "Titel erkennen (Bildschirm Herunterladen): Shazam oder Googles Titelsuche findet die Musik, du gibst den Titel ein, und Cinevo lädt Ton oder Musikvideo.",
+        "ru": "Распознать трек (экран «Скачать»): Shazam или поиск песен Google находит музыку, вы вводите название, и Cinevo скачивает звук или клип."
+      },
+      {
+        "plateforme": "tous",
+        "texte": "Plus de téléchargements simultanés : jusqu'à 8 sur Android et 4 sur iPhone (Réglages › Simultanés).",
+        "en": "More simultaneous downloads: up to 8 on Android and 4 on iPhone (Settings › Simultaneous).",
+        "es": "Más descargas simultáneas: hasta 8 en Android y 4 en iPhone (Ajustes › Simultáneas).",
+        "de": "Mehr gleichzeitige Downloads: bis zu 8 auf Android und 4 auf dem iPhone (Einstellungen › Gleichzeitig).",
+        "ru": "Больше одновременных загрузок: до 8 на Android и до 4 на iPhone (Настройки › Одновременно)."
+      },
+      {
+        "plateforme": "tous",
+        "texte": "Plus de qualités vidéo : 4K (2160p) et 2K (1440p) proposés aussi sur iPhone, et 8K (4320p) sur Android et quand la vidéo l'offre.",
+        "en": "More video qualities: 4K (2160p) and 2K (1440p) now offered on iPhone too, and 8K (4320p) on Android and when the video offers it.",
+        "es": "Más calidades de vídeo: 4K (2160p) y 2K (1440p) también en iPhone, y 8K (4320p) en Android y cuando el vídeo la ofrece.",
+        "de": "Mehr Videoqualitäten: 4K (2160p) und 2K (1440p) jetzt auch auf dem iPhone, und 8K (4320p) auf Android und wenn das Video es bietet.",
+        "ru": "Больше качеств видео: 4K (2160p) и 2K (1440p) теперь и на iPhone, а 8K (4320p) — на Android и когда видео это позволяет."
+      },
       {
         "plateforme": "tous",
         "texte": "Sous-titres : lisibilité automatique. Quand l'image est claire derrière les sous-titres (neige, ciel, mur blanc), un fond discret apparaît tout seul, puis disparaît sur les scènes sombres. Réglable dans Style des sous-titres.",

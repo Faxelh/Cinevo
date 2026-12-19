@@ -36,7 +36,9 @@ struct Toast: Identifiable, Equatable {
     let kind: Kind
 }
 
-let standardQualities = ["Meilleure", "1080p", "720p", "480p", "360p"]
+/// Qualités proposées. Au-delà de 1080p, YouTube n'envoie que de l'AV1 ou du VP9 : le moteur prend
+/// la meilleure qualité lisible par l'iPhone sans dépasser celle choisie.
+let standardQualities = ["Meilleure", "2160p", "1440p", "1080p", "720p", "480p", "360p"]
 
 /// État de l'app : bibliothèque (musique, vidéos, fichiers), lecture,
 /// téléchargements, Coffre, messages. Les données passent par le moteur Python.
@@ -883,6 +885,20 @@ final class AppModel: ObservableObject {
         searchingOnline = false
         onlineResults = []
         onlineQuery = ""
+    }
+
+    /// Premier résultat d'une recherche en ligne (reconnaissance d'un morceau → téléchargement).
+    func findFirst(_ text: String, completion: @escaping (WebResult?) -> Void) {
+        guard engineReady else {
+            show(L("Le moteur démarre, réessayez dans un instant."), .warn)
+            completion(nil)
+            return
+        }
+        engine.run("search", ["query": text, "limit": 5], slow: true) { [weak self] result in
+            let first = (result["results"] as? [[String: Any]] ?? []).map { WebResult($0) }.first { !$0.url.isEmpty }
+            if first == nil { self?.show(L("Aucun résultat"), .info) }
+            completion(first)
+        }
     }
 
     func download(_ result: WebResult, media: String) {

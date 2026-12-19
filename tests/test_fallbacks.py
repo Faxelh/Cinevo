@@ -199,3 +199,18 @@ class AudioLanguageTest(unittest.TestCase):
         from faxel.core import formats
         plan = formats.choose(self._formats(), "video", audio_lang="es")
         self.assertEqual(plan["audio"]["format_id"], "a-es")
+
+
+class ParallelLimitTest(unittest.TestCase):
+    """Jusqu'à 8 téléchargements simultanés (Android), jamais moins de 1."""
+
+    def test_limits(self):
+        from faxel.core import config
+        self.assertEqual(config.validate_settings({"max_parallel": 8})["max_parallel"], 8)
+        self.assertEqual(config.validate_settings({"max_parallel": 20})["max_parallel"], 8)
+        self.assertEqual(config.validate_settings({"max_parallel": 0})["max_parallel"], 1)
+
+    def test_8k_label(self):
+        from faxel.core import formats
+        self.assertIn(4320, formats.QUALITY_LADDER)
+        self.assertEqual(formats.height_from_quality("4320p (8K)"), 4320)

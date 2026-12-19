@@ -299,7 +299,7 @@ struct SettingsView: View {
 
                 Section {
                     Picker(selection: $maxParallel) {
-                        ForEach(1...3, id: \.self) { count in
+                        ForEach(1...4, id: \.self) { count in
                             Text("\(count)").tag(count)
                         }
                     } label: {

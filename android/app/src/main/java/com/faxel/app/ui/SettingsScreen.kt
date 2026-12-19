@@ -196,7 +196,7 @@ fun SettingsScreen() {
                 }
             }
             item {
-                val qualities = listOf(BEST, "2160p", "1440p", "1080p", "720p", "480p", "360p")
+                val qualities = listOf(BEST, "4320p", "2160p", "1440p", "1080p", "720p", "480p", "360p")
                 ChoiceText(stringResource(R.string.default_quality), qualities.map { it to (if (it == BEST) stringResource(R.string.best) else it) }, Prefs.defaultQuality.value) {
                     Prefs.defaultQuality.value = it
                     DownloadModel.quality = it
@@ -204,7 +204,7 @@ fun SettingsScreen() {
             }
             item {
                 val max = engine.optInt("max_parallel", 2)
-                ChoiceText(stringResource(R.string.parallel), (1..4).map { "$it" to "$it" }, "$max") { Engine.setSetting("max_parallel", it.toInt()) }
+                ChoiceText(stringResource(R.string.parallel), (1..8).map { "$it" to "$it" }, "$max") { Engine.setSetting("max_parallel", it.toInt()) }
             }
             item { Toggle(stringResource(R.string.one_tap_share), stringResource(R.string.one_tap_share_hint), Prefs.oneTapShare.value) { Prefs.oneTapShare.value = it } }
             item { Toggle(stringResource(R.string.clean_titles), "", engine.optBoolean("clean_titles", true)) { Engine.setSetting("clean_titles", it) } }

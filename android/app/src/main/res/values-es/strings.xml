@@ -834,4 +834,13 @@
     <string name="cue_copy">Copiar</string>
     <string name="cue_translate">Traducir</string>
     <string name="ss_auto_contrast">Legibilidad automática</string>
+    <string name="rec_title">Reconocer una canción</string>
+    <string name="rec_subtitle">Encuentra la música que suena y descárgala</string>
+    <string name="rec_how">1. Shazam (o la búsqueda de canciones de Google) escucha la canción. 2. Escribe el título encontrado. 3. Descarga el audio o el videoclip.</string>
+    <string name="rec_listen">Escuchar con Shazam o Google</string>
+    <string name="rec_field">Título y artista</string>
+    <string name="rec_audio">Descargar el audio</string>
+    <string name="rec_video">Descargar el videoclip</string>
+    <string name="rec_none">Ningún resultado para este título.</string>
+    <string name="rec_no_app">Instala Shazam (gratis) o la app de Google para reconocer una canción.</string>
 </resources>

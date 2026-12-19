@@ -834,4 +834,13 @@
     <string name="cue_copy">Копировать</string>
     <string name="cue_translate">Перевести</string>
     <string name="ss_auto_contrast">Автоматическая читаемость</string>
+    <string name="rec_title">Распознать трек</string>
+    <string name="rec_subtitle">Найдите играющую музыку и скачайте её</string>
+    <string name="rec_how">1. Shazam (или поиск песен Google) слушает трек. 2. Введите найденное название. 3. Скачайте звук или клип.</string>
+    <string name="rec_listen">Слушать через Shazam или Google</string>
+    <string name="rec_field">Название и исполнитель</string>
+    <string name="rec_audio">Скачать звук</string>
+    <string name="rec_video">Скачать клип</string>
+    <string name="rec_none">Ничего не найдено по этому названию.</string>
+    <string name="rec_no_app">Установите Shazam (бесплатно) или приложение Google, чтобы распознать трек.</string>
 </resources>

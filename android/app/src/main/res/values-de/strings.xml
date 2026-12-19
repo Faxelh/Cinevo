@@ -834,4 +834,13 @@
     <string name="cue_copy">Kopieren</string>
     <string name="cue_translate">Übersetzen</string>
     <string name="ss_auto_contrast">Automatische Lesbarkeit</string>
+    <string name="rec_title">Titel erkennen</string>
+    <string name="rec_subtitle">Finde die laufende Musik und lade sie herunter</string>
+    <string name="rec_how">1. Shazam (oder Googles Titelsuche) hört den Titel. 2. Gib den gefundenen Titel ein. 3. Lade Ton oder Musikvideo herunter.</string>
+    <string name="rec_listen">Mit Shazam oder Google hören</string>
+    <string name="rec_field">Titel und Interpret</string>
+    <string name="rec_audio">Ton herunterladen</string>
+    <string name="rec_video">Musikvideo herunterladen</string>
+    <string name="rec_none">Kein Ergebnis für diesen Titel.</string>
+    <string name="rec_no_app">Installiere Shazam (kostenlos) oder die Google-App, um einen Titel zu erkennen.</string>
 </resources>

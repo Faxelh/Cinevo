@@ -1,5 +1,9 @@
 package com.faxel.app.ui
 
+import androidx.compose.material.icons.rounded.GraphicEq
+import androidx.compose.runtime.remember
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -140,6 +144,7 @@ fun DownloadScreen(onSearch: () -> Unit) {
         item { ScreenTitle(stringResource(R.string.tab_download)) { IconButton(onClick = onSearch) { Icon(Icons.Rounded.Search, null, tint = accent) } } }
         item { EngineStatus() }
         item { LinkCard(onPaste = { clipboard.getText()?.text ?: "" }) }
+        item { RecognizeCard() }
         model.sent?.let { count ->
             item {
                 Text(
@@ -421,4 +426,75 @@ private fun JobRow(job: Job) {
             job.failed -> IconButton(onClick = { Engine.job("retry", job.id) }) { Icon(Icons.Rounded.Refresh, null, tint = accent) }
         }
     }
+}
+
+
+/**
+ * Reconnaître un morceau puis le télécharger. Android n'offre pas de reconnaissance gratuite intégrée :
+ * Shazam ou la recherche de titres de Google trouvent le morceau, puis on tape le titre ici.
+ */
+@Composable
+private fun RecognizeCard() {
+    val context = LocalContext.current
+    var open by remember { mutableStateOf(false) }
+    Row(
+        Modifier.padding(horizontal = 16.dp, vertical = 6.dp).fillMaxWidth()
+            .clip(RoundedCornerShape(18.dp))
+            .background(Brush.horizontalGradient(listOf(Color(0xFF2563EB), Color(0xFF8B5CF6))))
+            .clickable { open = true }
+            .padding(horizontal = 18.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(Icons.Rounded.GraphicEq, null, tint = Color.White)
+        Spacer(Modifier.width(10.dp))
+        Column(Modifier.weight(1f)) {
+            Text(stringResource(R.string.rec_title), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+            Text(stringResource(R.string.rec_subtitle), color = Color.White.copy(alpha = 0.85f), fontSize = 12.sp)
+        }
+    }
+    if (!open) return
+    var query by remember { mutableStateOf("") }
+    var working by remember { mutableStateOf(false) }
+    var message by remember { mutableStateOf<String?>(null) }
+    fun fetch(media: String) {
+        val text = query.trim() + if (media == "audio") " audio" else " clip officiel"
+        working = true
+        message = null
+        Engine.search(text) { results ->
+            working = false
+            val first = results.firstOrNull()
+            if (first == null) { message = context.getString(R.string.rec_none); return@search }
+            Engine.download(listOf(Triple(first.url, first.title, null)), media, if (media == "audio") "Meilleure" else Prefs.defaultQuality.value) {
+                DownloadModel.sent = it
+            }
+            open = false
+        }
+    }
+    AlertDialog(
+        onDismissRequest = { open = false },
+        title = { Text(stringResource(R.string.rec_title)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(stringResource(R.string.rec_how), fontSize = 13.sp, color = Muted)
+                OutlinedButton(onClick = {
+                    val shazam = android.content.Intent("com.shazam.android.intent.actions.START_TAGGING")
+                    if (runCatching { context.startActivity(shazam) }.isFailure) {
+                        val google = android.content.Intent("com.google.android.googlequicksearchbox.MUSIC_SEARCH")
+                        if (runCatching { context.startActivity(google) }.isFailure) message = context.getString(R.string.rec_no_app)
+                    }
+                }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.rec_listen)) }
+                OutlinedTextField(query, { query = it }, singleLine = true, modifier = Modifier.fillMaxWidth(),
+                    placeholder = { Text(stringResource(R.string.rec_field)) })
+                Button(onClick = { fetch("audio") }, enabled = query.trim().length >= 2 && !working, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(R.string.rec_audio))
+                }
+                OutlinedButton(onClick = { fetch("video") }, enabled = query.trim().length >= 2 && !working, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(R.string.rec_video))
+                }
+                if (working) LinearProgressIndicator(Modifier.fillMaxWidth())
+                message?.let { Text(it, color = Color(0xFFFF9F0A), fontSize = 13.sp) }
+            }
+        },
+        confirmButton = { TextButton(onClick = { open = false }) { Text(stringResource(R.string.close)) } },
+    )
 }
