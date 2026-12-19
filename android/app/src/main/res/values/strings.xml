@@ -831,4 +831,8 @@
     <string name="rate_github">Publier sur GitHub</string>
     <string name="rate_share">Partager mon avis</string>
     <string name="apps_pitch">Votre musique hors ligne : paroles synchronisées, égaliseur, karaoké, sonneries et plus.</string>
+    <string name="cue_title">Réplique</string>
+    <string name="cue_replay">Revoir la réplique</string>
+    <string name="cue_copy">Copier</string>
+    <string name="cue_translate">Traduire</string>
 </resources>

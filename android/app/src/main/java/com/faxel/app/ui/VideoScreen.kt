@@ -196,6 +196,7 @@ fun VideoScreen(onClose: () -> Unit) {
     var chaptersOpen by remember { mutableStateOf(false) }
     var searchOpen by remember { mutableStateOf(false) }
     var quizOpen by remember { mutableStateOf(false) }
+    var cueDialog by remember { mutableStateOf<String?>(null) }
     var burnOpen by remember { mutableStateOf(false) }
     // Répliques du fichier de sous-titres de la vidéo : sert à nommer les chapitres
     // et à chercher une phrase dans le film.
@@ -776,6 +777,62 @@ fun VideoScreen(onClose: () -> Unit) {
                         .padding(horizontal = 18.dp, vertical = 11.dp),
                 )
             }
+        }
+
+        // Réplique affichée : la revoir, la copier ou la traduire (bouton avec les commandes).
+        val cue = VideoState.cueText
+        if (!pip && !locked && controls && cue != null) {
+            Text(
+                "💬 " + stringResource(R.string.cue_title),
+                color = Color.White,
+                fontSize = 13.sp,
+                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.align(Alignment.BottomStart)
+                    .navigationBarsPadding()
+                    .padding(start = 20.dp, bottom = 120.dp)
+                    .clip(RoundedCornerShape(50))
+                    .background(Color.Black.copy(alpha = 0.6f))
+                    .clickable { cueDialog = cue }
+                    .padding(horizontal = 14.dp, vertical = 8.dp),
+            )
+        }
+        cueDialog?.let { line ->
+            val wasPlaying = remember(line) { VideoState.isPlaying }
+            LaunchedEffect(line) { if (VideoState.isPlaying) VideoState.pause() }
+            fun close() { cueDialog = null; if (wasPlaying) VideoState.player?.play() }
+            AlertDialog(
+                onDismissRequest = { close() },
+                title = { Text(stringResource(R.string.cue_title)) },
+                text = { Text(line) },
+                confirmButton = {
+                    Column {
+                        TextButton(onClick = {
+                            cueDialog = null
+                            VideoState.seekTo((VideoState.cueStartMs - 300).coerceAtLeast(0))
+                            VideoState.player?.play()
+                        }) { Text(stringResource(R.string.cue_replay)) }
+                        TextButton(onClick = {
+                            val clip = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+                            clip.setPrimaryClip(android.content.ClipData.newPlainText("réplique", line))
+                            close()
+                        }) { Text(stringResource(R.string.cue_copy)) }
+                        TextButton(onClick = {
+                            close()
+                            // Traduction : appli de traduction du téléphone, sinon Google Traduction dans le navigateur.
+                            val translate = android.content.Intent(android.content.Intent.ACTION_PROCESS_TEXT)
+                                .setType("text/plain").putExtra(android.content.Intent.EXTRA_PROCESS_TEXT, line)
+                                .putExtra(android.content.Intent.EXTRA_PROCESS_TEXT_READONLY, true)
+                            val chooser = android.content.Intent.createChooser(translate, null)
+                            if (runCatching { context.startActivity(chooser) }.isFailure) {
+                                val url = "https://translate.google.com/?sl=auto&tl=" + java.util.Locale.getDefault().language +
+                                    "&op=translate&text=" + android.net.Uri.encode(line)
+                                runCatching { context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(url))) }
+                            }
+                        }) { Text(stringResource(R.string.cue_translate)) }
+                    }
+                },
+                dismissButton = { TextButton(onClick = { close() }) { Text(stringResource(R.string.cancel)) } },
+            )
         }
 
         if (!pip && !locked && canNext && countdown != null) {

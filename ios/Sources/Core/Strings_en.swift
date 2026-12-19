@@ -1317,4 +1317,7 @@ let EN: [String: String] = [
     "Partager mon avis": "Share my review",
     "Évaluer l'application": "Rate the app",
     "Votre musique hors ligne : paroles synchronisées, égaliseur, karaoké, sonneries et plus.": "Your music offline: synced lyrics, equalizer, karaoke, ringtones and more.",
+    "Réplique": "Line",
+    "Revoir la réplique": "Replay the line",
+    "Traduire": "Translate",
 ]

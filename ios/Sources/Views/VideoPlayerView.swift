@@ -1,5 +1,6 @@
 import AVKit
 import SwiftUI
+import Translation
 import UniformTypeIdentifiers
 
 private enum PlayerPanel: String, Identifiable {
@@ -11,6 +12,79 @@ private enum PlayerPanel: String, Identifiable {
 /// Lecteur vidéo plein écran : portrait / paysage, sous-titres, vitesse,
 /// pistes audio, gestes (double-toucher pour avancer, glisser pour la
 /// luminosité et le volume, pincer pour remplir l'écran), verrou.
+/// Réplique touchée : la revoir, la copier ou la traduire (traduction d'iOS, sinon Google Traduction).
+private struct CueActions: ViewModifier {
+    @Binding var text: String?
+    let video: VideoPlayerModel
+    @State private var translating = false
+    @State private var translated = ""
+    @State private var wasPlaying = false
+
+    func body(content: Content) -> some View {
+        content
+            .onChange(of: text) { value in
+                guard value != nil else { return }
+                wasPlaying = video.isPlaying
+                if wasPlaying { video.pause() }
+            }
+            .confirmationDialog(L("Réplique"), isPresented: Binding(get: { text != nil }, set: { if !$0 { close() } }),
+                                titleVisibility: .visible, presenting: text) { line in
+                Button(L("Revoir la réplique")) {
+                    video.replayCue()
+                    text = nil
+                }
+                Button(L("Copier")) {
+                    UIPasteboard.general.string = line
+                    close()
+                }
+                Button(L("Traduire")) {
+                    translated = line
+                    text = nil
+                    translating = true
+                }
+                Button(L("Annuler"), role: .cancel) { close() }
+            } message: { line in
+                Text(line)
+            }
+            .modifier(CueTranslation(text: translated, isPresented: $translating, onDone: {
+                if wasPlaying { video.play() }
+            }))
+    }
+
+    private func close() {
+        text = nil
+        if wasPlaying { video.play() }
+        wasPlaying = false
+    }
+}
+
+/// Traduction d'une réplique : fenêtre de traduction d'iOS (17.4 et plus), sinon Google Traduction.
+private struct CueTranslation: ViewModifier {
+    let text: String
+    @Binding var isPresented: Bool
+    let onDone: () -> Void
+    @Environment(\.openURL) private var openURL
+
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        if #available(iOS 17.4, *) {
+            content
+                .translationPresentation(isPresented: $isPresented, text: text)
+                .onChange(of: isPresented) { on in if !on { onDone() } }
+        } else {
+            content.onChange(of: isPresented) { on in
+                guard on else { return }
+                isPresented = false
+                let target = Locale.current.language.languageCode?.identifier ?? "fr"
+                var parts = URLComponents(string: "https://translate.google.com/")
+                parts?.queryItems = [URLQueryItem(name: "sl", value: "auto"), URLQueryItem(name: "tl", value: target),
+                                     URLQueryItem(name: "text", value: text), URLQueryItem(name: "op", value: "translate")]
+                if let url = parts?.url { openURL(url) }
+            }
+        }
+    }
+}
+
 struct VideoPlayerView: View {
     @EnvironmentObject var model: AppModel
     @EnvironmentObject var video: VideoPlayerModel
@@ -67,6 +141,9 @@ struct VideoPlayerView: View {
     @State private var panStart: CGSize = .zero
     @State private var importingSubtitle = false
     @State private var noticeText: String?
+    /// Réplique touchée (actions : revoir, copier, traduire).
+    @State private var cueActionsFor: String?
+    @State private var translateCue = false
     @State private var subtitleGenerationError: String?
     @State private var generatingSubtitles = false
     @State private var detectingLanguage = false
@@ -205,6 +282,7 @@ struct VideoPlayerView: View {
             }
         }
         .statusBarHidden(!controlsVisible || touchLocked)
+        .modifier(CueActions(text: $cueActionsFor, video: video))
         .persistentSystemOverlays(.hidden)
         .preferredColorScheme(.dark)
         .onAppear(perform: start)
@@ -1070,12 +1148,24 @@ struct VideoPlayerView: View {
         return VStack(spacing: 5) {
             if let text = video.subtitleText {
                 subtitleLine(text, size: main, weight: .semibold, color: SubtitleColors.color(subtitleColor), italic: false)
+                    // Toucher la réplique : la revoir, la copier ou la traduire.
+                    .onTapGesture { cueActionsFor = text }
+                    .id(text)
+                    .transition(.opacity)
             }
             if let other = video.secondSubtitleText {
                 subtitleLine(other, size: max(10, main * 0.86), weight: .medium,
                              color: ["yellow", "orange"].contains(subtitleColor) ? .white : Self.secondLanguageColor, italic: true)
+                    .onTapGesture { cueActionsFor = other }
+                    .id("2:" + other)
+                    .transition(.opacity)
             }
         }
+        // Fondu doux d'une réplique à l'autre, comme au cinéma (au lieu d'un changement sec).
+        .animation(.easeInOut(duration: 0.18), value: video.subtitleText)
+        .animation(.easeInOut(duration: 0.18), value: video.secondSubtitleText)
+        // En paysage, des lignes moins longues se lisent d'un coup d'œil.
+        .frame(maxWidth: landscape ? 760 : .infinity)
         .padding(.horizontal, landscape ? 60 : 16)
     }
 
@@ -1115,14 +1205,14 @@ struct VideoPlayerView: View {
                 Spacer(minLength: 0)
             }
             .padding(.top, CGFloat(landscape ? 24 : 90) + CGFloat(subtitleMargin))
-            .allowsHitTesting(false)
+            .allowsHitTesting(!touchLocked)
         } else if !landscape, subtitlePosition == "bottom", let bottom = pictureBottom(in: size), size.height - bottom > 110 {
             VStack(spacing: 0) {
                 if hasText { subtitleBlock(landscape: false) }
                 Spacer(minLength: 0)
             }
             .padding(.top, bottom + 10)
-            .allowsHitTesting(false)
+            .allowsHitTesting(!touchLocked)
         } else {
             VStack(spacing: 0) {
                 Spacer(minLength: 0)
@@ -1130,7 +1220,7 @@ struct VideoPlayerView: View {
             }
             .padding(.bottom, subtitleBottomPadding(landscape: landscape))
             .animation(.easeOut(duration: 0.2), value: controlsVisible)
-            .allowsHitTesting(false)
+            .allowsHitTesting(!touchLocked)
         }
     }
 

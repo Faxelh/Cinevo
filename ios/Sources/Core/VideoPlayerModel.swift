@@ -343,6 +343,24 @@ final class VideoPlayerModel: NSObject, ObservableObject, AVPictureInPictureCont
         savePosition()
     }
 
+    /// Rejoue la réplique affichée depuis son début (sinon recule de 3 s).
+    func replayCue() {
+        let at = currentTime - subtitleDelay
+        var start = max(0, currentTime - 3)
+        if !cues.isEmpty {
+            var low = 0
+            var high = cues.count - 1
+            var found: Int?
+            while low <= high {
+                let middle = (low + high) / 2
+                if cues[middle].start <= at { found = middle; low = middle + 1 } else { high = middle - 1 }
+            }
+            if let found { start = max(0, cues[found].start + subtitleDelay - 0.25) }
+        }
+        seek(to: start)
+        play()
+    }
+
     /// Répliques pour le quiz : les sous-titres affichés, sinon le premier fichier trouvé à côté de la vidéo.
     func quizCues() -> [SubtitleCue] {
         // Appelé en arrière-plan : l'état du lecteur se lit sur le fil principal (pas de lecture concurrente).

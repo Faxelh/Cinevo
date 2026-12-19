@@ -829,4 +829,8 @@
     <string name="rate_github">Auf GitHub veröffentlichen</string>
     <string name="rate_share">Meine Bewertung teilen</string>
     <string name="apps_pitch">Deine Musik offline: synchronisierte Texte, Equalizer, Karaoke, Klingeltöne und mehr.</string>
+    <string name="cue_title">Satz</string>
+    <string name="cue_replay">Satz erneut ansehen</string>
+    <string name="cue_copy">Kopieren</string>
+    <string name="cue_translate">Übersetzen</string>
 </resources>

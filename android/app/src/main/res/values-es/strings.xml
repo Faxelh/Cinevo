@@ -829,4 +829,8 @@
     <string name="rate_github">Publicar en GitHub</string>
     <string name="rate_share">Compartir mi opinión</string>
     <string name="apps_pitch">Tu música sin conexión: letras sincronizadas, ecualizador, karaoke, tonos y más.</string>
+    <string name="cue_title">Frase</string>
+    <string name="cue_replay">Volver a ver la frase</string>
+    <string name="cue_copy">Copiar</string>
+    <string name="cue_translate">Traducir</string>
 </resources>

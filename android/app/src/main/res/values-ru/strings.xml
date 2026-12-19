@@ -829,4 +829,8 @@
     <string name="rate_github">Опубликовать на GitHub</string>
     <string name="rate_share">Поделиться отзывом</string>
     <string name="apps_pitch">Ваша музыка офлайн: синхронные тексты, эквалайзер, караоке, рингтоны и многое другое.</string>
+    <string name="cue_title">Реплика</string>
+    <string name="cue_replay">Пересмотреть реплику</string>
+    <string name="cue_copy">Копировать</string>
+    <string name="cue_translate">Перевести</string>
 </resources>

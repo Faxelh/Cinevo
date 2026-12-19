@@ -1,5 +1,23 @@
 [
   {
+    "date": "2026-12-19T15:00:00Z",
+    "titre": "Sous-titres : toucher une réplique (revoir, copier, traduire), fondu doux, lignes plus courtes en paysage",
+    "items": [
+      {
+        "plateforme": "ios",
+        "texte": "Sous-titres : touchez une réplique pour la revoir depuis son début, la copier ou la traduire (fenêtre de traduction d'iOS 17.4 et plus, sinon Google Traduction). La vidéo se met en pause pendant ce temps."
+      },
+      {
+        "plateforme": "ios",
+        "texte": "Sous-titres plus agréables : fondu doux d'une réplique à l'autre (au lieu d'un changement sec) et lignes moins longues en paysage, plus faciles à lire d'un coup d'œil."
+      },
+      {
+        "plateforme": "android",
+        "texte": "Sous-titres : le bouton « 💬 Réplique » (avec les commandes) permet de revoir la dernière réplique depuis son début, la copier ou la traduire."
+      }
+    ]
+  },
+  {
     "date": "2026-12-19T13:00:00Z",
     "titre": "Nos applications, évaluer l'app, icônes des sites, moins de chauffe",
     "items": [

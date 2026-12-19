@@ -237,7 +237,21 @@ object VideoState {
         tracksVersion++
     }
 
+    /** Dernière réplique affichée (pour la revoir, la copier ou la traduire) et son début (ms). */
+    var cueText by mutableStateOf<String?>(null)
+        private set
+    var cueStartMs = 0L
+        private set
+
     private val listener = object : Player.Listener {
+        override fun onCues(cueGroup: androidx.media3.common.text.CueGroup) {
+            val text = cueGroup.cues.mapNotNull { it.text?.toString()?.trim() }.filter { it.isNotEmpty() }.joinToString("\n")
+            if (text.isNotEmpty() && text != cueText) {
+                cueText = text
+                cueStartMs = player?.currentPosition ?: 0L
+            }
+        }
+
         override fun onAudioSessionIdChanged(audioSessionId: Int) {
             bindVolumeEnhancer(audioSessionId)
         }

@@ -1317,4 +1317,7 @@ let RU: [String: String] = [
     "Partager mon avis": "Поделиться отзывом",
     "Évaluer l'application": "Оценить приложение",
     "Votre musique hors ligne : paroles synchronisées, égaliseur, karaoké, sonneries et plus.": "Ваша музыка офлайн: синхронные тексты, эквалайзер, караоке, рингтоны и многое другое.",
+    "Réplique": "Реплика",
+    "Revoir la réplique": "Пересмотреть реплику",
+    "Traduire": "Перевести",
 ]

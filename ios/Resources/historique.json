@@ -1,12 +1,36 @@
 [
   {
-    "date": "2026-12-19T13:00:00Z",
+    "date": "2026-12-19T15:00:00Z",
     "titre": "Nouveautés du 19 décembre",
     "titre_en": "What's new on 19 December",
     "titre_es": "Novedades del 19 de diciembre",
     "titre_de": "Neu am 19. Dezember",
     "titre_ru": "Новое 19 декабря",
     "items": [
+      {
+        "plateforme": "ios",
+        "texte": "Sous-titres : touchez une réplique pour la revoir depuis son début, la copier ou la traduire (fenêtre de traduction d'iOS 17.4 et plus, sinon Google Traduction). La vidéo se met en pause pendant ce temps.",
+        "en": "Subtitles: tap a line to replay it from its start, copy it or translate it (iOS 17.4+ translation window, otherwise Google Translate). The video pauses meanwhile.",
+        "es": "Subtítulos: toca una frase para volver a verla desde el principio, copiarla o traducirla (ventana de traducción de iOS 17.4 o posterior, si no Google Traductor). El vídeo se pausa mientras tanto.",
+        "de": "Untertitel: Tippe auf einen Satz, um ihn von vorn zu sehen, zu kopieren oder zu übersetzen (Übersetzungsfenster ab iOS 17.4, sonst Google Übersetzer). Das Video pausiert solange.",
+        "ru": "Субтитры: коснитесь реплики, чтобы пересмотреть её с начала, скопировать или перевести (окно перевода iOS 17.4 и новее, иначе Google Переводчик). Видео на это время ставится на паузу."
+      },
+      {
+        "plateforme": "ios",
+        "texte": "Sous-titres plus agréables : fondu doux d'une réplique à l'autre (au lieu d'un changement sec) et lignes moins longues en paysage, plus faciles à lire d'un coup d'œil.",
+        "en": "Nicer subtitles: a soft fade from one line to the next (instead of an abrupt change) and shorter lines in landscape, easier to read at a glance.",
+        "es": "Subtítulos más agradables: fundido suave de una frase a otra (en vez de un cambio brusco) y líneas más cortas en horizontal, más fáciles de leer de un vistazo.",
+        "de": "Angenehmere Untertitel: sanftes Überblenden von Satz zu Satz (statt hartem Wechsel) und kürzere Zeilen im Querformat, auf einen Blick lesbar.",
+        "ru": "Более приятные субтитры: плавная смена реплик (вместо резкой) и более короткие строки в горизонтальном режиме — их легко прочитать с одного взгляда."
+      },
+      {
+        "plateforme": "android",
+        "texte": "Sous-titres : le bouton « 💬 Réplique » (avec les commandes) permet de revoir la dernière réplique depuis son début, la copier ou la traduire.",
+        "en": "Subtitles: the “💬 Line” button (with the controls) lets you replay the last line from its start, copy it or translate it.",
+        "es": "Subtítulos: el botón «💬 Frase» (con los controles) permite volver a ver la última frase desde el principio, copiarla o traducirla.",
+        "de": "Untertitel: Mit der Schaltfläche „💬 Satz“ (bei der Steuerung) siehst du den letzten Satz von vorn, kopierst oder übersetzt ihn.",
+        "ru": "Субтитры: кнопка «💬 Реплика» (вместе с кнопками управления) позволяет пересмотреть последнюю реплику с начала, скопировать или перевести её."
+      },
       {
         "plateforme": "tous",
         "texte": "Nos applications (Réglages) : installez Music depuis Cinevo, avec l'adresse SideStore ou la page GitHub (APK Android et iPhone).",

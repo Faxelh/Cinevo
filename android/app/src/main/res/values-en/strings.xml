@@ -829,4 +829,8 @@
     <string name="rate_github">Post on GitHub</string>
     <string name="rate_share">Share my review</string>
     <string name="apps_pitch">Your music offline: synced lyrics, equalizer, karaoke, ringtones and more.</string>
+    <string name="cue_title">Line</string>
+    <string name="cue_replay">Replay the line</string>
+    <string name="cue_copy">Copy</string>
+    <string name="cue_translate">Translate</string>
 </resources>
