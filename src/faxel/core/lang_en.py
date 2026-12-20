@@ -304,6 +304,8 @@ EN = {
         "Sign-in required for this content (restricted, sensitive or members-only). Sign in to the site in "
         "the Browser tab if you have access.",
     "Vidéo privée : votre compte n’y a pas accès.": "Private video: your account doesn't have access.",
+    "TikTok : cette vidéo a été supprimée ou n’existe plus.": "TikTok: this video was deleted or no longer exists.",
+    "TikTok : vidéo privée ou compte privé, réservée à ses abonnés.": "TikTok: private video or private account, followers only.",
     "Vidéo soumise à une vérification d’âge. Connectez-vous au site dans l’onglet Navigateur si vous "
     "y êtes autorisé.":
         "Age-restricted video. Sign in to the site in the Browser tab if you're allowed to watch it.",

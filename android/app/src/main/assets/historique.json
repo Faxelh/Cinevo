@@ -1,12 +1,20 @@
 [
   {
-    "date": "2026-12-20T10:13",
+    "date": "2026-12-20T10:16",
     "titre": "Nouveautés du 20 décembre",
     "titre_en": "What's new on 20 December",
     "titre_es": "Novedades del 20 de diciembre",
     "titre_de": "Neu am 20. Dezember",
     "titre_ru": "Новое 20 декабря",
     "items": [
+      {
+        "plateforme": "tous",
+        "texte": "TikTok : l’erreur « Video not available, status code 10231 » est expliquée clairement (vidéo bloquée dans votre pays, réservée aux comptes connectés ou en modération), comme les codes de vidéo supprimée ou privée.",
+        "en": "TikTok: the error “Video not available, status code 10231” is now explained clearly (video blocked in your country, signed-in accounts only or under review), like the deleted or private video codes.",
+        "es": "TikTok: el error «Video not available, status code 10231» se explica claramente (video bloqueado en tu país, solo para cuentas conectadas o en moderación), igual que los códigos de video eliminado o privado.",
+        "de": "TikTok: Der Fehler „Video not available, status code 10231“ wird jetzt klar erklärt (Video in Ihrem Land gesperrt, nur für angemeldete Konten oder in Prüfung), ebenso die Codes für gelöschte oder private Videos.",
+        "ru": "TikTok: ошибка «Video not available, status code 10231» теперь объясняется понятно (видео заблокировано в вашей стране, только для вошедших в аккаунт или на модерации), как и коды удалённых и закрытых видео."
+      },
       {
         "plateforme": "tous",
         "texte": "Reconnaître un morceau : notre propre outil remplace Shazam. Chaque morceau de votre bibliothèque est « écouté » une fois sur le téléphone (empreinte sonore), puis reconnu en quelques secondes au micro, même sans Internet.",

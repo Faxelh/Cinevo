@@ -109,6 +109,20 @@ def explain(error, platform=None):
             "connectés). Connectez-vous au site dans l’onglet Navigateur si vous y avez accès.",
             "auth",
         )
+    # TikTok : « Video not available, status code 102xx » (refus de TikTok, code interne).
+    tiktok_code = re.search(r"status code (102\d\d)", lower)
+    if tiktok_code:
+        code = tiktok_code.group(1)
+        if code in ("10204",):
+            return ("TikTok : cette vidéo a été supprimée ou n’existe plus.", "unavailable")
+        if code in ("10216", "10222"):
+            return ("TikTok : vidéo privée ou compte privé, réservée à ses abonnés.", "auth")
+        return (
+            "TikTok refuse de donner cette vidéo à ce téléphone (code " + code + ") : elle est souvent "
+            "bloquée dans votre pays, réservée aux comptes connectés ou en cours de modération. "
+            "Ouvrez-la dans l’onglet Navigateur, connectez-vous à TikTok, puis réessayez.",
+            "auth",
+        )
     if has("private video", "this video is private", "is private"):
         return ("Vidéo privée : votre compte n’y a pas accès.", "auth")
     if "age" in lower and has("confirm your age", "age-restricted", "age restricted", "inappropriate"):

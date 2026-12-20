@@ -229,3 +229,12 @@ class FixedTitleTest(unittest.TestCase):
         self.assertTrue(item["filepath"].endswith("Artiste - Titre_ remix.m4a"))
         self.assertTrue(os.path.isfile(item["filepath"]))
         self.assertEqual(item["files"], [item["filepath"]])
+
+
+class TikTokStatusCodeTest(unittest.TestCase):
+    def test_codes_are_explained(self):
+        from faxel.core.errors import explain
+        message, kind = explain("ERROR: [TikTok] 1: Video not available, status code 10231")
+        self.assertIn("10231", message)
+        self.assertEqual(kind, "auth")
+        self.assertEqual(explain("Video not available, status code 10204")[1], "unavailable")
