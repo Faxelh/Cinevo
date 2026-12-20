@@ -354,12 +354,7 @@ object SoundLibrary {
 
     /** Cherche un extrait (mono 16 kHz). À appeler hors du fil principal. */
     fun find(samples: FloatArray): Match? {
-        val list: LongBuffer
-        val known: Map<Int, Item>
-        synchronized(this) {
-            list = index?.duplicate() ?: return null
-            known = items
-        }
+        val (list, known) = synchronized(this) { (index?.duplicate() ?: return null) to items }
         val query = SoundPrint.hashes(samples)
         if (query.size < 20) return null
         val n = list.limit()

@@ -25,7 +25,7 @@ enum SoundPrint {
     /// Empreintes d'un son mono à 16 kHz : (empreinte 24 bits, numéro de tranche).
     static func hashes(_ samples: [Float]) -> [(hash: UInt32, time: UInt16)] {
         let peaks = self.peaks(samples)
-        var result: [(UInt32, UInt16)] = []
+        var result: [(hash: UInt32, time: UInt16)] = []
         result.reserveCapacity(peaks.count * fanOut)
         for (index, anchor) in peaks.enumerated() {
             var paired = 0
@@ -59,7 +59,7 @@ enum SoundPrint {
         var imag = [Float](repeating: 0, count: half)
         var frame = [Float](repeating: 0, count: fftSize)
         var magnitudes = [Float](repeating: 0, count: half)
-        var result: [(Int, Int)] = []
+        var result: [(time: Int, bin: Int)] = []
         var time = 0
         var start = 0
         while start + fftSize <= samples.count, time < 65_000 {
