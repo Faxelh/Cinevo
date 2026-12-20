@@ -42,13 +42,13 @@ targets:
         CFBundleURLTypes:
           - CFBundleURLName: "com.faxel.player"
             CFBundleURLSchemes: [faxel]
-        LSApplicationQueriesSchemes: [shareddocuments, shazam]
+        LSApplicationQueriesSchemes: [shareddocuments]
         NSFaceIDUsageDescription: "Cinevo utilise Face ID pour protéger votre Coffre de fichiers privés."
         NSLocalNetworkUsageDescription: "Cinevo reçoit les fichiers envoyés depuis votre ordinateur par Wi-Fi (Transfert Wi-Fi)."
         NSPhotoLibraryAddUsageDescription: "Cinevo ajoute les vidéos et photos téléchargées à votre app Photos."
         NSPhotoLibraryUsageDescription: "Cinevo utilise votre photothèque pour enregistrer et importer vos vidéos et photos."
         NSMicrophoneUsageDescription: "Cinevo écoute quelques secondes de musique pour reconnaître le morceau et vous proposer de le télécharger."
-        NSSpeechRecognitionUsageDescription: "Cinevo utilise la reconnaissance vocale sur cet iPhone pour créer des sous-titres à partir de vos vidéos."
+        NSSpeechRecognitionUsageDescription: "Cinevo utilise la reconnaissance vocale sur cet iPhone pour créer des sous-titres et reconnaître un morceau à ses paroles."
         CFBundleDocumentTypes:
           - CFBundleTypeName: "Audio"
             CFBundleTypeRole: Viewer

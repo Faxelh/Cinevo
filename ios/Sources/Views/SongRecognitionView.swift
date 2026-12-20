@@ -1,5 +1,6 @@
+import Accelerate
 import AVFoundation
-import ShazamKit
+import Speech
 import SwiftUI
 
 /// Un morceau reconnu (gardé dans l'historique).
@@ -13,6 +14,9 @@ struct RecognizedSong: Codable, Identifiable, Equatable {
     let date: Date
     /// D'où vient l'écoute : micro, ou titre de la vidéo analysée.
     let source: String?
+    /// Trouvé dans la bibliothèque de Cinevo (empreinte sonore), et à quel moment du morceau.
+    var inLibrary: Bool? = nil
+    var position: Double? = nil
 }
 
 /// Historique des morceaux reconnus (les plus récents d'abord, 200 au plus).
@@ -50,29 +54,47 @@ final class RecognitionHistory: ObservableObject {
     }
 }
 
-/// Reconnaissance (technologie Shazam d'iOS) : au micro, en continu, ou directement dans le son d'une vidéo.
+/// Reconnaissance maison, sans Shazam :
+/// 1. l'empreinte sonore de l'extrait est comparée à celles de votre bibliothèque (hors ligne, instantané) ;
+/// 2. sinon, les paroles entendues sont transcrites sur l'iPhone puis cherchées en ligne, pour proposer le
+///    morceau à télécharger.
 @MainActor
 final class SongRecognizer: ObservableObject {
     enum State: Equatable {
-        case idle, listening, analysing, found, failed(String)
+        case idle, listening, analysing, found, lyrics, failed(String)
     }
 
     @Published private(set) var state: State = .idle
     @Published private(set) var current: RecognizedSong?
     /// Écoute continue : chaque nouveau morceau entendu rejoint l'historique.
     @Published private(set) var continuous = false
-    private var task: Task<Void, Never>?
+    /// Paroles entendues (transcription sur l'iPhone).
+    @Published private(set) var heard = ""
+    /// Morceaux trouvés en ligne d'après les paroles.
+    @Published private(set) var candidates: [WebResult] = []
+    @Published private(set) var searching = false
+    /// Niveau du micro (0…1), pour l'animation.
+    @Published private(set) var level: Float = 0
+
+    weak var model: AppModel?
+
+    private let audio = AVAudioEngine()
+    private var samples: [Float] = []
+    private var loop: Task<Void, Never>?
+    private var speechRequest: SFSpeechAudioBufferRecognitionRequest?
+    private var speechTask: SFSpeechRecognitionTask?
+    private var running = false
 
     private static let notFound = L("Morceau non reconnu. Rapprochez le téléphone du son et réessayez.")
 
-    private func song(from match: SHMatch, source: String?) -> RecognizedSong? {
-        guard let item = match.mediaItems.first, let title = item.title, !title.isEmpty else { return nil }
-        return RecognizedSong(title: title, artist: item.artist ?? "", artwork: item.artworkURL?.absoluteString,
-                              genre: item.genres.first, appleMusic: item.appleMusicURL?.absoluteString,
-                              date: Date(), source: source)
-    }
-
-    private func found(_ song: RecognizedSong) {
+    private func found(_ match: SoundLibrary.Match, source: String?) {
+        let parts = match.entry.title.components(separatedBy: " - ")
+        let artist = parts.count > 1 ? parts[0].trimmingCharacters(in: .whitespaces) : ""
+        let title = parts.count > 1 ? parts.dropFirst().joined(separator: " - ").trimmingCharacters(in: .whitespaces) : match.entry.title
+        let artwork = match.entry.thumbnail.flatMap { $0.hasPrefix("http") ? $0 : nil }
+        let song = RecognizedSong(title: title, artist: artist, artwork: artwork, genre: nil, appleMusic: nil,
+                                  date: Date(), source: source, inLibrary: true, position: match.position)
+        if continuous, song.id == current?.id { return }
         current = song
         state = .found
         RecognitionHistory.shared.add(song)
@@ -82,118 +104,215 @@ final class SongRecognizer: ObservableObject {
     // MARK: Micro
 
     func listen(continuous: Bool = false) {
-        guard state != .listening else { return }
+        guard !running else { return }
         AVAudioSession.sharedInstance().requestRecordPermission { granted in
             Task { @MainActor in
                 guard granted else {
                     self.state = .failed(L("Autorisez le micro dans Réglages › Cinevo pour reconnaître un morceau."))
                     return
                 }
-                self.startListening(continuous: continuous)
+                SFSpeechRecognizer.requestAuthorization { status in
+                    Task { @MainActor in self.start(continuous: continuous, lyrics: status == .authorized) }
+                }
             }
         }
     }
 
-    private func startListening(continuous: Bool) {
-        guard #available(iOS 17.0, *) else {
-            state = .failed(L("La reconnaissance intégrée demande iOS 17. Utilisez Shazam puis tapez le titre ci-dessous."))
+    private func start(continuous: Bool, lyrics: Bool) {
+        guard !running else { return }
+        self.continuous = continuous
+        current = continuous ? current : nil
+        heard = ""
+        candidates = []
+        samples = []
+        let session = AVAudioSession.sharedInstance()
+        do {
+            try session.setCategory(.playAndRecord, mode: .default, options: [.mixWithOthers, .defaultToSpeaker, .allowBluetoothA2DP])
+            try session.setActive(true)
+        } catch {
+            state = .failed(L("Le micro n'est pas disponible."))
             return
         }
-        self.continuous = continuous
+        let input = audio.inputNode
+        let format = input.outputFormat(forBus: 0)
+        guard format.sampleRate > 0,
+              let target = AVAudioFormat(commonFormat: .pcmFormatFloat32, sampleRate: SoundPrint.rate, channels: 1, interleaved: false),
+              let converter = AVAudioConverter(from: format, to: target) else {
+            state = .failed(L("Le micro n'est pas disponible."))
+            return
+        }
+        // Paroles : transcription sur l'iPhone, en même temps que l'empreinte (pas en écoute continue).
+        if lyrics, !continuous, let recognizer = SFSpeechRecognizer(locale: Locale.current) ?? SFSpeechRecognizer(), recognizer.isAvailable {
+            let request = SFSpeechAudioBufferRecognitionRequest()
+            request.shouldReportPartialResults = true
+            speechRequest = request
+            speechTask = recognizer.recognitionTask(with: request) { [weak self] result, _ in
+                guard let text = result?.bestTranscription.formattedString, !text.isEmpty else { return }
+                Task { @MainActor in self?.heard = text }
+            }
+        }
+        let request = speechRequest
+        input.installTap(onBus: 0, bufferSize: 4096, format: format) { [weak self] buffer, _ in
+            request?.append(buffer)
+            let capacity = AVAudioFrameCount(Double(buffer.frameLength) * SoundPrint.rate / format.sampleRate) + 32
+            guard let out = AVAudioPCMBuffer(pcmFormat: target, frameCapacity: capacity) else { return }
+            var given = false
+            var error: NSError?
+            converter.convert(to: out, error: &error) { _, status in
+                if given { status.pointee = .noDataNow; return nil }
+                given = true
+                status.pointee = .haveData
+                return buffer
+            }
+            guard error == nil, let channel = out.floatChannelData?[0] else { return }
+            let chunk = Array(UnsafeBufferPointer(start: channel, count: Int(out.frameLength)))
+            var peak: Float = 0
+            vDSP_maxmgv(chunk, 1, &peak, vDSP_Length(chunk.count))
+            Task { @MainActor in
+                guard let self, self.running else { return }
+                self.samples.append(contentsOf: chunk)
+                // On garde 16 s au plus : assez pour reconnaître, peu de mémoire.
+                let keep = Int(SoundPrint.rate * 16)
+                if self.samples.count > keep { self.samples.removeFirst(self.samples.count - keep) }
+                self.level = min(1, peak * 2.5)
+            }
+        }
+        audio.prepare()
+        do { try audio.start() } catch {
+            input.removeTap(onBus: 0)
+            state = .failed(L("Le micro n'est pas disponible."))
+            return
+        }
+        running = true
         state = .listening
-        task?.cancel()
-        task = Task { @MainActor in
-            let session = SHManagedSession()
-            if continuous {
-                // Écoute continue : on garde chaque morceau différent, jusqu'à l'arrêt.
-                for await result in session.results {
-                    if Task.isCancelled { break }
-                    if case .match(let match) = result, let song = song(from: match, source: nil), song.id != current?.id {
-                        found(song)
-                        state = .listening
-                    }
+        UIApplication.shared.isIdleTimerDisabled = true
+        loop = Task { @MainActor [weak self] in
+            await self?.matchLoop()
+        }
+    }
+
+    /// Compare l'extrait à la bibliothèque toutes les 2,5 s, dès 5 s d'écoute.
+    private func matchLoop() async {
+        let began = Date()
+        while running, !Task.isCancelled {
+            try? await Task.sleep(nanoseconds: continuous ? 4_000_000_000 : 2_500_000_000)
+            guard running else { return }
+            let window = Array(samples.suffix(Int(SoundPrint.rate * 12)))
+            if window.count >= Int(SoundPrint.rate * 5), let match = await SoundLibrary.shared.find(window) {
+                found(match, source: nil)
+                if !continuous {
+                    finishCapture()
+                    return
                 }
-                session.cancel()
+                state = .listening
+            }
+            if !continuous, Date().timeIntervalSince(began) > 15 {
+                finishCapture()
+                lookUpLyrics()
                 return
             }
-            let result = await session.result()
-            handle(result, source: nil)
         }
+    }
+
+    /// Pas d'empreinte connue : on cherche en ligne d'après les paroles entendues.
+    private func lookUpLyrics() {
+        let words = heard.split(separator: " ")
+        guard words.count >= 3, let model else {
+            state = .failed(SoundLibrary.shared.count == 0
+                ? L("Morceau non reconnu. Votre bibliothèque sonore est vide et aucune parole n'a été comprise : approchez le téléphone ou tapez le titre.")
+                : Self.notFound)
+            return
+        }
+        state = .lyrics
+        searching = true
+        let query = words.suffix(14).joined(separator: " ") + " lyrics"
+        model.searchSongs(query) { [weak self] results in
+            guard let self else { return }
+            self.searching = false
+            self.candidates = results
+            if results.isEmpty { self.state = .failed(Self.notFound) }
+        }
+    }
+
+    private func finishCapture() {
+        guard running else { return }
+        running = false
+        audio.inputNode.removeTap(onBus: 0)
+        audio.stop()
+        speechRequest?.endAudio()
+        speechRequest = nil
+        let task = speechTask
+        speechTask = nil
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { task?.cancel() }
+        level = 0
+        UIApplication.shared.isIdleTimerDisabled = false
+        try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .default, options: [])
     }
 
     // MARK: Son d'une vidéo (sans micro)
 
-    /// Reconnaît la musique d'un fichier, autour de `time` (12 s analysées).
+    /// Reconnaît la musique d'un fichier, autour de `time` (14 s analysées).
     func identify(file url: URL, at time: Double, title: String) {
-        guard #available(iOS 17.0, *) else {
-            state = .failed(L("La reconnaissance intégrée demande iOS 17. Utilisez Shazam puis tapez le titre ci-dessous."))
-            return
-        }
         state = .analysing
-        task?.cancel()
-        task = Task { @MainActor in
-            do {
-                let signature = try await Self.signature(of: url, at: max(0, time - 2), seconds: 12)
-                let result = await SHSession().result(from: signature)
-                handle(result, source: title)
-            } catch {
+        heard = ""
+        candidates = []
+        loop?.cancel()
+        loop = Task { @MainActor in
+            guard let window = try? await SoundPrint.samples(of: url, start: max(0, time - 2), seconds: 14), window.count > Int(SoundPrint.rate * 3) else {
                 state = .failed(L("Impossible de lire le son de cette vidéo."))
+                return
+            }
+            if let match = await SoundLibrary.shared.find(window) {
+                found(match, source: title)
+                return
+            }
+            heard = await Self.transcribe(window)
+            if heard.split(separator: " ").count >= 3 {
+                lookUpLyrics()
+            } else {
+                state = .failed(L("Aucun morceau de votre bibliothèque ni parole reconnue à cet endroit de la vidéo."))
             }
         }
     }
 
-    @available(iOS 17.0, *)
-    private func handle(_ result: SHSession.Result, source: String?) {
-        switch result {
-        case .match(let match):
-            if let song = song(from: match, source: source) { found(song) } else { state = .failed(Self.notFound) }
-        case .noMatch:
-            state = .failed(source == nil ? Self.notFound : L("Aucune musique connue reconnue à cet endroit de la vidéo."))
-        case .error(let error, _):
-            state = .failed(L("Reconnaissance impossible ({error}). Utilisez Shazam puis tapez le titre ci-dessous.",
-                              ["error": error.localizedDescription]))
-        @unknown default:
-            state = .failed(Self.notFound)
+    /// Transcrit un extrait (mono 16 kHz) sur l'iPhone ; chaîne vide si impossible.
+    private static func transcribe(_ samples: [Float]) async -> String {
+        guard await withCheckedContinuation({ (done: CheckedContinuation<Bool, Never>) in
+            SFSpeechRecognizer.requestAuthorization { done.resume(returning: $0 == .authorized) }
+        }), let recognizer = SFSpeechRecognizer(locale: Locale.current) ?? SFSpeechRecognizer(), recognizer.isAvailable,
+              let format = AVAudioFormat(commonFormat: .pcmFormatFloat32, sampleRate: SoundPrint.rate, channels: 1, interleaved: false),
+              let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: AVAudioFrameCount(samples.count)),
+              let channel = buffer.floatChannelData?[0] else { return "" }
+        buffer.frameLength = AVAudioFrameCount(samples.count)
+        samples.withUnsafeBufferPointer { channel.assign(from: $0.baseAddress!, count: samples.count) }
+        let request = SFSpeechAudioBufferRecognitionRequest()
+        request.shouldReportPartialResults = false
+        request.append(buffer)
+        request.endAudio()
+        return await withCheckedContinuation { (done: CheckedContinuation<String, Never>) in
+            var finished = false
+            let lock = NSLock()
+            func finish(_ text: String) {
+                lock.lock(); defer { lock.unlock() }
+                guard !finished else { return }
+                finished = true
+                done.resume(returning: text)
+            }
+            let task = recognizer.recognitionTask(with: request) { result, error in
+                if let result, result.isFinal { finish(result.bestTranscription.formattedString) }
+                else if error != nil { finish(result?.bestTranscription.formattedString ?? "") }
+            }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 20) {
+                task.cancel()
+                finish("")
+            }
         }
-    }
-
-    /// Empreinte sonore d'un passage du fichier (son décodé en mono 44,1 kHz).
-    nonisolated static func signature(of url: URL, at start: Double, seconds: Double) async throws -> SHSignature {
-        let asset = AVURLAsset(url: url)
-        guard let track = try await asset.loadTracks(withMediaType: .audio).first else { throw CocoaError(.fileReadCorruptFile) }
-        let reader = try AVAssetReader(asset: asset)
-        reader.timeRange = CMTimeRange(start: CMTime(seconds: start, preferredTimescale: 600),
-                                       duration: CMTime(seconds: seconds, preferredTimescale: 600))
-        let rate = 44_100.0
-        let output = AVAssetReaderTrackOutput(track: track, outputSettings: [
-            AVFormatIDKey: kAudioFormatLinearPCM,
-            AVLinearPCMBitDepthKey: 32,
-            AVLinearPCMIsFloatKey: true,
-            AVLinearPCMIsNonInterleaved: false,
-            AVLinearPCMIsBigEndianKey: false,
-            AVSampleRateKey: rate,
-            AVNumberOfChannelsKey: 1,
-        ])
-        reader.add(output)
-        guard reader.startReading(), let format = AVAudioFormat(commonFormat: .pcmFormatFloat32, sampleRate: rate, channels: 1, interleaved: false) else {
-            throw CocoaError(.fileReadCorruptFile)
-        }
-        let generator = SHSignatureGenerator()
-        while let sample = output.copyNextSampleBuffer() {
-            guard let block = CMSampleBufferGetDataBuffer(sample) else { continue }
-            let frames = AVAudioFrameCount(CMSampleBufferGetNumSamples(sample))
-            guard frames > 0, let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: frames),
-                  let channel = buffer.floatChannelData?[0] else { continue }
-            buffer.frameLength = frames
-            CMBlockBufferCopyDataBytes(block, atOffset: 0, dataLength: Int(frames) * MemoryLayout<Float>.size, destination: channel)
-            try generator.append(buffer, at: nil)
-        }
-        return generator.signature()
     }
 
     func stop() {
-        task?.cancel()
-        task = nil
+        loop?.cancel()
+        loop = nil
+        finishCapture()
         continuous = false
         if state == .listening || state == .analysing { state = current == nil ? .idle : .found }
     }
@@ -229,6 +348,7 @@ struct SongRecognitionView: View {
     @Environment(\.openURL) private var openURL
     @StateObject private var recognizer = SongRecognizer()
     @ObservedObject private var history = RecognitionHistory.shared
+    @ObservedObject private var library = SoundLibrary.shared
     @State private var manual = ""
     @State private var working = false
 
@@ -250,13 +370,31 @@ struct SongRecognitionView: View {
                         downloadButton(L("Clip"), icon: "film", query: manual, media: "video", name: manual)
                     }
                     .disabled(manual.trimmingCharacters(in: .whitespaces).count < 2)
-                    Button {
-                        if let url = URL(string: "shazam://") { openURL(url) }
-                    } label: {
-                        Label(L("Ouvrir l'app Shazam"), systemImage: "arrow.up.forward.app")
-                    }
                 } footer: {
-                    Text(L("Si la reconnaissance intégrée n'est pas disponible avec votre installation, Shazam trouve le titre : tapez-le ici."))
+                    Text(L("Cherche le titre en ligne et le télécharge, nommé « Artiste - Titre »."))
+                }
+
+                if recognizer.state == .lyrics || !recognizer.candidates.isEmpty {
+                    Section {
+                        if recognizer.searching {
+                            HStack { ProgressView(); Text(L("Recherche d'après les paroles…")).foregroundColor(.secondary) }
+                        }
+                        ForEach(recognizer.candidates) { result in
+                            candidateRow(result)
+                        }
+                    } header: {
+                        Text(L("D'après les paroles entendues"))
+                    } footer: {
+                        Text("« " + recognizer.heard + " »").italic()
+                    }
+                }
+
+                Section {
+                    librarySection
+                } header: {
+                    Text(L("Bibliothèque sonore"))
+                } footer: {
+                    Text(L("Chaque morceau de Cinevo est écouté une fois sur l'iPhone. Ensuite il est reconnu en quelques secondes, même sans Internet. Sinon, les paroles entendues servent à le trouver en ligne."))
                 }
 
                 if !history.songs.isEmpty {
@@ -287,6 +425,8 @@ struct SongRecognitionView: View {
                 }
             }
             .onAppear {
+                recognizer.model = model
+                library.update(with: model.songs + model.videos.filter { ($0.duration ?? 0) > 0 && ($0.duration ?? 0) <= 600 })
                 if let video { recognizer.identify(file: video.url, at: video.time, title: video.title) } else { recognizer.listen() }
             }
             .onDisappear { recognizer.stop() }
@@ -312,7 +452,7 @@ struct SongRecognitionView: View {
                         .fill(LinearGradient(colors: [Color.brand, Color.blue, Color.purple], startPoint: .topLeading, endPoint: .bottomTrailing))
                         .frame(width: 130, height: 130)
                         .shadow(color: Color.brand.opacity(0.5), radius: busy ? 24 : 10)
-                    Image(systemName: video != nil ? "film.stack" : (busy ? "waveform" : "shazam.logo.fill"))
+                    Image(systemName: video != nil ? "film.stack" : (busy ? "waveform" : "waveform.circle.fill"))
                         .font(.system(size: 52, weight: .semibold))
                         .foregroundColor(.white)
                         .symbolEffectIfAvailable(busy)
@@ -353,6 +493,7 @@ struct SongRecognitionView: View {
         case .listening: return recognizer.continuous ? L("Écoute continue…") : L("Écoute en cours…")
         case .analysing: return L("Analyse du son de la vidéo…")
         case .found: return L("Morceau reconnu !")
+        case .lyrics: return L("Pas dans votre bibliothèque : voici ce que les paroles donnent en ligne.")
         case .failed(let message): return message
         }
     }
@@ -373,6 +514,13 @@ struct SongRecognitionView: View {
             VStack(spacing: 4) {
                 Text(song.title).font(.ui(size: 22, weight: .bold)).multilineTextAlignment(.center)
                 Text(song.artist).font(.ui(size: 16)).foregroundColor(.secondary)
+                if song.inLibrary == true {
+                    Label(song.position.map { L("Dans votre bibliothèque · à {time}", ["time": Self.clock($0)]) } ?? L("Dans votre bibliothèque"),
+                          systemImage: "checkmark.seal.fill")
+                        .font(.ui(size: 12, weight: .semibold)).foregroundColor(.brand)
+                        .padding(.horizontal, 10).padding(.vertical, 3)
+                        .background(Capsule().fill(Color.brand.opacity(0.15)))
+                }
                 if let genre = song.genre {
                     Text(genre).font(.ui(size: 12, weight: .semibold)).foregroundColor(.brand)
                         .padding(.horizontal, 10).padding(.vertical, 3)
@@ -416,6 +564,58 @@ struct SongRecognitionView: View {
                 Button { fetch(song.artist + " " + song.title, media: "video", name: name(song)) } label: { Label(L("Télécharger le clip"), systemImage: "film") }
             } label: {
                 Image(systemName: "arrow.down.circle").font(.system(size: 24))
+            }
+        }
+    }
+
+    private static func clock(_ seconds: Double) -> String {
+        let total = Int(seconds)
+        return String(format: "%d:%02d", total / 60, total % 60)
+    }
+
+    @ViewBuilder
+    private var librarySection: some View {
+        HStack(spacing: 12) {
+            Image(systemName: "waveform.badge.magnifyingglass")
+                .font(.system(size: 22))
+                .foregroundColor(.brand)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(L("{count} morceaux écoutés", ["count": "\(library.count)"]))
+                    .font(.ui(size: 15, weight: .semibold))
+                if library.indexing {
+                    ProgressView(value: Double(library.done), total: Double(max(library.total, 1)))
+                        .tint(.brand)
+                    Text(L("Écoute de la bibliothèque : {done} sur {total}", ["done": "\(library.done)", "total": "\(library.total)"]))
+                        .font(.ui(size: 12)).foregroundColor(.secondary)
+                }
+            }
+            Spacer()
+            if library.indexing {
+                Button(L("Arrêter")) { library.cancel() }
+                    .buttonStyle(.borderless)
+            }
+        }
+    }
+
+    private func candidateRow(_ result: WebResult) -> some View {
+        HStack(spacing: 12) {
+            AsyncImage(url: result.thumbnail.flatMap(URL.init(string:))) { image in
+                image.resizable().scaledToFill()
+            } placeholder: {
+                RoundedRectangle(cornerRadius: 8).fill(Color(.tertiarySystemFill))
+            }
+            .frame(width: 64, height: 40)
+            .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+            VStack(alignment: .leading, spacing: 2) {
+                Text(result.title).font(.ui(size: 14, weight: .semibold)).lineLimit(2)
+                Text(result.uploader).font(.ui(size: 12)).foregroundColor(.secondary).lineLimit(1)
+            }
+            Spacer()
+            Menu {
+                Button { model.download(result, media: "audio", title: result.title) } label: { Label(L("Télécharger le son"), systemImage: "music.note") }
+                Button { model.download(result, media: "video", title: result.title) } label: { Label(L("Télécharger le clip"), systemImage: "film") }
+            } label: {
+                Image(systemName: "arrow.down.circle.fill").font(.system(size: 26)).foregroundColor(.brand)
             }
         }
     }

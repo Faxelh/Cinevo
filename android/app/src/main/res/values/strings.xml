@@ -854,4 +854,24 @@
     <string name="apps_not_found">%1$s n’a pas encore de version publiée, ou son dépôt GitHub est privé (GitHub répond alors « 404 »). Le dépôt doit être public et un build doit avoir réussi.</string>
     <string name="apps_open_github">Ouvrir la page GitHub</string>
     <string name="apps_searching">Recherche de la dernière version…</string>
+    <string name="recx_mic_busy">Le micro n’est pas disponible.</string>
+    <string name="recx_mic_denied">Autorisez le micro pour reconnaître un morceau.</string>
+    <string name="recx_none">Morceau non reconnu. Rapprochez le téléphone du son et réessayez.</string>
+    <string name="recx_none_empty">Morceau non reconnu. Votre bibliothèque sonore est vide et aucune parole n’a été comprise : approchez le téléphone ou tapez le titre.</string>
+    <string name="recx_tap">Touchez pour écouter le morceau qui passe</string>
+    <string name="recx_listening">Écoute en cours…</string>
+    <string name="recx_listening_cont">Écoute continue…</string>
+    <string name="recx_lyrics_listen">Pas dans votre bibliothèque : laissez écouter les paroles…</string>
+    <string name="recx_searching">Recherche d’après les paroles…</string>
+    <string name="recx_found">Morceau reconnu !</string>
+    <string name="recx_candidates">D’après les paroles entendues, voici ce qu’on trouve en ligne.</string>
+    <string name="recx_continuous">Écoute continue</string>
+    <string name="recx_in_library">Dans votre bibliothèque · à %1$s</string>
+    <string name="recx_sound">Son</string>
+    <string name="recx_clip">Clip</string>
+    <string name="recx_history">Morceaux reconnus</string>
+    <string name="recx_library_count">Bibliothèque sonore : %1$d morceaux écoutés</string>
+    <string name="recx_indexing">Écoute de la bibliothèque : %1$d sur %2$d</string>
+    <string name="recx_stop">Arrêter</string>
+    <string name="recx_explain">Chaque morceau de Cinevo est écouté une fois sur le téléphone. Ensuite il est reconnu en quelques secondes, même sans Internet. Sinon, les paroles entendues servent à le trouver en ligne.</string>
 </resources>

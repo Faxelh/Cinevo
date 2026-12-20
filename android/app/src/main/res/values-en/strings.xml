@@ -852,4 +852,24 @@
     <string name="apps_not_found">%1$s has no published release yet, or its GitHub repository is private (GitHub then answers “404”). The repository must be public and a build must have succeeded.</string>
     <string name="apps_open_github">Open the GitHub page</string>
     <string name="apps_searching">Looking for the latest version…</string>
+    <string name="recx_mic_busy">The microphone is not available.</string>
+    <string name="recx_mic_denied">Allow the microphone to recognize a song.</string>
+    <string name="recx_none">Song not recognized. Move the phone closer to the sound and try again.</string>
+    <string name="recx_none_empty">Song not recognized. Your sound library is empty and no lyrics were understood: move closer or type the title.</string>
+    <string name="recx_tap">Tap to listen to the song playing</string>
+    <string name="recx_listening">Listening…</string>
+    <string name="recx_listening_cont">Continuous listening…</string>
+    <string name="recx_lyrics_listen">Not in your library: let it hear the lyrics…</string>
+    <string name="recx_searching">Searching by the lyrics…</string>
+    <string name="recx_found">Song recognized!</string>
+    <string name="recx_candidates">Based on the lyrics heard, here is what was found online.</string>
+    <string name="recx_continuous">Continuous listening</string>
+    <string name="recx_in_library">In your library · at %1$s</string>
+    <string name="recx_sound">Sound</string>
+    <string name="recx_clip">Video</string>
+    <string name="recx_history">Recognized songs</string>
+    <string name="recx_library_count">Sound library: %1$d songs listened to</string>
+    <string name="recx_indexing">Listening to the library: %1$d of %2$d</string>
+    <string name="recx_stop">Stop</string>
+    <string name="recx_explain">Each Cinevo song is listened to once on the phone. Then it is recognized in seconds, even offline. Otherwise, the lyrics heard are used to find it online.</string>
 </resources>

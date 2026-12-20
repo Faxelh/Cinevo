@@ -852,4 +852,24 @@
     <string name="apps_not_found">У %1$s ещё нет опубликованной версии, или его репозиторий GitHub закрыт (тогда GitHub отвечает «404»). Репозиторий должен быть публичным, а сборка — успешной.</string>
     <string name="apps_open_github">Открыть страницу GitHub</string>
     <string name="apps_searching">Поиск последней версии…</string>
+    <string name="recx_mic_busy">Микрофон недоступен.</string>
+    <string name="recx_mic_denied">Разрешите доступ к микрофону, чтобы распознать песню.</string>
+    <string name="recx_none">Песня не распознана. Поднесите телефон ближе к звуку и попробуйте снова.</string>
+    <string name="recx_none_empty">Песня не распознана. Звуковая библиотека пуста, слова не распознаны: подойдите ближе или введите название.</string>
+    <string name="recx_tap">Нажмите, чтобы прослушать играющую песню</string>
+    <string name="recx_listening">Слушаю…</string>
+    <string name="recx_listening_cont">Непрерывное прослушивание…</string>
+    <string name="recx_lyrics_listen">Нет в вашей библиотеке: дайте прослушать слова…</string>
+    <string name="recx_searching">Поиск по словам песни…</string>
+    <string name="recx_found">Песня распознана!</string>
+    <string name="recx_candidates">По услышанным словам вот что найдено в сети.</string>
+    <string name="recx_continuous">Непрерывное прослушивание</string>
+    <string name="recx_in_library">В вашей библиотеке · на %1$s</string>
+    <string name="recx_sound">Звук</string>
+    <string name="recx_clip">Клип</string>
+    <string name="recx_history">Распознанные песни</string>
+    <string name="recx_library_count">Звуковая библиотека: прослушано песен: %1$d</string>
+    <string name="recx_indexing">Прослушивание библиотеки: %1$d из %2$d</string>
+    <string name="recx_stop">Остановить</string>
+    <string name="recx_explain">Каждая песня Cinevo один раз прослушивается на телефоне. Затем она распознаётся за секунды, даже без интернета. Иначе услышанные слова помогают найти её в сети.</string>
 </resources>

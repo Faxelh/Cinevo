@@ -901,6 +901,18 @@ final class AppModel: ObservableObject {
         }
     }
 
+    /// Quelques résultats en ligne (reconnaissance d'un morceau par ses paroles).
+    func searchSongs(_ text: String, completion: @escaping ([WebResult]) -> Void) {
+        guard engineReady else {
+            show(L("Le moteur démarre, réessayez dans un instant."), .warn)
+            completion([])
+            return
+        }
+        engine.run("search", ["query": text, "limit": 6], slow: true) { result in
+            completion((result["results"] as? [[String: Any]] ?? []).map { WebResult($0) }.filter { !$0.url.isEmpty })
+        }
+    }
+
     /// `title` : nom à donner au fichier (ex. « Artiste - Titre » après une reconnaissance).
     func download(_ result: WebResult, media: String, title: String? = nil) {
         guard engineReady else {

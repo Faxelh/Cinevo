@@ -1829,7 +1829,7 @@ struct VideoPlayerView: View {
                     Button {
                         recognizeMusic = true
                     } label: {
-                        optionRow(L("Quel est ce morceau ?"), "shazam.logo.fill", .blue, chevron: true)
+                        optionRow(L("Quel est ce morceau ?"), "waveform.circle.fill", .blue, chevron: true)
                     }
                     .buttonStyle(.plain)
                     .sheet(isPresented: $recognizeMusic) {

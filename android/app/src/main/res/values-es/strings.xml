@@ -852,4 +852,24 @@
     <string name="apps_not_found">%1$s aún no tiene ninguna versión publicada, o su repositorio de GitHub es privado (GitHub responde entonces «404»). El repositorio debe ser público y una compilación debe haber terminado bien.</string>
     <string name="apps_open_github">Abrir la página de GitHub</string>
     <string name="apps_searching">Buscando la última versión…</string>
+    <string name="recx_mic_busy">El micrófono no está disponible.</string>
+    <string name="recx_mic_denied">Permite el micrófono para reconocer una canción.</string>
+    <string name="recx_none">Canción no reconocida. Acerca el teléfono al sonido e inténtalo de nuevo.</string>
+    <string name="recx_none_empty">Canción no reconocida. Tu biblioteca sonora está vacía y no se entendió ninguna letra: acércate o escribe el título.</string>
+    <string name="recx_tap">Toca para escuchar la canción que suena</string>
+    <string name="recx_listening">Escuchando…</string>
+    <string name="recx_listening_cont">Escucha continua…</string>
+    <string name="recx_lyrics_listen">No está en tu biblioteca: deja que escuche la letra…</string>
+    <string name="recx_searching">Buscando por la letra…</string>
+    <string name="recx_found">¡Canción reconocida!</string>
+    <string name="recx_candidates">Según la letra escuchada, esto es lo que se encontró en línea.</string>
+    <string name="recx_continuous">Escucha continua</string>
+    <string name="recx_in_library">En tu biblioteca · en %1$s</string>
+    <string name="recx_sound">Sonido</string>
+    <string name="recx_clip">Videoclip</string>
+    <string name="recx_history">Canciones reconocidas</string>
+    <string name="recx_library_count">Biblioteca sonora: %1$d canciones escuchadas</string>
+    <string name="recx_indexing">Escuchando la biblioteca: %1$d de %2$d</string>
+    <string name="recx_stop">Detener</string>
+    <string name="recx_explain">Cada canción de Cinevo se escucha una vez en el teléfono. Luego se reconoce en segundos, incluso sin Internet. Si no, la letra escuchada sirve para encontrarla en línea.</string>
 </resources>

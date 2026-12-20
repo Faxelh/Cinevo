@@ -1,5 +1,27 @@
 [
   {
+    "date": "2026-12-20T10:13",
+    "titre": "Reconnaissance maison et ordre alphabétique",
+    "items": [
+      {
+        "plateforme": "tous",
+        "texte": "Reconnaître un morceau : notre propre outil remplace Shazam. Chaque morceau de votre bibliothèque est « écouté » une fois sur le téléphone (empreinte sonore), puis reconnu en quelques secondes au micro, même sans Internet."
+      },
+      {
+        "plateforme": "tous",
+        "texte": "Morceau absent de la bibliothèque : les paroles entendues sont transcrites sur le téléphone puis cherchées en ligne, et les résultats se téléchargent en son ou en clip."
+      },
+      {
+        "plateforme": "ios",
+        "texte": "Dans le lecteur vidéo, « Quel est ce morceau ? » utilise le même outil, directement dans le son de la vidéo. Plus d'erreur « ShazamKit 202 »."
+      },
+      {
+        "plateforme": "tous",
+        "texte": "Nos applications : les applications sont rangées par ordre alphabétique."
+      }
+    ]
+  },
+  {
     "date": "2026-12-20T01:56",
     "titre": "Fichiers renommés en Cinevo",
     "items": [

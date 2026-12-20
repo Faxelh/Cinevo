@@ -852,4 +852,24 @@
     <string name="apps_not_found">%1$s hat noch keine veröffentlichte Version, oder sein GitHub-Repository ist privat (GitHub antwortet dann mit „404“). Das Repository muss öffentlich sein und ein Build muss erfolgreich gewesen sein.</string>
     <string name="apps_open_github">GitHub-Seite öffnen</string>
     <string name="apps_searching">Neueste Version wird gesucht…</string>
+    <string name="recx_mic_busy">Das Mikrofon ist nicht verfügbar.</string>
+    <string name="recx_mic_denied">Erlauben Sie das Mikrofon, um einen Song zu erkennen.</string>
+    <string name="recx_none">Song nicht erkannt. Halten Sie das Telefon näher an die Musik und versuchen Sie es erneut.</string>
+    <string name="recx_none_empty">Song nicht erkannt. Ihre Klangbibliothek ist leer und kein Text wurde verstanden: näher herangehen oder Titel eingeben.</string>
+    <string name="recx_tap">Tippen, um den laufenden Song zu hören</string>
+    <string name="recx_listening">Hört zu…</string>
+    <string name="recx_listening_cont">Dauerhaftes Zuhören…</string>
+    <string name="recx_lyrics_listen">Nicht in Ihrer Bibliothek: lassen Sie den Text hören…</string>
+    <string name="recx_searching">Suche anhand des Textes…</string>
+    <string name="recx_found">Song erkannt!</string>
+    <string name="recx_candidates">Anhand des gehörten Textes wurde online Folgendes gefunden.</string>
+    <string name="recx_continuous">Dauerhaftes Zuhören</string>
+    <string name="recx_in_library">In Ihrer Bibliothek · bei %1$s</string>
+    <string name="recx_sound">Ton</string>
+    <string name="recx_clip">Clip</string>
+    <string name="recx_history">Erkannte Songs</string>
+    <string name="recx_library_count">Klangbibliothek: %1$d Songs angehört</string>
+    <string name="recx_indexing">Bibliothek wird angehört: %1$d von %2$d</string>
+    <string name="recx_stop">Stoppen</string>
+    <string name="recx_explain">Jeder Cinevo-Song wird einmal auf dem Telefon angehört. Danach wird er in Sekunden erkannt, auch offline. Sonst hilft der gehörte Text, ihn online zu finden.</string>
 </resources>

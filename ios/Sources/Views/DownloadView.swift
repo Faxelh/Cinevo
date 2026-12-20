@@ -152,7 +152,7 @@ struct DownloadView: View {
             recognizing = true
         } label: {
             HStack(spacing: 10) {
-                Image(systemName: "shazam.logo.fill")
+                Image(systemName: "waveform.circle.fill")
                     .font(.ui(size: 18, weight: .bold))
                 VStack(alignment: .leading, spacing: 1) {
                     Text(L("Reconnaître un morceau"))
