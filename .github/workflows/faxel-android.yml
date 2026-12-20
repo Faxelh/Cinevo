@@ -1,11 +1,11 @@
-# Construit Faxel pour Android (Kotlin + moteur Python yt-dlp) sur un serveur de GitHub.
+# Construit Cinevo pour Android (Kotlin + moteur Python yt-dlp) sur un serveur de GitHub.
 #
 # Publie aussi l'APK dans « Releases » : l'app propose la mise à jour toute seule.
-# Résultat : l'artefact « Faxel-Android » contient Faxel.apk, à installer
+# Résultat : l'artefact « Cinevo-Android » contient Cinevo.apk, à installer
 # directement sur le téléphone ou la tablette (Android 7 et plus).
 # Les erreurs de compilation s'affichent en rouge sur la page de la construction.
 
-name: Faxel – Android
+name: Cinevo – Android
 
 on:
   push:
@@ -31,7 +31,7 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Code de Faxel
+      - name: Code de Cinevo
         shell: bash
         run: |
           # Le code est dans le dépôt (déballé depuis le zip par « Déballer le zip »).
@@ -85,7 +85,7 @@ jobs:
         with:
           gradle-version: "8.10.2"
 
-      - name: Compiler et créer Faxel.apk
+      - name: Compiler et créer Cinevo.apk
         shell: bash
         run: |
           set +e -u -o pipefail
@@ -104,18 +104,18 @@ jobs:
             exit 1
           fi
           APK=$(ls app/build/outputs/apk/release/*.apk | head -1)
-          cp "$APK" ../Faxel.apk
-          ls -lh ../Faxel.apk
-          echo "- Faxel.apk : $(du -h ../Faxel.apk | cut -f1)" >> "$GITHUB_STEP_SUMMARY"
+          cp "$APK" ../Cinevo.apk
+          ls -lh ../Cinevo.apk
+          echo "- Cinevo.apk : $(du -h ../Cinevo.apk | cut -f1)" >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Publier Faxel.apk
+      - name: Publier Cinevo.apk
         uses: actions/upload-artifact@v4
         with:
-          name: Faxel-Android
-          path: Faxel.apk
+          name: Cinevo-Android
+          path: Cinevo.apk
           retention-days: 30
 
-      # Publie l'APK dans « Releases » : Faxel la trouve et propose la mise à jour toute seule.
+      # Publie l'APK dans « Releases » : Cinevo la trouve et propose la mise à jour toute seule.
       - name: Publier la mise à jour
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -138,10 +138,10 @@ jobs:
           if gh release view "android-$APP_BUILD" --repo "$DEPOT" > /dev/null 2>&1; then
             echo "La version android-$APP_BUILD est déjà publiée."; exit 0
           fi
-          reessayer gh release create "android-$APP_BUILD" Faxel.apk \
-            --repo "$DEPOT" --title "Faxel Android $APP_VERSION" \
+          reessayer gh release create "android-$APP_BUILD" Cinevo.apk \
+            --repo "$DEPOT" --title "Cinevo Android $APP_VERSION" \
             --notes "$NOTES" --target "${{ github.sha }}"
           gh release list --repo "$DEPOT" --limit 100 --json tagName -q '.[].tagName' \
             | grep -E '^android-[0-9]+$' | sort -t- -k2 -n -r | tail -n +6 \
             | xargs -r -I{} gh release delete {} --repo "$DEPOT" --yes --cleanup-tag || true
-          echo "- Publié : Faxel $APP_VERSION (android-$APP_BUILD)" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Publié : Cinevo $APP_VERSION (android-$APP_BUILD)" >> "$GITHUB_STEP_SUMMARY"
