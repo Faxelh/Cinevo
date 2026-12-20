@@ -845,4 +845,9 @@
     <string name="rec_video">Télécharger le clip</string>
     <string name="rec_none">Aucun résultat pour ce titre.</string>
     <string name="rec_no_app">Installez Shazam (gratuit) ou l’app Google pour reconnaître un morceau.</string>
+    <string name="fremote_pitch">Télécommande Google TV et Android TV : croix, clavier, pavé tactile, lanceur d’apps et widget. Rien à installer sur la télé.</string>
+    <string name="fremote_open">Ouvrir FRemote</string>
+    <string name="fremote_download">Télécharger FRemote (APK)</string>
+    <string name="fremote_update">Mettre à jour FRemote (APK)</string>
+    <string name="fremote_page">Page GitHub de FRemote</string>
 </resources>

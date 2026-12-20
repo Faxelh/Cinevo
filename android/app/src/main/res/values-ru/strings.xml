@@ -843,4 +843,9 @@
     <string name="rec_video">Скачать клип</string>
     <string name="rec_none">Ничего не найдено по этому названию.</string>
     <string name="rec_no_app">Установите Shazam (бесплатно) или приложение Google, чтобы распознать трек.</string>
+    <string name="fremote_pitch">Пульт для Google TV и Android TV: крестовина, клавиатура, тачпад, запуск приложений и виджет. На телевизор ничего ставить не нужно.</string>
+    <string name="fremote_open">Открыть FRemote</string>
+    <string name="fremote_download">Скачать FRemote (APK)</string>
+    <string name="fremote_update">Обновить FRemote (APK)</string>
+    <string name="fremote_page">FRemote на GitHub</string>
 </resources>

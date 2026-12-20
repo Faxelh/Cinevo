@@ -843,4 +843,9 @@
     <string name="rec_video">Musikvideo herunterladen</string>
     <string name="rec_none">Kein Ergebnis für diesen Titel.</string>
     <string name="rec_no_app">Installiere Shazam (kostenlos) oder die Google-App, um einen Titel zu erkennen.</string>
+    <string name="fremote_pitch">Fernbedienung für Google TV und Android TV: Steuerkreuz, Tastatur, Touchpad, App-Starter und Widget. Nichts auf dem Fernseher zu installieren.</string>
+    <string name="fremote_open">FRemote öffnen</string>
+    <string name="fremote_download">FRemote laden (APK)</string>
+    <string name="fremote_update">FRemote aktualisieren (APK)</string>
+    <string name="fremote_page">FRemote auf GitHub</string>
 </resources>

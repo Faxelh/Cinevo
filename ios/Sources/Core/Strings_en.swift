@@ -1348,4 +1348,8 @@ let EN: [String: String] = [
     "Analyse du son de la vidéo…": "Analysing the video's sound…",
     "Apple Music": "Apple Music",
     "Quel est ce morceau ?": "What's this song?",
+    "Télécommande Google TV et Android TV : croix, clavier, pavé tactile, lanceur d'apps. Rien à installer sur la télé.": "Google TV and Android TV remote: D-pad, keyboard, touchpad, app launcher. Nothing to install on the TV.",
+    "Télécharger FRemote (iPhone)": "Download FRemote (iPhone)",
+    "Page GitHub de FRemote": "FRemote on GitHub",
+    "Après le téléchargement, ouvrez FRemote.ipa avec SideStore (Partager › SideStore) ou Sideloadly. Au premier lancement, acceptez l'accès au réseau local.": "After downloading, open FRemote.ipa with SideStore (Share › SideStore) or Sideloadly. On first launch, allow local network access.",
 ]
