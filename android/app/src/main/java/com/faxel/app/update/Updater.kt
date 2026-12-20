@@ -136,7 +136,7 @@ object Updater {
             try {
                 val folder = File(ctx.cacheDir, "maj").apply { mkdirs() }
                 folder.listFiles()?.forEach { it.delete() }
-                val dest = File(folder, "Faxel-${version.number}.apk")
+                val dest = File(folder, "Cinevo-${version.number}.apk")
                 var address = version.apkUrl
                 var c = URL(address).openConnection() as HttpURLConnection
                 c.instanceFollowRedirects = false

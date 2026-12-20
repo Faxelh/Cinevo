@@ -1,5 +1,15 @@
 [
   {
+    "date": "2026-12-20T01:56",
+    "titre": "Fichiers renommés en Cinevo",
+    "items": [
+      {
+        "plateforme": "tous",
+        "texte": "Builds : Faxel.ipa et Faxel.apk deviennent Cinevo.ipa et Cinevo.apk (artefacts Cinevo-iPhone / Cinevo-Android, titres des versions). Les mises à jour automatiques cherchent tout fichier .ipa/.apk : rien ne casse."
+      }
+    ]
+  },
+  {
     "date": "2026-12-20T01:32",
     "titre": "FRemote : source SideStore",
     "items": [

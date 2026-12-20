@@ -115,7 +115,7 @@ final class Updater: ObservableObject {
             let folder = FileManager.default.temporaryDirectory.appendingPathComponent("maj", isDirectory: true)
             try? FileManager.default.removeItem(at: folder)
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-            let target = folder.appendingPathComponent("\(Self.appName)-\(version.version).ipa")
+            let target = folder.appendingPathComponent("Cinevo-\(version.version).ipa")
             try FileManager.default.moveItem(at: temp, to: target)
             ipaFile = target
         } catch {
