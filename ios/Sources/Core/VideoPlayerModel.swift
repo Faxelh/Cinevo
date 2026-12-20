@@ -244,6 +244,7 @@ final class VideoPlayerModel: NSObject, ObservableObject, AVPictureInPictureCont
         videoAspect = 0
         let savedDelays = UserDefaults.standard.dictionary(forKey: "subtitleDelays") as? [String: Double] ?? [:]
         subtitleDelay = savedDelays[track.path] ?? 0
+        syncMessage = nil
         selectedExternal = nil
         selectedEmbedded = nil
         legibleGroup = nil
@@ -683,6 +684,33 @@ final class VideoPlayerModel: NSObject, ObservableObject, AVPictureInPictureCont
     }
 
     // MARK: - Sous-titres et pistes
+
+    @Published private(set) var syncingSubtitles = false
+    @Published var syncMessage: String?
+
+    /// Cale automatiquement les sous-titres sur la voix de la vidéo.
+    func autoSyncSubtitles() {
+        guard !syncingSubtitles, let path = current?.path, !cues.isEmpty else {
+            if cues.isEmpty { syncMessage = L("Choisissez d'abord un fichier de sous-titres.") }
+            return
+        }
+        syncingSubtitles = true
+        syncMessage = nil
+        let cues = self.cues
+        Task { @MainActor [weak self] in
+            let offset = await Task.detached(priority: .userInitiated) {
+                await SubtitleSync.offset(video: URL(fileURLWithPath: path), cues: cues)
+            }.value
+            guard let self, self.current?.path == path else { return }
+            self.syncingSubtitles = false
+            if let offset {
+                self.subtitleDelay = offset
+                self.syncMessage = L("Sous-titres calés sur la voix : décalage de {value} s.", ["value": String(format: "%+.1f", offset)])
+            } else {
+                self.syncMessage = L("Pas de décalage fiable trouvé : les sous-titres semblent déjà bien calés, ou la voix est trop couverte par la musique.")
+            }
+        }
+    }
 
     private func refreshSubtitle() {
         let at = currentTime - subtitleDelay

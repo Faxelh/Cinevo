@@ -548,6 +548,7 @@ fun WatermarkScreen(file: File, onClose: () -> Unit) {
         }
     }
 
+    KeepScreenOn(transformer != null)
     // Progression de l'export.
     LaunchedEffect(transformer) {
         val running = transformer ?: return@LaunchedEffect

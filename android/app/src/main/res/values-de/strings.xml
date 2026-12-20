@@ -872,4 +872,12 @@
     <string name="recx_indexing">Bibliothek wird angehört: %1$d von %2$d</string>
     <string name="recx_stop">Stoppen</string>
     <string name="recx_explain">Jeder Cinevo-Song wird einmal auf dem Telefon angehört. Danach wird er in Sekunden erkannt, auch offline. Sonst hilft der gehörte Text, ihn online zu finden.</string>
+    <string name="sync_title">Untertitel-Synchronisierung</string>
+    <string name="sync_value">Versatz: %1$s</string>
+    <string name="sync_help">Negativ: Untertitel erscheinen früher. Positiv: später. Die Einstellung bleibt für dieses Video gespeichert.</string>
+    <string name="sync_auto">Automatisch synchronisieren</string>
+    <string name="sync_working">Stimmen in der Tonspur werden analysiert…</string>
+    <string name="sync_done">Untertitel an die Stimmen angepasst: Versatz %1$s.</string>
+    <string name="sync_failed">Kein zuverlässiger Versatz gefunden: Die Untertitel scheinen schon zu passen, oder die Musik übertönt die Stimmen.</string>
+    <string name="sync_no_subtitle">Wählen Sie zuerst eine Untertiteldatei.</string>
 </resources>

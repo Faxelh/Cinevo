@@ -1,5 +1,37 @@
 [
   {
+    "date": "2026-12-20T10:39",
+    "titre": "Correctif build iPhone #169",
+    "items": [
+      {
+        "plateforme": "ios",
+        "texte": "SoundPrint.swift : les chemins de la bibliothèque sonore sont utilisables hors du fil principal (erreurs « main actor-isolated » du build #169)."
+      }
+    ]
+  },
+  {
+    "date": "2026-12-20T10:23",
+    "titre": "Synchro auto des sous-titres, décalage Android, exports protégés",
+    "items": [
+      {
+        "plateforme": "tous",
+        "texte": "Sous-titres : nouvelle synchronisation automatique. Cinevo écoute la voix dans la bande son et cale tout seul les sous-titres décalés (jusqu’à 20 s d’avance ou de retard)."
+      },
+      {
+        "plateforme": "android",
+        "texte": "Sous-titres : le décalage manuel arrive sur Android (−0,5 / +0,5 s et curseur), gardé pour chaque vidéo, sans perdre la position de lecture."
+      },
+      {
+        "plateforme": "android",
+        "texte": "Deuxième langue de sous-titres : moins de calculs quand la vidéo est en pause (moins de chauffe)."
+      },
+      {
+        "plateforme": "tous",
+        "texte": "Filigrane, sous-titres incrustés et montage : l’écran reste allumé pendant l’export. Sur iPhone, l’export continue aussi quelques minutes si vous quittez l’app, au lieu d’être coupé net."
+      }
+    ]
+  },
+  {
     "date": "2026-12-20T10:16",
     "titre": "TikTok : codes d’erreur expliqués",
     "items": [

@@ -136,6 +136,7 @@ fun SubtitleBurnDialog(source: File, cues: List<SubtitleFormat.Cue>, onClose: ()
     val usable = remember(cues) { cues.filter { it.end > it.start && SubtitleBurn.plain(it.text).isNotBlank() }.sortedBy { it.start } }
     val running = transformer != null
 
+    KeepScreenOn(transformer != null)
     LaunchedEffect(transformer) {
         val current = transformer ?: return@LaunchedEffect
         val holder = ProgressHolder()

@@ -872,4 +872,12 @@
     <string name="recx_indexing">Listening to the library: %1$d of %2$d</string>
     <string name="recx_stop">Stop</string>
     <string name="recx_explain">Each Cinevo song is listened to once on the phone. Then it is recognized in seconds, even offline. Otherwise, the lyrics heard are used to find it online.</string>
+    <string name="sync_title">Subtitle sync</string>
+    <string name="sync_value">Offset: %1$s</string>
+    <string name="sync_help">Negative: subtitles appear earlier. Positive: later. The setting is kept for this video.</string>
+    <string name="sync_auto">Sync automatically</string>
+    <string name="sync_working">Listening to the voices in the soundtrack…</string>
+    <string name="sync_done">Subtitles aligned to the voices: offset %1$s.</string>
+    <string name="sync_failed">No reliable offset found: subtitles already seem aligned, or voices are drowned out by music.</string>
+    <string name="sync_no_subtitle">Choose a subtitle file first.</string>
 </resources>

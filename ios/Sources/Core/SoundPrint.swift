@@ -176,15 +176,15 @@ final class SoundLibrary: ObservableObject {
     private var index = Data()
     private var job: Task<Void, Never>?
 
-    private static let folder: URL = {
+    nonisolated private static let folder: URL = {
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
         let url = base.appendingPathComponent("SoundPrint", isDirectory: true)
         try? FileManager.default.createDirectory(at: url.appendingPathComponent("songs"), withIntermediateDirectories: true)
         return url
     }()
-    private static var manifestURL: URL { folder.appendingPathComponent("manifest.json") }
-    private static var indexURL: URL { folder.appendingPathComponent("index.bin") }
-    private static func songURL(_ number: UInt16) -> URL { folder.appendingPathComponent("songs/\(number).bin") }
+    nonisolated private static var manifestURL: URL { folder.appendingPathComponent("manifest.json") }
+    nonisolated private static var indexURL: URL { folder.appendingPathComponent("index.bin") }
+    nonisolated private static func songURL(_ number: UInt16) -> URL { folder.appendingPathComponent("songs/\(number).bin") }
 
     init() {
         if let data = try? Data(contentsOf: Self.manifestURL),

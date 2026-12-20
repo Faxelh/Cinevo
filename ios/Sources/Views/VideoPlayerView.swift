@@ -1457,6 +1457,20 @@ struct VideoPlayerView: View {
                             Text(L("Négatif : les sous-titres passent plus tôt. Positif : plus tard. Le réglage est gardé pour cette vidéo."))
                                 .font(.ui(.caption2))
                                 .foregroundStyle(.secondary)
+                            Button {
+                                video.autoSyncSubtitles()
+                            } label: {
+                                HStack {
+                                    if video.syncingSubtitles { ProgressView().controlSize(.small) }
+                                    Label(video.syncingSubtitles ? L("Écoute de la voix…") : L("Synchroniser automatiquement"),
+                                          systemImage: "waveform.badge.magnifyingglass")
+                                }
+                            }
+                            .disabled(video.syncingSubtitles)
+                            .padding(.top, 4)
+                            if let message = video.syncMessage {
+                                Text(message).font(.ui(.caption)).foregroundStyle(.secondary)
+                            }
                         }
                     }
                 }

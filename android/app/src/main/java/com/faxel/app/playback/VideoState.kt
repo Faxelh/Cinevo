@@ -184,11 +184,67 @@ object VideoState {
         }.getOrDefault(sub.file)
     }
 
+    // MARK: Décalage des sous-titres (gardé pour chaque vidéo)
+
+    private fun delayKey(video: File) = "subdelay:" + video.absolutePath
+    fun delayFor(video: File?): Long =
+        if (video == null || !::appContext.isInitialized) 0 else Prefs.prefs.getLong(delayKey(video), 0L)
+
+    /** Copie décalée des sous-titres (ExoPlayer n'a pas de réglage de décalage). */
+    private fun shifted(sub: File, video: File): File {
+        val delay = delayFor(video)
+        if (delay == 0L || !::appContext.isInitialized) return sub
+        if (!sub.name.endsWith(".srt", true) && !sub.name.endsWith(".vtt", true)) return sub
+        return runCatching {
+            val folder = File(appContext.cacheDir, "sous-titres").apply { mkdirs() }
+            val out = File(folder, "${sub.absolutePath.hashCode()}_$delay.srt")
+            if (!out.exists() || out.lastModified() < sub.lastModified()) {
+                val cues = SubtitleFormat.parse(sub.readText(Charsets.UTF_8))
+                if (cues.isEmpty()) return sub
+                for (cue in cues) {
+                    cue.start = (cue.start + delay).coerceAtLeast(0)
+                    cue.end = (cue.end + delay).coerceAtLeast(cue.start + 200)
+                }
+                out.writeText(SubtitleFormat.write(cues), Charsets.UTF_8)
+            }
+            out
+        }.getOrDefault(sub)
+    }
+
+    /** Fichier de sous-titres choisi dans le lecteur (d'après le nom de la piste). */
+    fun selectedSubtitleFile(): File? {
+        val video = current ?: return null
+        val all = translatedSubtitles[video.absolutePath].orEmpty() + Subtitles.find(video)
+        val label = choices(C.TRACK_TYPE_TEXT).firstOrNull { it.selected }?.label
+        return (all.firstOrNull { it.label == label } ?: all.firstOrNull())?.file
+    }
+
+    /** Change le décalage (ms, positif = plus tard) et recharge les sous-titres sans perdre la position. */
+    fun setSubtitleDelay(ms: Long) {
+        val video = current ?: return
+        val value = ms.coerceIn(-30_000L, 30_000L)
+        if (value == delayFor(video)) return
+        Prefs.prefs.edit().apply { if (value == 0L) remove(delayKey(video)) else putLong(delayKey(video), value) }.apply()
+        val exo = player ?: return
+        val wasPlaying = exo.isPlaying
+        val position = exo.currentPosition
+        val language = choices(C.TRACK_TYPE_TEXT).firstOrNull { it.selected }?.let { it.group.getFormat(it.index).language }
+        if (language != null) {
+            exo.trackSelectionParameters = exo.trackSelectionParameters.buildUpon().setPreferredTextLanguage(language).build()
+        }
+        val currentIndex = exo.currentMediaItemIndex.coerceAtLeast(0)
+        val mediaItems = (0 until exo.mediaItemCount).map { i -> if (i == currentIndex) item(video) else exo.getMediaItemAt(i) }
+        if (mediaItems.isNotEmpty()) exo.setMediaItems(mediaItems, currentIndex, position) else exo.setMediaItem(item(video), position)
+        exo.prepare()
+        exo.playWhenReady = wasPlaying
+        tracksVersion++
+    }
+
     private fun item(file: File): MediaItem {
         val subtitles = (translatedSubtitles[file.absolutePath].orEmpty() + Subtitles.find(file))
             .distinctBy { it.file.absolutePath }
         val configs = subtitles.mapIndexed { i, sub ->
-            MediaItem.SubtitleConfiguration.Builder(Uri.fromFile(polished(sub)))
+            MediaItem.SubtitleConfiguration.Builder(Uri.fromFile(shifted(polished(sub), file)))
                 .setMimeType(sub.mime)
                 .setLanguage(sub.language)
                 .setLabel(sub.label)

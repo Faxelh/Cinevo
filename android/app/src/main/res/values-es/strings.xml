@@ -872,4 +872,12 @@
     <string name="recx_indexing">Escuchando la biblioteca: %1$d de %2$d</string>
     <string name="recx_stop">Detener</string>
     <string name="recx_explain">Cada canción de Cinevo se escucha una vez en el teléfono. Luego se reconoce en segundos, incluso sin Internet. Si no, la letra escuchada sirve para encontrarla en línea.</string>
+    <string name="sync_title">Sincronización de subtítulos</string>
+    <string name="sync_value">Desfase: %1$s</string>
+    <string name="sync_help">Negativo: los subtítulos aparecen antes. Positivo: después. El ajuste se guarda para este video.</string>
+    <string name="sync_auto">Sincronizar automáticamente</string>
+    <string name="sync_working">Escuchando las voces de la banda sonora…</string>
+    <string name="sync_done">Subtítulos alineados con las voces: desfase de %1$s.</string>
+    <string name="sync_failed">No se encontró un desfase fiable: los subtítulos ya parecen alineados, o la música tapa las voces.</string>
+    <string name="sync_no_subtitle">Elige primero un archivo de subtítulos.</string>
 </resources>

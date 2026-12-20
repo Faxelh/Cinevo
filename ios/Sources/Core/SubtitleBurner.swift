@@ -13,6 +13,7 @@ final class SubtitleBurner: ObservableObject {
 
     private var session: AVAssetExportSession?
     private var timer: Timer?
+    private let longTask = LongTask()
 
     /// Style lu dans les réglages « Style des sous-titres ».
     fileprivate struct Style {
@@ -90,6 +91,7 @@ final class SubtitleBurner: ObservableObject {
         export.videoComposition = composition
         export.shouldOptimizeForNetworkUse = true
         session = export
+        longTask.begin("subtitle-burn")
         timer?.invalidate()
         timer = Timer.scheduledTimer(withTimeInterval: 0.3, repeats: true) { [weak self] _ in
             guard let self = self, let session = self.session else { return }
@@ -119,6 +121,7 @@ final class SubtitleBurner: ObservableObject {
     }
 
     private func finish(error: String?) {
+        longTask.end()
         timer?.invalidate()
         timer = nil
         session = nil

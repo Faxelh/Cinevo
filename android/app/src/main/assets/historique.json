@@ -1,12 +1,44 @@
 [
   {
-    "date": "2026-12-20T10:16",
+    "date": "2026-12-20T10:23",
     "titre": "Nouveautés du 20 décembre",
     "titre_en": "What's new on 20 December",
     "titre_es": "Novedades del 20 de diciembre",
     "titre_de": "Neu am 20. Dezember",
     "titre_ru": "Новое 20 декабря",
     "items": [
+      {
+        "plateforme": "tous",
+        "texte": "Sous-titres : nouvelle synchronisation automatique. Cinevo écoute la voix dans la bande son et cale tout seul les sous-titres décalés (jusqu’à 20 s d’avance ou de retard).",
+        "en": "Subtitles: new automatic sync. Cinevo listens to the voices in the soundtrack and lines up out-of-sync subtitles by itself (up to 20 s early or late).",
+        "es": "Subtítulos: nueva sincronización automática. Cinevo escucha las voces de la banda sonora y ajusta solo los subtítulos desfasados (hasta 20 s de adelanto o retraso).",
+        "de": "Untertitel: neue automatische Synchronisierung. Cinevo hört die Stimmen in der Tonspur und passt verschobene Untertitel selbst an (bis zu 20 s früher oder später).",
+        "ru": "Субтитры: новая автоматическая синхронизация. Cinevo слушает голоса в звуковой дорожке и сам выравнивает сдвинутые субтитры (до 20 с раньше или позже)."
+      },
+      {
+        "plateforme": "android",
+        "texte": "Sous-titres : le décalage manuel arrive sur Android (−0,5 / +0,5 s et curseur), gardé pour chaque vidéo, sans perdre la position de lecture.",
+        "en": "Subtitles: manual offset comes to Android (−0.5 / +0.5 s and slider), kept for each video, without losing your position.",
+        "es": "Subtítulos: el desfase manual llega a Android (−0,5 / +0,5 s y control deslizante), guardado para cada video, sin perder la posición.",
+        "de": "Untertitel: Manueller Versatz jetzt auch auf Android (−0,5 / +0,5 s und Regler), pro Video gespeichert, ohne die Position zu verlieren.",
+        "ru": "Субтитры: ручной сдвиг появился на Android (−0,5 / +0,5 с и ползунок), сохраняется для каждого видео без потери позиции."
+      },
+      {
+        "plateforme": "android",
+        "texte": "Deuxième langue de sous-titres : moins de calculs quand la vidéo est en pause (moins de chauffe).",
+        "en": "Second subtitle language: less work while the video is paused (less heat).",
+        "es": "Segundo idioma de subtítulos: menos cálculos con el video en pausa (menos calor).",
+        "de": "Zweite Untertitelsprache: weniger Rechenarbeit bei pausiertem Video (weniger Wärme).",
+        "ru": "Второй язык субтитров: меньше вычислений на паузе (меньше нагрев)."
+      },
+      {
+        "plateforme": "tous",
+        "texte": "Filigrane, sous-titres incrustés et montage : l’écran reste allumé pendant l’export. Sur iPhone, l’export continue aussi quelques minutes si vous quittez l’app, au lieu d’être coupé net.",
+        "en": "Watermark, burned-in subtitles and editing: the screen stays on during export. On iPhone, the export also keeps going for a few minutes if you leave the app instead of stopping abruptly.",
+        "es": "Marca de agua, subtítulos incrustados y edición: la pantalla sigue encendida durante la exportación. En iPhone, la exportación también continúa unos minutos si sales de la app, en lugar de cortarse.",
+        "de": "Wasserzeichen, eingebrannte Untertitel und Schnitt: Der Bildschirm bleibt während des Exports an. Auf dem iPhone läuft der Export auch einige Minuten weiter, wenn Sie die App verlassen, statt abzubrechen.",
+        "ru": "Водяной знак, вшитые субтитры и монтаж: экран не гаснет во время экспорта. На iPhone экспорт также продолжается несколько минут после выхода из приложения, а не обрывается."
+      },
       {
         "plateforme": "tous",
         "texte": "TikTok : l’erreur « Video not available, status code 10231 » est expliquée clairement (vidéo bloquée dans votre pays, réservée aux comptes connectés ou en modération), comme les codes de vidéo supprimée ou privée.",

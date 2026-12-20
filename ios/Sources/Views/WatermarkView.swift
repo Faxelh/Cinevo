@@ -644,6 +644,7 @@ final class WatermarkExporter: ObservableObject {
 
     private var session: AVAssetExportSession?
     private var timer: Timer?
+    private let longTask = LongTask()
 
     func export(source: URL, zones: [WatermarkZone], mode: WatermarkMode, strength: Double,
                 preset: String = AVAssetExportPresetHighestQuality) {
@@ -675,6 +676,7 @@ final class WatermarkExporter: ObservableObject {
         export.videoComposition = composition
         export.shouldOptimizeForNetworkUse = true
         session = export
+        longTask.begin("watermark")
         timer?.invalidate()
         timer = Timer.scheduledTimer(withTimeInterval: 0.3, repeats: true) { [weak self] _ in
             guard let self = self, let session = self.session else { return }
@@ -686,6 +688,7 @@ final class WatermarkExporter: ObservableObject {
                 self.timer?.invalidate()
                 self.timer = nil
                 self.running = false
+                self.longTask.end()
                 switch export.status {
                 case .completed:
                     self.progress = 1

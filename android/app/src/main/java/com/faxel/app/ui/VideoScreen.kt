@@ -537,7 +537,7 @@ fun VideoScreen(onClose: () -> Unit) {
             LaunchedEffect(VideoState.secondSubtitle) {
                 while (true) {
                     second = VideoState.secondText()
-                    kotlinx.coroutines.delay(200)
+                    kotlinx.coroutines.delay(if (VideoState.isPlaying) 200 else 800)
                 }
             }
             second?.let { line ->
@@ -1264,6 +1264,7 @@ private fun TrackMenu(open: Boolean, type: Int, allowOff: Boolean, onAi: () -> U
     val choices = remember(version, open) { VideoState.choices(type) }
     var translateDialog by remember { mutableStateOf(false) }
     var styleDialog by remember { mutableStateOf(false) }
+    var syncDialog by remember { mutableStateOf(false) }
     var targetLanguage by remember { mutableStateOf("fr") }
     var languageMenu by remember { mutableStateOf(false) }
     var sourceLanguage by remember(version, open) {
@@ -1313,6 +1314,7 @@ private fun TrackMenu(open: Boolean, type: Int, allowOff: Boolean, onAi: () -> U
             // Style des sous-titres, directement depuis le lecteur.
             HorizontalDivider()
             DropdownMenuItem(text = { Text(str(R.string.ss_title)) }, onClick = { onClose(); styleDialog = true })
+            DropdownMenuItem(text = { Text(str(R.string.sync_title)) }, onClick = { onClose(); syncDialog = true })
             HorizontalDivider()
             DropdownMenuItem(text = { Text(str(R.string.ai_menu)) }, onClick = { onClose(); onAi() })
             DropdownMenuItem(text = { Text(str(R.string.ai_my_subtitles)) }, onClick = { onClose(); onLibrary() })
@@ -1329,6 +1331,7 @@ private fun TrackMenu(open: Boolean, type: Int, allowOff: Boolean, onAi: () -> U
         DropdownMenuItem(text = { Text(stringResource(R.string.close)) }, onClick = onClose)
     }
     if (styleDialog) SubtitleStyleDialog { styleDialog = false }
+    if (syncDialog) SubtitleSyncDialog { syncDialog = false }
     if (translateDialog) {
         AlertDialog(
             onDismissRequest = { if (!translating) translateDialog = false },

@@ -96,6 +96,7 @@ fun VideoEditDialog(file: File? = VideoState.current, onClose: () -> Unit) {
     var error by remember { mutableStateOf<String?>(null) }
     val running = transformer != null
 
+    KeepScreenOn(transformer != null)
     LaunchedEffect(transformer) {
         val current = transformer ?: return@LaunchedEffect
         val holder = ProgressHolder()

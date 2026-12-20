@@ -874,4 +874,12 @@
     <string name="recx_indexing">Écoute de la bibliothèque : %1$d sur %2$d</string>
     <string name="recx_stop">Arrêter</string>
     <string name="recx_explain">Chaque morceau de Cinevo est écouté une fois sur le téléphone. Ensuite il est reconnu en quelques secondes, même sans Internet. Sinon, les paroles entendues servent à le trouver en ligne.</string>
+    <string name="sync_title">Synchronisation des sous-titres</string>
+    <string name="sync_value">Décalage : %1$s</string>
+    <string name="sync_help">Négatif : les sous-titres passent plus tôt. Positif : plus tard. Le réglage est gardé pour cette vidéo.</string>
+    <string name="sync_auto">Synchroniser automatiquement</string>
+    <string name="sync_working">Écoute de la voix dans la bande son…</string>
+    <string name="sync_done">Sous-titres calés sur la voix : décalage de %1$s.</string>
+    <string name="sync_failed">Pas de décalage fiable trouvé : les sous-titres semblent déjà bien calés, ou la voix est trop couverte par la musique.</string>
+    <string name="sync_no_subtitle">Choisissez d’abord un fichier de sous-titres.</string>
 </resources>

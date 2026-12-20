@@ -872,4 +872,12 @@
     <string name="recx_indexing">Прослушивание библиотеки: %1$d из %2$d</string>
     <string name="recx_stop">Остановить</string>
     <string name="recx_explain">Каждая песня Cinevo один раз прослушивается на телефоне. Затем она распознаётся за секунды, даже без интернета. Иначе услышанные слова помогают найти её в сети.</string>
+    <string name="sync_title">Синхронизация субтитров</string>
+    <string name="sync_value">Сдвиг: %1$s</string>
+    <string name="sync_help">Отрицательное: субтитры раньше. Положительное: позже. Настройка сохраняется для этого видео.</string>
+    <string name="sync_auto">Синхронизировать автоматически</string>
+    <string name="sync_working">Анализ голосов в звуковой дорожке…</string>
+    <string name="sync_done">Субтитры выровнены по голосу: сдвиг %1$s.</string>
+    <string name="sync_failed">Надёжный сдвиг не найден: субтитры, похоже, уже выровнены, или музыка заглушает голоса.</string>
+    <string name="sync_no_subtitle">Сначала выберите файл субтитров.</string>
 </resources>

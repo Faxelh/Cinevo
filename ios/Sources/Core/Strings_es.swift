@@ -1372,4 +1372,9 @@ let ES: [String: String] = [
     "Dans votre bibliothèque": "En tu biblioteca",
     "{count} morceaux écoutés": "{count} canciones escuchadas",
     "Écoute de la bibliothèque : {done} sur {total}": "Escuchando la biblioteca: {done} de {total}",
+    "Choisissez d'abord un fichier de sous-titres.": "Elige primero un archivo de subtítulos.",
+    "Sous-titres calés sur la voix : décalage de {value} s.": "Subtítulos alineados con las voces: desfase de {value} s.",
+    "Pas de décalage fiable trouvé : les sous-titres semblent déjà bien calés, ou la voix est trop couverte par la musique.": "No se encontró un desfase fiable: los subtítulos ya parecen alineados, o la música tapa las voces.",
+    "Écoute de la voix…": "Escuchando las voces…",
+    "Synchroniser automatiquement": "Sincronizar automáticamente",
 ]

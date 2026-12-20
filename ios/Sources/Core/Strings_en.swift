@@ -1373,4 +1373,9 @@ let EN: [String: String] = [
     "Dans votre bibliothèque": "In your library",
     "{count} morceaux écoutés": "{count} songs listened to",
     "Écoute de la bibliothèque : {done} sur {total}": "Listening to the library: {done} of {total}",
+    "Choisissez d'abord un fichier de sous-titres.": "Choose a subtitle file first.",
+    "Sous-titres calés sur la voix : décalage de {value} s.": "Subtitles aligned to the voices: offset {value} s.",
+    "Pas de décalage fiable trouvé : les sous-titres semblent déjà bien calés, ou la voix est trop couverte par la musique.": "No reliable offset found: subtitles already seem aligned, or voices are drowned out by music.",
+    "Écoute de la voix…": "Listening to the voices…",
+    "Synchroniser automatiquement": "Sync automatically",
 ]

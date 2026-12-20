@@ -27,3 +27,13 @@ object Energy {
         return ms
     }
 }
+
+/** Garde l'écran allumé tant que `active` (long export : filigrane, sous-titres incrustés, montage). */
+@androidx.compose.runtime.Composable
+fun KeepScreenOn(active: Boolean) {
+    val view = androidx.compose.ui.platform.LocalView.current
+    androidx.compose.runtime.DisposableEffect(active) {
+        if (active) view.keepScreenOn = true
+        onDispose { if (active) view.keepScreenOn = false }
+    }
+}

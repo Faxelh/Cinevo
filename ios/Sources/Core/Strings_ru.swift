@@ -1373,4 +1373,9 @@ let RU: [String: String] = [
     "Dans votre bibliothèque": "В вашей библиотеке",
     "{count} morceaux écoutés": "Прослушано песен: {count}",
     "Écoute de la bibliothèque : {done} sur {total}": "Прослушивание библиотеки: {done} из {total}",
+    "Choisissez d'abord un fichier de sous-titres.": "Сначала выберите файл субтитров.",
+    "Sous-titres calés sur la voix : décalage de {value} s.": "Субтитры выровнены по голосу: сдвиг {value} с.",
+    "Pas de décalage fiable trouvé : les sous-titres semblent déjà bien calés, ou la voix est trop couverte par la musique.": "Надёжный сдвиг не найден: субтитры, похоже, уже выровнены, или музыка заглушает голоса.",
+    "Écoute de la voix…": "Анализ голосов…",
+    "Synchroniser automatiquement": "Синхронизировать автоматически",
 ]
