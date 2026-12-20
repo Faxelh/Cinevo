@@ -1,6 +1,16 @@
 [
   {
-    "date": "2026-12-20T10:39",
+    "date": "2026-12-20T11:18:00Z",
+    "titre": "Historique : dates du jour lisibles",
+    "items": [
+      {
+        "plateforme": "tous",
+        "texte": "Dates « 2026-12-20T10:23 » sans secondes ni Z : l’entrée du jour était ignorée. Dates corrigées et lecture tolérante sur iOS et Android."
+      }
+    ]
+  },
+  {
+    "date": "2026-12-20T10:39:00Z",
     "titre": "Correctif build iPhone #169",
     "items": [
       {
@@ -10,7 +20,7 @@
     ]
   },
   {
-    "date": "2026-12-20T10:23",
+    "date": "2026-12-20T10:23:00Z",
     "titre": "Synchro auto des sous-titres, décalage Android, exports protégés",
     "items": [
       {
@@ -32,7 +42,7 @@
     ]
   },
   {
-    "date": "2026-12-20T10:16",
+    "date": "2026-12-20T10:16:00Z",
     "titre": "TikTok : codes d’erreur expliqués",
     "items": [
       {
@@ -42,7 +52,7 @@
     ]
   },
   {
-    "date": "2026-12-20T10:13",
+    "date": "2026-12-20T10:13:00Z",
     "titre": "Reconnaissance maison et ordre alphabétique",
     "items": [
       {
@@ -64,7 +74,7 @@
     ]
   },
   {
-    "date": "2026-12-20T01:56",
+    "date": "2026-12-20T01:56:00Z",
     "titre": "Fichiers renommés en Cinevo",
     "items": [
       {
@@ -74,7 +84,7 @@
     ]
   },
   {
-    "date": "2026-12-20T01:32",
+    "date": "2026-12-20T01:32:00Z",
     "titre": "FRemote : source SideStore",
     "items": [
       {
@@ -84,7 +94,7 @@
     ]
   },
   {
-    "date": "2026-12-20T01:02",
+    "date": "2026-12-20T01:02:00Z",
     "titre": "Nos applications : erreur 404 corrigée",
     "items": [
       {
