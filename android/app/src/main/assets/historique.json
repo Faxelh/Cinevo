@@ -1,12 +1,20 @@
 [
   {
-    "date": "2026-12-22T06:58:00Z",
+    "date": "2026-12-22T07:15:00Z",
     "titre": "Nouveautés du 22 décembre",
     "titre_en": "What's new on December 22",
     "titre_es": "Novedades del 22 de diciembre",
     "titre_de": "Neu am 22. Dezember",
     "titre_ru": "Новое 22 декабря",
     "items": [
+      {
+        "plateforme": "ios",
+        "texte": "Lecteur audio : pendant un appel (WhatsApp, téléphone…) ou une coupure du son, le bouton lecture/pause pouvait clignoter sans fin avec la musique bloquée. La lecture se met maintenant en pause proprement, puis reprend à la fin de l’appel.",
+        "en": "Audio player: during a call (WhatsApp, phone…) or an audio cut, the play/pause button could flicker endlessly with the music stuck. Playback now pauses cleanly and resumes when the call ends.",
+        "es": "Reproductor de audio: durante una llamada (WhatsApp, teléfono…) o un corte de sonido, el botón reproducir/pausa podía parpadear sin fin con la música bloqueada. Ahora la reproducción se pausa correctamente y se reanuda al terminar la llamada.",
+        "de": "Audioplayer: Während eines Anrufs (WhatsApp, Telefon…) oder einer Tonunterbrechung konnte die Play/Pause-Taste endlos flackern und die Musik hing fest. Die Wiedergabe pausiert jetzt sauber und läuft nach dem Anruf weiter.",
+        "ru": "Аудиоплеер: во время звонка (WhatsApp, телефон…) или обрыва звука кнопка воспроизведения/паузы могла бесконечно мигать, а музыка зависала. Теперь воспроизведение аккуратно ставится на паузу и продолжается после звонка."
+      },
       {
         "plateforme": "tous",
         "texte": "Bibliothèque : le message « 20 fichier(s) ajouté(s) à la bibliothèque » revenait à chaque ouverture. Au-delà de 1000 fichiers, les plus anciens sortaient puis revenaient en boucle. Corrigé : la bibliothèque garde maintenant jusqu’à 20 000 fichiers.",
