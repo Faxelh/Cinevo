@@ -40,7 +40,7 @@ object PhraseIndex {
     private fun lines(file: File): List<Line> {
         val stamp = file.lastModified()
         cache[file.path]?.let { if (it.first == stamp) return it.second }
-        val parsed = runCatching { SubtitleFormat.parse(file.readText(Charsets.UTF_8)) }.getOrDefault(emptyList()).map { cue ->
+        val parsed = runCatching { SubtitleFormat.parse(SubtitleFormat.readText(file)) }.getOrDefault(emptyList()).map { cue ->
             val text = SubtitleBurn.plain(cue.text).replace('\n', ' ')
             Line(cue.start, fold(text), text)
         }

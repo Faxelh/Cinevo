@@ -91,7 +91,7 @@ struct SubtitleTranslationView: View {
     private func translateFile(using session: TranslationSession) async throws -> URL {
         let access = sourceURL.startAccessingSecurityScopedResource()
         defer { if access { sourceURL.stopAccessingSecurityScopedResource() } }
-        let input = try String(contentsOf: sourceURL, encoding: .utf8).replacingOccurrences(of: "\u{FEFF}", with: "")
+        let input = try SubtitleParser.decode(Data(contentsOf: sourceURL)).replacingOccurrences(of: "\u{FEFF}", with: "")
         let normalized = input.replacingOccurrences(of: "\r\n", with: "\n")
         let blocks = normalized.components(separatedBy: "\n\n")
             .map { $0.components(separatedBy: "\n") }

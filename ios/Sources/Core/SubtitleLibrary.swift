@@ -105,7 +105,7 @@ struct SubtitleLibraryView: View {
         .sheet(item: $preview) { entry in
             NavigationStack {
                 ScrollView {
-                    Text((try? String(contentsOf: entry.url, encoding: .utf8)) ?? "")
+                    Text((try? Data(contentsOf: entry.url)).map(SubtitleParser.decode) ?? "")
                         .font(.system(.footnote, design: .monospaced))
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding()

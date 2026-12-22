@@ -76,7 +76,7 @@ object VideoState {
 
     fun chooseSecondSubtitle(file: File?) {
         secondSubtitle = file
-        secondCues = file?.let { runCatching { com.faxel.app.data.SubtitleFormat.parse(it.readText()) }.getOrNull() }.orEmpty()
+        secondCues = file?.let { runCatching { com.faxel.app.data.SubtitleFormat.parse(com.faxel.app.data.SubtitleFormat.readText(it)) }.getOrNull() }.orEmpty()
     }
 
     /** Texte de la deuxième langue à l'instant donné. */
@@ -167,22 +167,32 @@ object VideoState {
      * minutage à la vitesse de lecture). L'original de l'utilisateur n'est jamais modifié.
      */
     private fun polished(sub: SubtitleFile): File {
-        if (!Prefs.subtitlePolish.value) return sub.file
         if (!sub.file.name.endsWith(".srt", true) && !sub.file.name.endsWith(".vtt", true)) return sub.file
         if (!::appContext.isInitialized) return sub.file
         return runCatching {
+            val bytes = sub.file.readBytes()
+            val utf8 = SubtitleFormat.isUtf8(bytes)
+            val polish = Prefs.subtitlePolish.value
+            // Déjà en UTF-8 et pas de mise en forme : le fichier d'origine sert tel quel.
+            if (!polish && utf8) return sub.file
             val folder = File(appContext.cacheDir, "sous-titres").apply { mkdirs() }
-            val out = File(folder, "${sub.file.absolutePath.hashCode()}.srt")
+            val out = File(folder, "${sub.file.absolutePath.hashCode()}${if (polish) "" else "_utf8"}.srt")
             if (!out.exists() || out.lastModified() < sub.file.lastModified()) {
                 val french = (sub.language ?: "").startsWith("fr") ||
                     Locale.getDefault().language.startsWith("fr")
-                val text = SubtitleFormat.polish(sub.file.readText(Charsets.UTF_8), french)
+                // Accents corrigés (Windows-1252 → UTF-8) et, au choix, mise en forme soignée.
+                val source = SubtitleFormat.decode(bytes)
+                val text = if (polish) SubtitleFormat.polish(source, french) else SubtitleFormat.write(SubtitleFormat.parse(source))
                 if (text.isBlank()) return sub.file
                 out.writeText(text, Charsets.UTF_8)
             }
             out
         }.getOrDefault(sub.file)
     }
+
+    /** Type du fichier réellement donné au lecteur (une copie soignée est toujours en SRT). */
+    private fun mimeOf(file: File, sub: SubtitleFile): String =
+        if (file.absolutePath != sub.file.absolutePath && file.name.endsWith(".srt", true)) "application/x-subrip" else sub.mime
 
     // MARK: Décalage des sous-titres (gardé pour chaque vidéo)
 
@@ -199,7 +209,7 @@ object VideoState {
             val folder = File(appContext.cacheDir, "sous-titres").apply { mkdirs() }
             val out = File(folder, "${sub.absolutePath.hashCode()}_$delay.srt")
             if (!out.exists() || out.lastModified() < sub.lastModified()) {
-                val cues = SubtitleFormat.parse(sub.readText(Charsets.UTF_8))
+                val cues = SubtitleFormat.parse(SubtitleFormat.readText(sub))
                 if (cues.isEmpty()) return sub
                 for (cue in cues) {
                     cue.start = (cue.start + delay).coerceAtLeast(0)
@@ -244,8 +254,9 @@ object VideoState {
         val subtitles = (translatedSubtitles[file.absolutePath].orEmpty() + Subtitles.find(file))
             .distinctBy { it.file.absolutePath }
         val configs = subtitles.mapIndexed { i, sub ->
-            MediaItem.SubtitleConfiguration.Builder(Uri.fromFile(shifted(polished(sub), file)))
-                .setMimeType(sub.mime)
+            val ready = shifted(polished(sub), file)
+            MediaItem.SubtitleConfiguration.Builder(Uri.fromFile(ready))
+                .setMimeType(mimeOf(ready, sub))
                 .setLanguage(sub.language)
                 .setLabel(sub.label)
                 .setSelectionFlags(if (i == 0 && Prefs.autoSubtitles.value) C.SELECTION_FLAG_DEFAULT else 0)

@@ -60,7 +60,7 @@ fun SubtitleSyncDialog(onClose: () -> Unit) {
                     scope.launch {
                         val result = withContext(Dispatchers.Default) {
                             runCatching {
-                                SubtitleSync.find(video, SubtitleFormat.parse(file.readText(Charsets.UTF_8))) { cancelled }
+                                SubtitleSync.find(video, SubtitleFormat.parse(SubtitleFormat.readText(file))) { cancelled }
                             }.getOrNull()
                         }
                         working = false

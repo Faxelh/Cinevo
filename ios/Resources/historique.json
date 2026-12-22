@@ -1,12 +1,36 @@
 [
   {
-    "date": "2026-12-22T20:15:00Z",
+    "date": "2026-12-22T22:21:00Z",
     "titre": "Nouveautés du 22 décembre",
     "titre_en": "What's new on December 22",
     "titre_es": "Novedades del 22 de diciembre",
     "titre_de": "Neu am 22. Dezember",
     "titre_ru": "Новое 22 декабря",
     "items": [
+      {
+        "plateforme": "tous",
+        "texte": "Sous-titres : les fichiers en Windows-1252 / Latin-1 (très courants pour les sous-titres français) s’affichent enfin avec les bons accents. Avant : « Ã© », « � », ou même des caractères chinois sur iPhone.",
+        "en": "Subtitles: Windows-1252 / Latin-1 files (very common for French subtitles) finally show the right accents. Before: “Ã©”, “�”, or even Chinese characters on iPhone.",
+        "es": "Subtítulos: los archivos en Windows-1252 / Latin-1 (muy comunes en subtítulos franceses) por fin muestran bien los acentos. Antes: «Ã©», «�» o incluso caracteres chinos en iPhone.",
+        "de": "Untertitel: Dateien in Windows-1252 / Latin-1 (sehr häufig bei französischen Untertiteln) zeigen endlich die richtigen Akzente. Vorher: „Ã©“, „�“ oder auf dem iPhone sogar chinesische Zeichen.",
+        "ru": "Субтитры: файлы в Windows-1252 / Latin-1 (очень частые для французских субтитров) наконец показывают правильные диакритические знаки. Раньше: «Ã©», «�» или даже китайские иероглифы на iPhone."
+      },
+      {
+        "plateforme": "android",
+        "texte": "Sous-titres .vtt : ils ne s’affichaient pas quand la mise en forme soignée était activée (réglage par défaut). Corrigé.",
+        "en": ".vtt subtitles: they did not show when polished formatting was on (the default). Fixed.",
+        "es": "Subtítulos .vtt: no se mostraban con el formato cuidado activado (ajuste por defecto). Corregido.",
+        "de": ".vtt-Untertitel: Sie wurden nicht angezeigt, wenn die saubere Formatierung aktiv war (Standard). Behoben.",
+        "ru": "Субтитры .vtt: не отображались при включённом аккуратном форматировании (по умолчанию). Исправлено."
+      },
+      {
+        "plateforme": "tous",
+        "texte": "Traduction, recherche de réplique, synchronisation et quiz lisent aussi correctement ces fichiers.",
+        "en": "Translation, line search, sync and quiz also read these files correctly.",
+        "es": "La traducción, la búsqueda de frases, la sincronización y el cuestionario también leen bien estos archivos.",
+        "de": "Übersetzung, Zeilensuche, Synchronisierung und Quiz lesen diese Dateien jetzt ebenfalls richtig.",
+        "ru": "Перевод, поиск реплик, синхронизация и викторина тоже правильно читают такие файлы."
+      },
       {
         "plateforme": "tous",
         "texte": "Séries : « Passer l’intro » refait de zéro. Cinevo compare l’empreinte sonore du début de deux épisodes (comme la reconnaissance de morceaux) pour trouver le générique exact, au lieu du simple volume sonore qui se trompait ou ne trouvait rien.",

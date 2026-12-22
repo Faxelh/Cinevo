@@ -1,5 +1,23 @@
 [
   {
+    "date": "2026-12-22T22:21:00Z",
+    "titre": "Sous-titres : encodages et .vtt",
+    "items": [
+      {
+        "plateforme": "tous",
+        "texte": "Sous-titres : les fichiers en Windows-1252 / Latin-1 (très courants pour les sous-titres français) s’affichent enfin avec les bons accents. Avant : « Ã© », « � », ou même des caractères chinois sur iPhone."
+      },
+      {
+        "plateforme": "android",
+        "texte": "Sous-titres .vtt : ils ne s’affichaient pas quand la mise en forme soignée était activée (réglage par défaut). Corrigé."
+      },
+      {
+        "plateforme": "tous",
+        "texte": "Traduction, recherche de réplique, synchronisation et quiz lisent aussi correctement ces fichiers."
+      }
+    ]
+  },
+  {
     "date": "2026-12-22T20:15:00Z",
     "titre": "Passer l’intro / le récapitulatif : empreinte sonore",
     "items": [

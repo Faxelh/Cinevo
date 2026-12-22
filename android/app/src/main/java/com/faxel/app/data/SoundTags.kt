@@ -123,7 +123,7 @@ object SoundTags {
         val events = runCatching { detect(context, video, cancelled) }.getOrNull() ?: return
         if (events.isEmpty() || cancelled()) return
         val names = labels[language] ?: labels.getValue("en")
-        val cues = SubtitleFormat.parse(srt.readText(Charsets.UTF_8)).map { it.copy() }.toMutableList()
+        val cues = SubtitleFormat.parse(SubtitleFormat.readText(srt)).map { it.copy() }.toMutableList()
         val added = mutableListOf<SubtitleFormat.Cue>()
         val reactions = setOf("applause", "cheering", "laughter", "chant")
         for (event in events) {

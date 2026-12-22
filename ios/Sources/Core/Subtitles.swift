@@ -11,16 +11,35 @@ struct SubtitleCue: Equatable {
 enum SubtitleParser {
     static func load(_ url: URL) -> [SubtitleCue] {
         guard let data = try? Data(contentsOf: url) else { return [] }
-        let text = String(data: data, encoding: .utf8)
-            ?? String(data: data, encoding: .utf16)
-            ?? String(data: data, encoding: .utf16LittleEndian)
-            ?? String(data: data, encoding: .utf16BigEndian)
-            ?? String(data: data, encoding: .isoLatin1)
-            ?? String(data: data, encoding: .windowsCP1252)
-            ?? ""
+        let text = decode(data)
         let ext = url.pathExtension.lowercased()
         let cues = (ext == "ass" || ext == "ssa") ? parseASS(text) : parse(text)
         return polish(cues)
+    }
+
+    /// Texte d'un fichier de sous-titres, quel que soit son encodage. L'UTF-16 n'est essayé qu'avec
+    /// sa marque (BOM) ou des octets nuls : avant, un fichier Windows-1252 (très courant pour les
+    /// sous-titres français) était lu comme de l'UTF-16 et s'affichait en caractères chinois.
+    static func decode(_ data: Data) -> String {
+        let bytes = [UInt8](data.prefix(4))
+        if bytes.count >= 3, bytes[0] == 0xEF, bytes[1] == 0xBB, bytes[2] == 0xBF {
+            return String(data: data.dropFirst(3), encoding: .utf8) ?? ""
+        }
+        if bytes.count >= 2, bytes[0] == 0xFF, bytes[1] == 0xFE {
+            return String(data: data.dropFirst(2), encoding: .utf16LittleEndian) ?? ""
+        }
+        if bytes.count >= 2, bytes[0] == 0xFE, bytes[1] == 0xFF {
+            return String(data: data.dropFirst(2), encoding: .utf16BigEndian) ?? ""
+        }
+        if let text = String(data: data, encoding: .utf8) { return text }
+        // Beaucoup d'octets nuls : UTF-16 sans marque.
+        let zeros = data.prefix(2000).filter { $0 == 0 }.count
+        if zeros > min(2000, data.count) / 4 {
+            let evenZeros = data.prefix(2000).enumerated().filter { $0.offset % 2 == 0 && $0.element == 0 }.count
+            let encoding: String.Encoding = evenZeros > zeros / 2 ? .utf16BigEndian : .utf16LittleEndian
+            if let text = String(data: data, encoding: encoding) { return text }
+        }
+        return String(data: data, encoding: .windowsCP1252) ?? String(data: data, encoding: .isoLatin1) ?? ""
     }
 
     /// Mise en forme soignée, la même que pour les sous-titres générés par l'app :

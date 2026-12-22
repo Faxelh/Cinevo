@@ -19,7 +19,7 @@ object SubtitleTranslator {
 
     fun translate(context: Context, source: File, sourceLanguage: String?, targetLanguage: String): File {
         require(source.isFile) { str(R.string.st_no_file) }
-        val text = source.readText(Charsets.UTF_8).removePrefix("\uFEFF")
+        val text = SubtitleFormat.readText(source).removePrefix("\uFEFF")
         val blocks = text.split(Regex("\\r?\\n\\s*\\r?\\n")).filter { it.isNotBlank() }
         val from = TranslateLanguage.fromLanguageTag(sourceLanguage ?: "en")
             ?: TranslateLanguage.ENGLISH

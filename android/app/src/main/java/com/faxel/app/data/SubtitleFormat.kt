@@ -27,6 +27,36 @@ object SubtitleFormat {
 
     // ---------- Lecture et écriture ----------
 
+    /**
+     * Texte d'un fichier de sous-titres, quel que soit son encodage : UTF-8 (avec ou sans BOM),
+     * UTF-16, ou Windows-1252 / Latin-1 (très courant pour les sous-titres français : sans cela,
+     * les accents s'affichaient en « Ã© » ou en « � »).
+     */
+    fun decode(bytes: ByteArray): String {
+        if (bytes.size >= 3 && bytes[0] == 0xEF.toByte() && bytes[1] == 0xBB.toByte() && bytes[2] == 0xBF.toByte())
+            return String(bytes, 3, bytes.size - 3, Charsets.UTF_8)
+        if (bytes.size >= 2 && bytes[0] == 0xFF.toByte() && bytes[1] == 0xFE.toByte())
+            return String(bytes, 2, bytes.size - 2, Charsets.UTF_16LE)
+        if (bytes.size >= 2 && bytes[0] == 0xFE.toByte() && bytes[1] == 0xFF.toByte())
+            return String(bytes, 2, bytes.size - 2, Charsets.UTF_16BE)
+        if (isUtf8(bytes)) return String(bytes, Charsets.UTF_8)
+        return String(bytes, charset("windows-1252"))
+    }
+
+    fun readText(file: File): String = decode(file.readBytes())
+
+    /** Le fichier est-il déjà en UTF-8 valide (sans BOM UTF-16) ? */
+    fun isUtf8(bytes: ByteArray): Boolean {
+        if (bytes.size >= 2 && ((bytes[0] == 0xFF.toByte() && bytes[1] == 0xFE.toByte()) || (bytes[0] == 0xFE.toByte() && bytes[1] == 0xFF.toByte()))) return false
+        return runCatching {
+            Charsets.UTF_8.newDecoder()
+                .onMalformedInput(java.nio.charset.CodingErrorAction.REPORT)
+                .onUnmappableCharacter(java.nio.charset.CodingErrorAction.REPORT)
+                .decode(java.nio.ByteBuffer.wrap(bytes))
+            true
+        }.getOrDefault(false)
+    }
+
     fun parse(text: String): List<Cue> {
         val clean = text.removePrefix("﻿").replace("\r\n", "\n")
         val cues = mutableListOf<Cue>()
@@ -80,7 +110,7 @@ object SubtitleFormat {
     /** Réécrit un fichier en place et renvoie le fichier (l'original n'est pas touché si rien ne change). */
     fun polish(file: File, french: Boolean): File {
         runCatching {
-            val source = file.readText(Charsets.UTF_8)
+            val source = readText(file)
             val result = polish(source, french)
             if (result.isNotBlank() && result != source) file.writeText(result, Charsets.UTF_8)
         }

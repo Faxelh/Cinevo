@@ -228,7 +228,7 @@ fun VideoScreen(onClose: () -> Unit) {
         val file = VideoState.current
         value = if (file == null) emptyList() else kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
             Subtitles.find(file).firstOrNull()?.file?.let { sub ->
-                runCatching { SubtitleFormat.parse(sub.readText(Charsets.UTF_8)) }.getOrDefault(emptyList())
+                runCatching { SubtitleFormat.parse(SubtitleFormat.readText(sub)) }.getOrDefault(emptyList())
             } ?: emptyList()
         }
     }
