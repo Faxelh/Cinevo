@@ -1,12 +1,28 @@
 [
   {
-    "date": "2026-12-22T22:21:00Z",
+    "date": "2026-12-22T22:58:00Z",
     "titre": "Nouveautés du 22 décembre",
     "titre_en": "What's new on December 22",
     "titre_es": "Novedades del 22 de diciembre",
     "titre_de": "Neu am 22. Dezember",
     "titre_ru": "Новое 22 декабря",
     "items": [
+      {
+        "plateforme": "android",
+        "texte": "Lecteur vidéo : ouverture beaucoup plus rapide d’une vidéo dans une grande liste. Seuls ses sous-titres sont préparés tout de suite ; ceux des autres vidéos le sont en arrière-plan, sans bloquer l’écran.",
+        "en": "Video player: much faster opening of a video in a large list. Only its subtitles are prepared right away; the others are prepared in the background without freezing the screen.",
+        "es": "Reproductor de video: apertura mucho más rápida de un video en una lista grande. Solo se preparan al instante sus subtítulos; los de los demás, en segundo plano, sin bloquear la pantalla.",
+        "de": "Videoplayer: Ein Video in einer großen Liste öffnet viel schneller. Nur seine Untertitel werden sofort vorbereitet, die der anderen im Hintergrund, ohne den Bildschirm zu blockieren.",
+        "ru": "Видеоплеер: видео из большого списка открывается гораздо быстрее. Сразу готовятся только его субтитры, остальные — в фоне, без зависания экрана."
+      },
+      {
+        "plateforme": "android",
+        "texte": "Sous-titres : ils remontent au-dessus de la barre de lecture quand les commandes sont affichées, au lieu d’être cachés dessous.",
+        "en": "Subtitles: they move above the progress bar when the controls are shown instead of being hidden underneath.",
+        "es": "Subtítulos: suben por encima de la barra de reproducción cuando se muestran los controles, en lugar de quedar ocultos debajo.",
+        "de": "Untertitel: Sie rücken über die Wiedergabeleiste, wenn die Steuerung eingeblendet ist, statt darunter verdeckt zu sein.",
+        "ru": "Субтитры: поднимаются над полосой воспроизведения, когда показаны элементы управления, а не скрываются под ней."
+      },
       {
         "plateforme": "tous",
         "texte": "Sous-titres : les fichiers en Windows-1252 / Latin-1 (très courants pour les sous-titres français) s’affichent enfin avec les bons accents. Avant : « Ã© », « � », ou même des caractères chinois sur iPhone.",

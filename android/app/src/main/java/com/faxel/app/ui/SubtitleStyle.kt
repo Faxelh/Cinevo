@@ -77,7 +77,7 @@ object SubtitleStyle {
 
     /** Applique le style au lecteur Media3. */
     /** `boost` : image claire derrière les sous-titres, un fond discret est ajouté (lisibilité automatique). */
-    fun applyTo(view: SubtitleView, boost: Boolean = false) {
+    fun applyTo(view: SubtitleView, boost: Boolean = false, controlsShown: Boolean = false) {
         val outline = Prefs.subtitleOutline.value
         val edge = when {
             outline < 0.1f -> CaptionStyleCompat.EDGE_TYPE_NONE
@@ -102,7 +102,9 @@ object SubtitleStyle {
                 "top" -> (0.78f - margin).coerceAtLeast(0.5f)
                 "raised" -> 0.22f + margin
                 else -> 0.08f + margin
-            }
+            // Commandes du lecteur affichées : les sous-titres remontent au-dessus de la barre
+            // de lecture au lieu d'être cachés dessous (comme sur iPhone et Netflix).
+            } + if (controlsShown && Prefs.subtitlePosition.value != "top") 0.12f else 0f
         )
     }
 }

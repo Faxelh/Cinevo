@@ -141,8 +141,10 @@ object VideoState {
             .setPreferredTextLanguage(if (Prefs.autoSubtitles.value) Locale.getDefault().language else null)
             .setPreferredAudioLanguage(Locale.getDefault().language)
             .build()
-        val items = files.map { item(it) }
-        val index = start.coerceIn(items.indices)
+        // Seule la vidéo ouverte reçoit tout de suite ses sous-titres : chercher et préparer ceux de
+        // toute la liste (parfois des centaines de fichiers) bloquait l'écran à l'ouverture.
+        val index = start.coerceIn(files.indices)
+        val items = files.mapIndexed { i, f -> if (i == index) item(f) else plainItem(f) }
         val saved = positions.getLong(files[index].absolutePath, 0L)
         val asked = pendingStart?.takeIf { it.first == files[index].absolutePath }?.second
         pendingStart = null
@@ -154,6 +156,7 @@ object VideoState {
         exo.setPlaybackSpeed(speed)
         exo.prepare()
         exo.play()
+        completeItems(files, index)
         bindVolumeEnhancer(exo.audioSessionId)
         this.files = files
         this.index = index
@@ -250,6 +253,36 @@ object VideoState {
         tracksVersion++
     }
 
+    private fun plainItem(file: File): MediaItem = MediaItem.Builder()
+        .setUri(Uri.fromFile(file))
+        .setMediaId(file.absolutePath)
+        .setMediaMetadata(MediaMetadata.Builder().setTitle(file.nameWithoutExtension).build())
+        .build()
+
+    private var buildGeneration = 0
+
+    /** Prépare en arrière-plan les sous-titres des autres vidéos de la liste, puis les ajoute sans couper la lecture. */
+    private fun completeItems(files: List<File>, skip: Int) {
+        val generation = ++buildGeneration
+        if (files.size < 2) return
+        Thread {
+            val built = files.mapIndexed { i, f ->
+                if (i == skip || generation != buildGeneration) null
+                else runCatching { item(f) }.getOrNull()?.takeIf { it.localConfiguration?.subtitleConfigurations?.isNotEmpty() == true }
+            }
+            handler.post {
+                val exo = player ?: return@post
+                if (generation != buildGeneration) return@post
+                built.forEachIndexed { i, ready ->
+                    if (ready != null && i < exo.mediaItemCount && i != exo.currentMediaItemIndex &&
+                        exo.getMediaItemAt(i).mediaId == files[i].absolutePath) {
+                        runCatching { exo.replaceMediaItem(i, ready) }
+                    }
+                }
+            }
+        }.apply { priority = Thread.MIN_PRIORITY; isDaemon = true; name = "subtitles-prepare" }.start()
+    }
+
     private fun item(file: File): MediaItem {
         val subtitles = (translatedSubtitles[file.absolutePath].orEmpty() + Subtitles.find(file))
             .distinctBy { it.file.absolutePath }
@@ -336,6 +369,18 @@ object VideoState {
 
         override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
             title = mediaItem?.mediaMetadata?.title?.toString() ?: ""
+            // Vidéo suivante atteinte avant la fin de la préparation : ses sous-titres tout de suite.
+            val path = mediaItem?.mediaId
+            if (mediaItem != null && path != null && mediaItem.localConfiguration?.subtitleConfigurations.isNullOrEmpty()) {
+                val file = File(path)
+                if (Subtitles.find(file).isNotEmpty()) {
+                    handler.post {
+                        val exo = player ?: return@post
+                        val i = exo.currentMediaItemIndex
+                        if (i >= 0 && exo.getMediaItemAt(i).mediaId == path) runCatching { exo.replaceMediaItem(i, item(file)) }
+                    }
+                }
+            }
             index = player?.currentMediaItemIndex ?: index
             if (reason != Player.MEDIA_ITEM_TRANSITION_REASON_REPEAT) {
                 chooseSecondSubtitle(null)

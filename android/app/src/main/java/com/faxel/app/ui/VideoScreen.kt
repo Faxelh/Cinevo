@@ -526,7 +526,7 @@ fun VideoScreen(onClose: () -> Unit) {
                 )
                 // Style choisi (Netflix, Cinéma, fond noir…), police, contour et position.
                 if (playerRef !== playerView) playerRef = playerView
-                playerView.subtitleView?.let { SubtitleStyle.applyTo(it, brightBehind) }
+                playerView.subtitleView?.let { SubtitleStyle.applyTo(it, brightBehind, controls && !locked) }
                 playerView.resizeMode = when (VideoState.resize) {
                     1 -> AspectRatioFrameLayout.RESIZE_MODE_ZOOM
                     2 -> AspectRatioFrameLayout.RESIZE_MODE_FILL
