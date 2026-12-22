@@ -1,5 +1,47 @@
 [
   {
+    "date": "2026-12-22T06:58:00Z",
+    "titre": "Nouveautés du 22 décembre",
+    "titre_en": "What's new on December 22",
+    "titre_es": "Novedades del 22 de diciembre",
+    "titre_de": "Neu am 22. Dezember",
+    "titre_ru": "Новое 22 декабря",
+    "items": [
+      {
+        "plateforme": "tous",
+        "texte": "Bibliothèque : le message « 20 fichier(s) ajouté(s) à la bibliothèque » revenait à chaque ouverture. Au-delà de 1000 fichiers, les plus anciens sortaient puis revenaient en boucle. Corrigé : la bibliothèque garde maintenant jusqu’à 20 000 fichiers.",
+        "en": "Library: the message “20 file(s) added to the library” appeared at every launch. Beyond 1,000 files, the oldest ones dropped out and came back in a loop. Fixed: the library now keeps up to 20,000 files.",
+        "es": "Biblioteca: el mensaje «20 archivo(s) añadido(s) a la biblioteca» aparecía en cada apertura. Con más de 1000 archivos, los más antiguos salían y volvían en bucle. Corregido: la biblioteca ahora conserva hasta 20 000 archivos.",
+        "de": "Mediathek: Die Meldung „20 Datei(en) zur Mediathek hinzugefügt“ erschien bei jedem Start. Ab 1000 Dateien fielen die ältesten heraus und kamen immer wieder zurück. Behoben: Die Mediathek behält jetzt bis zu 20 000 Dateien.",
+        "ru": "Медиатека: сообщение «Добавлено файлов: 20» появлялось при каждом запуске. Свыше 1000 файлов старые выпадали и возвращались по кругу. Исправлено: медиатека теперь хранит до 20 000 файлов."
+      },
+      {
+        "plateforme": "tous",
+        "texte": "Bibliothèque : premier passage beaucoup plus rapide sur une grande bibliothèque (une seule écriture au lieu d’une par fichier), et fichiers aux noms accentués toujours reconnus.",
+        "en": "Library: much faster first scan of a large library (one write instead of one per file), and files with accented names always recognized.",
+        "es": "Biblioteca: primera exploración mucho más rápida en una biblioteca grande (una sola escritura en lugar de una por archivo), y archivos con tildes siempre reconocidos.",
+        "de": "Mediathek: viel schnellerer erster Durchlauf bei großen Mediatheken (ein Schreibvorgang statt einer pro Datei), und Dateien mit Akzenten werden immer erkannt.",
+        "ru": "Медиатека: гораздо более быстрое первое сканирование большой медиатеки (одна запись вместо записи на каждый файл), файлы с диакритикой всегда распознаются."
+      },
+      {
+        "plateforme": "tous",
+        "texte": "Sous-titres : nouveau mode apprentissage « Pause après chaque réplique ». La vidéo s’arrête à la fin de chaque phrase, le temps de lire ou de répéter.",
+        "en": "Subtitles: new learning mode “Pause after each line”. The video stops at the end of each sentence so you can read or repeat.",
+        "es": "Subtítulos: nuevo modo de aprendizaje «Pausa tras cada frase». El video se detiene al final de cada frase para leer o repetir.",
+        "de": "Untertitel: neuer Lernmodus „Pause nach jeder Zeile“. Das Video hält am Ende jedes Satzes an, damit Sie lesen oder nachsprechen können.",
+        "ru": "Субтитры: новый учебный режим «Пауза после каждой реплики». Видео останавливается в конце каждой фразы, чтобы прочитать или повторить."
+      },
+      {
+        "plateforme": "android",
+        "texte": "Filigrane : le bouton Retour pendant un export demande confirmation au lieu d’annuler tout de suite le travail en cours.",
+        "en": "Watermark: pressing Back during an export now asks for confirmation instead of cancelling the work right away.",
+        "es": "Marca de agua: el botón Atrás durante una exportación pide confirmación en lugar de cancelar el trabajo de inmediato.",
+        "de": "Wasserzeichen: Die Zurück-Taste während eines Exports fragt jetzt nach, statt die Arbeit sofort abzubrechen.",
+        "ru": "Водяной знак: кнопка «Назад» во время экспорта теперь запрашивает подтверждение, а не отменяет работу сразу."
+      }
+    ]
+  },
+  {
     "date": "2026-12-20T11:18:00Z",
     "titre": "Nouveautés du 20 décembre",
     "titre_en": "What's new on 20 December",

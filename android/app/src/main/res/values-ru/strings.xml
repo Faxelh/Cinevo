@@ -880,4 +880,9 @@
     <string name="sync_done">Субтитры выровнены по голосу: сдвиг %1$s.</string>
     <string name="sync_failed">Надёжный сдвиг не найден: субтитры, похоже, уже выровнены, или музыка заглушает голоса.</string>
     <string name="sync_no_subtitle">Сначала выберите файл субтитров.</string>
+    <string name="wm_leave_title">Идёт экспорт</string>
+    <string name="wm_leave_text">Если выйти сейчас, создание копии без водяного знака будет отменено.</string>
+    <string name="wm_leave_stay">Продолжить экспорт</string>
+    <string name="wm_leave_quit">Отменить и выйти</string>
+    <string name="v_pause_after_cue">Пауза после каждой реплики</string>
 </resources>

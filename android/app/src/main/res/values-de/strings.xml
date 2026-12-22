@@ -880,4 +880,9 @@
     <string name="sync_done">Untertitel an die Stimmen angepasst: Versatz %1$s.</string>
     <string name="sync_failed">Kein zuverlässiger Versatz gefunden: Die Untertitel scheinen schon zu passen, oder die Musik übertönt die Stimmen.</string>
     <string name="sync_no_subtitle">Wählen Sie zuerst eine Untertiteldatei.</string>
+    <string name="wm_leave_title">Export läuft</string>
+    <string name="wm_leave_text">Wenn Sie jetzt gehen, wird die Kopie ohne Wasserzeichen abgebrochen.</string>
+    <string name="wm_leave_stay">Export fortsetzen</string>
+    <string name="wm_leave_quit">Abbrechen und verlassen</string>
+    <string name="v_pause_after_cue">Pause nach jeder Zeile</string>
 </resources>

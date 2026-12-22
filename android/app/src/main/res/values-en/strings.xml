@@ -880,4 +880,9 @@
     <string name="sync_done">Subtitles aligned to the voices: offset %1$s.</string>
     <string name="sync_failed">No reliable offset found: subtitles already seem aligned, or voices are drowned out by music.</string>
     <string name="sync_no_subtitle">Choose a subtitle file first.</string>
+    <string name="wm_leave_title">Export in progress</string>
+    <string name="wm_leave_text">Leaving now cancels the watermark-free copy being created.</string>
+    <string name="wm_leave_stay">Keep exporting</string>
+    <string name="wm_leave_quit">Cancel and leave</string>
+    <string name="v_pause_after_cue">Pause after each line</string>
 </resources>

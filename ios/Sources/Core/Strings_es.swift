@@ -1377,4 +1377,6 @@ let ES: [String: String] = [
     "Pas de décalage fiable trouvé : les sous-titres semblent déjà bien calés, ou la voix est trop couverte par la musique.": "No se encontró un desfase fiable: los subtítulos ya parecen alineados, o la música tapa las voces.",
     "Écoute de la voix…": "Escuchando las voces…",
     "Synchroniser automatiquement": "Sincronizar automáticamente",
+    "Pause après chaque réplique": "Pausa tras cada frase",
+    "Pour apprendre une langue : la vidéo s'arrête à la fin de chaque réplique, le temps de lire ou de répéter.": "Para aprender un idioma: el video se detiene al final de cada frase, para leer o repetir.",
 ]

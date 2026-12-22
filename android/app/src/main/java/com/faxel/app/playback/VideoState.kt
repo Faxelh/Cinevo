@@ -305,6 +305,8 @@ object VideoState {
     private val listener = object : Player.Listener {
         override fun onCues(cueGroup: androidx.media3.common.text.CueGroup) {
             val text = cueGroup.cues.mapNotNull { it.text?.toString()?.trim() }.filter { it.isNotEmpty() }.joinToString("\n")
+            // Mode apprentissage : la vidéo s'arrête quand la réplique disparaît.
+            if (cueVisible && text.isEmpty() && Prefs.pauseAfterCue.value) player?.let { if (it.isPlaying) it.pause() }
             if (cueVisible != text.isNotEmpty()) cueVisible = text.isNotEmpty()
             if (text.isNotEmpty() && text != cueText) {
                 cueText = text

@@ -1440,6 +1440,11 @@ struct VideoPlayerView: View {
                     Text(L("Mode nuit"))
                 }
                 SubtitleLookSettings()
+                Section {
+                    PauseAfterCueToggle()
+                } footer: {
+                    Text(L("Pour apprendre une langue : la vidéo s'arrête à la fin de chaque réplique, le temps de lire ou de répéter."))
+                }
                 Section(L("Synchronisation")) {
                     if video.selectedExternal != nil {
                         VStack(alignment: .leading, spacing: 6) {
@@ -2443,5 +2448,18 @@ private struct EpisodeListPanel: View {
         }
         .buttonStyle(.plain)
         .listRowBackground(playing ? Color.brand.opacity(0.12) : Color.clear)
+    }
+}
+
+
+/// Mode apprentissage : pause automatique à la fin de chaque réplique.
+private struct PauseAfterCueToggle: View {
+    @AppStorage("pauseAfterCue") private var enabled = false
+
+    var body: some View {
+        Toggle(isOn: $enabled) {
+            Label(L("Pause après chaque réplique"), systemImage: "text.bubble")
+        }
+        .tint(.brand)
     }
 }

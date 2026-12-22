@@ -882,4 +882,9 @@
     <string name="sync_done">Sous-titres calés sur la voix : décalage de %1$s.</string>
     <string name="sync_failed">Pas de décalage fiable trouvé : les sous-titres semblent déjà bien calés, ou la voix est trop couverte par la musique.</string>
     <string name="sync_no_subtitle">Choisissez d’abord un fichier de sous-titres.</string>
+    <string name="wm_leave_title">Export en cours</string>
+    <string name="wm_leave_text">Quitter maintenant annule la copie sans filigrane en cours de création.</string>
+    <string name="wm_leave_stay">Continuer l’export</string>
+    <string name="wm_leave_quit">Annuler et quitter</string>
+    <string name="v_pause_after_cue">Pause après chaque réplique</string>
 </resources>

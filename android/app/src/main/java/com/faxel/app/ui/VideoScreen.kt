@@ -1315,6 +1315,10 @@ private fun TrackMenu(open: Boolean, type: Int, allowOff: Boolean, onAi: () -> U
             HorizontalDivider()
             DropdownMenuItem(text = { Text(str(R.string.ss_title)) }, onClick = { onClose(); styleDialog = true })
             DropdownMenuItem(text = { Text(str(R.string.sync_title)) }, onClick = { onClose(); syncDialog = true })
+            DropdownMenuItem(
+                text = { Text((if (Prefs.pauseAfterCue.value) "✓ " else "") + str(R.string.v_pause_after_cue)) },
+                onClick = { Prefs.pauseAfterCue.value = !Prefs.pauseAfterCue.value; onClose() },
+            )
             HorizontalDivider()
             DropdownMenuItem(text = { Text(str(R.string.ai_menu)) }, onClick = { onClose(); onAi() })
             DropdownMenuItem(text = { Text(str(R.string.ai_my_subtitles)) }, onClick = { onClose(); onLibrary() })

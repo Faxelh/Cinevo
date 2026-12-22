@@ -475,9 +475,25 @@ fun WatermarkScreen(file: File, onClose: () -> Unit) {
     var failed by remember { mutableStateOf<String?>(null) }
     val suffix = stringResource(R.string.wm_suffix)
 
+    // Retour pendant un export : on demande d'abord, au lieu de tout perdre d'un geste.
+    var confirmLeave by remember { mutableStateOf(false) }
     BackHandler {
-        transformer?.cancel()
-        onClose()
+        if (transformer != null) confirmLeave = true else onClose()
+    }
+    if (confirmLeave) {
+        AlertDialog(
+            onDismissRequest = { confirmLeave = false },
+            title = { Text(stringResource(R.string.wm_leave_title)) },
+            text = { Text(stringResource(R.string.wm_leave_text)) },
+            confirmButton = { TextButton(onClick = { confirmLeave = false }) { Text(stringResource(R.string.wm_leave_stay)) } },
+            dismissButton = {
+                TextButton(onClick = {
+                    confirmLeave = false
+                    transformer?.cancel()
+                    onClose()
+                }) { Text(stringResource(R.string.wm_leave_quit)) }
+            },
+        )
     }
 
     fun addZones(new: List<WmZone>) {

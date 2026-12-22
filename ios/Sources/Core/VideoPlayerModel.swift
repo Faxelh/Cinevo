@@ -726,6 +726,8 @@ final class VideoPlayerModel: NSObject, ObservableObject, AVPictureInPictureCont
         var other = secondCues.isEmpty ? nil : SubtitleParser.text(at: at, in: secondCues)
         if other == text { other = nil }
         let shown = text.map(VideoPlayerModel.dialogue)
+        // Mode apprentissage : pause automatique quand la réplique disparaît.
+        if shown == nil, subtitleText != nil, isPlaying, UserDefaults.standard.bool(forKey: "pauseAfterCue") { pause() }
         if shown != subtitleText { subtitleText = shown }
         if other != secondSubtitleText { secondSubtitleText = other }
     }

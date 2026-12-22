@@ -1,5 +1,27 @@
 [
   {
+    "date": "2026-12-22T06:58:00Z",
+    "titre": "Bibliothèque stable, mode apprentissage, export filigrane protégé",
+    "items": [
+      {
+        "plateforme": "tous",
+        "texte": "Bibliothèque : le message « 20 fichier(s) ajouté(s) à la bibliothèque » revenait à chaque ouverture. Au-delà de 1000 fichiers, les plus anciens sortaient puis revenaient en boucle. Corrigé : la bibliothèque garde maintenant jusqu’à 20 000 fichiers."
+      },
+      {
+        "plateforme": "tous",
+        "texte": "Bibliothèque : premier passage beaucoup plus rapide sur une grande bibliothèque (une seule écriture au lieu d’une par fichier), et fichiers aux noms accentués toujours reconnus."
+      },
+      {
+        "plateforme": "tous",
+        "texte": "Sous-titres : nouveau mode apprentissage « Pause après chaque réplique ». La vidéo s’arrête à la fin de chaque phrase, le temps de lire ou de répéter."
+      },
+      {
+        "plateforme": "android",
+        "texte": "Filigrane : le bouton Retour pendant un export demande confirmation au lieu d’annuler tout de suite le travail en cours."
+      }
+    ]
+  },
+  {
     "date": "2026-12-20T11:18:00Z",
     "titre": "Historique : dates du jour lisibles",
     "items": [

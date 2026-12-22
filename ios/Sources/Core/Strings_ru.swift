@@ -1378,4 +1378,6 @@ let RU: [String: String] = [
     "Pas de décalage fiable trouvé : les sous-titres semblent déjà bien calés, ou la voix est trop couverte par la musique.": "Надёжный сдвиг не найден: субтитры, похоже, уже выровнены, или музыка заглушает голоса.",
     "Écoute de la voix…": "Анализ голосов…",
     "Synchroniser automatiquement": "Синхронизировать автоматически",
+    "Pause après chaque réplique": "Пауза после каждой реплики",
+    "Pour apprendre une langue : la vidéo s'arrête à la fin de chaque réplique, le temps de lire ou de répéter.": "Для изучения языка: видео останавливается после каждой реплики, чтобы прочитать или повторить.",
 ]

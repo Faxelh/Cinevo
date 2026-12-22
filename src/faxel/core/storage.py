@@ -22,7 +22,9 @@ from faxel.core import config, platforms
 
 log = logging.getLogger("faxel.history")
 
-MAX_ENTRIES = 1000
+# Assez large pour une grande bibliothèque : avec 1000, les fichiers les plus anciens étaient
+# retirés puis rajoutés à chaque ouverture (« 20 fichier(s) ajouté(s) » en boucle).
+MAX_ENTRIES = 20000
 
 
 def _normalize_entry(entry):
@@ -136,6 +138,17 @@ class History:
             del self._entries[MAX_ENTRIES:]
             self._save()
             return dict(item)
+
+    def add_many(self, entries):
+        """Ajoute plusieurs entrées en une seule écriture (premier passage sur une grande bibliothèque)."""
+        with self._lock:
+            items = [item for item in (_normalize_entry(entry) for entry in entries) if item]
+            if not items:
+                return 0
+            self._load()[0:0] = list(reversed(items))
+            del self._entries[MAX_ENTRIES:]
+            self._save()
+            return len(items)
 
     def update_path(self, old, new):
         """Le fichier a été déplacé (ex. rangé dans le Coffre) : on suit son

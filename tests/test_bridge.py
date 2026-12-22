@@ -174,3 +174,40 @@ class FilesSyncTest(unittest.TestCase):
             storage._history = None
             storage._playlists = None
             shutil.rmtree(root, ignore_errors=True)
+
+
+@unittest.skipIf(support.REAL_YTDLP, "tests réservés au faux yt-dlp")
+class RescanStableTest(unittest.TestCase):
+    """Un deuxième passage ne doit jamais rajouter les mêmes fichiers."""
+
+    def run_library(self, names):
+        from faxel import bridge
+        from faxel.core import storage
+        root = tempfile.mkdtemp(prefix="faxel-stable-")
+        try:
+            storage._history = None
+            storage._playlists = None
+            bridge.S.manager = None
+            docs = os.path.join(root, "Documents")
+            os.makedirs(docs)
+            for name in names:
+                open(os.path.join(docs, name), "wb").close()
+            call("init", documents=docs, data=os.path.join(root, "data"), cache=os.path.join(root, "cache"))
+            first = len(call("library")["entries"])
+            return first, call("rescan")["added"], call("rescan")["added"], len(call("library")["entries"])
+        finally:
+            call("shutdown")
+            bridge.S.manager = None
+            storage._history = None
+            storage._playlists = None
+            shutil.rmtree(root, ignore_errors=True)
+
+    def test_accents(self):
+        import unicodedata
+        names = [unicodedata.normalize("NFD", "Chanson é %d.m4a" % i) for i in range(3)]
+        self.assertEqual(self.run_library(names), (3, 0, 0, 3))
+
+    def test_large_library_is_not_rotated(self):
+        """Plus de 1000 fichiers : avant, les plus anciens sortaient puis revenaient à chaque ouverture."""
+        names = ["son %04d.mp3" % i for i in range(1020)]
+        self.assertEqual(self.run_library(names), (1020, 0, 0, 1020))

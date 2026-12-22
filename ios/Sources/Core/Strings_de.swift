@@ -1378,4 +1378,6 @@ let DE: [String: String] = [
     "Pas de décalage fiable trouvé : les sous-titres semblent déjà bien calés, ou la voix est trop couverte par la musique.": "Kein zuverlässiger Versatz gefunden: Die Untertitel scheinen schon zu passen, oder die Musik übertönt die Stimmen.",
     "Écoute de la voix…": "Stimmen werden analysiert…",
     "Synchroniser automatiquement": "Automatisch synchronisieren",
+    "Pause après chaque réplique": "Pause nach jeder Zeile",
+    "Pour apprendre une langue : la vidéo s'arrête à la fin de chaque réplique, le temps de lire ou de répéter.": "Zum Sprachenlernen: Das Video hält am Ende jeder Zeile an, damit Sie lesen oder nachsprechen können.",
 ]

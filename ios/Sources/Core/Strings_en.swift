@@ -1378,4 +1378,6 @@ let EN: [String: String] = [
     "Pas de décalage fiable trouvé : les sous-titres semblent déjà bien calés, ou la voix est trop couverte par la musique.": "No reliable offset found: subtitles already seem aligned, or voices are drowned out by music.",
     "Écoute de la voix…": "Listening to the voices…",
     "Synchroniser automatiquement": "Sync automatically",
+    "Pause après chaque réplique": "Pause after each line",
+    "Pour apprendre une langue : la vidéo s'arrête à la fin de chaque réplique, le temps de lire ou de répéter.": "To learn a language: the video stops at the end of each line, giving you time to read or repeat.",
 ]

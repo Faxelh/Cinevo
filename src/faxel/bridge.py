@@ -15,6 +15,7 @@ import json
 import logging
 import logging.handlers
 import os
+import unicodedata
 import sys
 import threading
 import time
@@ -483,8 +484,24 @@ def _rescan():
     et retire ceux qui ont disparu."""
     from faxel.core import config
     _prune_missing()
-    known = {e.get("filepath") for e in S.history.entries()}
-    known |= S.playlists.vault_paths()
+    documents = config.DOCUMENTS_DIR
+
+    def key(path):
+        """Clé de comparaison : chemin relatif à Documents (le dossier de l'app change de nom
+        sur iPhone) et accents normalisés (é composé ou décomposé selon l'app qui a copié le fichier)."""
+        path = unicodedata.normalize("NFC", path or "")
+        marker = "/Documents/"
+        if documents:
+            base = unicodedata.normalize("NFC", documents.rstrip("/")) + "/"
+            if path.startswith(base):
+                return path[len(base):]
+        if marker in path:
+            return path.split(marker, 1)[1]
+        return path
+
+    known = {key(e.get("filepath")) for e in S.history.entries()}
+    known |= {key(e.get("relpath")) for e in S.history.entries() if e.get("relpath")}
+    known |= {key(p) for p in S.playlists.vault_paths()}
     found = []
     for folder, dirs, files in os.walk(config.DOCUMENTS_DIR):
         dirs[:] = [d for d in dirs if not d.startswith(".")]
@@ -492,7 +509,7 @@ def _rescan():
             if name.startswith(".") or os.path.splitext(name)[1].lower() not in MEDIA_EXT:
                 continue
             path = os.path.join(folder, name)
-            if path in known or ".compression." in name or name.endswith(".part") or ".temp." in name:
+            if key(path) in known or ".compression." in name or name.endswith(".part") or ".temp." in name:
                 continue
             try:
                 stat = os.stat(path)
@@ -500,11 +517,12 @@ def _rescan():
                 continue
             found.append((stat.st_mtime, path, stat.st_size))
     found.sort()
-    for mtime, path, size in found:
-        kind = "audio" if os.path.splitext(path)[1].lower() in AUDIO_EXT else "video"
-        S.history.add({"title": os.path.splitext(os.path.basename(path))[0], "filepath": path,
-                       "filesize": size, "media_type": kind,
-                       "date": time.strftime("%d/%m/%Y %H:%M", time.localtime(mtime))})
+    # Une seule écriture pour tous les nouveaux fichiers (avant : une par fichier, très lent
+    # au premier passage sur une grande bibliothèque).
+    S.history.add_many({"title": os.path.splitext(os.path.basename(path))[0], "filepath": path,
+                        "filesize": size, "media_type": "audio" if os.path.splitext(path)[1].lower() in AUDIO_EXT else "video",
+                        "date": time.strftime("%d/%m/%Y %H:%M", time.localtime(mtime))}
+                       for mtime, path, size in found)
     return len(found)
 
 

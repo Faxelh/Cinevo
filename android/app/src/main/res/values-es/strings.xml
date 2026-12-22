@@ -880,4 +880,9 @@
     <string name="sync_done">Subtítulos alineados con las voces: desfase de %1$s.</string>
     <string name="sync_failed">No se encontró un desfase fiable: los subtítulos ya parecen alineados, o la música tapa las voces.</string>
     <string name="sync_no_subtitle">Elige primero un archivo de subtítulos.</string>
+    <string name="wm_leave_title">Exportación en curso</string>
+    <string name="wm_leave_text">Salir ahora cancela la copia sin marca de agua que se está creando.</string>
+    <string name="wm_leave_stay">Seguir exportando</string>
+    <string name="wm_leave_quit">Cancelar y salir</string>
+    <string name="v_pause_after_cue">Pausa tras cada frase</string>
 </resources>
