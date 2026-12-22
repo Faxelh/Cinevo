@@ -1,5 +1,23 @@
 [
   {
+    "date": "2026-12-22T20:15:00Z",
+    "titre": "Passer l’intro / le récapitulatif : empreinte sonore",
+    "items": [
+      {
+        "plateforme": "tous",
+        "texte": "Séries : « Passer l’intro » refait de zéro. Cinevo compare l’empreinte sonore du début de deux épisodes (comme la reconnaissance de morceaux) pour trouver le générique exact, au lieu du simple volume sonore qui se trompait ou ne trouvait rien."
+      },
+      {
+        "plateforme": "tous",
+        "texte": "Séries : « Passer le récapitulatif » vérifie maintenant, épisode par épisode, si le passage avant l’intro reprend des extraits de l’épisode précédent. Un récapitulatif se saute ; une scène d’ouverture de l’épisode, jamais."
+      },
+      {
+        "plateforme": "tous",
+        "texte": "Les anciens génériques repérés automatiquement (souvent faux) sont oubliés et recherchés de nouveau avec la nouvelle méthode."
+      }
+    ]
+  },
+  {
     "date": "2026-12-22T07:15:00Z",
     "titre": "Lecteur audio : fin du clignotement lecture/pause",
     "items": [

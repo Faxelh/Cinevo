@@ -46,13 +46,13 @@ object SeriesStore {
         overrides = readOverrides()
         watched = prefs.getStringSet("watched", emptySet())?.toSet() ?: emptySet()
         intros = readIntros()
-        episodeIntros = readPairs("episodeIntros")
+        episodeIntros = readPairs("episodeIntros.v2")
         recapEnds = runCatching {
             val json = JSONObject(prefs.getString("recapEnds", "{}") ?: "{}")
             buildMap { for (k in json.keys()) put(k, json.getLong(k)) }
         }.getOrDefault(emptyMap())
         openings = runCatching {
-            val json = JSONObject(prefs.getString("openings", "{}") ?: "{}")
+            val json = JSONObject(prefs.getString("openings.v2", "{}") ?: "{}")
             buildMap { for (k in json.keys()) put(k, json.getString(k)) }
         }.getOrDefault(emptyMap())
     }
@@ -84,7 +84,7 @@ object SeriesStore {
         episodeIntros = episodeIntros + (path to (start to end))
         val json = JSONObject()
         episodeIntros.forEach { (k, v) -> json.put(k, "${v.first}|${v.second}") }
-        prefs.edit().putString("episodeIntros", json.toString()).apply()
+        prefs.edit().putString("episodeIntros.v2", json.toString()).apply()
     }
 
     fun forgetEpisode(path: String) {
@@ -93,7 +93,7 @@ object SeriesStore {
         recapEnds = recapEnds - path
         val a = JSONObject(); episodeIntros.forEach { (k, v) -> a.put(k, "${v.first}|${v.second}") }
         val b = JSONObject(); recapEnds.forEach { (k, v) -> b.put(k, v) }
-        prefs.edit().putString("episodeIntros", a.toString()).putString("recapEnds", b.toString()).apply()
+        prefs.edit().putString("episodeIntros.v2", a.toString()).putString("recapEnds", b.toString()).apply()
     }
 
     fun setRecapEnd(path: String, end: Long) {
@@ -107,7 +107,7 @@ object SeriesStore {
         if (!ready) return
         openings = openings + (key(series) to style)
         val json = JSONObject(); openings.forEach { (k, v) -> json.put(k, v) }
-        prefs.edit().putString("openings", json.toString()).apply()
+        prefs.edit().putString("openings.v2", json.toString()).apply()
     }
 
     fun opening(series: String): String? = openings[key(series)]
@@ -122,8 +122,9 @@ object SeriesStore {
         if (intro == null && series != null && opening(series) != "recap") intro = intro(series)
         var recap: Pair<Long, Long>? = null
         val manual = recapEnds[file.absolutePath]
-        if (manual != null && manual > 3_000L) {
-            recap = 0L to manual
+        if (manual != null) {
+            // Marqué à la main, ou vérifié par l'empreinte sonore (0 = pas de récapitulatif).
+            if (manual > 3_000L) recap = 0L to manual
         } else if (own != null && own.first in 25_000L..240_000L && series != null && opening(series) != "cold") {
             val number = parse(file.nameWithoutExtension)
             if ((number?.number ?: 2) > 1 || (number?.season ?: 1) > 1) recap = 0L to own.first

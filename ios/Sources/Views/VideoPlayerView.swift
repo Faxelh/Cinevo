@@ -500,7 +500,12 @@ struct VideoPlayerView: View {
         let needEpisode = store.episodeIntro(path: track.path) == nil && !Self.introTried.contains(track.path)
         let first = episodes[0].track
         let needOpening = store.opening(series: name) == nil && !Self.introTried.contains("opening " + name)
-        guard needEpisode || needOpening else { return }
+        // Avant l'intro : récapitulatif (extraits de l'épisode précédent) ou scène d'ouverture ?
+        let needRecap = position > 0 && store.recapEnd(path: track.path) == nil && !Self.introTried.contains("recap " + track.path)
+        guard needEpisode || needOpening || needRecap else { return }
+        if needRecap { Self.introTried.insert("recap " + track.path) }
+        let previous = position > 0 ? episodes[position - 1].track.fileURL : nil
+        let knownIntro = store.episodeIntro(path: track.path)
         if needEpisode { Self.introTried.insert(track.path) }
         if needOpening { Self.introTried.insert("opening " + name) }
         let current = track
@@ -517,6 +522,13 @@ struct VideoPlayerView: View {
                             showNotice(L("Générique repéré : « Passer l'intro » est prêt."))
                         }
                         break
+                    }
+                }
+            }
+            if needRecap, let previous, let intro = currentFound.map({ (start: $0.0, end: $0.1) }) ?? knownIntro, intro.start >= 15 {
+                if let recap = RecapFinder.isRecap(episode: current.fileURL, introStart: intro.start, previous: previous) {
+                    DispatchQueue.main.async {
+                        store.setRecapEnd(path: current.path, end: recap ? intro.start : 0)
                     }
                 }
             }

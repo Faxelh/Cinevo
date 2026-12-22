@@ -3,78 +3,97 @@ import Foundation
 
 /// Trouve automatiquement le générique d'une série, comme le « Passer l'intro » de Netflix.
 ///
-/// Principe : deux épisodes d'une même série partagent exactement la même intro. On relève
-/// la courbe du niveau sonore du début de deux épisodes, puis on cherche le plus long passage
-/// où les deux courbes se ressemblent. Ce passage, c'est le générique : la musique est
-/// identique d'un épisode à l'autre, alors que les dialogues, eux, sont tous différents.
+/// Deux épisodes d'une même série partagent exactement la même musique de générique. On prend
+/// l'empreinte sonore (la même technique que la reconnaissance de morceaux) des 8 premières
+/// minutes de deux épisodes, puis on cherche les empreintes identiques. Celles du générique
+/// tombent toutes avec le même décalage entre les deux épisodes et se suivent sans trou :
+/// le plus gros paquet ainsi aligné, c'est l'intro. Les dialogues, eux, ne se ressemblent jamais.
+///
+/// (L'ancienne méthode comparait seulement le volume sonore : un silence ou un dialogue suffisait
+/// à la tromper, et un seul instant différent cassait la recherche.)
 enum IntroFinder {
 
     /// On ne regarde que le début : une intro ne se trouve jamais après 8 minutes.
     private static let lookahead: Double = 480
 
     /// Durées acceptables pour un générique.
-    private static let shortest: Double = 12
-    private static let longest: Double = 180
+    private static let shortest: Double = 10
+    private static let longest: Double = 200
 
     /// Cherche l'intro commune à deux épisodes. Renvoie les secondes de début et de fin
     /// dans le premier épisode, ou `nil` si rien de convaincant n'a été trouvé.
+    /// À appeler hors du fil principal (décodage du son).
     static func common(between first: URL, and second: URL) -> (start: Double, end: Double)? {
-        let a = shape(of: first)
-        let b = shape(of: second)
-        guard a.count > 40, b.count > 40 else { return nil }
-        return match(a, b)
+        let a = samples(first)
+        guard a.count > Int(SoundPrint.rate * 30) else { return nil }
+        let b = samples(second)
+        guard b.count > Int(SoundPrint.rate * 30) else { return nil }
+        return match(SoundPrint.hashes(a), SoundPrint.hashes(b))
     }
 
-    /// Courbe du niveau sonore du début du film, mise à l'échelle pour que deux épisodes
-    /// mixés à des volumes différents restent comparables.
-    private static func shape(of url: URL) -> [Float] {
-        let levels = AudioSilence.levels(of: AVURLAsset(url: url), limit: lookahead)
-        guard !levels.isEmpty else { return [] }
-        let average = levels.reduce(0, +) / Float(levels.count)
-        guard average > 0.0005 else { return [] }
-        return levels.map { min($0 / average, 4) }
+    /// Les deux décodages sont attendus ici (la fonction reste synchrone pour ses appelants).
+    private final class Box: @unchecked Sendable {
+        var value: [Float] = []
     }
 
-    /// Le plus long passage où les deux courbes se superposent, en essayant plusieurs décalages
-    /// (le générique peut commencer quelques secondes plus tôt ou plus tard selon l'épisode).
-    private static func match(_ a: [Float], _ b: [Float]) -> (start: Double, end: Double)? {
-        let step = AudioSilence.step
-        // ± 150 s : un récapitulatif de longueur variable peut repousser l'intro.
-        let slack = Int(150 / step)
-        let minRun = Int(shortest / step)
-        let maxRun = Int(longest / step)
-        let tolerance: Float = 0.42             // écart toléré entre les deux courbes
+    private static func samples(_ url: URL) -> [Float] {
+        let box = Box()
+        let done = DispatchSemaphore(value: 0)
+        Task.detached(priority: .utility) {
+            box.value = (try? await SoundPrint.samples(of: url, start: 0, seconds: lookahead)) ?? []
+            done.signal()
+        }
+        done.wait()
+        return box.value
+    }
 
-        var bestStart = -1
-        var bestLength = 0
+    private static func match(_ a: [(hash: UInt32, time: UInt16)], _ b: [(hash: UInt32, time: UInt16)]) -> (start: Double, end: Double)? {
+        guard a.count >= 50, b.count >= 50 else { return nil }
+        var table: [UInt32: [UInt16]] = [:]
+        for item in b { table[item.hash, default: []].append(item.time) }
 
-        for offset in -slack...slack {
-            var run = 0
-            var runStart = 0
-            for i in 0..<a.count {
-                let j = i + offset
-                guard j >= 0, j < b.count else {
-                    run = 0
-                    continue
-                }
-                if abs(a[i] - b[j]) <= tolerance {
-                    if run == 0 { runStart = i }
-                    run += 1
-                    if run > bestLength, run <= maxRun {
-                        bestLength = run
-                        bestStart = runStart
-                    }
-                } else {
-                    run = 0
-                }
+        // Chaque empreinte commune vote pour un décalage (tranche dans A − tranche dans B).
+        var votes: [Int: Int] = [:]
+        var pairs: [(time: Int, offset: Int)] = []
+        for item in a {
+            guard let list = table[item.hash], list.count <= 40 else { continue }   // empreinte trop banale
+            for other in list {
+                let offset = Int(item.time) - Int(other)
+                votes[offset, default: 0] += 1
+                pairs.append((Int(item.time), offset))
             }
         }
-
-        guard bestLength >= minRun, bestStart >= 0 else { return nil }
-        let start = Double(bestStart) * step
-        let end = Double(bestStart + bestLength) * step
-        // Une intro commence au début de l'épisode ou juste après une courte scène d'ouverture.
+        let frame = SoundPrint.frameSeconds
+        let gap = Int(4 / frame)            // plus de 4 s sans empreinte commune : fin du passage
+        var best: (start: Int, end: Int, count: Int)?
+        // Les trois décalages les plus votés : le générique est presque toujours le premier.
+        for (offset, _) in votes.sorted(by: { $0.value > $1.value }).prefix(3) {
+            let times = pairs.filter { abs($0.offset - offset) <= 1 }.map(\.time).sorted()
+            guard !times.isEmpty else { continue }
+            var start = times[0], last = times[0], count = 1
+            func close() {
+                let duration = Double(last - start) * frame
+                // Un vrai générique donne des dizaines d'empreintes communes par seconde ; le hasard, non.
+                if duration >= shortest, duration <= longest, Double(count) / duration >= 5, count > (best?.count ?? 0) {
+                    best = (start, last, count)
+                }
+            }
+            for time in times.dropFirst() {
+                if time - last > gap {
+                    close()
+                    start = time
+                    count = 0
+                }
+                last = time
+                count += 1
+            }
+            close()
+        }
+        guard let found = best, found.count >= 60 else { return nil }
+        let start = Double(found.start) * frame
+        let end = Double(found.end) * frame + 0.5
+        // Une intro commence au début de l'épisode ou après un récapitulatif / une scène d'ouverture.
         guard start <= 300 else { return nil }
-        return (start: max(0, start), end: min(end, lookahead))
+        return (start: max(0, start < 2 ? 0 : start), end: min(end, lookahead))
     }
 }

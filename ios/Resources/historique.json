@@ -1,12 +1,36 @@
 [
   {
-    "date": "2026-12-22T07:15:00Z",
+    "date": "2026-12-22T20:15:00Z",
     "titre": "Nouveautés du 22 décembre",
     "titre_en": "What's new on December 22",
     "titre_es": "Novedades del 22 de diciembre",
     "titre_de": "Neu am 22. Dezember",
     "titre_ru": "Новое 22 декабря",
     "items": [
+      {
+        "plateforme": "tous",
+        "texte": "Séries : « Passer l’intro » refait de zéro. Cinevo compare l’empreinte sonore du début de deux épisodes (comme la reconnaissance de morceaux) pour trouver le générique exact, au lieu du simple volume sonore qui se trompait ou ne trouvait rien.",
+        "en": "Series: “Skip intro” rebuilt from scratch. Cinevo compares the sound fingerprint of the start of two episodes (like song recognition) to find the exact opening, instead of plain loudness, which was wrong or found nothing.",
+        "es": "Series: «Saltar intro» rehecho desde cero. Cinevo compara la huella sonora del inicio de dos episodios (como el reconocimiento de canciones) para encontrar la cabecera exacta, en lugar del simple volumen, que se equivocaba o no encontraba nada.",
+        "de": "Serien: „Intro überspringen“ komplett neu. Cinevo vergleicht den Klang-Fingerabdruck des Anfangs zweier Folgen (wie bei der Song-Erkennung), um den genauen Vorspann zu finden, statt nur die Lautstärke, die sich irrte oder nichts fand.",
+        "ru": "Сериалы: «Пропустить заставку» переделано с нуля. Cinevo сравнивает звуковой отпечаток начала двух серий (как при распознавании песен), чтобы найти точную заставку, вместо простой громкости, которая ошибалась или ничего не находила."
+      },
+      {
+        "plateforme": "tous",
+        "texte": "Séries : « Passer le récapitulatif » vérifie maintenant, épisode par épisode, si le passage avant l’intro reprend des extraits de l’épisode précédent. Un récapitulatif se saute ; une scène d’ouverture de l’épisode, jamais.",
+        "en": "Series: “Skip recap” now checks, episode by episode, whether the part before the intro reuses clips from the previous episode. A recap can be skipped; an episode's opening scene never is.",
+        "es": "Series: «Saltar resumen» comprueba ahora, episodio por episodio, si la parte anterior a la intro reutiliza fragmentos del episodio anterior. Un resumen se salta; una escena de apertura del episodio, nunca.",
+        "de": "Serien: „Rückblick überspringen“ prüft jetzt Folge für Folge, ob der Teil vor dem Intro Ausschnitte der vorherigen Folge enthält. Ein Rückblick wird übersprungen, eine Eröffnungsszene der Folge nie.",
+        "ru": "Сериалы: «Пропустить краткое содержание» теперь проверяет для каждой серии, содержит ли часть до заставки отрывки из предыдущей серии. Краткое содержание пропускается, начальная сцена серии — никогда."
+      },
+      {
+        "plateforme": "tous",
+        "texte": "Les anciens génériques repérés automatiquement (souvent faux) sont oubliés et recherchés de nouveau avec la nouvelle méthode.",
+        "en": "Previously auto-detected openings (often wrong) are forgotten and searched again with the new method.",
+        "es": "Las cabeceras detectadas antes automáticamente (a menudo erróneas) se olvidan y se buscan de nuevo con el nuevo método.",
+        "de": "Früher automatisch erkannte Vorspänne (oft falsch) werden vergessen und mit der neuen Methode neu gesucht.",
+        "ru": "Ранее найденные автоматически заставки (часто неверные) забыты и ищутся заново новым методом."
+      },
       {
         "plateforme": "ios",
         "texte": "Lecteur audio : pendant un appel (WhatsApp, téléphone…) ou une coupure du son, le bouton lecture/pause pouvait clignoter sans fin avec la musique bloquée. La lecture se met maintenant en pause proprement, puis reprend à la fin de l’appel.",

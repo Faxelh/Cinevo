@@ -21,16 +21,75 @@ object IntroFinder {
     private const val RATE = 8_000          // suffisant pour une courbe de niveau
     private const val STEP_MS = 250L        // une valeur toutes les 250 ms
     private const val LOOKAHEAD_MS = 480_000L   // une intro n'est jamais après 8 minutes
-    private const val SHORTEST_MS = 12_000L
-    private const val LONGEST_MS = 180_000L
+    private const val SHORTEST_MS = 10_000L
+    private const val LONGEST_MS = 200_000L
     private const val TOLERANCE = 0.42
 
-    /** Début et fin de l'intro en millisecondes, ou null si rien de convaincant. */
+    /**
+     * Début et fin de l'intro en millisecondes, ou null si rien de convaincant.
+     *
+     * Empreinte sonore (la même technique que la reconnaissance de morceaux) des 8 premières
+     * minutes des deux épisodes : les empreintes du générique tombent toutes avec le même
+     * décalage et se suivent sans trou. Le plus gros paquet aligné, c'est l'intro.
+     * (L'ancienne comparaison du volume sonore se laissait tromper par un silence ou un dialogue.)
+     */
     fun common(first: File, second: File): LongArray? {
-        val a = shape(first) ?: return null
-        val b = shape(second) ?: return null
-        if (a.size < 40 || b.size < 40) return null
-        return match(a, b)
+        val a = SoundPrint.decode(first, 0, LOOKAHEAD_MS) ?: return null
+        if (a.size < SoundPrint.RATE * 30) return null
+        val b = SoundPrint.decode(second, 0, LOOKAHEAD_MS) ?: return null
+        if (b.size < SoundPrint.RATE * 30) return null
+        return matchPrints(SoundPrint.hashes(a), SoundPrint.hashes(b))
+    }
+
+    private fun matchPrints(a: LongArray, b: LongArray): LongArray? {
+        if (a.size < 50 || b.size < 50) return null
+        val table = HashMap<Long, MutableList<Int>>()
+        for (item in b) table.getOrPut(item ushr 16) { ArrayList(2) }.add((item and 0xFFFF).toInt())
+        val votes = HashMap<Int, Int>()
+        val times = ArrayList<Int>()
+        val offsets = ArrayList<Int>()
+        for (item in a) {
+            val list = table[item ushr 16] ?: continue
+            if (list.size > 40) continue          // empreinte trop banale
+            val time = (item and 0xFFFF).toInt()
+            for (other in list) {
+                val offset = time - other
+                votes[offset] = (votes[offset] ?: 0) + 1
+                times += time
+                offsets += offset
+            }
+        }
+        val frame = SoundPrint.frameSeconds
+        val gap = (4 / frame).toInt()
+        var bestStart = 0
+        var bestEnd = 0
+        var bestCount = 0
+        for ((offset, _) in votes.entries.sortedByDescending { it.value }.take(3)) {
+            val aligned = times.indices.filter { abs(offsets[it] - offset) <= 1 }.map { times[it] }.sorted()
+            if (aligned.isEmpty()) continue
+            var start = aligned[0]
+            var last = aligned[0]
+            var count = 1
+            fun close() {
+                val duration = (last - start) * frame
+                // Un vrai générique donne des dizaines d'empreintes communes par seconde ; le hasard, non.
+                if (duration >= SHORTEST_MS / 1000.0 && duration <= LONGEST_MS / 1000.0 && count / duration >= 5 && count > bestCount) {
+                    bestStart = start; bestEnd = last; bestCount = count
+                }
+            }
+            for (time in aligned.drop(1)) {
+                if (time - last > gap) { close(); start = time; count = 0 }
+                last = time
+                count++
+            }
+            close()
+        }
+        if (bestCount < 60) return null
+        var start = (bestStart * frame * 1000).toLong()
+        val end = (bestEnd * frame * 1000).toLong() + 500
+        if (start > 300_000L) return null
+        if (start < 2_000L) start = 0
+        return longArrayOf(start, min(end, LOOKAHEAD_MS))
     }
 
     /** Courbe du niveau sonore du début, mise à l'échelle pour comparer deux mixages. */

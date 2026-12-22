@@ -48,9 +48,9 @@ final class SeriesStore: ObservableObject {
         }
         watched = Set(UserDefaults.standard.stringArray(forKey: watchedKey) ?? [])
         intros = UserDefaults.standard.dictionary(forKey: introsKey) as? [String: [Double]] ?? [:]
-        episodeIntros = UserDefaults.standard.dictionary(forKey: "episodeIntros") as? [String: [Double]] ?? [:]
+        episodeIntros = UserDefaults.standard.dictionary(forKey: "episodeIntros.v2") as? [String: [Double]] ?? [:]
         recapEnds = UserDefaults.standard.dictionary(forKey: "recapEnds") as? [String: Double] ?? [:]
-        openings = UserDefaults.standard.dictionary(forKey: "seriesOpenings") as? [String: String] ?? [:]
+        openings = UserDefaults.standard.dictionary(forKey: "seriesOpenings.v2") as? [String: String] ?? [:]
     }
 
     // MARK: - Récapitulatif et intro, épisode par épisode
@@ -67,12 +67,12 @@ final class SeriesStore: ObservableObject {
     func setEpisodeIntro(path: String, start: Double, end: Double) {
         guard end > start else { return }
         episodeIntros[path] = [start, end]
-        UserDefaults.standard.set(episodeIntros, forKey: "episodeIntros")
+        UserDefaults.standard.set(episodeIntros, forKey: "episodeIntros.v2")
     }
 
     func forgetEpisodeIntro(path: String) {
         episodeIntros[path] = nil
-        UserDefaults.standard.set(episodeIntros, forKey: "episodeIntros")
+        UserDefaults.standard.set(episodeIntros, forKey: "episodeIntros.v2")
     }
 
     func episodeIntro(path: String) -> (start: Double, end: Double)? {
@@ -89,7 +89,7 @@ final class SeriesStore: ObservableObject {
 
     func setOpening(series: String, _ style: String) {
         openings[SeriesStore.key(series)] = style
-        UserDefaults.standard.set(openings, forKey: "seriesOpenings")
+        UserDefaults.standard.set(openings, forKey: "seriesOpenings.v2")
     }
 
     func opening(series: String) -> String? { openings[SeriesStore.key(series)] }
@@ -103,8 +103,9 @@ final class SeriesStore: ObservableObject {
         // (sinon l'intro ne tombe pas au même moment d'un épisode à l'autre).
         if intro == nil, let series, opening(series: series) != "recap" { intro = self.intro(for: series) }
         var recap: (start: Double, end: Double)?
-        if let end = recapEnd(path: track.path), end > 3 {
-            recap = (0, end)
+        if let end = recapEnd(path: track.path) {
+            // Marqué à la main, ou vérifié par l'empreinte sonore (0 = pas de récapitulatif).
+            if end > 3 { recap = (0, end) }
         } else if let own, own.start >= 25, own.start <= 240, let series, opening(series: series) != "cold" {
             let number = SeriesStore.parse(track.fileURL.deletingPathExtension().lastPathComponent)
             // Jamais de récapitulatif au tout premier épisode.

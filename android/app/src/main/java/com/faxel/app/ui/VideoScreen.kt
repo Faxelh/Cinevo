@@ -142,6 +142,7 @@ import com.faxel.app.data.Subtitles
 import com.faxel.app.data.SubtitleTranslator
 import com.faxel.app.playback.VideoState
 import com.faxel.app.data.IntroFinder
+import com.faxel.app.data.RecapFinder
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -258,7 +259,8 @@ fun VideoScreen(onClose: () -> Unit) {
         val neighbours = episodes.drop(position + 1).take(2) + episodes.take(position).takeLast(2).reversed()
         val needEpisode = SeriesStore.episodeIntros[current.absolutePath] == null && AutoIntro.tried.add(current.absolutePath)
         val needOpening = SeriesStore.opening(name) == null && AutoIntro.tried.add("opening $name")
-        if (!needEpisode && !needOpening) return@LaunchedEffect
+        val needRecap = position > 0 && SeriesStore.recapEnds[current.absolutePath] == null
+        if (!needEpisode && !needOpening && !needRecap) return@LaunchedEffect
         val first = episodes[0]
         val firstKnown = SeriesStore.episodeIntros[first.absolutePath]
         var foundHere: LongArray? = null
@@ -272,6 +274,14 @@ fun VideoScreen(onClose: () -> Unit) {
                 if (SeriesStore.intro(name) == null && found[0] < 25_000L) SeriesStore.setIntro(name, found[0], found[1])
                 notice = introFoundText
             }
+        }
+        // Avant l'intro : récapitulatif (extraits de l'épisode précédent) ou scène d'ouverture ?
+        val intro = SeriesStore.episodeIntros[current.absolutePath]
+        if (intro != null && intro.first >= 15_000L && position > 0 && SeriesStore.recapEnds[current.absolutePath] == null &&
+            AutoIntro.tried.add("recap " + current.absolutePath)) {
+            val previous = episodes[position - 1]
+            val recap = withContext(Dispatchers.IO) { runCatching { RecapFinder.isRecap(current, intro.first, previous) }.getOrNull() }
+            if (recap != null) SeriesStore.setRecapEnd(current.absolutePath, if (recap) intro.first else 0L)
         }
         if (needOpening) {
             val firstIntro: Pair<Long, Long>? = firstKnown
