@@ -1,5 +1,15 @@
 [
   {
+    "date": "2026-12-23T19:19:00Z",
+    "titre": "Correctif build Android #178/#179",
+    "items": [
+      {
+        "plateforme": "android",
+        "texte": "SettingsScreen.kt : la taille des sons utilisait encore une variable déplacée dans le calcul mémorisé (« Unresolved reference audio »)."
+      }
+    ]
+  },
+  {
     "date": "2026-12-23T19:10:00Z",
     "titre": "Cinevo pour Windows : première livraison",
     "items": [

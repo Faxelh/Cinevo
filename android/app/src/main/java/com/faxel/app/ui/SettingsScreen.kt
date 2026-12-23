@@ -379,11 +379,10 @@ fun SettingsScreen() {
 private fun ProfileSection(onRemovePhoto: () -> Unit, onChoosePhoto: () -> Unit) {
     val photo = Prefs.profilePhoto.value
     // Calculé une fois par changement de bibliothèque (et non à chaque affichage des Réglages).
-    val (count, duration) = remember(Engine.entries) {
+    val (count, duration, size) = remember(Engine.entries) {
         val audio = Engine.entries.filter { it.isAudio && it.exists }
-        audio.size to audio.sumOf { it.duration ?: 0.0 }
+        Triple(audio.size, audio.sumOf { it.duration ?: 0.0 }, audio.sumOf { it.filesize ?: 0.0 })
     }
-    val size = audio.sumOf { it.filesize ?: 0.0 }
     Column(
         Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)
             .clip(RoundedCornerShape(18.dp)).background(Surface1),
