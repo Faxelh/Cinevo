@@ -39,6 +39,8 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
+import androidx.compose.material.icons.rounded.AllInclusive
+import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Bookmark
 import androidx.compose.material.icons.rounded.BookmarkBorder
 import androidx.compose.material.icons.rounded.Close
@@ -123,6 +125,121 @@ val sites = listOf(
 /** Navigateur intégré : une seule WebView gardée pendant toute la vie de l'app. */
 object Browser {
     /** Signale à l'app si une vidéo joue dans la page (reels, YouTube…). */
+    /**
+     * Bouton magique des reels (Facebook, Instagram, YouTube Shorts) : bouton « suivant » du site
+     * s'il existe, sinon la vidéo suivante de la page, sinon un défilement d'un écran.
+     * Mode automatique : à la fin de chaque reel, le suivant démarre tout seul.
+     */
+    private const val REEL_SCRIPT = """
+(function(dir, auto){
+  var R = window.__cinevoReels;
+  if (!R) {
+    R = window.__cinevoReels = { auto: false, timer: null, last: 0, lastAuto: 0 };
+    R.videos = function () {
+      return Array.prototype.slice.call(document.querySelectorAll('video')).filter(function (v) {
+        var r = v.getBoundingClientRect(); return r.width > 80 && r.height > 80;
+      });
+    };
+    R.current = function (list) {
+      var best = null, area = 0, h = innerHeight, w = innerWidth;
+      list.forEach(function (v) {
+        var r = v.getBoundingClientRect();
+        var vis = Math.max(0, Math.min(r.bottom, h) - Math.max(r.top, 0)) * Math.max(0, Math.min(r.right, w) - Math.max(r.left, 0));
+        if (vis > area) { area = vis; best = v; }
+      });
+      return best;
+    };
+    R.click = function (d) {
+      var labels = d > 0
+        ? ['Next card', 'Carte suivante', 'Next reel', 'Reel suivant', 'Next video', 'Vidéo suivante', 'Suivant', 'Next']
+        : ['Previous card', 'Carte précédente', 'Previous reel', 'Reel précédent', 'Previous video', 'Vidéo précédente', 'Précédent', 'Previous'];
+      for (var i = 0; i < labels.length; i++) {
+        var list = document.querySelectorAll('[aria-label="' + labels[i] + '"]');
+        for (var j = 0; j < list.length; j++) {
+          var el = list[j], r = el.getBoundingClientRect();
+          if (r.width > 0 && r.height > 0) { el.click(); return true; }
+        }
+      }
+      return false;
+    };
+    R.scroller = function (from) {
+      var el = from;
+      while (el && el !== document.body && el !== document.documentElement) {
+        var s = getComputedStyle(el);
+        if ((s.overflowY === 'auto' || s.overflowY === 'scroll') && el.scrollHeight > el.clientHeight + 20) return el;
+        el = el.parentElement;
+      }
+      return document.scrollingElement || document.documentElement;
+    };
+    R.step = function (d) {
+      var now = Date.now();
+      if (now - R.last < 450) return 'busy';
+      R.last = now;
+      if (R.click(d)) return 'click';
+      var list = R.videos(), cur = R.current(list);
+      if (cur) {
+        var i = list.indexOf(cur), target = list[i + d];
+        if (target && Math.abs(target.getBoundingClientRect().top - cur.getBoundingClientRect().top) > 20) {
+          try { cur.pause(); } catch (e) {}
+          target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          setTimeout(function () { try { target.muted = cur.muted; target.play(); } catch (e) {} }, 650);
+          return 'video';
+        }
+      }
+      var sc = R.scroller(cur || document.body);
+      if (sc.scrollHeight > sc.clientHeight + 20) {
+        sc.scrollBy({ top: d * sc.clientHeight * 0.92, behavior: 'smooth' });
+        return 'scroll';
+      }
+      var key = d > 0 ? 'ArrowDown' : 'ArrowUp';
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: key, code: key, keyCode: d > 0 ? 40 : 38, bubbles: true }));
+      return 'key';
+    };
+    R.tick = function () {
+      if (!R.auto || Date.now() - R.lastAuto < 2500) return;
+      var cur = R.current(R.videos());
+      if (cur && cur.duration > 1 && !cur.paused && cur.currentTime > cur.duration - 0.6) {
+        R.lastAuto = Date.now();
+        R.step(1);
+      }
+    };
+  }
+  if (auto !== null) {
+    R.auto = auto;
+    if (auto && !R.timer) R.timer = setInterval(R.tick, 400);
+    if (!auto && R.timer) { clearInterval(R.timer); R.timer = null; }
+    return 'auto:' + auto;
+  }
+  return R.step(dir);
+})(__DIR__, __AUTO__)
+"""
+
+    var reelAuto by mutableStateOf(false)
+        private set
+
+    fun isReelSite(address: String): Boolean {
+        val uri = runCatching { android.net.Uri.parse(address) }.getOrNull() ?: return false
+        val host = uri.host?.lowercase() ?: return false
+        if ("facebook.com" in host || host.endsWith("fb.watch") || "instagram.com" in host) return true
+        return "youtube.com" in host && (uri.path ?: "").startsWith("/shorts")
+    }
+
+    fun reelStep(direction: Int) {
+        view?.evaluateJavascript(REEL_SCRIPT.replace("__DIR__", direction.toString()).replace("__AUTO__", "null"), null)
+    }
+
+    fun setReelAuto(on: Boolean) {
+        reelAuto = on
+        Prefs.prefs.edit().putBoolean("reelAuto", on).apply()
+        view?.evaluateJavascript(REEL_SCRIPT.replace("__DIR__", "0").replace("__AUTO__", if (on) "true" else "false"), null)
+    }
+
+    /** Page chargée : le mode automatique est remis en place. */
+    private fun restoreReelAuto(web: WebView, address: String) {
+        if (!reelAuto && runCatching { Prefs.prefs.getBoolean("reelAuto", false) }.getOrDefault(false)) reelAuto = true
+        if (reelAuto && isReelSite(address)) web.evaluateJavascript(REEL_SCRIPT.replace("__DIR__", "0").replace("__AUTO__", "true"), null)
+    }
+
     private const val AWAKE_SCRIPT = """
 (function () {
   if (window.__faxelAwake) return; window.__faxelAwake = true;
@@ -423,6 +540,7 @@ object Browser {
                 view.evaluateJavascript(AWAKE_SCRIPT, null)
                 view.evaluateJavascript(VIDEO_FRAME_FIX, null)
                 view.evaluateJavascript(REEL_FIT, null)
+                restoreReelAuto(view, url)
                 update(view)
                 Prefs.visit(url, view.title ?: "")
                 if (clearHistoryOnLoad) {
@@ -802,6 +920,10 @@ fun BrowserScreen(onDownload: () -> Unit, visible: Boolean = true) {
                     IconButton(onClick = { finding = false; findText = ""; Browser.clearFind() }) { Icon(Icons.Rounded.Close, null, tint = Muted) }
                 }
             }
+            // Bouton magique : reel précédent, reel suivant, enchaînement automatique.
+            if (!Browser.home && panel == null && !finding && Browser.isReelSite(Browser.url)) {
+                ReelButtons(Modifier.align(Alignment.CenterEnd).padding(end = 8.dp))
+            }
             // « Voulez-vous télécharger ce contenu ? »
             val prompt = Browser.prompt
             if (prompt != null && !Browser.home && panel == null) {
@@ -1036,4 +1158,28 @@ private fun siteColors(host: String): List<Color> {
     )
     if (host.isBlank()) return listOf(Surface2, Surface1)
     return palette[(host.hashCode() and 0x7fffffff) % palette.size]
+}
+
+
+/** Bouton magique des reels, sur le bord droit de la page. */
+@Composable
+private fun ReelButtons(modifier: Modifier) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Box(
+            Modifier.size(38.dp).clip(CircleShape).background(Color.Black.copy(alpha = 0.45f)).clickable { Browser.reelStep(-1) },
+            contentAlignment = Alignment.Center,
+        ) { Icon(Icons.Rounded.KeyboardArrowUp, stringResource(R.string.reel_previous), tint = Color.White) }
+        Box(
+            Modifier.size(54.dp).clip(CircleShape)
+                .background(Brush.linearGradient(listOf(accent, Color(0xFF8B5CF6))))
+                .clickable { Browser.reelStep(1) },
+            contentAlignment = Alignment.Center,
+        ) { Icon(Icons.Rounded.AutoAwesome, stringResource(R.string.reel_next), tint = Color.White, modifier = Modifier.size(26.dp)) }
+        Box(
+            Modifier.size(38.dp).clip(CircleShape)
+                .background(if (Browser.reelAuto) accent else Color.Black.copy(alpha = 0.45f))
+                .clickable { Browser.setReelAuto(!Browser.reelAuto) },
+            contentAlignment = Alignment.Center,
+        ) { Icon(Icons.Rounded.AllInclusive, stringResource(R.string.reel_auto), tint = Color.White, modifier = Modifier.size(20.dp)) }
+    }
 }

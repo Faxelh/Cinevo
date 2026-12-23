@@ -885,4 +885,7 @@
     <string name="wm_leave_stay">Продолжить экспорт</string>
     <string name="wm_leave_quit">Отменить и выйти</string>
     <string name="v_pause_after_cue">Пауза после каждой реплики</string>
+    <string name="reel_previous">Предыдущий рилс</string>
+    <string name="reel_next">Следующий рилс</string>
+    <string name="reel_auto">Автоматически переходить к следующему рилсу</string>
 </resources>

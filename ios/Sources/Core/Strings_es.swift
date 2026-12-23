@@ -1379,4 +1379,7 @@ let ES: [String: String] = [
     "Synchroniser automatiquement": "Sincronizar automáticamente",
     "Pause après chaque réplique": "Pausa tras cada frase",
     "Pour apprendre une langue : la vidéo s'arrête à la fin de chaque réplique, le temps de lire ou de répéter.": "Para aprender un idioma: el video se detiene al final de cada frase, para leer o repetir.",
+    "Reel précédent": "Reel anterior",
+    "Reel suivant": "Siguiente reel",
+    "Enchaîner les reels automatiquement": "Encadenar los reels automáticamente",
 ]

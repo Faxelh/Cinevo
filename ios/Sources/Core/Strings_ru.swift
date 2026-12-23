@@ -1380,4 +1380,7 @@ let RU: [String: String] = [
     "Synchroniser automatiquement": "Синхронизировать автоматически",
     "Pause après chaque réplique": "Пауза после каждой реплики",
     "Pour apprendre une langue : la vidéo s'arrête à la fin de chaque réplique, le temps de lire ou de répéter.": "Для изучения языка: видео останавливается после каждой реплики, чтобы прочитать или повторить.",
+    "Reel précédent": "Предыдущий рилс",
+    "Reel suivant": "Следующий рилс",
+    "Enchaîner les reels automatiquement": "Автоматически переходить к следующему рилсу",
 ]

@@ -1,5 +1,19 @@
 [
   {
+    "date": "2026-12-23T18:45:00Z",
+    "titre": "Navigateur : bouton magique des reels",
+    "items": [
+      {
+        "plateforme": "tous",
+        "texte": "Navigateur : nouveau bouton magique sur Facebook (et Instagram, YouTube Shorts). Sur le bord droit, un toucher passe au reel ou à la vidéo suivante ; la petite flèche revient au précédent."
+      },
+      {
+        "plateforme": "tous",
+        "texte": "Navigateur : bouton ∞ pour enchaîner les reels tout seuls. À la fin de chaque reel, le suivant démarre, sans toucher l’écran. Le réglage est gardé."
+      }
+    ]
+  },
+  {
     "date": "2026-12-23T06:19:00Z",
     "titre": "Navigation plus rapide",
     "items": [

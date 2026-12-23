@@ -885,4 +885,7 @@
     <string name="wm_leave_stay">Seguir exportando</string>
     <string name="wm_leave_quit">Cancelar y salir</string>
     <string name="v_pause_after_cue">Pausa tras cada frase</string>
+    <string name="reel_previous">Reel anterior</string>
+    <string name="reel_next">Siguiente reel</string>
+    <string name="reel_auto">Encadenar los reels automáticamente</string>
 </resources>

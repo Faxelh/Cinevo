@@ -1,12 +1,28 @@
 [
   {
-    "date": "2026-12-23T06:19:00Z",
+    "date": "2026-12-23T18:45:00Z",
     "titre": "Nouveautés du 23 décembre",
     "titre_en": "What's new on December 23",
     "titre_es": "Novedades del 23 de diciembre",
     "titre_de": "Neu am 23. Dezember",
     "titre_ru": "Новое 23 декабря",
     "items": [
+      {
+        "plateforme": "tous",
+        "texte": "Navigateur : nouveau bouton magique sur Facebook (et Instagram, YouTube Shorts). Sur le bord droit, un toucher passe au reel ou à la vidéo suivante ; la petite flèche revient au précédent.",
+        "en": "Browser: new magic button on Facebook (and Instagram, YouTube Shorts). On the right edge, one tap moves to the next reel or video; the small arrow goes back to the previous one.",
+        "es": "Navegador: nuevo botón mágico en Facebook (e Instagram, YouTube Shorts). En el borde derecho, un toque pasa al siguiente reel o video; la flechita vuelve al anterior.",
+        "de": "Browser: neuer Zauberknopf auf Facebook (und Instagram, YouTube Shorts). Am rechten Rand wechselt ein Tippen zum nächsten Reel oder Video; der kleine Pfeil geht zurück.",
+        "ru": "Браузер: новая волшебная кнопка на Facebook (а также Instagram, YouTube Shorts). У правого края одно касание переходит к следующему рилсу или видео; маленькая стрелка возвращает к предыдущему."
+      },
+      {
+        "plateforme": "tous",
+        "texte": "Navigateur : bouton ∞ pour enchaîner les reels tout seuls. À la fin de chaque reel, le suivant démarre, sans toucher l’écran. Le réglage est gardé.",
+        "en": "Browser: ∞ button to play reels one after another. When a reel ends, the next one starts without touching the screen. The setting is kept.",
+        "es": "Navegador: botón ∞ para encadenar los reels solos. Al terminar cada reel, empieza el siguiente sin tocar la pantalla. El ajuste se guarda.",
+        "de": "Browser: ∞-Taste, um Reels automatisch nacheinander abzuspielen. Am Ende jedes Reels startet das nächste, ohne den Bildschirm zu berühren. Die Einstellung bleibt gespeichert.",
+        "ru": "Браузер: кнопка ∞ для автоматического перехода между рилсами. В конце каждого рилса сам начинается следующий. Настройка сохраняется."
+      },
       {
         "plateforme": "tous",
         "texte": "Navigation plus rapide dans une grande bibliothèque : le tri par taille (et l’onglet Films sur Android) ne relit plus chaque fichier sur le disque à chaque comparaison.",

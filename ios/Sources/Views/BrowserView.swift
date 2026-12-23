@@ -403,6 +403,120 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
     """
 
     /// Cherche le lien de la vidéo visible à l'écran (même dans un fil qui défile).
+    // MARK: - Bouton magique des reels (Facebook, Instagram, YouTube Shorts)
+
+    /// Passe au reel ou à la vidéo suivante (ou précédente) dans la page : bouton « suivant » du
+    /// site s'il existe, sinon la vidéo suivante de la page, sinon un défilement d'un écran.
+    /// Mode automatique : à la fin de chaque reel, le suivant démarre tout seul.
+    static let reelScript = """
+    (function(dir, auto){
+      var R = window.__cinevoReels;
+      if (!R) {
+        R = window.__cinevoReels = { auto: false, timer: null, last: 0, lastAuto: 0 };
+        R.videos = function () {
+          return Array.prototype.slice.call(document.querySelectorAll('video')).filter(function (v) {
+            var r = v.getBoundingClientRect(); return r.width > 80 && r.height > 80;
+          });
+        };
+        R.current = function (list) {
+          var best = null, area = 0, h = innerHeight, w = innerWidth;
+          list.forEach(function (v) {
+            var r = v.getBoundingClientRect();
+            var vis = Math.max(0, Math.min(r.bottom, h) - Math.max(r.top, 0)) * Math.max(0, Math.min(r.right, w) - Math.max(r.left, 0));
+            if (vis > area) { area = vis; best = v; }
+          });
+          return best;
+        };
+        R.click = function (d) {
+          var labels = d > 0
+            ? ['Next card', 'Carte suivante', 'Next reel', 'Reel suivant', 'Next video', 'Vidéo suivante', 'Suivant', 'Next']
+            : ['Previous card', 'Carte précédente', 'Previous reel', 'Reel précédent', 'Previous video', 'Vidéo précédente', 'Précédent', 'Previous'];
+          for (var i = 0; i < labels.length; i++) {
+            var list = document.querySelectorAll('[aria-label="' + labels[i] + '"]');
+            for (var j = 0; j < list.length; j++) {
+              var el = list[j], r = el.getBoundingClientRect();
+              if (r.width > 0 && r.height > 0) { el.click(); return true; }
+            }
+          }
+          return false;
+        };
+        R.scroller = function (from) {
+          var el = from;
+          while (el && el !== document.body && el !== document.documentElement) {
+            var s = getComputedStyle(el);
+            if ((s.overflowY === 'auto' || s.overflowY === 'scroll') && el.scrollHeight > el.clientHeight + 20) return el;
+            el = el.parentElement;
+          }
+          return document.scrollingElement || document.documentElement;
+        };
+        R.step = function (d) {
+          var now = Date.now();
+          if (now - R.last < 450) return 'busy';
+          R.last = now;
+          if (R.click(d)) return 'click';
+          var list = R.videos(), cur = R.current(list);
+          if (cur) {
+            var i = list.indexOf(cur), target = list[i + d];
+            if (target && Math.abs(target.getBoundingClientRect().top - cur.getBoundingClientRect().top) > 20) {
+              try { cur.pause(); } catch (e) {}
+              target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+              setTimeout(function () { try { target.muted = cur.muted; target.play(); } catch (e) {} }, 650);
+              return 'video';
+            }
+          }
+          var sc = R.scroller(cur || document.body);
+          if (sc.scrollHeight > sc.clientHeight + 20) {
+            sc.scrollBy({ top: d * sc.clientHeight * 0.92, behavior: 'smooth' });
+            return 'scroll';
+          }
+          var key = d > 0 ? 'ArrowDown' : 'ArrowUp';
+          document.dispatchEvent(new KeyboardEvent('keydown', { key: key, code: key, keyCode: d > 0 ? 40 : 38, bubbles: true }));
+          return 'key';
+        };
+        R.tick = function () {
+          if (!R.auto || Date.now() - R.lastAuto < 2500) return;
+          var cur = R.current(R.videos());
+          if (cur && cur.duration > 1 && !cur.paused && cur.currentTime > cur.duration - 0.6) {
+            R.lastAuto = Date.now();
+            R.step(1);
+          }
+        };
+      }
+      if (auto !== null) {
+        R.auto = auto;
+        if (auto && !R.timer) R.timer = setInterval(R.tick, 400);
+        if (!auto && R.timer) { clearInterval(R.timer); R.timer = null; }
+        return 'auto:' + auto;
+      }
+      return R.step(dir);
+    })(__DIR__, __AUTO__)
+    """
+
+    /// Mode automatique du bouton magique (gardé quand la page change).
+    @Published var reelAuto = UserDefaults.standard.bool(forKey: "reelAuto")
+
+    /// Le site affiché a des reels ou des vidéos verticales.
+    var isReelSite: Bool {
+        guard let url = URL(string: currentURL), let host = url.host?.lowercased() else { return false }
+        if host.contains("facebook.com") || host.hasSuffix("fb.watch") || host.contains("instagram.com") { return true }
+        return host.contains("youtube.com") && url.path.hasPrefix("/shorts")
+    }
+
+    func reelStep(_ direction: Int) {
+        let script = Self.reelScript.replacingOccurrences(of: "__DIR__", with: "\(direction)")
+            .replacingOccurrences(of: "__AUTO__", with: "null")
+        webView.evaluateJavaScript(script, completionHandler: nil)
+        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+    }
+
+    func setReelAuto(_ on: Bool) {
+        reelAuto = on
+        UserDefaults.standard.set(on, forKey: "reelAuto")
+        let script = Self.reelScript.replacingOccurrences(of: "__DIR__", with: "0")
+            .replacingOccurrences(of: "__AUTO__", with: on ? "true" : "false")
+        webView.evaluateJavaScript(script, completionHandler: nil)
+    }
+
     static let probe = """
     (function () {
       function meta(sel) { var e = document.querySelector(sel); return e ? (e.content || e.href || '') : ''; }
@@ -1097,6 +1211,13 @@ struct BrowserView: View {
                 // nom du compte et légende compris.
                 if !editing { floatingDownload }
             }
+            .overlay(alignment: .trailing) {
+                if !editing && browser.isReelSite { reelButtons }
+            }
+            .onChange(of: browser.currentURL) { _ in
+                // Page changée (ou rechargée) : le mode automatique est remis en place.
+                if browser.reelAuto && browser.isReelSite { browser.setReelAuto(true) }
+            }
             if !editing {
                 toolbar
             }
@@ -1114,6 +1235,40 @@ struct BrowserView: View {
             BookmarksHistoryView()
                 .environmentObject(browser)
         }
+    }
+
+    // MARK: Bouton magique des reels
+
+    /// Sur le bord droit : reel précédent, reel suivant (le bouton magique) et lecture automatique.
+    private var reelButtons: some View {
+        VStack(spacing: 10) {
+            Button { browser.reelStep(-1) } label: {
+                Image(systemName: "chevron.up")
+                    .font(.system(size: 15, weight: .bold))
+                    .frame(width: 38, height: 38)
+                    .background(.ultraThinMaterial, in: Circle())
+            }
+            .accessibilityLabel(L("Reel précédent"))
+            Button { browser.reelStep(1) } label: {
+                Image(systemName: "wand.and.stars")
+                    .font(.system(size: 19, weight: .bold))
+                    .foregroundColor(.white)
+                    .frame(width: 52, height: 52)
+                    .background(Circle().fill(LinearGradient(colors: [Color.brand, Color.purple], startPoint: .topLeading, endPoint: .bottomTrailing)))
+                    .shadow(color: .black.opacity(0.35), radius: 8, y: 3)
+            }
+            .accessibilityLabel(L("Reel suivant"))
+            Button { browser.setReelAuto(!browser.reelAuto) } label: {
+                Image(systemName: browser.reelAuto ? "infinity.circle.fill" : "infinity")
+                    .font(.system(size: 15, weight: .bold))
+                    .foregroundColor(browser.reelAuto ? .brand : .primary)
+                    .frame(width: 38, height: 38)
+                    .background(.ultraThinMaterial, in: Circle())
+            }
+            .accessibilityLabel(L("Enchaîner les reels automatiquement"))
+        }
+        .padding(.trailing, 8)
+        .buttonStyle(.plain)
     }
 
     // MARK: Barre d'adresse

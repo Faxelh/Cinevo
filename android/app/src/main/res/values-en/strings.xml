@@ -885,4 +885,7 @@
     <string name="wm_leave_stay">Keep exporting</string>
     <string name="wm_leave_quit">Cancel and leave</string>
     <string name="v_pause_after_cue">Pause after each line</string>
+    <string name="reel_previous">Previous reel</string>
+    <string name="reel_next">Next reel</string>
+    <string name="reel_auto">Play reels one after another automatically</string>
 </resources>
