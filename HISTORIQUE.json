@@ -1,5 +1,23 @@
 [
   {
+    "date": "2026-12-23T19:10:00Z",
+    "titre": "Cinevo pour Windows : première livraison",
+    "items": [
+      {
+        "plateforme": "windows",
+        "texte": "Nouvelle app Windows (Python + Qt) sur le moteur de Cinevo : Accueil, Télécharger (lien, qualité, file, plusieurs liens, recherche), Bibliothèque (vidéos, sons, favoris, playlists, Coffre à code), lecteurs vidéo et audio, navigateur Chromium avec bouton Télécharger et bouton magique des reels, Réglages, 5 langues reprises de l'iPhone."
+      },
+      {
+        "plateforme": "windows",
+        "texte": "Installateur Cinevo-Setup.exe (Inno Setup, sans droits d'administrateur) construit par le workflow « Cinevo – Windows », avec vérification automatique de l'app construite (--self-test) et mises à jour depuis les Releases windows-N."
+      },
+      {
+        "plateforme": "tous",
+        "texte": "Moteur : FAXEL_JS_RUNTIME permet d'utiliser un moteur JavaScript fourni (Deno sur Windows) pour YouTube."
+      }
+    ]
+  },
+  {
     "date": "2026-12-23T18:45:00Z",
     "titre": "Navigateur : bouton magique des reels",
     "items": [

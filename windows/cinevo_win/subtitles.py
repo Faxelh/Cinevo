@@ -1,0 +1,90 @@
+"""Sous-titres .srt / .vtt : lecture robuste (encodages), recherche automatique à côté de la vidéo."""
+
+import os
+import re
+
+EXTENSIONS = (".srt", ".vtt")
+_TIME = re.compile(r"(?:(\d+):)?(\d{1,2}):(\d{2})[.,](\d{1,3})")
+_TAG = re.compile(r"<[^>]+>|\{\\[^}]*\}")
+
+
+def decode(data: bytes) -> str:
+    """UTF-8 (avec ou sans BOM), UTF-16, sinon Windows-1252 (fréquent pour les sous-titres français)."""
+    if data.startswith(b"\xef\xbb\xbf"):
+        return data[3:].decode("utf-8", "replace")
+    if data.startswith(b"\xff\xfe") or data.startswith(b"\xfe\xff"):
+        return data.decode("utf-16", "replace")
+    try:
+        return data.decode("utf-8")
+    except UnicodeDecodeError:
+        return data.decode("cp1252", "replace")
+
+
+def _seconds(text):
+    match = _TIME.search(text)
+    if not match:
+        return None
+    h, m, s, ms = match.groups()
+    return int(h or 0) * 3600 + int(m) * 60 + int(s) + int(ms.ljust(3, "0")) / 1000
+
+
+def parse(text):
+    """Liste triée de (début, fin, texte)."""
+    cues = []
+    blocks = re.split(r"\n\s*\n", text.replace("\r\n", "\n").replace("\r", "\n").lstrip("\ufeff"))
+    for block in blocks:
+        lines = [line for line in block.split("\n") if line.strip()]
+        timing = next((i for i, line in enumerate(lines) if "-->" in line), None)
+        if timing is None:
+            continue
+        left, right = lines[timing].split("-->", 1)
+        start, end = _seconds(left), _seconds(right)
+        body = "\n".join(_TAG.sub("", line).strip() for line in lines[timing + 1:]).strip()
+        if start is not None and end is not None and body:
+            cues.append((start, max(end, start + 0.2), body))
+    cues.sort(key=lambda cue: cue[0])
+    return cues
+
+
+def load(path):
+    try:
+        with open(path, "rb") as handle:
+            return parse(decode(handle.read()))
+    except OSError:
+        return []
+
+
+def find(video_path):
+    """Fichiers de sous-titres posés à côté de la vidéo (même nom, ou dossier « Subs »)."""
+    folder, name = os.path.split(video_path)
+    stem = os.path.splitext(name)[0].lower()
+    found = []
+    candidates = [folder] + [os.path.join(folder, sub) for sub in ("Subs", "subs", "Sous-titres", "subtitles")]
+    for place in candidates:
+        try:
+            names = os.listdir(place)
+        except OSError:
+            continue
+        for other in sorted(names):
+            low = other.lower()
+            if low.endswith(EXTENSIONS) and (low.startswith(stem) or place != folder):
+                found.append(os.path.join(place, other))
+    return found
+
+
+def text_at(cues, seconds):
+    """Texte affiché à cet instant (recherche par dichotomie)."""
+    low, high, found = 0, len(cues) - 1, -1
+    while low <= high:
+        middle = (low + high) // 2
+        if cues[middle][0] <= seconds:
+            found = middle
+            low = middle + 1
+        else:
+            high = middle - 1
+    lines = []
+    for index in range(max(0, found - 3), found + 1):
+        start, end, text = cues[index]
+        if start <= seconds <= end:
+            lines.append(text)
+    return "\n".join(lines)

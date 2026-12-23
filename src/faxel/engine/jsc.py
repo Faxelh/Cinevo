@@ -14,6 +14,7 @@ install() est sans effet ailleurs (tests sur PC).
 """
 
 import logging
+import os
 import threading
 
 log = logging.getLogger("faxel.jsc")
@@ -198,7 +199,15 @@ def _register(runner):
 
 
 def ytdlp_options():
-    """Options yt-dlp à ajouter quand JavaScriptCore est branché."""
+    """Options yt-dlp à ajouter quand JavaScriptCore est branché.
+
+    Sur ordinateur (Cinevo pour Windows), JavaScriptCore n'existe pas : l'app fournit son propre
+    moteur JavaScript (Deno) et l'indique par FAXEL_JS_RUNTIME = « deno:C:\\…\\deno.exe »."""
     if install() and _RUNTIME_REGISTERED:
         return {"js_runtimes": {RUNTIME_NAME: {}}}
+    runtime = os.environ.get("FAXEL_JS_RUNTIME", "")
+    if ":" in runtime:
+        name, path = runtime.split(":", 1)
+        if name and path and os.path.isfile(path):
+            return {"js_runtimes": {name: {"path": path}}}
     return {}

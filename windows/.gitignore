@@ -1,0 +1,6 @@
+bin/
+build/
+dist/
+Output/
+version.json
+__pycache__/

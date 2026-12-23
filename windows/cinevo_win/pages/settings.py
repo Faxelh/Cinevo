@@ -1,0 +1,213 @@
+"""Réglages : dossier, téléchargements, apparence, langue, sous-titres, navigateur, sauvegarde, mises à jour."""
+
+import os
+
+from PySide6.QtCore import QSettings, Qt
+from PySide6.QtWidgets import (QCheckBox, QComboBox, QFileDialog, QFormLayout, QFrame, QHBoxLayout,
+                               QLabel, QMessageBox, QPushButton, QScrollArea, QSpinBox, QVBoxLayout,
+                               QWidget)
+
+from .. import i18n, theme
+from ..i18n import L
+from .download import QUALITIES, quality_label
+
+
+class SettingsPage(QWidget):
+    def __init__(self, window):
+        super().__init__()
+        self.window_ = window
+        self.engine = window.engine
+        self.setObjectName("page")
+        outer = QVBoxLayout(self)
+        outer.setContentsMargins(0, 0, 0, 0)
+        scroll = QScrollArea()
+        scroll.setWidgetResizable(True)
+        scroll.setFrameShape(QFrame.Shape.NoFrame)
+        outer.addWidget(scroll)
+        body = QWidget()
+        body.setObjectName("page")
+        scroll.setWidget(body)
+        layout = QVBoxLayout(body)
+        layout.setContentsMargins(28, 22, 28, 22)
+        title = QLabel(L("Réglages"))
+        title.setObjectName("title")
+        layout.addWidget(title)
+
+        # Mises à jour (en haut, comme sur iPhone)
+        updates, form = self._section(layout, L("Mises à jour"))
+        self.version_label = QLabel(window.version)
+        check = QPushButton(L("Rechercher une mise à jour"))
+        check.clicked.connect(lambda: window.check_updates(manual=True))
+        form.addRow(L("Version"), self.version_label)
+        form.addRow("", check)
+
+        # Téléchargements
+        _box, form = self._section(layout, L("Téléchargements"))
+        folder_row = QHBoxLayout()
+        from ..engine import documents_dir
+        self.folder = QLabel(documents_dir())
+        self.folder.setWordWrap(True)
+        change = QPushButton(L("Changer…"))
+        change.clicked.connect(self._choose_folder)
+        folder_row.addWidget(self.folder, 1)
+        folder_row.addWidget(change)
+        form.addRow(L("Dossier"), folder_row)
+        self.media = QComboBox()
+        self.media.addItem(L("Vidéo"), "video")
+        self.media.addItem(L("Son"), "audio")
+        self.media.setCurrentIndex(1 if QSettings().value("defaultMedia", "video") == "audio" else 0)
+        self.media.currentIndexChanged.connect(lambda _i: QSettings().setValue("defaultMedia", self.media.currentData()))
+        form.addRow(L("Type par défaut"), self.media)
+        self.quality = QComboBox()
+        for value in QUALITIES:
+            self.quality.addItem(quality_label(value), value)
+        self.quality.setCurrentIndex(max(0, self.quality.findData(QSettings().value("defaultQuality", "1080p"))))
+        self.quality.currentIndexChanged.connect(lambda _i: QSettings().setValue("defaultQuality", self.quality.currentData()))
+        form.addRow(L("Qualité par défaut"), self.quality)
+        self.parallel = QSpinBox()
+        self.parallel.setRange(1, 8)
+        self.parallel.valueChanged.connect(lambda v: self._engine_setting("max_parallel", v))
+        form.addRow(L("Téléchargements simultanés"), self.parallel)
+        self.toggles = {}
+        for key, label in (("skip_duplicates", L("Ignorer les doublons")), ("clean_titles", L("Nettoyer les titres")),
+                           ("auto_retry", L("Réessayer automatiquement")),
+                           ("use_browser_cookies", L("Utiliser mes connexions du navigateur")),
+                           ("allow_av1", L("Autoriser AV1 (YouTube en 4K et 8K)"))):
+            box = QCheckBox(label)
+            box.toggled.connect(lambda on, k=key: self._engine_setting(k, on))
+            form.addRow("", box)
+            self.toggles[key] = box
+
+        # Apparence
+        _box, form = self._section(layout, L("Apparence"))
+        self.theme_choice = QComboBox()
+        for label, key in ((L("Système"), "system"), (L("Clair"), "light"), (L("Sombre"), "dark")):
+            self.theme_choice.addItem(label, key)
+        self.theme_choice.setCurrentIndex(max(0, self.theme_choice.findData(theme.mode())))
+        self.theme_choice.currentIndexChanged.connect(self._theme)
+        form.addRow(L("Thème"), self.theme_choice)
+        accents = QHBoxLayout()
+        for color in theme.ACCENTS:
+            swatch = QPushButton("")
+            swatch.setFixedSize(26, 26)
+            swatch.setStyleSheet(f"background:{color}; border-radius:13px; border:none;")
+            swatch.clicked.connect(lambda _c=False, value=color: self._accent(value))
+            accents.addWidget(swatch)
+        accents.addStretch(1)
+        form.addRow(L("Couleur"), accents)
+        self.language = QComboBox()
+        for code, name in i18n.LANGUAGES:
+            self.language.addItem(name, code)
+        self.language.setCurrentIndex(max(0, self.language.findData(i18n.code())))
+        self.language.currentIndexChanged.connect(self._language)
+        form.addRow(L("Langue"), self.language)
+
+        # Lecture
+        _box, form = self._section(layout, L("Lecture"))
+        auto_subs = QCheckBox(L("Afficher les sous-titres trouvés à côté de la vidéo"))
+        auto_subs.setChecked(QSettings().value("autoSubtitles", True, type=bool))
+        auto_subs.toggled.connect(lambda on: QSettings().setValue("autoSubtitles", on))
+        form.addRow("", auto_subs)
+        learn = QCheckBox(L("Pause après chaque réplique"))
+        learn.setChecked(QSettings().value("pauseAfterCue", False, type=bool))
+        learn.toggled.connect(lambda on: QSettings().setValue("pauseAfterCue", on))
+        form.addRow("", learn)
+
+        # Navigateur
+        _box, form = self._section(layout, L("Navigateur"))
+        self.home = QComboBox()
+        from .browser import SITES
+        for name, url in SITES:
+            self.home.addItem(name, url)
+        self.home.setCurrentIndex(max(0, self.home.findData(QSettings().value("browserHome", "https://m.youtube.com"))))
+        self.home.currentIndexChanged.connect(lambda _i: QSettings().setValue("browserHome", self.home.currentData()))
+        form.addRow(L("Page d'accueil"), self.home)
+        forget = QPushButton(L("Se déconnecter de tous les sites"))
+        forget.setObjectName("danger")
+        forget.clicked.connect(self._forget)
+        form.addRow("", forget)
+
+        # Données
+        _box, form = self._section(layout, L("Données"))
+        backup = QPushButton(L("Sauvegarder la bibliothèque"))
+        backup.clicked.connect(lambda: self.engine.call_async(
+            "backup", lambda r: window.toast(L("Sauvegarde enregistrée.") if r.get("ok") else L("Sauvegarde impossible."))))
+        restore = QPushButton(L("Restaurer la sauvegarde"))
+        restore.clicked.connect(self._restore)
+        rescan = QPushButton(L("Relire le dossier"))
+        rescan.clicked.connect(lambda: self.engine.refresh_library(force=True))
+        logs = QPushButton(L("Ouvrir le dossier des journaux"))
+        logs.clicked.connect(self._logs)
+        for button in (backup, restore, rescan, logs):
+            form.addRow("", button)
+        layout.addStretch(1)
+        self.engine.ready.connect(lambda _i: self._load_engine_settings())
+        if self.engine.started:
+            self._load_engine_settings()
+
+    def _section(self, layout, title):
+        label = QLabel(title)
+        label.setStyleSheet("font-size:17px; font-weight:700; margin-top:14px;")
+        layout.addWidget(label)
+        card = QFrame()
+        card.setObjectName("card")
+        form = QFormLayout(card)
+        form.setContentsMargins(16, 12, 16, 12)
+        form.setLabelAlignment(Qt.AlignmentFlag.AlignLeft)
+        layout.addWidget(card)
+        return card, form
+
+    def _load_engine_settings(self):
+        def done(values):
+            self._loading = True
+            self.parallel.blockSignals(True)
+            self.parallel.setValue(int(values.get("max_parallel") or 3))
+            self.parallel.blockSignals(False)
+            for key, box in self.toggles.items():
+                box.blockSignals(True)
+                box.setChecked(bool(values.get(key)))
+                box.blockSignals(False)
+        self.engine.call_async("settings", done, values={})
+
+    def _engine_setting(self, key, value):
+        self.engine.call_async("settings", None, values={key: value})
+
+    def _choose_folder(self):
+        from ..engine import documents_dir
+        path = QFileDialog.getExistingDirectory(self, L("Dossier des téléchargements"), documents_dir())
+        if path:
+            QSettings().setValue("documents", path)
+            self.folder.setText(path)
+            QMessageBox.information(self, L("Dossier"), L("Redémarrez Cinevo pour utiliser le nouveau dossier."))
+
+    def _theme(self):
+        QSettings().setValue("theme", self.theme_choice.currentData())
+        self.window_.apply_theme()
+
+    def _accent(self, color):
+        QSettings().setValue("accent", color)
+        self.window_.apply_theme()
+
+    def _language(self):
+        i18n.set_language(self.language.currentData())
+        self.engine.call_async("language", None, language=i18n.code())
+        QMessageBox.information(self, L("Langue"), L("Redémarrez Cinevo pour changer la langue partout."))
+
+    def _forget(self):
+        self.window_.browser.forget_cookies()
+        self.engine.call_async("forget_cookies", None)
+        self.window_.toast(L("Déconnecté de tous les sites."))
+
+    def _restore(self):
+        if QMessageBox.question(self, L("Restaurer"), L("Remplacer la bibliothèque par la dernière sauvegarde ?")) \
+                != QMessageBox.StandardButton.Yes:
+            return
+        self.engine.call_async("restore", lambda r: (self.engine.refresh_library(),
+                               self.window_.toast(L("Bibliothèque restaurée.") if r.get("ok") else L("Aucune sauvegarde trouvée."))))
+
+    def _logs(self):
+        from ..engine import data_dir
+        from .library import reveal
+        folder = os.path.join(data_dir(), "logs")
+        os.makedirs(folder, exist_ok=True)
+        reveal(folder)

@@ -1,0 +1,162 @@
+"""Petits outils communs : vignettes, formats, notifications, boutons à icône."""
+
+import hashlib
+import os
+
+from PySide6.QtCore import QObject, QTimer, QUrl, Qt, Signal
+from PySide6.QtGui import QColor, QPainter, QPixmap
+from PySide6.QtNetwork import QNetworkAccessManager, QNetworkRequest
+from PySide6.QtWidgets import QLabel, QToolButton, QWidget
+
+from . import theme
+
+AUDIO_EXT = {".m4a", ".mp3", ".aac", ".wav", ".flac", ".aif", ".aiff", ".caf", ".m4b", ".ogg", ".opus", ".wma"}
+
+
+def is_audio(entry):
+    path = entry.get("filepath") or ""
+    return entry.get("media_type") == "audio" or os.path.splitext(path)[1].lower() in AUDIO_EXT
+
+
+def clock(seconds):
+    seconds = int(max(0, seconds or 0))
+    h, rest = divmod(seconds, 3600)
+    m, s = divmod(rest, 60)
+    return f"{h}:{m:02d}:{s:02d}" if h else f"{m}:{s:02d}"
+
+
+def size(value):
+    value = float(value or 0)
+    for unit in ("o", "Ko", "Mo", "Go"):
+        if value < 1024 or unit == "Go":
+            return f"{value:.0f} {unit}" if unit in ("o", "Ko") else f"{value:.1f} {unit}".replace(".", ",")
+        value /= 1024
+    return ""
+
+
+def glyph_icon(glyph, color=None, size=20):
+    """Icône dessinée avec la police d'icônes de Windows (nette à toutes les tailles)."""
+    from PySide6.QtGui import QIcon
+    pixmap = QPixmap(size * 2, size * 2)
+    pixmap.fill(Qt.GlobalColor.transparent)
+    painter = QPainter(pixmap)
+    painter.setRenderHint(QPainter.RenderHint.TextAntialiasing)
+    painter.setPen(QColor(color or theme.colors()["text"]))
+    painter.setFont(theme.icon_font(int(size * 1.5)))
+    painter.drawText(pixmap.rect(), Qt.AlignmentFlag.AlignCenter, theme.ICON.get(glyph, glyph))
+    painter.end()
+    pixmap.setDevicePixelRatio(2)
+    return QIcon(pixmap)
+
+
+def icon_button(glyph, tip="", size=18, parent=None):
+    button = QToolButton(parent)
+    button.setText(theme.ICON.get(glyph, glyph))
+    button.setFont(theme.icon_font(size))
+    button.setToolTip(tip)
+    button.setCursor(Qt.CursorShape.PointingHandCursor)
+    button.setAutoRaise(True)
+    return button
+
+
+def placeholder(width, height, audio=False):
+    pixmap = QPixmap(width, height)
+    c = theme.colors()
+    pixmap.fill(QColor(c["surface2"]))
+    painter = QPainter(pixmap)
+    painter.setPen(QColor(c["muted"]))
+    painter.setFont(theme.icon_font(int(min(width, height) * 0.35)))
+    painter.drawText(pixmap.rect(), Qt.AlignmentFlag.AlignCenter, theme.ICON["music" if audio else "video"])
+    painter.end()
+    return pixmap
+
+
+def rounded(pixmap, width, height, radius=10):
+    scaled = pixmap.scaled(width, height, Qt.AspectRatioMode.KeepAspectRatioByExpanding,
+                           Qt.TransformationMode.SmoothTransformation)
+    out = QPixmap(width, height)
+    out.fill(Qt.GlobalColor.transparent)
+    painter = QPainter(out)
+    painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+    from PySide6.QtGui import QPainterPath
+    path = QPainterPath()
+    path.addRoundedRect(0, 0, width, height, radius, radius)
+    painter.setClipPath(path)
+    painter.drawPixmap((width - scaled.width()) // 2, (height - scaled.height()) // 2, scaled)
+    painter.end()
+    return out
+
+
+class Thumbnails(QObject):
+    """Vignettes en ligne, gardées sur le disque : une liste de mille vidéos reste fluide."""
+    loaded = Signal(str)
+
+    def __init__(self, folder):
+        super().__init__()
+        self.folder = folder
+        os.makedirs(folder, exist_ok=True)
+        self.memory = {}
+        self.pending = set()
+        self.network = QNetworkAccessManager(self)
+
+    def _file(self, url):
+        return os.path.join(self.folder, hashlib.sha1(url.encode("utf-8")).hexdigest() + ".img")
+
+    def get(self, url):
+        """Image si elle est prête ; sinon None (le signal « loaded » préviendra)."""
+        if not url:
+            return None
+        if url in self.memory:
+            return self.memory[url]
+        if os.path.isfile(url):
+            pixmap = QPixmap(url)
+            self.memory[url] = pixmap if not pixmap.isNull() else None
+            return self.memory[url]
+        path = self._file(url)
+        if os.path.isfile(path):
+            pixmap = QPixmap(path)
+            if not pixmap.isNull():
+                self.memory[url] = pixmap
+                return pixmap
+        if url.startswith("http") and url not in self.pending and len(self.pending) < 24:
+            self.pending.add(url)
+            reply = self.network.get(QNetworkRequest(QUrl(url)))
+            reply.finished.connect(lambda r=reply, u=url: self._done(r, u))
+        return None
+
+    def _done(self, reply, url):
+        self.pending.discard(url)
+        data = bytes(reply.readAll())
+        reply.deleteLater()
+        pixmap = QPixmap()
+        if data and pixmap.loadFromData(data):
+            try:
+                with open(self._file(url), "wb") as handle:
+                    handle.write(data)
+            except OSError:
+                pass
+            self.memory[url] = pixmap
+            self.loaded.emit(url)
+
+
+class Toast(QLabel):
+    """Petit message en bas de la fenêtre, qui disparaît tout seul."""
+
+    def __init__(self, parent: QWidget):
+        super().__init__(parent)
+        self.setObjectName("toast")
+        self.setWordWrap(True)
+        self.hide()
+        self.timer = QTimer(self)
+        self.timer.setSingleShot(True)
+        self.timer.timeout.connect(self.hide)
+
+    def show_text(self, text, seconds=3.5):
+        self.setText(text)
+        self.setMaximumWidth(min(560, self.parent().width() - 40))
+        self.adjustSize()
+        parent = self.parent()
+        self.move((parent.width() - self.width()) // 2, parent.height() - self.height() - 28)
+        self.raise_()
+        self.show()
+        self.timer.start(int(seconds * 1000))
