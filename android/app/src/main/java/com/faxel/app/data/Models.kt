@@ -37,10 +37,12 @@ data class Entry(
     val isFolder: Boolean,
     val exists: Boolean,
 ) {
-    val isAudio: Boolean get() = mediaType == "audio" || File(path).extension.lowercase() in AUDIO_EXT
+    // Calculés une seule fois par élément : ces valeurs sont lues des milliers de fois quand on
+    // filtre ou trie une grande bibliothèque (avant : un objet File créé à chaque lecture).
+    val isAudio: Boolean by lazy(LazyThreadSafetyMode.PUBLICATION) { mediaType == "audio" || File(path).extension.lowercase() in AUDIO_EXT }
     val isVideo: Boolean get() = !isFolder && !isAudio
-    val folder: String get() = File(path).parentFile?.name ?: ""
-    val folderPath: String get() = File(path).parent ?: ""
+    val folder: String by lazy(LazyThreadSafetyMode.PUBLICATION) { File(path).parentFile?.name ?: "" }
+    val folderPath: String by lazy(LazyThreadSafetyMode.PUBLICATION) { File(path).parent ?: "" }
     val key: String get() = uid.ifBlank { path }
 
     companion object {

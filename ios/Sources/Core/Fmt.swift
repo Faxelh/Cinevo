@@ -49,11 +49,22 @@ enum Fmt {
         return text.isEmpty ? "" : text + "/s"
     }
 
+    /// Gardé tant que la langue ne change pas : créer un NumberFormatter à chaque ligne d'une liste
+    /// ralentissait le défilement.
+    private static var countFormatter: (String, NumberFormatter)?
+
     static func count(_ value: Double) -> String {
-        let formatter = NumberFormatter()
-        formatter.numberStyle = .decimal
-        formatter.maximumFractionDigits = 0
-        formatter.locale = Lang.locale
+        let locale = Lang.locale
+        let formatter: NumberFormatter
+        if let cached = countFormatter, cached.0 == locale.identifier {
+            formatter = cached.1
+        } else {
+            formatter = NumberFormatter()
+            formatter.numberStyle = .decimal
+            formatter.maximumFractionDigits = 0
+            formatter.locale = locale
+            countFormatter = (locale.identifier, formatter)
+        }
         return formatter.string(from: NSNumber(value: value)) ?? "\(Int(value))"
     }
 

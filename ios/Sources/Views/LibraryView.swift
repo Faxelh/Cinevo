@@ -584,7 +584,7 @@ struct VideosView: View {
         let videos = FilmStore.shared.plainVideos(from: model.videos)
         switch sort {
         case "title": return videos.sorted { library.title($0).localizedCaseInsensitiveCompare(library.title($1)) == .orderedAscending }
-        case "size": return videos.sorted { ($0.filesize ?? fileSize($0.path)) > ($1.filesize ?? fileSize($1.path)) }
+        case "size": return sortedBySize(videos)
         case "duration": return videos.sorted { ($0.duration ?? 0) > ($1.duration ?? 0) }
         default: return videos.sorted { $0.addedDate > $1.addedDate }
         }
@@ -1128,7 +1128,7 @@ struct DownloadsListView: View {
         }
         switch sort {
         case "title": return filtered.sorted { $0.title.localizedCaseInsensitiveCompare($1.title) == .orderedAscending }
-        case "size": return filtered.sorted { fileSize($0.path) > fileSize($1.path) }
+        case "size": return sortedBySize(filtered)
         case "duration": return filtered.sorted { ($0.duration ?? 0) > ($1.duration ?? 0) }
         default: return filtered.sorted { $0.addedDate > $1.addedDate }
         }
@@ -1679,4 +1679,12 @@ struct EngineErrorCard: View {
         }
         .padding(.vertical, 6)
     }
+}
+
+
+/// Tri par taille : chaque taille n'est lue qu'une fois (avant : le fichier était interrogé sur le
+/// disque à chaque comparaison du tri, des milliers de fois pour une grande bibliothèque).
+func sortedBySize(_ tracks: [Track]) -> [Track] {
+    let sizes = tracks.map { $0.filesize ?? fileSize($0.path) }
+    return zip(tracks, sizes).sorted { $0.1 > $1.1 }.map(\.0)
 }

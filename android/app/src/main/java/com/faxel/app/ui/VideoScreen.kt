@@ -68,6 +68,13 @@ import androidx.compose.material.icons.rounded.Forward10
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.LockOpen
 import androidx.compose.material.icons.rounded.MoreVert
+import androidx.compose.material.icons.rounded.ContentCut
+import androidx.compose.material.icons.rounded.PhotoCamera
+import androidx.compose.material.icons.rounded.ManageSearch
+import androidx.compose.material.icons.rounded.Bookmarks
+import androidx.compose.material.icons.rounded.Timer
+import androidx.compose.material.icons.rounded.Bedtime
+import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.rounded.FormatListBulleted
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PictureInPictureAlt
@@ -114,6 +121,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -919,6 +927,24 @@ fun VideoScreen(onClose: () -> Unit) {
                                 color = Color.White.copy(alpha = 0.65f), fontSize = 12.sp)
                         }
                     }
+                    // Place libre (paysage, grand écran) : les réglages les plus utilisés en boutons
+                    // directs, au lieu de tout ranger dans le menu ⋮ (qui garde la liste complète).
+                    val screenWidth = LocalConfiguration.current.screenWidthDp
+                    if (screenWidth >= 380) {
+                        QuickButton(Icons.Rounded.Speed, str(R.string.v_speed), VideoState.speed != 1f, accent) { menu = "speed"; show() }
+                    }
+                    if (screenWidth >= 560) {
+                        QuickButton(Icons.Rounded.Bedtime, str(R.string.v_night), nightLevel > 0f, accent) { menu = "night"; show() }
+                        QuickButton(Icons.Rounded.Timer, str(R.string.v_sleep), VideoState.sleepEnd != null || VideoState.sleepAtEnd, accent) { menu = "sleep"; show() }
+                        QuickButton(Icons.Rounded.Bookmarks, str(R.string.v_chapters), false, accent) { chaptersOpen = true }
+                        QuickButton(Icons.Rounded.ManageSearch, str(R.string.v_find_line), false, accent) { searchOpen = true }
+                        QuickButton(Icons.Rounded.PhotoCamera, str(R.string.v_screenshot), false, accent) {
+                            capture(context, surface) { ok -> if (ok) notice = shotText }
+                        }
+                    }
+                    if (screenWidth >= 720) {
+                        QuickButton(Icons.Rounded.ContentCut, str(R.string.ve_title), false, accent) { VideoState.pause(); menu = "edit" }
+                    }
                     IconButton(onClick = { menu = "dub"; show() }) {
                         Icon(Icons.Rounded.RecordVoiceOver, null,
                             tint = if (com.faxel.app.playback.VideoDubber.active) accent else Color.White)
@@ -1719,5 +1745,14 @@ private fun EpisodesSheet(onPick: (Int) -> Unit, onClose: () -> Unit) {
             }
             Spacer(Modifier.height(16.dp))
         }
+    }
+}
+
+
+/** Bouton direct de la barre du haut (vitesse, mode nuit, minuterie…), coloré quand le réglage est actif. */
+@Composable
+private fun QuickButton(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, active: Boolean, accent: Color, onClick: () -> Unit) {
+    IconButton(onClick = onClick) {
+        Icon(icon, contentDescription = label, tint = if (active) accent else Color.White)
     }
 }

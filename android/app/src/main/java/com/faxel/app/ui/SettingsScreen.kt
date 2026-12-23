@@ -378,9 +378,11 @@ fun SettingsScreen() {
 @Composable
 private fun ProfileSection(onRemovePhoto: () -> Unit, onChoosePhoto: () -> Unit) {
     val photo = Prefs.profilePhoto.value
-    val audio = Engine.entries.filter { it.isAudio && it.exists }
-    val count = audio.size
-    val duration = audio.sumOf { it.duration ?: 0.0 }
+    // Calculé une fois par changement de bibliothèque (et non à chaque affichage des Réglages).
+    val (count, duration) = remember(Engine.entries) {
+        val audio = Engine.entries.filter { it.isAudio && it.exists }
+        audio.size to audio.sumOf { it.duration ?: 0.0 }
+    }
     val size = audio.sumOf { it.filesize ?: 0.0 }
     Column(
         Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)

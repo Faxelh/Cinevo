@@ -1,5 +1,33 @@
 [
   {
+    "date": "2026-12-23T06:19:00Z",
+    "titre": "Navigation plus rapide",
+    "items": [
+      {
+        "plateforme": "tous",
+        "texte": "Navigation plus rapide dans une grande bibliothèque : le tri par taille (et l’onglet Films sur Android) ne relit plus chaque fichier sur le disque à chaque comparaison."
+      },
+      {
+        "plateforme": "android",
+        "texte": "Bibliothèque, Réglages et Nettoyage : listes calculées une seule fois par changement de bibliothèque, et type de chaque fichier mémorisé, au lieu d’être recalculés à chaque affichage."
+      },
+      {
+        "plateforme": "ios",
+        "texte": "Accueil et listes : les formats de date et de nombre sont gardés en mémoire au lieu d’être recréés à chaque affichage (défilement plus fluide)."
+      }
+    ]
+  },
+  {
+    "date": "2026-12-22T23:06:00Z",
+    "titre": "Lecteur vidéo : boutons directs en paysage",
+    "items": [
+      {
+        "plateforme": "tous",
+        "texte": "Lecteur vidéo : en paysage, les réglages les plus utilisés ont leurs propres boutons en haut (vitesse, minuterie, chapitres, recherche de phrase, capture, couper ; mode nuit sur Android), au lieu d’être tous rangés dans le menu ⋮. Le menu garde la liste complète."
+      }
+    ]
+  },
+  {
     "date": "2026-12-22T22:58:00Z",
     "titre": "Lecteur Android : ouverture rapide, sous-titres au-dessus des commandes",
     "items": [

@@ -1,12 +1,54 @@
 [
   {
-    "date": "2026-12-22T22:58:00Z",
+    "date": "2026-12-23T06:19:00Z",
+    "titre": "Nouveautés du 23 décembre",
+    "titre_en": "What's new on December 23",
+    "titre_es": "Novedades del 23 de diciembre",
+    "titre_de": "Neu am 23. Dezember",
+    "titre_ru": "Новое 23 декабря",
+    "items": [
+      {
+        "plateforme": "tous",
+        "texte": "Navigation plus rapide dans une grande bibliothèque : le tri par taille (et l’onglet Films sur Android) ne relit plus chaque fichier sur le disque à chaque comparaison.",
+        "en": "Faster browsing in a large library: sorting by size (and the Films tab on Android) no longer re-reads every file from disk at each comparison.",
+        "es": "Navegación más rápida en una biblioteca grande: ordenar por tamaño (y la pestaña Películas en Android) ya no vuelve a leer cada archivo del disco en cada comparación.",
+        "de": "Schnelleres Blättern in großen Mediatheken: Die Sortierung nach Größe (und der Filme-Tab auf Android) liest nicht mehr bei jedem Vergleich jede Datei neu von der Festplatte.",
+        "ru": "Быстрее навигация по большой медиатеке: сортировка по размеру (и вкладка «Фильмы» на Android) больше не перечитывает каждый файл с диска при каждом сравнении."
+      },
+      {
+        "plateforme": "android",
+        "texte": "Bibliothèque, Réglages et Nettoyage : listes calculées une seule fois par changement de bibliothèque, et type de chaque fichier mémorisé, au lieu d’être recalculés à chaque affichage.",
+        "en": "Library, Settings and Cleanup: lists computed once per library change and each file's type remembered, instead of recalculating at every display.",
+        "es": "Biblioteca, Ajustes y Limpieza: listas calculadas una sola vez por cambio de biblioteca y el tipo de cada archivo memorizado, en lugar de recalcularse en cada visualización.",
+        "de": "Mediathek, Einstellungen und Aufräumen: Listen werden einmal pro Mediathek-Änderung berechnet und der Typ jeder Datei gemerkt, statt bei jeder Anzeige neu.",
+        "ru": "Медиатека, настройки и очистка: списки считаются один раз при изменении медиатеки, тип каждого файла запоминается, а не пересчитывается при каждом показе."
+      },
+      {
+        "plateforme": "ios",
+        "texte": "Accueil et listes : les formats de date et de nombre sont gardés en mémoire au lieu d’être recréés à chaque affichage (défilement plus fluide).",
+        "en": "Home and lists: date and number formats are kept in memory instead of being recreated at each display (smoother scrolling).",
+        "es": "Inicio y listas: los formatos de fecha y número se guardan en memoria en lugar de recrearse en cada visualización (desplazamiento más fluido).",
+        "de": "Start und Listen: Datums- und Zahlenformate bleiben im Speicher, statt bei jeder Anzeige neu erstellt zu werden (flüssigeres Scrollen).",
+        "ru": "Главная и списки: форматы дат и чисел хранятся в памяти, а не создаются заново при каждом показе (прокрутка плавнее)."
+      }
+    ]
+  },
+  {
+    "date": "2026-12-22T23:06:00Z",
     "titre": "Nouveautés du 22 décembre",
     "titre_en": "What's new on December 22",
     "titre_es": "Novedades del 22 de diciembre",
     "titre_de": "Neu am 22. Dezember",
     "titre_ru": "Новое 22 декабря",
     "items": [
+      {
+        "plateforme": "tous",
+        "texte": "Lecteur vidéo : en paysage, les réglages les plus utilisés ont leurs propres boutons en haut (vitesse, minuterie, chapitres, recherche de phrase, capture, couper ; mode nuit sur Android), au lieu d’être tous rangés dans le menu ⋮. Le menu garde la liste complète.",
+        "en": "Video player: in landscape, the most used settings get their own buttons at the top (speed, sleep timer, chapters, line search, screenshot, cut; night mode on Android) instead of all sitting in the ⋮ menu. The menu keeps the full list.",
+        "es": "Reproductor de video: en horizontal, los ajustes más usados tienen sus propios botones arriba (velocidad, temporizador, capítulos, buscar frase, captura, cortar; modo noche en Android), en lugar de estar todos en el menú ⋮. El menú conserva la lista completa.",
+        "de": "Videoplayer: Im Querformat haben die meistgenutzten Einstellungen eigene Tasten oben (Geschwindigkeit, Timer, Kapitel, Zeilensuche, Bildschirmfoto, Schneiden; Nachtmodus auf Android), statt alle im ⋮-Menü zu stecken. Das Menü behält die vollständige Liste.",
+        "ru": "Видеоплеер: в альбомной ориентации самые используемые настройки получили свои кнопки вверху (скорость, таймер сна, главы, поиск фразы, снимок, обрезка; ночной режим на Android), а не прячутся все в меню ⋮. В меню остаётся полный список."
+      },
       {
         "plateforme": "android",
         "texte": "Lecteur vidéo : ouverture beaucoup plus rapide d’une vidéo dans une grande liste. Seuls ses sous-titres sont préparés tout de suite ; ceux des autres vidéos le sont en arrière-plan, sans bloquer l’écran.",

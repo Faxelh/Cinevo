@@ -42,11 +42,21 @@ struct HomeView: View {
         return L("Bonjour,")
     }
 
+    /// Gardé tant que la langue ne change pas (l'accueil se redessine souvent).
+    private static var headingFormatter: (String, DateFormatter)?
+
     private var dateHeading: String {
-        let formatter = DateFormatter()
-        formatter.locale = Lang.locale
-        formatter.dateFormat = "EEEE d MMMM"
-        return formatter.string(from: Date()).uppercased(with: Lang.locale)
+        let locale = Lang.locale
+        let formatter: DateFormatter
+        if let cached = Self.headingFormatter, cached.0 == locale.identifier {
+            formatter = cached.1
+        } else {
+            formatter = DateFormatter()
+            formatter.locale = locale
+            formatter.dateFormat = "EEEE d MMMM"
+            Self.headingFormatter = (locale.identifier, formatter)
+        }
+        return formatter.string(from: Date()).uppercased(with: locale)
     }
 
     private var conversionVideos: [Track] {

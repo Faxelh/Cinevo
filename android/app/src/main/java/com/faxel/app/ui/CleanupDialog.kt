@@ -37,7 +37,7 @@ private fun sizeText(bytes: Double): String =
  */
 @Composable
 fun CleanupDialog(onClose: () -> Unit) {
-    val all = Engine.entries.filter { it.exists && !it.isFolder }
+    val all = remember(Engine.entries) { Engine.entries.filter { it.exists && !it.isFolder } }
     val duplicates = remember(all) {
         all.filter { it.isVideo }
             .groupBy { it.title.lowercase().trim() + "|" + ((it.filesize ?: 0.0) / 1024).toLong() }

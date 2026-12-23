@@ -90,6 +90,8 @@ struct VideoPlayerView: View {
     @EnvironmentObject var video: VideoPlayerModel
     @ObservedObject private var library = MediaLibrary.shared
     let session: VideoSession
+    /// Paysage sur iPhone : place libre en haut pour des boutons directs.
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
 
     @AppStorage("subtitlePoints") private var subtitlePoints = 15.0
     @AppStorage("subtitleBackground") private var subtitleBackground = true
@@ -1326,11 +1328,70 @@ struct VideoPlayerView: View {
                 .buttonStyle(.plain)
                 .accessibilityLabel(L("Épisodes"))
             }
+            if verticalSizeClass == .compact { quickButtons }
             aiMenu
             subtitleMenu
             moreMenu
         }
         .foregroundColor(.white)
+    }
+
+    /// Paysage : les réglages les plus utilisés en boutons directs, au lieu de tout ranger
+    /// dans le menu ⋯ (qui garde la liste complète).
+    @ViewBuilder
+    private var quickButtons: some View {
+        quickButton("speedometer", L("Vitesse de lecture"), active: video.rate != 1) {
+            playerPanel = .speed
+        }
+        Menu {
+            Button(L("Désactivée")) { video.setSleep(minutes: 0) }
+            Button(L("Fin de la vidéo")) {
+                video.setSleep(minutes: -1)
+                showNotice(L("Arrêt à la fin de la vidéo"))
+            }
+            ForEach([15, 30, 45, 60, 90], id: \.self) { minutes in
+                Button(L("{n} min", ["n": "\(minutes)"])) {
+                    video.setSleep(minutes: minutes)
+                    showNotice(L("Arrêt dans {n} min", ["n": "\(minutes)"]))
+                }
+            }
+        } label: {
+            Image(systemName: "moon.zzz")
+                .font(.ui(size: 18, weight: .semibold))
+                .frame(width: 40, height: 48)
+                .contentShape(Rectangle())
+        }
+        .simultaneousGesture(TapGesture().onEnded { hideWork?.cancel() })
+        .accessibilityLabel(L("Minuterie"))
+        quickButton("list.bullet.indent", L("Chapitres")) { playerPanel = .chapters }
+        quickButton("text.magnifyingglass", L("Chercher une phrase…")) { playerPanel = .search }
+        quickButton("camera", L("Enregistrer l'image affichée")) {
+            guard let url = video.current?.fileURL else { return }
+            FrameCapture.save(url: url, at: video.currentTime) { ok, message in
+                noticeText = ok ? L("Image enregistrée dans Photos.") : (message ?? L("Image impossible à enregistrer."))
+            }
+        }
+        if video.current != nil {
+            quickButton("scissors", L("Couper un extrait…")) {
+                video.pause()
+                playerPanel = .clip
+            }
+        }
+    }
+
+    private func quickButton(_ icon: String, _ label: String, active: Bool = false, action: @escaping () -> Void) -> some View {
+        Button {
+            hideWork?.cancel()
+            action()
+        } label: {
+            Image(systemName: icon)
+                .font(.ui(size: 18, weight: .semibold))
+                .foregroundColor(active ? .brand : .white)
+                .frame(width: 40, height: 48)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(label)
     }
 
     /// Doublage : écouter la vidéo en français (transcription, traduction puis voix de synthèse).

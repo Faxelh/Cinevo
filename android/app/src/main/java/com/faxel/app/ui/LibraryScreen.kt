@@ -1045,7 +1045,9 @@ private fun isRecent(date: String): Boolean = runCatching {
 
 /** Onglet Films : Reprendre, À voir, Vus ; une grande ligne par film. */
 private fun LazyGridScope.films(all: List<Entry>, context: Context) {
-    val films = com.faxel.app.data.FilmStore.films(all.filter { it.isVideo }).sortedByDescending { File(it.path).lastModified() }
+    // Date de chaque fichier lue une seule fois (avant : à chaque comparaison du tri).
+    val films = com.faxel.app.data.FilmStore.films(all.filter { it.isVideo })
+        .map { it to File(it.path).lastModified() }.sortedByDescending { it.second }.map { it.first }
     if (films.isEmpty()) {
         full { EmptyState(stringResourceSafe(R.string.no_films), stringResourceSafe(R.string.no_films_hint)) }
         return
