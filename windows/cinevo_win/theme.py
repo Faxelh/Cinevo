@@ -97,6 +97,9 @@ def apply(app):
         QPushButton {{ background: {c['surface2']}; border: 1px solid {c['border']}; border-radius: 9px; padding: 7px 14px; }}
         QPushButton:hover {{ border: 1px solid {c['accent']}; }}
         QPushButton:disabled {{ color: {c['muted']}; }}
+        QPushButton#updatePill {{ background: qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 {c['accent']}, stop:1 #6D28D9);
+            color: white; border: none; border-radius: 12px; padding: 9px 10px; font-weight: 600; text-align: left; }}
+        QPushButton#updatePill:hover {{ background: {c['accent']}; }}
         QPushButton#primary {{ background: {c['accent']}; color: white; border: none; font-weight: 600; }}
         QPushButton#danger {{ background: transparent; color: {c['danger']}; }}
         QToolButton {{ background: transparent; border: none; border-radius: 8px; padding: 6px; }}

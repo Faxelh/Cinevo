@@ -11,7 +11,7 @@ datas = [
     ("cinevo_win/reel.js", "cinevo_win"),
     ("cinevo.ico", "."),
     ("cinevo.png", "."),
-    ("../ios/Resources/historique.json", "."),
+    ("../HISTORIQUE.json", "."),
 ]
 if os.path.exists("version.json"):
     datas.append(("version.json", "."))

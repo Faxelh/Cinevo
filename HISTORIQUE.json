@@ -1,5 +1,31 @@
 [
   {
+    "date": "2026-12-23T20:29:00Z",
+    "titre": "Mises à jour repensées (iOS, Android, Windows)",
+    "items": [
+      {
+        "plateforme": "tous",
+        "texte": "Mises à jour repensées : une carte « Nouvelle version » avec la version, la date de sortie, la taille et les changements classés en Nouveautés, Correctifs et Plus rapide."
+      },
+      {
+        "plateforme": "tous",
+        "texte": "Trois choix clairs : « Mettre à jour », « Plus tard » (la carte revient demain, une pastille discrète la rappelle en haut de l'écran) ou « Ignorer cette version »."
+      },
+      {
+        "plateforme": "tous",
+        "texte": "Après l'installation, « Mise à jour installée » montre ce qui a changé depuis votre dernière version, avec les mêmes catégories et couleurs."
+      },
+      {
+        "plateforme": "windows",
+        "texte": "Windows : pastille « Mise à jour » dans la barre latérale, téléchargement avec Mo restants et temps estimé, « Quoi de neuf » au premier lancement après une mise à jour, Nouveautés propres à Windows."
+      },
+      {
+        "plateforme": "tous",
+        "texte": "La version trouvée est gardée en mémoire : la pastille fonctionne même si la vérification du jour a déjà eu lieu."
+      }
+    ]
+  },
+  {
     "date": "2026-12-23T20:04:00Z",
     "titre": "Cinevo Windows : lecteurs vidéo et audio, séries, outils",
     "items": [

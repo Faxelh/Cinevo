@@ -1,12 +1,44 @@
 [
   {
-    "date": "2026-12-23T19:36:00Z",
+    "date": "2026-12-23T20:29:00Z",
     "titre": "Nouveautés du 23 décembre",
     "titre_en": "What's new on December 23",
     "titre_es": "Novedades del 23 de diciembre",
     "titre_de": "Neu am 23. Dezember",
     "titre_ru": "Новое 23 декабря",
     "items": [
+      {
+        "plateforme": "android",
+        "texte": "Android : progression du téléchargement en Mo dans la carte ; l'historique des nouveautés colore chaque ligne selon sa catégorie.",
+        "en": "Android: download progress in MB inside the card; the changelog colors each line by category.",
+        "es": "Android: progreso de descarga en MB dentro de la tarjeta; el historial colorea cada línea según su categoría.",
+        "de": "Android: Download-Fortschritt in MB in der Karte; der Verlauf färbt jede Zeile nach Kategorie.",
+        "ru": "Android: прогресс загрузки в МБ прямо в карточке; история изменений раскрашивает строки по группам."
+      },
+      {
+        "plateforme": "tous",
+        "texte": "Après l'installation, « Mise à jour installée » montre ce qui a changé depuis votre dernière version, avec les mêmes catégories et couleurs.",
+        "en": "After installing, \"Update installed\" shows what changed since your last version, with the same categories and colors.",
+        "es": "Tras instalar, «Actualización instalada» muestra lo que ha cambiado desde tu última versión, con las mismas categorías y colores.",
+        "de": "Nach der Installation zeigt „Update installiert“, was sich seit deiner letzten Version geändert hat – mit denselben Kategorien und Farben.",
+        "ru": "После установки экран «Обновление установлено» показывает, что изменилось с прошлой версии, с теми же группами и цветами."
+      },
+      {
+        "plateforme": "tous",
+        "texte": "Trois choix clairs : « Mettre à jour », « Plus tard » (la carte revient demain, une pastille discrète la rappelle en haut de l'écran) ou « Ignorer cette version ».",
+        "en": "Three clear choices: \"Update\", \"Later\" (the card comes back tomorrow, a small pill reminds you at the top of the screen) or \"Skip this version\".",
+        "es": "Tres opciones claras: «Actualizar», «Más tarde» (la tarjeta vuelve mañana y una pastilla discreta lo recuerda arriba) u «Omitir esta versión».",
+        "de": "Drei klare Optionen: „Aktualisieren“, „Später“ (die Karte kommt morgen wieder, ein kleiner Hinweis oben erinnert daran) oder „Diese Version überspringen“.",
+        "ru": "Три понятных варианта: «Обновить», «Позже» (карточка вернётся завтра, а сверху появится напоминание) или «Пропустить эту версию»."
+      },
+      {
+        "plateforme": "tous",
+        "texte": "Mises à jour repensées : une carte « Nouvelle version » avec la version, la date de sortie, la taille et les changements classés en Nouveautés, Correctifs et Plus rapide.",
+        "en": "Redesigned updates: a \"New version\" card with the version, release date, size and changes sorted into New features, Fixes and Faster.",
+        "es": "Actualizaciones rediseñadas: una tarjeta «Nueva versión» con la versión, la fecha, el tamaño y los cambios clasificados en Novedades, Correcciones y Más rápido.",
+        "de": "Neu gestaltete Updates: eine Karte „Neue Version“ mit Version, Datum, Größe und den Änderungen, sortiert nach Neuerungen, Fehlerbehebungen und Schneller.",
+        "ru": "Обновления по-новому: карточка «Новая версия» с номером, датой, размером и изменениями по группам: Новое, Исправления, Быстрее."
+      },
       {
         "plateforme": "tous",
         "texte": "Navigateur : nouveau bouton sous le bouton magique des reels pour ignorer les publicités et les vidéos de vente (« Sponsorisé », « Acheter », « En savoir plus »…). Activé, il passe tout seul au reel suivant dès qu’une pub apparaît. Le réglage est gardé.",

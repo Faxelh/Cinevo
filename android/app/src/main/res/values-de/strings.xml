@@ -889,4 +889,27 @@
     <string name="reel_next">Nächstes Reel</string>
     <string name="reel_auto">Reels automatisch nacheinander abspielen</string>
     <string name="reel_skip_ads">Werbung und Verkaufsvideos überspringen</string>
+    <string name="upd_kind_new">Neuigkeiten</string>
+    <string name="upd_kind_fix">Fehlerbehebungen</string>
+    <string name="upd_kind_perf">Schneller</string>
+    <string name="upd_one_new">1 Neuerung</string>
+    <string name="upd_one_fix">1 Fehlerbehebung</string>
+    <string name="upd_one_perf">1 Tempo-Verbesserung</string>
+    <string name="upd_many_new">%1$d Neuerungen</string>
+    <string name="upd_many_fix">%1$d Fehlerbehebungen</string>
+    <string name="upd_many_perf">%1$d Tempo-Verbesserungen</string>
+    <string name="upd_see_all">Alle anzeigen (%1$d)</string>
+    <string name="upd_published">veröffentlicht %1$s</string>
+    <string name="upd_you_have">du hast %1$s</string>
+    <string name="upd_new_badge">Neue Version</string>
+    <string name="upd_installed_badge">Update installiert</string>
+    <string name="upd_since_last">Das hat sich seit deiner letzten Version geändert.</string>
+    <string name="upd_behind">%1$d Updates im Rückstand</string>
+    <string name="upd_generic">Stabilitätskorrekturen und Leistungsverbesserungen.</string>
+    <string name="upd_kept">Deine Videos, Playlists und Einstellungen bleiben erhalten.</string>
+    <string name="upd_progress">%1$s von %2$s</string>
+    <string name="upd_now">Jetzt aktualisieren</string>
+    <string name="upd_skip">Diese Version überspringen</string>
+    <string name="upd_pill">%1$s %2$s ist bereit</string>
+    <string name="upd_go">Los geht\'s</string>
 </resources>

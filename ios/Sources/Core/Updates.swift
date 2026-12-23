@@ -3,13 +3,29 @@ import SwiftUI
 import UIKit
 
 /// Nouvelle version publiée sur GitHub (Releases, étiquette ios-NUMÉRO).
-struct AvailableVersion: Identifiable, Equatable {
+struct AvailableVersion: Identifiable, Equatable, Codable {
     let number: Int
     /// Version affichée, ex. « 2026.1.3 ».
     let version: String
     let ipaURL: URL
     let notes: String
+    /// Taille de l'IPA (octets) et date de publication.
+    var size: Int64 = 0
+    var published: Date?
     var id: Int { number }
+
+    /// « publiée il y a 3 h · 48 Mo ».
+    var details: String {
+        var parts: [String] = []
+        if let published {
+            let formatter = RelativeDateTimeFormatter()
+            formatter.locale = Lang.locale
+            formatter.unitsStyle = .full
+            parts.append(L("publiée {when}", ["when": formatter.localizedString(for: published, relativeTo: Date())]))
+        }
+        if size > 0 { parts.append(ByteCountFormatter.string(fromByteCount: size, countStyle: .file)) }
+        return parts.joined(separator: " · ")
+    }
 }
 
 /// Mises à jour : chaque compilation GitHub publie l'IPA dans « Releases ».
@@ -47,7 +63,15 @@ final class Updater: ObservableObject {
     func check(force: Bool = false) async -> AvailableVersion? {
         let key = "updates.last"
         let last = UserDefaults.standard.double(forKey: key)
-        if !force, Date().timeIntervalSince1970 - last < 24 * 3600 { return available }
+        if !force, Date().timeIntervalSince1970 - last < 24 * 3600 {
+            // Garde en mémoire la version trouvée plus tôt : la pastille et la carte restent possibles.
+            if available == nil, let data = UserDefaults.standard.data(forKey: "updates.cached"),
+               let cached = try? JSONDecoder().decode(AvailableVersion.self, from: data), cached.number > currentBuild {
+                available = cached
+                news = Changelog.since(build: currentBuild, in: await Changelog.remote())
+            }
+            return available
+        }
         checking = true
         failed = false
         defer { checking = false }
@@ -70,17 +94,41 @@ final class Updater: ObservableObject {
                       let link = (ipa["browser_download_url"] as? String).flatMap(URL.init(string:)) else { continue }
                 if number > (best?.number ?? 0) {
                     let name = (release["name"] as? String ?? "").split(separator: " ").last.map(String.init) ?? "\(number)"
-                    best = AvailableVersion(number: number, version: name, ipaURL: link, notes: release["body"] as? String ?? "")
+                    var found = AvailableVersion(number: number, version: name, ipaURL: link, notes: release["body"] as? String ?? "")
+                    found.size = (ipa["size"] as? NSNumber)?.int64Value ?? 0
+                    found.published = (release["published_at"] as? String).flatMap { ISO8601DateFormatter().date(from: $0) }
+                    best = found
                 }
             }
             UserDefaults.standard.set(Date().timeIntervalSince1970, forKey: key)
             available = best.flatMap { $0.number > currentBuild ? $0 : nil }
+            if let available, let data = try? JSONEncoder().encode(available) {
+                UserDefaults.standard.set(data, forKey: "updates.cached")
+            } else {
+                UserDefaults.standard.removeObject(forKey: "updates.cached")
+            }
             news = available == nil ? [] : Changelog.since(build: currentBuild, in: await Changelog.remote())
+            if available != nil && news.isEmpty { news = Array(await Changelog.remote().prefix(1)) }
             return available
         } catch {
             failed = true
             return nil
         }
+    }
+
+    // MARK: choix de l'utilisateur
+
+    /// « Plus tard » : la carte revient demain ; en attendant, une pastille discrète.
+    func snooze() {
+        UserDefaults.standard.set(Date().timeIntervalSince1970 + 24 * 3600, forKey: "updates.snoozedUntil")
+    }
+
+    var snoozed: Bool { Date().timeIntervalSince1970 < UserDefaults.standard.double(forKey: "updates.snoozedUntil") }
+
+    func ignore(_ version: AvailableVersion) { UserDefaults.standard.set(version.number, forKey: "updates.ignored") }
+
+    func isIgnored(_ version: AvailableVersion) -> Bool {
+        UserDefaults.standard.integer(forKey: "updates.ignored") == version.number
     }
 
     /// Ouvre SideStore (ou AltStore) sur la source de l'app : elle s'y met à jour toute seule ensuite.
@@ -124,43 +172,169 @@ final class Updater: ObservableObject {
     }
 }
 
-/// Proposition de mise à jour au démarrage (une fois par jour).
+/// Proposition de mise à jour au démarrage : la carte complète la première fois,
+/// puis (après « Plus tard ») une pastille discrète qui se range toute seule.
 struct UpdatePrompt: ViewModifier {
     @ObservedObject private var updater = Updater.shared
     @State private var offered: AvailableVersion?
-    @State private var sheet = false
+    @State private var pill: AvailableVersion?
 
     func body(content: Content) -> some View {
         content
             .modifier(AppNameAfterUpdate())
+            .overlay(alignment: .top) {
+                if let v = pill {
+                    UpdatePill(version: v) {
+                        withAnimation(.spring(response: 0.35)) { pill = nil }
+                        offered = v
+                    }
+                    .padding(.top, 4)
+                    .transition(.move(edge: .top).combined(with: .opacity))
+                }
+            }
             .task {
-                if let v = await updater.check(), UserDefaults.standard.integer(forKey: "updates.ignored") != v.number {
+                guard let v = await updater.check(), !updater.isIgnored(v) else { return }
+                if updater.snoozed {
+                    try? await Task.sleep(nanoseconds: 1_500_000_000)
+                    withAnimation(.spring(response: 0.45, dampingFraction: 0.8)) { pill = v }
+                    try? await Task.sleep(nanoseconds: 9_000_000_000)
+                    withAnimation(.easeInOut) { pill = nil }
+                } else {
+                    try? await Task.sleep(nanoseconds: 1_200_000_000)
                     offered = v
                 }
             }
-            .alert(
-                L("Nouvelle version disponible"),
-                isPresented: Binding(get: { offered != nil }, set: { if !$0 { offered = nil } }),
-                presenting: offered
-            ) { v in
-                Button(L("Mettre à jour avec SideStore")) { updater.openInSideStore() }
-                Button(L("Télécharger l'IPA (Sideloadly)")) { sheet = true }
-                Button(L("Plus tard"), role: .cancel) {
-                    UserDefaults.standard.set(v.number, forKey: "updates.ignored")
-                }
-            } message: { v in
-                let notes: String = Changelog.summary(updater.news)
-                let intro: String = L("{app} {new} est disponible (vous avez la {old}).",
-                                      ["app": AppName.current, "new": v.version, "old": updater.currentVersion])
-                let extra: String = notes.isEmpty ? "" : "\n\n" + L("Nouveautés et correctifs :") + "\n" + notes
-                Text(intro + extra)
+            .sheet(item: $offered) { v in
+                UpdateCard(version: v)
+                    .presentationDragIndicator(.visible)
             }
-            .sheet(isPresented: $sheet) {
-                NavigationStack {
-                    UpdatesView()
-                        .toolbar { ToolbarItem(placement: .confirmationAction) { Button(L("OK")) { sheet = false } } }
-                }
+    }
+}
+
+/// Pastille « Cinevo 26.12.40 est prêt › » en haut de l'écran.
+struct UpdatePill: View {
+    let version: AvailableVersion
+    let open: () -> Void
+
+    var body: some View {
+        Button(action: open) {
+            HStack(spacing: 8) {
+                Image(systemName: "arrow.down.circle.fill").font(.ui(size: 17))
+                Text(L("{app} {new} est prêt", ["app": AppName.current, "new": version.version]))
+                    .font(.ui(size: 14, weight: .semibold))
+                    .lineLimit(1)
+                Image(systemName: "chevron.right").font(.ui(size: 11, weight: .bold))
             }
+            .foregroundColor(.white)
+            .padding(.horizontal, 15)
+            .padding(.vertical, 10)
+            .background(
+                Capsule().fill(LinearGradient(colors: [Color.accentColor, Color(red: 0.43, green: 0.16, blue: 0.85)],
+                                              startPoint: .leading, endPoint: .trailing))
+            )
+            .shadow(color: .black.opacity(0.22), radius: 10, y: 4)
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+/// Carte « Nouvelle version » : ce qui change, quand, combien, et trois choix clairs.
+struct UpdateCard: View {
+    @Environment(\.dismiss) private var dismiss
+    @ObservedObject private var updater = Updater.shared
+    let version: AvailableVersion
+    @State private var ignored = false
+
+    private var groups: [ChangeKind: [String]] { Changelog.grouped(updater.news) }
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 18) {
+                UpdateHero(
+                    badge: L("Nouvelle version"),
+                    title: AppName.current + " " + version.version,
+                    subtitle: [L("vous avez la {old}", ["old": updater.currentVersion]), version.details]
+                        .filter { !$0.isEmpty }.joined(separator: " · ")
+                )
+                let behind = updater.news.count
+                ChangeChips(groups: groups,
+                            extra: behind > 1 ? L("{count} mises à jour de retard", ["count": "\(behind)"]) : nil)
+                if groups.isEmpty {
+                    Text(L("Corrections de stabilité et améliorations des performances."))
+                        .font(.ui(size: 15))
+                        .foregroundColor(.secondary)
+                } else {
+                    ChangeHighlights(groups: groups)
+                }
+                Label(L("Vos vidéos, playlists et réglages sont gardés pendant la mise à jour."), systemImage: "lock.shield")
+                    .font(.ui(size: 13))
+                    .foregroundColor(.secondary)
+            }
+            .padding(.horizontal, 18)
+            .padding(.top, 18)
+            .padding(.bottom, 12)
+        }
+        .safeAreaInset(edge: .bottom) {
+            VStack(spacing: 10) {
+                Button {
+                    updater.openInSideStore()
+                } label: {
+                    Label(L("Mettre à jour avec SideStore"), systemImage: "arrow.down.app.fill")
+                        .font(.ui(size: 17, weight: .bold))
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 14)
+                        .foregroundColor(.white)
+                        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Color.accentColor))
+                }
+                if updater.sideStoreMissing {
+                    Label(L("SideStore et AltStore ne sont pas installés sur cet iPhone."), systemImage: "exclamationmark.triangle")
+                        .font(.ui(size: 13))
+                        .foregroundColor(.orange)
+                }
+                Group {
+                    if updater.downloading {
+                        HStack(spacing: 8) {
+                            ProgressView()
+                            Text(L("Téléchargement de l'IPA…"))
+                        }
+                    } else if let file = updater.ipaFile {
+                        ShareLink(item: file) {
+                            Label(L("Enregistrer l'IPA (Fichiers, AirDrop…)"), systemImage: "square.and.arrow.up")
+                        }
+                    } else {
+                        Button { Task { await updater.downloadIPA(version) } } label: {
+                            Label(L("Télécharger l'IPA (Sideloadly)"), systemImage: "arrow.down.doc")
+                        }
+                    }
+                }
+                .font(.ui(size: 15, weight: .semibold))
+                if updater.downloadFailed {
+                    Text(L("Le téléchargement de l'IPA a échoué. Réessayez."))
+                        .font(.ui(size: 13))
+                        .foregroundColor(.orange)
+                }
+                HStack {
+                    Button(L("Ignorer cette version")) {
+                        ignored = true
+                        updater.ignore(version)
+                        dismiss()
+                    }
+                    .foregroundColor(.secondary)
+                    Spacer()
+                    Button(L("Plus tard")) { dismiss() }
+                        .font(.ui(size: 15, weight: .semibold))
+                }
+                .font(.ui(size: 14))
+            }
+            .padding(.horizontal, 18)
+            .padding(.top, 12)
+            .padding(.bottom, 8)
+            .background(.ultraThinMaterial)
+        }
+        .onDisappear {
+            // Fermer la carte (glisser, « Plus tard », SideStore) la remet à demain.
+            if !ignored { updater.snooze() }
+        }
     }
 }
 
@@ -172,6 +346,7 @@ extension View {
 struct UpdatesView: View {
     @ObservedObject private var updater = Updater.shared
     @State private var checked = false
+    @State private var card: AvailableVersion?
 
     var body: some View {
         Form {
@@ -194,11 +369,21 @@ struct UpdatesView: View {
                     }
                 }
                 if let v = updater.available {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(L("{app} {new} est disponible", ["app": AppName.current, "new": v.version])).font(.ui(.headline))
-                        ForEach(updater.news.flatMap { $0.lines }, id: \.self) { line in
-                            Text("• " + line).font(.ui(.caption)).foregroundColor(.secondary)
+                    Button { card = v } label: {
+                        VStack(alignment: .leading, spacing: 8) {
+                            HStack {
+                                Text(L("{app} {new} est disponible", ["app": AppName.current, "new": v.version]))
+                                    .font(.ui(.headline))
+                                    .foregroundColor(.primary)
+                                Spacer()
+                                Image(systemName: "chevron.right").foregroundColor(.secondary)
+                            }
+                            if !v.details.isEmpty {
+                                Text(v.details).font(.ui(size: 13)).foregroundColor(.secondary)
+                            }
+                            ChangeChips(groups: Changelog.grouped(updater.news))
                         }
+                        .padding(.vertical, 4)
                     }
                     Button { updater.openInSideStore() } label: {
                         Label(L("Mettre à jour avec SideStore"), systemImage: "arrow.down.app")
@@ -252,5 +437,8 @@ struct UpdatesView: View {
         }
         .navigationTitle(L("Mises à jour"))
         .navigationBarTitleDisplayMode(.inline)
+        .sheet(item: $card) { v in
+            UpdateCard(version: v).presentationDragIndicator(.visible)
+        }
     }
 }

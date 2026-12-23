@@ -51,7 +51,15 @@ import java.net.HttpURLConnection
 import java.net.URL
 
 /** Nouvelle version publiée sur GitHub (onglet « Releases », étiquette android-NUMÉRO). */
-data class NewVersion(val number: Int, val title: String, val apkUrl: String, val notes: String) {
+data class NewVersion(
+    val number: Int,
+    val title: String,
+    val apkUrl: String,
+    val notes: String,
+    /** Taille de l'APK (octets) et date de publication (ms). */
+    val size: Long = 0L,
+    val published: Long = 0L,
+) {
     /** Version affichée, ex. « 2026.1.3 » (dernier mot du titre de la Release). */
     val version: String get() = title.trim().substringAfterLast(' ')
 }
@@ -79,7 +87,11 @@ object Updater {
     suspend fun check(ctx: Context, force: Boolean = false): NewVersion? = withContext(Dispatchers.IO) {
         val now = System.currentTimeMillis()
         val last = prefs(ctx).getLong("last", 0L)
-        if (!force && now - last < 24 * 3600 * 1000L) return@withContext available
+        if (!force && now - last < 24 * 3600 * 1000L) {
+            // La version trouvée plus tôt reste connue : la pastille et la carte restent possibles.
+            if (available == null) available = cached(ctx)?.takeIf { it.number > currentBuild }
+            return@withContext available
+        }
         checking = true
         lastError = null
         try {
@@ -101,11 +113,20 @@ object Updater {
                 val apk = (0 until assets.length()).map { assets.getJSONObject(it) }
                     .firstOrNull { it.optString("name").endsWith(".apk") } ?: continue
                 if (best == null || number > best.number) {
-                    best = NewVersion(number, r.optString("name", tag), apk.optString("browser_download_url"), r.optString("body"))
+                    val published = runCatching {
+                        java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", java.util.Locale.US)
+                            .apply { timeZone = java.util.TimeZone.getTimeZone("UTC") }
+                            .parse(r.optString("published_at"))?.time ?: 0L
+                    }.getOrDefault(0L)
+                    best = NewVersion(
+                        number, r.optString("name", tag), apk.optString("browser_download_url"), r.optString("body"),
+                        apk.optLong("size", 0L), published,
+                    )
                 }
             }
             prefs(ctx).edit().putLong("last", now).apply()
             available = best?.takeIf { it.number > currentBuild }
+            store(ctx, available)
             available
         } catch (e: Exception) {
             lastError = e.message ?: "?"
@@ -118,6 +139,34 @@ object Updater {
 
     fun ignored(ctx: Context): Int = prefs(ctx).getInt("ignored", 0)
     fun ignore(ctx: Context, version: NewVersion) = prefs(ctx).edit().putInt("ignored", version.number).apply()
+
+    /** « Plus tard » : la carte revient demain ; en attendant, une pastille discrète. */
+    fun snooze(ctx: Context) = prefs(ctx).edit().putLong("snoozedUntil", System.currentTimeMillis() + 24 * 3600 * 1000L).apply()
+    fun snoozed(ctx: Context): Boolean = System.currentTimeMillis() < prefs(ctx).getLong("snoozedUntil", 0L)
+
+    private fun store(ctx: Context, version: NewVersion?) {
+        val editor = prefs(ctx).edit()
+        if (version == null) {
+            editor.remove("cached")
+        } else {
+            editor.putString(
+                "cached",
+                org.json.JSONObject()
+                    .put("number", version.number).put("title", version.title).put("url", version.apkUrl)
+                    .put("notes", version.notes).put("size", version.size).put("published", version.published)
+                    .toString(),
+            )
+        }
+        editor.apply()
+    }
+
+    private fun cached(ctx: Context): NewVersion? = runCatching {
+        val o = org.json.JSONObject(prefs(ctx).getString("cached", null) ?: return null)
+        NewVersion(
+            o.getInt("number"), o.optString("title"), o.optString("url"), o.optString("notes"),
+            o.optLong("size"), o.optLong("published"),
+        )
+    }.getOrNull()
 
     /** Télécharge l'APK puis ouvre l'installateur d'Android. Renvoie false si une autorisation manque. */
     suspend fun install(ctx: Context, version: NewVersion): Boolean {
@@ -181,15 +230,33 @@ object Updater {
     }
 }
 
-/** Au démarrage : cherche une nouvelle version (une fois par jour) et la propose. */
+/**
+ * Au démarrage : la carte complète la première fois qu'une version sort,
+ * puis (après « Plus tard ») une pastille discrète en haut de l'écran.
+ */
 @Composable
 fun UpdateCheck() {
     AppNameAfterUpdate()
     val context = LocalContext.current
     var offered by remember { mutableStateOf<NewVersion?>(null) }
+    var pill by remember { mutableStateOf<NewVersion?>(null) }
     LaunchedEffect(Unit) {
-        val v = Updater.check(context)
-        if (v != null && Updater.ignored(context) != v.number) offered = v
+        val v = Updater.check(context) ?: return@LaunchedEffect
+        if (Updater.ignored(context) == v.number) return@LaunchedEffect
+        if (Updater.snoozed(context)) pill = v else {
+            kotlinx.coroutines.delay(1200)
+            offered = v
+        }
+    }
+    pill?.let { v ->
+        UpdatePill(v) {
+            pill = null
+            offered = v
+        }
+        LaunchedEffect(v.number) {
+            kotlinx.coroutines.delay(12_000)
+            pill = null
+        }
     }
     offered?.let { v ->
         UpdateDialog(v) { ignore ->
@@ -197,55 +264,6 @@ fun UpdateCheck() {
             offered = null
         }
     }
-}
-
-@Composable
-fun UpdateDialog(version: NewVersion, close: (ignore: Boolean) -> Unit) {
-    val context = LocalContext.current
-    val scope = rememberCoroutineScope()
-    var news by remember { mutableStateOf<List<ChangeEntry>>(emptyList()) }
-    LaunchedEffect(version.number) { news = Changelog.since(Updater.currentBuild, Changelog.remote()) }
-    AlertDialog(
-        onDismissRequest = { if (!Updater.downloading) close(false) },
-        title = { Text(stringResource(R.string.upd_title)) },
-        text = {
-            Column {
-                Text(stringResource(R.string.upd_text, version.version, Updater.currentVersion))
-                val lines = news.flatMap { it.lines }
-                if (lines.isNotEmpty()) {
-                    Spacer(Modifier.height(10.dp))
-                    Text(stringResource(R.string.changelog_fixes), fontSize = 14.sp)
-                    Spacer(Modifier.height(4.dp))
-                    androidx.compose.foundation.lazy.LazyColumn(Modifier.heightIn(max = 260.dp)) {
-                        lines.forEach { line -> item { Text("• $line", color = Color.Gray, fontSize = 13.sp) } }
-                    }
-                }
-                if (Updater.downloading) {
-                    Spacer(Modifier.height(12.dp))
-                    LinearProgressIndicator(progress = { Updater.progress }, modifier = Modifier.fillMaxWidth())
-                }
-            }
-        },
-        confirmButton = {
-            TextButton(
-                enabled = !Updater.downloading,
-                onClick = {
-                    scope.launch {
-                        val ok = Updater.install(context, version)
-                        when {
-                            ok -> close(false)
-                            Updater.lastError != null ->
-                                Toast.makeText(context, context.getString(R.string.upd_error), Toast.LENGTH_LONG).show()
-                            else -> Toast.makeText(context, context.getString(R.string.upd_allow), Toast.LENGTH_LONG).show()
-                        }
-                    }
-                },
-            ) { Text(stringResource(R.string.upd_install)) }
-        },
-        dismissButton = {
-            TextButton(enabled = !Updater.downloading, onClick = { close(true) }) { Text(stringResource(R.string.upd_later)) }
-        },
-    )
 }
 
 /** Ligne des Réglages : version installée + « Rechercher une mise à jour ». */
@@ -288,5 +306,10 @@ fun UpdateSettingsRow() {
             Text(Updater.available?.version.orEmpty(), color = MaterialTheme.colorScheme.primary, fontSize = 14.sp)
         }
     }
-    found?.let { v -> UpdateDialog(v) { found = null } }
+    found?.let { v ->
+        UpdateDialog(v) { ignore ->
+            if (ignore) Updater.ignore(context, v)
+            found = null
+        }
+    }
 }

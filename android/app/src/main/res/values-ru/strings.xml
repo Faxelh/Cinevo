@@ -889,4 +889,27 @@
     <string name="reel_next">Следующий рилс</string>
     <string name="reel_auto">Автоматически переходить к следующему рилсу</string>
     <string name="reel_skip_ads">Пропускать рекламу и продающие видео</string>
+    <string name="upd_kind_new">Новое</string>
+    <string name="upd_kind_fix">Исправления</string>
+    <string name="upd_kind_perf">Быстрее</string>
+    <string name="upd_one_new">1 новинка</string>
+    <string name="upd_one_fix">1 исправление</string>
+    <string name="upd_one_perf">1 ускорение</string>
+    <string name="upd_many_new">Новинок: %1$d</string>
+    <string name="upd_many_fix">Исправлений: %1$d</string>
+    <string name="upd_many_perf">Ускорений: %1$d</string>
+    <string name="upd_see_all">Показать все (%1$d)</string>
+    <string name="upd_published">выпущена %1$s</string>
+    <string name="upd_you_have">у вас %1$s</string>
+    <string name="upd_new_badge">Новая версия</string>
+    <string name="upd_installed_badge">Обновление установлено</string>
+    <string name="upd_since_last">Вот что изменилось с вашей прошлой версии.</string>
+    <string name="upd_behind">Отставание: %1$d обновл.</string>
+    <string name="upd_generic">Исправления стабильности и улучшения производительности.</string>
+    <string name="upd_kept">Ваши видео, плейлисты и настройки сохраняются.</string>
+    <string name="upd_progress">%1$s из %2$s</string>
+    <string name="upd_now">Обновить сейчас</string>
+    <string name="upd_skip">Пропустить эту версию</string>
+    <string name="upd_pill">%1$s %2$s готова</string>
+    <string name="upd_go">Поехали</string>
 </resources>

@@ -889,4 +889,27 @@
     <string name="reel_next">Siguiente reel</string>
     <string name="reel_auto">Encadenar los reels automáticamente</string>
     <string name="reel_skip_ads">Omitir anuncios y vídeos de venta</string>
+    <string name="upd_kind_new">Novedades</string>
+    <string name="upd_kind_fix">Correcciones</string>
+    <string name="upd_kind_perf">Más rápido</string>
+    <string name="upd_one_new">1 novedad</string>
+    <string name="upd_one_fix">1 corrección</string>
+    <string name="upd_one_perf">1 mejora de velocidad</string>
+    <string name="upd_many_new">%1$d novedades</string>
+    <string name="upd_many_fix">%1$d correcciones</string>
+    <string name="upd_many_perf">%1$d mejoras de velocidad</string>
+    <string name="upd_see_all">Ver todo (%1$d)</string>
+    <string name="upd_published">publicada %1$s</string>
+    <string name="upd_you_have">tienes la %1$s</string>
+    <string name="upd_new_badge">Nueva versión</string>
+    <string name="upd_installed_badge">Actualización instalada</string>
+    <string name="upd_since_last">Esto es lo que ha cambiado desde tu última versión.</string>
+    <string name="upd_behind">%1$d actualizaciones de retraso</string>
+    <string name="upd_generic">Correcciones de estabilidad y mejoras de rendimiento.</string>
+    <string name="upd_kept">Tus vídeos, listas y ajustes se conservan.</string>
+    <string name="upd_progress">%1$s de %2$s</string>
+    <string name="upd_now">Actualizar ahora</string>
+    <string name="upd_skip">Omitir esta versión</string>
+    <string name="upd_pill">%1$s %2$s está lista</string>
+    <string name="upd_go">¡Vamos!</string>
 </resources>

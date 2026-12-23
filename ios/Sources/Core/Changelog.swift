@@ -184,37 +184,243 @@ struct ChangelogView: View {
 struct WhatsNewView: View {
     @Environment(\.dismiss) private var dismiss
     let entries: [ChangeEntry]
-    @State private var renaming = false
 
     var body: some View {
+        let groups = Changelog.grouped(entries)
         NavigationStack {
-            List {
-                Section {
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text(L("Mise à jour installée"))
-                            .font(.system(size: 26, weight: .heavy, design: .rounded))
-                        Text(AppName.current + " " + Updater.shared.currentVersion)
-                            .foregroundColor(.secondary)
+            ScrollView {
+                VStack(alignment: .leading, spacing: 18) {
+                    UpdateHero(badge: L("Mise à jour installée"),
+                               title: AppName.current + " " + Updater.shared.currentVersion,
+                               subtitle: L("Voici ce qui a changé depuis votre dernière version."))
+                    ChangeChips(groups: groups)
+                    ChangeHighlights(groups: groups, collapsed: 6)
+                    VStack(spacing: 0) {
+                        NavigationLink {
+                            AppNameView()
+                        } label: {
+                            row(L("Changer le nom de l'application"), "character.cursor.ibeam")
+                        }
+                        Divider().padding(.leading, 44)
+                        NavigationLink {
+                            ChangelogView()
+                        } label: {
+                            row(L("Historique des nouveautés"), "clock.arrow.circlepath")
+                        }
                     }
-                    .padding(.vertical, 6)
+                    .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Color(.secondarySystemBackground)))
                 }
-                ChangeList(entries: entries)
-                Section {
-                    NavigationLink {
-                        AppNameView()
-                    } label: {
-                        Label(L("Changer le nom de l'application"), systemImage: "character.cursor.ibeam")
+                .padding(18)
+            }
+            .safeAreaInset(edge: .bottom) {
+                Button { dismiss() } label: {
+                    Text(L("C'est parti"))
+                        .font(.ui(size: 17, weight: .bold))
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 14)
+                        .foregroundColor(.white)
+                        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Color.accentColor))
+                }
+                .padding(.horizontal, 18)
+                .padding(.vertical, 10)
+                .background(.ultraThinMaterial)
+            }
+        }
+    }
+
+    private func row(_ title: String, _ symbol: String) -> some View {
+        HStack(spacing: 12) {
+            Image(systemName: symbol).frame(width: 22).foregroundColor(.accentColor)
+            Text(title).foregroundColor(.primary)
+            Spacer()
+            Image(systemName: "chevron.right").font(.ui(size: 13, weight: .semibold)).foregroundColor(.secondary)
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 13)
+    }
+}
+
+// MARK: - Classement des changements (Nouveautés / Correctifs / Plus rapide)
+
+enum ChangeKind: String, CaseIterable, Identifiable {
+    case new, fix, perf
+
+    var id: String { rawValue }
+
+    /// Classe une ligne d'après son texte français.
+    static func of(_ french: String) -> ChangeKind {
+        let text = french.lowercased()
+        let fix = "corrig|bug|plant|crash|répar|réglé|erreur|échou|figé|écran noir|bloqu|ne s'ouvr|disparai|n'appara|ne marchait|ne fonctionn"
+        let perf = "rapide|fluide|perform|batterie|chauff|mémoire|lenteur|plus léger|économ"
+        if text.range(of: fix, options: .regularExpression) != nil { return .fix }
+        if text.range(of: perf, options: .regularExpression) != nil { return .perf }
+        return .new
+    }
+
+    var title: String {
+        switch self {
+        case .new: return L("Nouveautés")
+        case .fix: return L("Correctifs")
+        case .perf: return L("Plus rapide")
+        }
+    }
+
+    func count(_ n: Int) -> String {
+        if n == 1 {
+            switch self {
+            case .new: return L("1 nouveauté")
+            case .fix: return L("1 correctif")
+            case .perf: return L("1 amélioration de vitesse")
+            }
+        }
+        switch self {
+        case .new: return L("{count} nouveautés", ["count": "\(n)"])
+        case .fix: return L("{count} correctifs", ["count": "\(n)"])
+        case .perf: return L("{count} améliorations de vitesse", ["count": "\(n)"])
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .new: return "sparkles"
+        case .fix: return "wrench.and.screwdriver.fill"
+        case .perf: return "bolt.fill"
+        }
+    }
+
+    var color: Color {
+        switch self {
+        case .new: return Color(red: 0.55, green: 0.36, blue: 0.96)
+        case .fix: return Color(red: 0.06, green: 0.73, blue: 0.51)
+        case .perf: return Color(red: 0.96, green: 0.62, blue: 0.04)
+        }
+    }
+}
+
+extension Changelog {
+    /// Lignes de plusieurs mises à jour, classées et sans doublons.
+    static func grouped(_ entries: [ChangeEntry]) -> [ChangeKind: [String]] {
+        var groups: [ChangeKind: [String]] = [:]
+        var seen = Set<String>()
+        for entry in entries {
+            for item in entry.items where (item.plateforme ?? "").lowercased() != "android" {
+                let text = item.text
+                guard !seen.contains(text) else { continue }
+                seen.insert(text)
+                groups[ChangeKind.of(item.texte), default: []].append(text)
+            }
+        }
+        return groups
+    }
+}
+
+/// En-tête dégradé : icône de l'app, badge, titre et sous-titre.
+struct UpdateHero: View {
+    let badge: String
+    let title: String
+    let subtitle: String
+
+    var body: some View {
+        ZStack(alignment: .leading) {
+            LinearGradient(colors: [Color.accentColor, Color(red: 0.43, green: 0.16, blue: 0.85)],
+                           startPoint: .topLeading, endPoint: .bottomTrailing)
+            Circle().fill(Color.white.opacity(0.09)).frame(width: 220).offset(x: 230, y: -70)
+            Circle().fill(Color.white.opacity(0.09)).frame(width: 120).offset(x: 300, y: 60)
+            HStack(spacing: 16) {
+                if let icon = AppName.icon {
+                    Image(uiImage: icon)
+                        .resizable()
+                        .frame(width: 66, height: 66)
+                        .clipShape(RoundedRectangle(cornerRadius: 15, style: .continuous))
+                        .shadow(color: .black.opacity(0.25), radius: 8, y: 4)
+                }
+                VStack(alignment: .leading, spacing: 5) {
+                    Text(badge.uppercased())
+                        .font(.ui(size: 11, weight: .bold))
+                        .padding(.horizontal, 9)
+                        .padding(.vertical, 4)
+                        .background(Capsule().fill(Color.white.opacity(0.22)))
+                    Text(title)
+                        .font(.system(size: 27, weight: .heavy, design: .rounded))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                    Text(subtitle)
+                        .font(.ui(size: 13))
+                        .opacity(0.88)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .foregroundColor(.white)
+            }
+            .padding(.horizontal, 20)
+            .padding(.vertical, 24)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+    }
+}
+
+/// Pastilles « 5 nouveautés · 2 correctifs · 1 amélioration de vitesse ».
+struct ChangeChips: View {
+    let groups: [ChangeKind: [String]]
+    var extra: String?
+
+    var body: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                ForEach(ChangeKind.allCases) { kind in
+                    if let lines = groups[kind], !lines.isEmpty {
+                        Label(kind.count(lines.count), systemImage: kind.symbol)
+                            .font(.ui(size: 13, weight: .semibold))
+                            .foregroundColor(kind.color)
+                            .padding(.horizontal, 11)
+                            .padding(.vertical, 6)
+                            .background(Capsule().fill(kind.color.opacity(0.14)))
                     }
-                    NavigationLink {
-                        ChangelogView()
-                    } label: {
-                        Label(L("Historique des nouveautés"), systemImage: "clock.arrow.circlepath")
-                    }
+                }
+                if let extra {
+                    Text(extra)
+                        .font(.ui(size: 13))
+                        .foregroundColor(.secondary)
+                        .padding(.horizontal, 11)
+                        .padding(.vertical, 6)
+                        .background(Capsule().fill(Color.secondary.opacity(0.12)))
                 }
             }
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button(L("Continuer")) { dismiss() }
+        }
+    }
+}
+
+/// Changements par catégorie, avec « Tout voir » au-delà de quelques lignes.
+struct ChangeHighlights: View {
+    let groups: [ChangeKind: [String]]
+    var collapsed = 4
+    @State private var expanded: Set<ChangeKind> = []
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 18) {
+            ForEach(ChangeKind.allCases) { kind in
+                if let lines = groups[kind], !lines.isEmpty {
+                    VStack(alignment: .leading, spacing: 10) {
+                        Label(kind.title, systemImage: kind.symbol)
+                            .font(.ui(size: 16, weight: .bold))
+                            .foregroundColor(kind.color)
+                        let shown = expanded.contains(kind) ? lines : Array(lines.prefix(collapsed))
+                        ForEach(shown, id: \.self) { line in
+                            HStack(alignment: .top, spacing: 10) {
+                                Circle().fill(kind.color).frame(width: 7, height: 7).padding(.top, 6)
+                                Text(line).font(.ui(size: 15)).fixedSize(horizontal: false, vertical: true)
+                            }
+                        }
+                        if lines.count > collapsed && !expanded.contains(kind) {
+                            Button {
+                                withAnimation(.easeInOut(duration: 0.25)) { _ = expanded.insert(kind) }
+                            } label: {
+                                Text(L("Tout voir ({count})", ["count": "\(lines.count)"]))
+                                    .font(.ui(size: 14, weight: .semibold))
+                                    .foregroundColor(kind.color)
+                            }
+                        }
+                    }
                 }
             }
         }

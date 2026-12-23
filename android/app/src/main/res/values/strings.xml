@@ -891,4 +891,27 @@
     <string name="reel_next">Reel suivant</string>
     <string name="reel_auto">Enchaîner les reels automatiquement</string>
     <string name="reel_skip_ads">Ignorer les publicités et vidéos de vente</string>
+    <string name="upd_kind_new">Nouveautés</string>
+    <string name="upd_kind_fix">Correctifs</string>
+    <string name="upd_kind_perf">Plus rapide</string>
+    <string name="upd_one_new">1 nouveauté</string>
+    <string name="upd_one_fix">1 correctif</string>
+    <string name="upd_one_perf">1 amélioration de vitesse</string>
+    <string name="upd_many_new">%1$d nouveautés</string>
+    <string name="upd_many_fix">%1$d correctifs</string>
+    <string name="upd_many_perf">%1$d améliorations de vitesse</string>
+    <string name="upd_see_all">Tout voir (%1$d)</string>
+    <string name="upd_published">publiée %1$s</string>
+    <string name="upd_you_have">vous avez la %1$s</string>
+    <string name="upd_new_badge">Nouvelle version</string>
+    <string name="upd_installed_badge">Mise à jour installée</string>
+    <string name="upd_since_last">Voici ce qui a changé depuis votre dernière version.</string>
+    <string name="upd_behind">%1$d mises à jour de retard</string>
+    <string name="upd_generic">Corrections de stabilité et améliorations des performances.</string>
+    <string name="upd_kept">Vos vidéos, playlists et réglages sont gardés.</string>
+    <string name="upd_progress">%1$s sur %2$s</string>
+    <string name="upd_now">Mettre à jour maintenant</string>
+    <string name="upd_skip">Ignorer cette version</string>
+    <string name="upd_pill">%1$s %2$s est prêt</string>
+    <string name="upd_go">C\'est parti</string>
 </resources>

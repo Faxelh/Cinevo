@@ -37,34 +37,6 @@ def app_version():
         return "dev", 0
 
 
-class UpdateCheck(QThread):
-    found = Signal(dict)
-
-    def run(self):
-        try:
-            request = urllib.request.Request(f"https://api.github.com/repos/{REPO}/releases?per_page=30",
-                                             headers={"Accept": "application/vnd.github+json", "User-Agent": "Cinevo"})
-            with urllib.request.urlopen(request, timeout=12) as response:
-                releases = json.loads(response.read().decode("utf-8"))
-        except Exception:  # noqa: BLE001
-            self.found.emit({})
-            return
-        for release in releases:
-            tag = release.get("tag_name") or ""
-            if not tag.startswith("windows-") or release.get("draft"):
-                continue
-            asset = next((a for a in release.get("assets") or [] if a.get("name", "").lower().endswith(".exe")), None)
-            if asset:
-                try:
-                    build = int(tag.split("-", 1)[1])
-                except ValueError:
-                    continue
-                self.found.emit({"build": build, "url": asset.get("browser_download_url"),
-                                 "name": release.get("name") or tag})
-                return
-        self.found.emit({})
-
-
 class MainWindow(QMainWindow):
     def __init__(self):
         super().__init__()
@@ -153,6 +125,14 @@ class MainWindow(QMainWindow):
         self.status = QLabel(L("Démarrage du moteur…"))
         self.status.setObjectName("subtitle")
         self.status.setWordWrap(True)
+        self._pending_update = None
+        self.update_pill = QPushButton()
+        self.update_pill.setObjectName("updatePill")
+        self.update_pill.setIcon(glyph_icon("download", "#FFFFFF"))
+        self.update_pill.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.update_pill.clicked.connect(lambda: self.open_update())
+        self.update_pill.hide()
+        side.addWidget(self.update_pill)
         side.addWidget(self.status)
         root.addWidget(self.sidebar)
         root.addWidget(right, 1)
@@ -169,6 +149,7 @@ class MainWindow(QMainWindow):
         self.engine.jobs_changed.connect(self._jobs)
         self.engine.start()
         self.restoreGeometry(QSettings().value("geometry", b""))
+        QTimer.singleShot(1500, self._whats_new)
         if QSettings().value("autoUpdate", True, type=bool):
             QTimer.singleShot(4000, lambda: self.check_updates(manual=False))
 
@@ -247,42 +228,52 @@ class MainWindow(QMainWindow):
     # -- mises à jour -----------------------------------------------------
 
     def check_updates(self, manual=False):
-        self._update = UpdateCheck(self)
+        from . import updates
+        self._update = updates.UpdateCheck(self)
         self._update.found.connect(lambda result: self._update_found(result, manual))
         self._update.start()
 
     def _update_found(self, result, manual):
-        if not result or result.get("build", 0) <= self.build:
+        from . import updates
+        if not result or result.get("error") or result.get("build", 0) <= self.build:
+            self.show_update_pill(None)
             if manual:
-                QMessageBox.information(self, L("Mises à jour"), L("Cinevo est à jour."))
+                QMessageBox.information(self, L("Mises à jour"),
+                                        L("Vérification impossible. Vérifiez la connexion.") if result.get("error")
+                                        else L("Cinevo est à jour."))
             return
-        answer = QMessageBox.question(self, L("Mise à jour disponible"),
-                                      L("Une nouvelle version de Cinevo est disponible ({name}). L'installer maintenant ?",
-                                        name=result.get("name")))
-        if answer != QMessageBox.StandardButton.Yes:
-            return
-        self.toast(L("Téléchargement de la mise à jour…"))
-        target = os.path.join(tempfile.gettempdir(), "Cinevo-Setup.exe")
+        self.settings_page.set_update(result)
+        if manual or not (updates.snoozed() or updates.ignored(result["build"])):
+            self.open_update(result)
+        elif not updates.ignored(result["build"]):
+            self.show_update_pill(result)
 
-        def fetch():
-            try:
-                urllib.request.urlretrieve(result["url"], target)
-                return True
-            except Exception:  # noqa: BLE001
-                return False
+    def open_update(self, info=None):
+        from .updates import UpdateDialog
+        info = info or self._pending_update
+        if info:
+            UpdateDialog(self, info).exec()
 
-        class Fetch(QThread):
-            done = Signal(bool)
+    def show_update_pill(self, info):
+        """Pastille discrète dans la barre latérale quand une mise à jour attend."""
+        self._pending_update = info
+        if info:
+            self.update_pill.setText("  " + L("Mise à jour {version}", version=info.get("version")))
+            self.update_pill.setToolTip(L("Une nouvelle version de Cinevo est prête : cliquez pour voir ce qui change."))
+        self.update_pill.setVisible(bool(info))
 
-            def run(inner):
-                inner.done.emit(fetch())
-        self._fetch = Fetch(self)
-        self._fetch.done.connect(lambda ok: self._install(target) if ok else self.toast(L("Téléchargement impossible.")))
-        self._fetch.start()
-
-    def _install(self, path):
+    def install_update(self, path):
         subprocess.Popen([path, "/SILENT", "/CLOSEAPPLICATIONS"], close_fds=True)
         QApplication.instance().quit()
+
+    def _whats_new(self):
+        from . import updates
+        previous = updates.just_updated(self.build)
+        if previous is None:
+            return
+        changes = updates.since(updates.bundled_changes(), previous) or updates.bundled_changes()[:1]
+        if changes:
+            updates.WhatsNewDialog(self, changes).exec()
 
     # -- fermeture --------------------------------------------------------
 

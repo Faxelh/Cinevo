@@ -51,7 +51,14 @@ import java.util.Locale
 import java.util.TimeZone
 
 /** Une mise à jour de l'historique (HISTORIQUE.json du dépôt, aussi intégré à l'app). */
-class ChangeEntry(val date: String, val title: String, val time: Long, val lines: List<String>)
+class ChangeEntry(
+    val date: String,
+    val title: String,
+    val time: Long,
+    val lines: List<String>,
+    /** Catégorie de chaque ligne (Nouveautés / Correctifs / Plus rapide), d'après le texte français. */
+    val kinds: List<ChangeKind> = emptyList(),
+)
 
 /**
  * Historique des nouveautés : intégré à l'app (tout ce qui est installé) et en ligne
@@ -110,14 +117,14 @@ object Changelog {
                 val obj = array.getJSONObject(i)
                 val date = obj.optString("date")
                 val items = obj.optJSONArray("items") ?: continue
-                val lines = (0 until items.length()).mapNotNull { j ->
+                val pairs = (0 until items.length()).mapNotNull { j ->
                     val item = items.getJSONObject(j)
                     val platform = item.optString("plateforme", "").lowercase()
-                    if (platform != "ios") localized(item, "texte") else null
-                }.filter { it.isNotBlank() }
-                if (lines.isEmpty()) continue
+                    if (platform != "ios") localized(item, "texte") to ChangeKind.of(item.optString("texte")) else null
+                }.filter { it.first.isNotBlank() }
+                if (pairs.isEmpty()) continue
                 val time = parseDate(date, format)
-                list += ChangeEntry(date, localized(obj, "titre"), time, lines)
+                list += ChangeEntry(date, localized(obj, "titre"), time, pairs.map { it.first }, pairs.map { it.second })
             }
         } catch (e: Exception) {
         }
@@ -162,11 +169,12 @@ fun ChangeBlock(entry: ChangeEntry, dark: Boolean = true) {
         if (entry.title.isNotBlank()) Text(entry.title, color = text, fontSize = 17.sp, fontWeight = FontWeight.Bold)
         Text(Changelog.day(entry), color = Color.Gray, fontSize = 12.sp)
         Spacer(Modifier.height(6.dp))
-        entry.lines.forEach { line ->
+        entry.lines.forEachIndexed { index, line ->
+            val kind = entry.kinds.getOrNull(index) ?: ChangeKind.New
             Row(Modifier.padding(vertical = 3.dp), verticalAlignment = Alignment.Top) {
                 Spacer(
-                    Modifier.padding(top = 7.dp).size(6.dp).clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.primary),
+                    Modifier.padding(top = 7.dp).size(7.dp).clip(CircleShape)
+                        .background(kind.color),
                 )
                 Spacer(Modifier.width(10.dp))
                 Text(line, color = text, fontSize = 15.sp)
@@ -242,21 +250,37 @@ fun ChangelogRow() {
 @Composable
 fun WhatsNewDialog(entries: List<ChangeEntry>, onRename: () -> Unit, onDismiss: () -> Unit) {
     val context = LocalContext.current
+    val groups = remember(entries) { groupChanges(entries) }
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Surface(Modifier.fillMaxSize(), color = Bg) {
-            Column(Modifier.fillMaxSize().padding(20.dp)) {
-                Text(stringResource(R.string.appname_updated_title), color = Ink, fontSize = 26.sp, fontWeight = FontWeight.Bold)
-                Text(AppName.get(context) + " " + Updater.currentVersion, color = Color.Gray, fontSize = 14.sp)
-                LazyColumn(Modifier.weight(1f).padding(top = 8.dp)) {
-                    entries.forEach { entry -> item { ChangeBlock(entry) } }
+            Column(Modifier.fillMaxSize()) {
+                LazyColumn(Modifier.weight(1f).padding(horizontal = 18.dp)) {
+                    item {
+                        Spacer(Modifier.height(18.dp))
+                        UpdateHero(
+                            badge = stringResource(R.string.upd_installed_badge),
+                            title = AppName.get(context) + " " + Updater.currentVersion,
+                            subtitle = stringResource(R.string.upd_since_last),
+                        )
+                        Spacer(Modifier.height(14.dp))
+                        ChangeChips(groups)
+                        Spacer(Modifier.height(16.dp))
+                        ChangeHighlights(groups, collapsed = 6)
+                        Spacer(Modifier.height(14.dp))
+                        Text(
+                            stringResource(R.string.appname_updated_text, AppName.get(context)),
+                            color = Color.Gray, fontSize = 13.sp,
+                        )
+                        Spacer(Modifier.height(16.dp))
+                    }
                 }
-                Text(
-                    stringResource(R.string.appname_updated_text, AppName.get(context)),
-                    color = Color.Gray, fontSize = 13.sp, modifier = Modifier.padding(vertical = 8.dp),
-                )
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                Row(
+                    Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
                     TextButton(onClick = onRename) { Text(stringResource(R.string.appname_change)) }
-                    TextButton(onClick = onDismiss) { Text(stringResource(R.string.changelog_continue)) }
+                    Spacer(Modifier.weight(1f))
+                    PrimaryButton(stringResource(R.string.upd_go), onClick = onDismiss)
                 }
             }
         }

@@ -39,6 +39,11 @@ class SettingsPage(QWidget):
         check = QPushButton(L("Rechercher une mise à jour"))
         check.clicked.connect(lambda: window.check_updates(manual=True))
         form.addRow(L("Version"), self.version_label)
+        self.update_button = QPushButton()
+        self.update_button.setObjectName("updatePill")
+        self.update_button.clicked.connect(lambda: window.open_update())
+        self.update_button.hide()
+        form.addRow("", self.update_button)
         form.addRow("", check)
         auto = QCheckBox(L("Rechercher les mises à jour au démarrage"))
         auto.setChecked(QSettings().value("autoUpdate", True, type=bool))
@@ -152,35 +157,14 @@ class SettingsPage(QWidget):
         if self.engine.started:
             self._load_engine_settings()
 
+    def set_update(self, info):
+        self.update_button.setText(L("Cinevo {version} est disponible · voir", version=info.get("version")))
+        self.update_button.show()
+
     def _news(self):
-        """Historique des nouveautés (le même que sur iPhone)."""
-        import json
-        from PySide6.QtWidgets import QDialog, QTextBrowser
-        from ..app import resource
-        try:
-            with open(resource("historique.json"), encoding="utf-8") as handle:
-                cards = json.load(handle)
-        except (OSError, ValueError):
-            cards = []
-        code = i18n.code()
-        html = []
-        for card in cards[:30]:
-            title = card.get("titre_" + code) if code != "fr" else None
-            html.append(f"<h3>{title or card.get('titre', '')}</h3><ul>")
-            for item in card.get("items") or []:
-                if item.get("plateforme") == "android":
-                    continue
-                text = item.get(code) if code != "fr" else None
-                html.append(f"<li>{text or item.get('texte', '')}</li>")
-            html.append("</ul>")
-        dialog = QDialog(self)
-        dialog.setWindowTitle(L("Nouveautés"))
-        dialog.resize(720, 640)
-        view = QTextBrowser(dialog)
-        view.setHtml("".join(html) or L("Aucune nouveauté."))
-        box = QVBoxLayout(dialog)
-        box.addWidget(view)
-        dialog.exec()
+        """Historique des nouveautés de Cinevo Windows, classées comme sur iPhone."""
+        from ..updates import HistoryDialog
+        HistoryDialog(self).exec()
 
     def _section(self, layout, title):
         label = QLabel(title)
