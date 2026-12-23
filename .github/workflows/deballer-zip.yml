@@ -44,9 +44,10 @@ jobs:
           if git diff --cached --quiet; then echo "Rien de nouveau."; else git commit -q -m "Mise à jour depuis $ZIP"; fi
           git push
 
-      - name: Lancer les compilations iPhone et Android
+      - name: Lancer les compilations iPhone, Android et Windows
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           gh workflow run faxel.yml --ref main || true
           gh workflow run faxel-android.yml --ref main || true
+          gh workflow run cinevo-windows.yml --ref main || true

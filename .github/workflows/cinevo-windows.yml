@@ -31,6 +31,14 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Vérifier que le code de Cinevo Windows est là
+        shell: bash
+        run: |
+          if [ ! -f windows/Cinevo.pyw ] || [ ! -d src/faxel ]; then
+            echo "::error::Le dossier « windows/ » (ou « src/faxel/ ») n'est pas encore dans le dépôt. Déposez cinevo-src.zip à la racine : « Déballer le zip » le décompresse puis relance ce build."
+            exit 1
+          fi
+
       - name: Calculer la version
         shell: bash
         run: |
