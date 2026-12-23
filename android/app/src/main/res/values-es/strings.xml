@@ -888,4 +888,5 @@
     <string name="reel_previous">Reel anterior</string>
     <string name="reel_next">Siguiente reel</string>
     <string name="reel_auto">Encadenar los reels automáticamente</string>
+    <string name="reel_skip_ads">Omitir anuncios y vídeos de venta</string>
 </resources>

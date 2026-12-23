@@ -91,10 +91,20 @@ class MainWindow(QMainWindow):
         self.sidebar.setFixedWidth(210)
         side = QVBoxLayout(self.sidebar)
         side.setContentsMargins(12, 18, 12, 14)
+        brand_row = QHBoxLayout()
+        brand_row.setContentsMargins(6, 0, 0, 12)
+        logo = QLabel()
+        logo_path = resource("cinevo.png")
+        if os.path.exists(logo_path):
+            from PySide6.QtGui import QPixmap
+            logo.setPixmap(QPixmap(logo_path).scaled(34, 34, Qt.AspectRatioMode.KeepAspectRatio,
+                                                     Qt.TransformationMode.SmoothTransformation))
         brand = QLabel(APP_NAME)
-        brand.setStyleSheet(f"font-size:22px; font-weight:800; color:{theme.accent()}; padding:0 8px 12px 8px;")
+        brand.setStyleSheet(f"font-size:22px; font-weight:800; color:{theme.accent()}; padding:0 4px;")
         self.brand = brand
-        side.addWidget(brand)
+        brand_row.addWidget(logo)
+        brand_row.addWidget(brand, 1)
+        side.addLayout(brand_row)
 
         right = QWidget()
         right_layout = QVBoxLayout(right)
@@ -197,7 +207,7 @@ class MainWindow(QMainWindow):
 
     def apply_theme(self):
         theme.apply(QApplication.instance())
-        self.brand.setStyleSheet(f"font-size:22px; font-weight:800; color:{theme.accent()}; padding:0 8px 12px 8px;")
+        self.brand.setStyleSheet(f"font-size:22px; font-weight:800; color:{theme.accent()}; padding:0 4px;")
         self.library.view.viewport().update()
         for button in self.nav:
             button.setIcon(glyph_icon(button.property("glyph")))
@@ -290,7 +300,16 @@ def main():
     if "--self-test" in sys.argv:
         index = sys.argv.index("--self-test")
         return self_test(sys.argv[index + 1] if len(sys.argv) > index + 1 else "self-test.json")
+    if sys.platform.startswith("win"):
+        # Barre des tâches : l'icône de Cinevo (et non celle de Python), fenêtres regroupées.
+        try:
+            import ctypes
+            ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("Faxel.Cinevo")
+        except Exception:  # noqa: BLE001
+            pass
     app = QApplication(sys.argv)
+    if os.path.exists(resource("cinevo.ico")):
+        app.setWindowIcon(QIcon(resource("cinevo.ico")))
     i18n.init()
     theme.apply(app)
     window = MainWindow()

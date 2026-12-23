@@ -14,7 +14,7 @@ ICON = {
     "forward": "\uE72A", "close": "\uE711", "lock": "\uE72E", "cc": "\uE7F0", "shuffle": "\uE8B1",
     "repeat": "\uE8EE", "repeatone": "\uE8ED", "add": "\uE710", "music": "\uE8D6", "video": "\uE714",
     "up": "\uE70E", "down": "\uE70D", "magic": "\uE945", "infinity": "\uE895", "list": "\uEA37",
-    "check": "\uE73E", "link": "\uE71B", "paste": "\uE77F", "speed": "\uEC4A", "star": "\uE734",
+    "check": "\uE73E", "block": "\uE733", "link": "\uE71B", "paste": "\uE77F", "speed": "\uEC4A", "star": "\uE734",
 }
 
 

@@ -1382,4 +1382,5 @@ let ES: [String: String] = [
     "Reel précédent": "Reel anterior",
     "Reel suivant": "Siguiente reel",
     "Enchaîner les reels automatiquement": "Encadenar los reels automáticamente",
+    "Ignorer les publicités et vidéos de vente": "Omitir anuncios y vídeos de venta",
 ]

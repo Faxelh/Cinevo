@@ -10,6 +10,7 @@ datas = [
     ("cinevo_win/i18n/*.json", "cinevo_win/i18n"),
     ("cinevo_win/reel.js", "cinevo_win"),
     ("cinevo.ico", "."),
+    ("cinevo.png", "."),
 ]
 if os.path.exists("version.json"):
     datas.append(("version.json", "."))

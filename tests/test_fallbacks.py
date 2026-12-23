@@ -130,6 +130,7 @@ class FallbackTest(unittest.TestCase):
         self.assertFalse(os.path.exists(broken))
 
 
+@unittest.skipIf(support.REAL_YTDLP, "tests réservés au faux yt-dlp")
 class HevcTagTest(unittest.TestCase):
     def test_hev1_becomes_hvc1(self):
         entry = struct.pack(">I", 16) + b"hev1" + b"\0" * 8
@@ -145,6 +146,7 @@ class HevcTagTest(unittest.TestCase):
         self.assertEqual(mp4mux._normalize_stsd(stsd), stsd)
 
 
+@unittest.skipIf(support.REAL_YTDLP, "tests réservés au faux yt-dlp")
 class TikTokVideoParseTest(unittest.TestCase):
     def test_prefers_h264(self):
         item = {"id": "1", "desc": "x", "author": {"nickname": "A", "uniqueId": "a"},

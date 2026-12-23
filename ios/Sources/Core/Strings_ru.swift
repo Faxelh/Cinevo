@@ -1383,4 +1383,5 @@ let RU: [String: String] = [
     "Reel précédent": "Предыдущий рилс",
     "Reel suivant": "Следующий рилс",
     "Enchaîner les reels automatiquement": "Автоматически переходить к следующему рилсу",
+    "Ignorer les publicités et vidéos de vente": "Пропускать рекламу и продающие видео",
 ]

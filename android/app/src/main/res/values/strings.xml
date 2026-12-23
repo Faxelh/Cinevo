@@ -890,4 +890,5 @@
     <string name="reel_previous">Reel précédent</string>
     <string name="reel_next">Reel suivant</string>
     <string name="reel_auto">Enchaîner les reels automatiquement</string>
+    <string name="reel_skip_ads">Ignorer les publicités et vidéos de vente</string>
 </resources>

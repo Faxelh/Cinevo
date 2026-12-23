@@ -888,4 +888,5 @@
     <string name="reel_previous">Предыдущий рилс</string>
     <string name="reel_next">Следующий рилс</string>
     <string name="reel_auto">Автоматически переходить к следующему рилсу</string>
+    <string name="reel_skip_ads">Пропускать рекламу и продающие видео</string>
 </resources>

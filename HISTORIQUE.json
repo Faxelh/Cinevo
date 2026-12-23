@@ -1,5 +1,33 @@
 [
   {
+    "date": "2026-12-23T19:42:00Z",
+    "titre": "Cinevo Windows : vraie icône",
+    "items": [
+      {
+        "plateforme": "windows",
+        "texte": "L'icône de l'app, de l'installateur et de la barre des tâches est maintenant celle de Cinevo iPhone (bouton lecture en orbite), aux coins arrondis, avec une version rapprochée pour les petites tailles ; logo dans la barre latérale."
+      },
+      {
+        "plateforme": "tous",
+        "texte": "Tests : HevcTagTest et TikTokVideoParseTest ignorés avec le vrai yt-dlp (fausse erreur sur le build Windows)."
+      }
+    ]
+  },
+  {
+    "date": "2026-12-23T19:36:00Z",
+    "titre": "Reels : ignorer les pubs (iOS, Android, Windows)",
+    "items": [
+      {
+        "plateforme": "tous",
+        "texte": "Navigateur : nouveau bouton sous le bouton magique des reels pour ignorer les publicités et les vidéos de vente (« Sponsorisé », « Acheter », « En savoir plus »…). Activé, il passe tout seul au reel suivant dès qu’une pub apparaît. Le réglage est gardé."
+      },
+      {
+        "plateforme": "windows",
+        "texte": "Même bouton dans le navigateur de Cinevo pour Windows ; script des reels commun aux trois systèmes (version 2)."
+      }
+    ]
+  },
+  {
     "date": "2026-12-23T19:30:00Z",
     "titre": "Correctif build Android #181",
     "items": [

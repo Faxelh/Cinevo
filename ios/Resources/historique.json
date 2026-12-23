@@ -1,12 +1,20 @@
 [
   {
-    "date": "2026-12-23T18:45:00Z",
+    "date": "2026-12-23T19:36:00Z",
     "titre": "Nouveautés du 23 décembre",
     "titre_en": "What's new on December 23",
     "titre_es": "Novedades del 23 de diciembre",
     "titre_de": "Neu am 23. Dezember",
     "titre_ru": "Новое 23 декабря",
     "items": [
+      {
+        "plateforme": "tous",
+        "texte": "Navigateur : nouveau bouton sous le bouton magique des reels pour ignorer les publicités et les vidéos de vente (« Sponsorisé », « Acheter », « En savoir plus »…). Activé, il passe tout seul au reel suivant dès qu’une pub apparaît. Le réglage est gardé.",
+        "en": "Browser: new button under the magic reel button to skip ads and sales videos (“Sponsored”, “Buy now”, “Learn more”…). When on, it moves to the next reel as soon as an ad appears. The setting is kept.",
+        "es": "Navegador: nuevo botón bajo el botón mágico de los reels para omitir anuncios y vídeos de venta («Patrocinado», «Comprar», «Más información»…). Activado, pasa solo al siguiente reel en cuanto aparece un anuncio. El ajuste se guarda.",
+        "de": "Browser: neue Taste unter dem Zauberknopf der Reels, um Werbung und Verkaufsvideos zu überspringen („Gesponsert“, „Jetzt kaufen“, „Mehr erfahren“…). Aktiviert springt sie zum nächsten Reel, sobald Werbung erscheint. Die Einstellung bleibt gespeichert.",
+        "ru": "Браузер: новая кнопка под волшебной кнопкой рилсов, чтобы пропускать рекламу и продающие видео («Реклама», «Купить», «Подробнее»…). Если включена, сразу переходит к следующему рилсу при появлении рекламы. Настройка сохраняется."
+      },
       {
         "plateforme": "tous",
         "texte": "Navigateur : nouveau bouton magique sur Facebook (et Instagram, YouTube Shorts). Sur le bord droit, un toucher passe au reel ou à la vidéo suivante ; la petite flèche revient au précédent.",

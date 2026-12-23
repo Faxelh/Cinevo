@@ -46,6 +46,7 @@ class BrowserPage(QWidget):
         self.setObjectName("page")
         self.reel_js = _reel_script()
         self.reel_auto = QSettings().value("reelAuto", False, type=bool)
+        self.reel_ads = QSettings().value("reelSkipAds", False, type=bool)
         from ..engine import data_dir
         self.profile = QWebEngineProfile("Cinevo", self)
         self.profile.setPersistentStoragePath(os.path.join(data_dir(), "navigateur"))
@@ -130,7 +131,9 @@ class BrowserPage(QWidget):
         self.reel_prev = self._round_button("up", L("Reel précédent"), 38, "rgba(0,0,0,0.55)")
         self.reel_next = self._round_button("magic", L("Reel suivant"), 54, accent)
         self.reel_loop = self._round_button("infinity", L("Enchaîner les reels automatiquement"), 38, "rgba(0,0,0,0.55)")
-        for button in (self.reel_prev, self.reel_next, self.reel_loop):
+        self.reel_ads_button = self._round_button("block", L("Ignorer les publicités et vidéos de vente"), 38, "rgba(0,0,0,0.55)")
+        self.reel_ads_button.clicked.connect(lambda: self.set_reel_ads(not self.reel_ads))
+        for button in (self.reel_prev, self.reel_next, self.reel_loop, self.reel_ads_button):
             reels.addWidget(button, 0, Qt.AlignmentFlag.AlignHCenter)
         self.reel_prev.clicked.connect(lambda: self.reel_step(-1))
         self.reel_next.clicked.connect(lambda: self.reel_step(1))
@@ -180,8 +183,8 @@ class BrowserPage(QWidget):
         self.forward_button.setEnabled(self.view.history().canGoForward())
         self.reels.setVisible(self.is_reel_site(text))
         self.reels.raise_()
-        if self.reel_auto and self.is_reel_site(text):
-            self._run_reel(0, "true")
+        if self.is_reel_site(text) and (self.reel_auto or self.reel_ads):
+            self._run_reel(0, "true" if self.reel_auto else "null", "true" if self.reel_ads else "null")
 
     def _loaded(self, _ok):
         self._url_changed(self.view.url())
@@ -208,10 +211,10 @@ class BrowserPage(QWidget):
 
     # -- bouton magique ---------------------------------------------------
 
-    def _run_reel(self, direction, auto="null"):
+    def _run_reel(self, direction, auto="null", ads="null"):
         if not self.reel_js:
             return
-        script = self.reel_js.replace("__DIR__", str(direction)).replace("__AUTO__", auto)
+        script = self.reel_js.replace("__DIR__", str(direction)).replace("__AUTO__", auto).replace("__ADS__", ads)
         self.view.page().runJavaScript(script, 0)
 
     def reel_step(self, direction):
@@ -224,8 +227,16 @@ class BrowserPage(QWidget):
         self._paint_loop()
 
     def _paint_loop(self):
-        background = theme.accent() if self.reel_auto else "rgba(0,0,0,0.55)"
-        self.reel_loop.setStyleSheet(f"QToolButton {{ background:{background}; color:white; border-radius:19px; }}")
+        for button, on in ((self.reel_loop, self.reel_auto), (self.reel_ads_button, self.reel_ads)):
+            background = theme.accent() if on else "rgba(0,0,0,0.55)"
+            button.setStyleSheet(f"QToolButton {{ background:{background}; color:white; border-radius:19px; }}")
+
+    def set_reel_ads(self, on):
+        """Pubs et vidéos de vente ignorées automatiquement dans les reels."""
+        self.reel_ads = on
+        QSettings().setValue("reelSkipAds", on)
+        self._run_reel(0, "null", "true" if on else "false")
+        self._paint_loop()
 
     # -- connexions partagées avec le moteur ------------------------------
 
