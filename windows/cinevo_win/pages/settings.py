@@ -2,7 +2,7 @@
 
 import os
 
-from PySide6.QtCore import QSettings, Qt
+from PySide6.QtCore import QSettings, QSize, Qt
 from PySide6.QtWidgets import (QCheckBox, QComboBox, QFileDialog, QFormLayout, QFrame, QHBoxLayout,
                                QLabel, QMessageBox, QPushButton, QScrollArea, QSpinBox, QVBoxLayout,
                                QWidget)
@@ -52,6 +52,35 @@ class SettingsPage(QWidget):
         news = QPushButton(L("Nouveautés"))
         news.clicked.connect(self._news)
         form.addRow("", news)
+
+        # Icône de l'application (comme sur iPhone et Android)
+        _box, form = self._section(layout, L("Icône de l'application"))
+        from PySide6.QtWidgets import QListWidget, QListWidgetItem
+        from PySide6.QtGui import QIcon
+        from .. import appicon
+        self.icons = QListWidget()
+        self.icons.setViewMode(QListWidget.ViewMode.IconMode)
+        self.icons.setIconSize(QSize(56, 56))
+        self.icons.setGridSize(QSize(104, 92))
+        self.icons.setMovement(QListWidget.Movement.Static)
+        self.icons.setResizeMode(QListWidget.ResizeMode.Adjust)
+        self.icons.setWordWrap(True)
+        self.icons.setFixedHeight(204)
+        self.icons.setStyleSheet("QListWidget { background: transparent; border: none; }"
+                                 "QListWidget::item:selected { background: rgba(127,127,127,0.18); border-radius: 12px; }")
+        for key, name, _ico, preview in appicon.options():
+            item = QListWidgetItem(QIcon(preview), name)
+            item.setData(Qt.ItemDataRole.UserRole, key)
+            self.icons.addItem(item)
+            if key == appicon.current():
+                item.setSelected(True)
+                self.icons.setCurrentItem(item)
+        self.icons.itemClicked.connect(self._pick_icon)
+        form.addRow(self.icons)
+        hint = QLabel(L("La fenêtre et la barre des tâches changent tout de suite ; le menu Démarrer et le Bureau suivent en quelques secondes."))
+        hint.setWordWrap(True)
+        hint.setObjectName("subtitle")
+        form.addRow(hint)
 
         # Téléchargements
         _box, form = self._section(layout, L("Téléchargements"))
@@ -156,6 +185,11 @@ class SettingsPage(QWidget):
         self.engine.ready.connect(lambda _i: self._load_engine_settings())
         if self.engine.started:
             self._load_engine_settings()
+
+    def _pick_icon(self, item):
+        from .. import appicon
+        appicon.apply(self.window_, item.data(Qt.ItemDataRole.UserRole))
+        self.window_.toast(L("Icône changée : {name}", name=item.text()))
 
     def set_update(self, info):
         self.update_button.setText(L("Cinevo {version} est disponible · voir", version=info.get("version")))

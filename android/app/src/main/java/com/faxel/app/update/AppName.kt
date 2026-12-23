@@ -86,19 +86,35 @@ object AppName {
         } catch (_: Exception) { false }
     }
 
-    /** Pose (ou renomme) l'icône « nom » sur l'écran d'accueil. Faux si le lanceur ne le permet pas. */
-    fun pinShortcut(context: Context, name: String, request: Boolean = true): Boolean {
-        val launch = context.packageManager.getLaunchIntentForPackage(context.packageName)
-            ?.apply { action = Intent.ACTION_MAIN }
-            ?: return false
+    /**
+     * Le raccourci « nom » : il ouvre directement MainActivity (et non l'alias d'icône du moment,
+     * qui peut être désactivé quand on change d'icône) avec l'icône choisie dans les Réglages.
+     */
+    private fun shortcut(context: Context, name: String): ShortcutInfoCompat {
+        val launch = Intent(Intent.ACTION_MAIN)
+            .setClassName(context.packageName, "com.faxel.app.MainActivity")
+            .addCategory(Intent.CATEGORY_LAUNCHER)
         val label = name.trim().ifEmpty { default(context) }
-        val info = ShortcutInfoCompat.Builder(context, SHORTCUT_ID)
+        return ShortcutInfoCompat.Builder(context, SHORTCUT_ID)
             .setShortLabel(label)
             .setLongLabel(label)
             .setIcon(customIcon(context)?.let { IconCompat.createWithBitmap(it) }
-                ?: IconCompat.createWithResource(context, R.mipmap.ic_launcher))
+                ?: IconCompat.createWithResource(context, com.faxel.app.ui.AppIcons.currentMipmap(context)))
             .setIntent(launch)
             .build()
+    }
+
+    /** Met à jour le raccourci épinglé (nom, image, cible) s'il est sur l'écran d'accueil. */
+    fun refreshShortcut(context: Context) {
+        runCatching {
+            val pinned = ShortcutManagerCompat.getShortcuts(context, ShortcutManagerCompat.FLAG_MATCH_PINNED).any { it.id == SHORTCUT_ID }
+            if (pinned) ShortcutManagerCompat.updateShortcuts(context, listOf(shortcut(context, get(context))))
+        }
+    }
+
+    /** Pose (ou renomme) l'icône « nom » sur l'écran d'accueil. Faux si le lanceur ne le permet pas. */
+    fun pinShortcut(context: Context, name: String, request: Boolean = true): Boolean {
+        val info = shortcut(context, name)
         val pinned = try {
             ShortcutManagerCompat.getShortcuts(context, ShortcutManagerCompat.FLAG_MATCH_PINNED)
                 .any { it.id == SHORTCUT_ID }

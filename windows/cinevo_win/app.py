@@ -66,7 +66,7 @@ class MainWindow(QMainWindow):
         side.setContentsMargins(12, 18, 12, 14)
         brand_row = QHBoxLayout()
         brand_row.setContentsMargins(6, 0, 0, 12)
-        logo = QLabel()
+        logo = self.logo = QLabel()
         logo_path = resource("cinevo.png")
         if os.path.exists(logo_path):
             from PySide6.QtGui import QPixmap
@@ -150,6 +150,8 @@ class MainWindow(QMainWindow):
         self.engine.start()
         self.restoreGeometry(QSettings().value("geometry", b""))
         QTimer.singleShot(1500, self._whats_new)
+        from . import appicon
+        QTimer.singleShot(800, lambda: appicon.startup(self, self.build))
         if QSettings().value("autoUpdate", True, type=bool):
             QTimer.singleShot(4000, lambda: self.check_updates(manual=False))
 

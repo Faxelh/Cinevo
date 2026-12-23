@@ -912,4 +912,6 @@
     <string name="upd_skip">Пропустить эту версию</string>
     <string name="upd_pill">%1$s %2$s готова</string>
     <string name="upd_go">Поехали</string>
+    <string name="icon_apply_now">Закрыть Cinevo и применить</string>
+    <string name="icon_changed_hint">Значок изменён. Он появится на главном экране через несколько секунд; если остался старый, закройте Cinevo и откройте снова.</string>
 </resources>

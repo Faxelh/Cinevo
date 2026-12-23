@@ -914,4 +914,6 @@
     <string name="upd_skip">Ignorer cette version</string>
     <string name="upd_pill">%1$s %2$s est prêt</string>
     <string name="upd_go">C\'est parti</string>
+    <string name="icon_apply_now">Fermer Cinevo pour appliquer</string>
+    <string name="icon_changed_hint">Icône changée. Elle apparaît sur l\'écran d\'accueil en quelques secondes ; si votre téléphone garde l\'ancienne, fermez Cinevo puis rouvrez-le.</string>
 </resources>

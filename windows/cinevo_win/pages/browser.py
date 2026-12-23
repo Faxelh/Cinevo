@@ -194,7 +194,9 @@ class BrowserPage(QWidget):
     def is_reel_site(address):
         url = QUrl(address)
         host = (url.host() or "").lower()
-        if "facebook.com" in host or host.endswith("fb.watch") or "instagram.com" in host:
+        sites = ("facebook.com", "fb.watch", "instagram.com", "tiktok.com", "snapchat.com", "threads.net", "threads.com",
+                 "x.com", "twitter.com", "kwai.com", "likee.video")
+        if any(host == site or host.endswith("." + site) for site in sites) or "pinterest." in host:
             return True
         return "youtube.com" in host and url.path().startswith("/shorts")
 

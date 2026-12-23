@@ -22,6 +22,8 @@ Compression=lzma2/max
 SolidCompression=yes
 WizardStyle=modern
 CloseApplications=yes
+; Demande à Windows de relire les icônes (sinon l'ancienne reste affichée après une mise à jour).
+ChangesAssociations=yes
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 
@@ -40,6 +42,7 @@ Name: "{group}\Cinevo"; Filename: "{app}\Cinevo.exe"
 Name: "{autodesktop}\Cinevo"; Filename: "{app}\Cinevo.exe"; Tasks: desktopicon
 
 [Run]
+Filename: "{sys}\ie4uinit.exe"; Parameters: "-show"; Flags: runhidden nowait skipifdoesntexist
 Filename: "{app}\Cinevo.exe"; Description: "{cm:LaunchProgram,Cinevo}"; Flags: nowait postinstall skipifsilent
 ; Après une mise à jour silencieuse, Cinevo se relance tout seul.
 Filename: "{app}\Cinevo.exe"; Flags: nowait; Check: WizardSilent

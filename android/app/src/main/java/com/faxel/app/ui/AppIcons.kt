@@ -48,7 +48,19 @@ import com.faxel.app.R
 object AppIcons {
 
     /** alias (suffixe dans le manifeste), nom affiché, image d'aperçu. */
-    data class Option(val alias: String, val nameRes: Int, val image: Int)
+    data class Option(val alias: String, val nameRes: Int, val image: Int) {
+        /** Icône d'écran d'accueil (même image que l'alias du manifeste). */
+        val mipmap: Int get() = MIPMAPS[alias] ?: R.mipmap.ic_launcher
+    }
+
+    private val MIPMAPS = mapOf(
+        "Original" to R.mipmap.ic_launcher, "Bleu" to R.mipmap.ic_icone_bleu, "Cercle" to R.mipmap.ic_icone_cercle,
+        "Anneau" to R.mipmap.ic_icone_anneau, "Pellicule" to R.mipmap.ic_icone_pellicule, "Clap" to R.mipmap.ic_icone_clap,
+        "Bobine" to R.mipmap.ic_icone_bobine, "Camera" to R.mipmap.ic_icone_camera, "Ecran" to R.mipmap.ic_icone_ecran,
+        "Direct" to R.mipmap.ic_icone_direct, "Avance" to R.mipmap.ic_icone_avance, "Telecharger" to R.mipmap.ic_icone_telecharger,
+        "Neon" to R.mipmap.ic_icone_neon, "Contour" to R.mipmap.ic_icone_contour, "Corail" to R.mipmap.ic_icone_corail,
+        "Graphite" to R.mipmap.ic_icone_graphite, "Clair" to R.mipmap.ic_icone_clair,
+    )
 
     private const val PACKAGE = "com.faxel.app"
 
@@ -87,29 +99,47 @@ object AppIcons {
         return "Original"
     }
 
+    private fun prefs(context: Context) = context.getSharedPreferences("app_icon", Context.MODE_PRIVATE)
+
+    /** Icône d'écran d'accueil de l'alias actif (pour le raccourci « nom »). */
+    fun currentMipmap(context: Context): Int = all.firstOrNull { it.alias == current(context) }?.mipmap ?: R.mipmap.ic_launcher
+
     /**
      * Met l'icône choisie sur l'écran d'accueil. On active d'abord la nouvelle, puis on
      * désactive les autres : à aucun moment l'app ne se retrouve sans icône.
+     * Le raccourci « nom » épinglé (Réglages › Nom de l'application) prend aussi la nouvelle image :
+     * c'est souvent lui qui est sur l'écran d'accueil, et il gardait l'ancienne icône.
      */
     fun choose(context: Context, alias: String) {
         val manager = context.packageManager
-        runCatching {
-            manager.setComponentEnabledSetting(
-                component(context, alias),
-                PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
-                PackageManager.DONT_KILL_APP,
-            )
-        }
+        // Android 13+ : changement enregistré tout de suite (sinon il peut attendre que l'app se ferme).
+        val flags = PackageManager.DONT_KILL_APP or
+            (if (android.os.Build.VERSION.SDK_INT >= 33) PackageManager.SYNCHRONOUS else 0)
+        runCatching { manager.setComponentEnabledSetting(component(context, alias), PackageManager.COMPONENT_ENABLED_STATE_ENABLED, flags) }
         for (option in all) {
             if (option.alias == alias) continue
             runCatching {
-                manager.setComponentEnabledSetting(
-                    component(context, option.alias),
-                    PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
-                    PackageManager.DONT_KILL_APP,
-                )
+                manager.setComponentEnabledSetting(component(context, option.alias), PackageManager.COMPONENT_ENABLED_STATE_DISABLED, flags)
             }
         }
+        prefs(context).edit().putString("alias", alias).apply()
+        com.faxel.app.update.AppName.refreshShortcut(context)
+    }
+
+    /** Au lancement (et après une mise à jour) : le choix enregistré est réappliqué s'il s'est perdu. */
+    fun sync(context: Context) {
+        val wanted = prefs(context).getString("alias", null) ?: return
+        if (all.none { it.alias == wanted }) return
+        if (current(context) != wanted) choose(context, wanted) else com.faxel.app.update.AppName.refreshShortcut(context)
+    }
+
+    /**
+     * Ferme Cinevo : l'écran d'accueil relit alors l'icône tout de suite
+     * (certains lanceurs, Samsung notamment, ne la changent qu'à la fermeture de l'app).
+     */
+    fun closeApp(context: Context) {
+        (context as? android.app.Activity)?.finishAndRemoveTask()
+        android.os.Process.killProcess(android.os.Process.myPid())
     }
 }
 
@@ -118,9 +148,13 @@ object AppIcons {
 fun AppIconDialog(onClose: () -> Unit) {
     val context = LocalContext.current
     var current by remember { mutableStateOf(AppIcons.current(context)) }
+    var changed by remember { mutableStateOf(false) }
     AlertDialog(
         onDismissRequest = onClose,
         confirmButton = { TextButton(onClose) { Text(stringResource(R.string.close)) } },
+        dismissButton = {
+            if (changed) TextButton(onClick = { AppIcons.closeApp(context) }) { Text(stringResource(R.string.icon_apply_now)) }
+        },
         title = { Text(stringResource(R.string.settings_app_icon)) },
         text = {
             Column {
@@ -136,8 +170,11 @@ fun AppIconDialog(onClose: () -> Unit) {
                         Column(
                             horizontalAlignment = Alignment.CenterHorizontally,
                             modifier = Modifier.clickable {
-                                AppIcons.choose(context, option.alias)
-                                current = option.alias
+                                if (option.alias != current) {
+                                    AppIcons.choose(context, option.alias)
+                                    current = option.alias
+                                    changed = true
+                                }
                             },
                         ) {
                             Box {
@@ -174,6 +211,13 @@ fun AppIconDialog(onClose: () -> Unit) {
                             )
                         }
                     }
+                }
+                if (changed) {
+                    Text(
+                        stringResource(R.string.icon_changed_hint),
+                        color = Color.Gray, fontSize = 13.sp,
+                        modifier = Modifier.padding(top = 8.dp),
+                    )
                 }
             }
         },

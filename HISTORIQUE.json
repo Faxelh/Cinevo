@@ -1,5 +1,31 @@
 [
   {
+    "date": "2026-12-23T20:44:00Z",
+    "titre": "Reels : vidéos de vente et autres plateformes ; icône corrigée",
+    "items": [
+      {
+        "plateforme": "tous",
+        "texte": "Anti-pub des reels renforcé : les vidéos de vente sont aussi passées (bouton « Discuter sur WhatsApp », « Envoyer un message », « Acheter », lien WhatsApp, ou un prix avec numéro et mots comme livraison ou commande)."
+      },
+      {
+        "plateforme": "tous",
+        "texte": "Boutons des reels (suivant, automatique, anti-pub) aussi sur TikTok, Snapchat, Threads, X, Kwai, Likee et Pinterest, en plus de Facebook, Instagram et YouTube Shorts."
+      },
+      {
+        "plateforme": "windows",
+        "texte": "Windows : choix de l'icône dans Réglages (les 17 icônes de l'iPhone). La fenêtre, la barre des tâches et le logo changent tout de suite ; le menu Démarrer, le Bureau et l'icône épinglée suivent, et le choix est réappliqué après chaque mise à jour (l'installateur recréait les raccourcis avec l'ancienne icône). L'installateur rafraîchit aussi le cache d'icônes de Windows."
+      },
+      {
+        "plateforme": "android",
+        "texte": "Icône de l'application corrigée : le raccourci « nom » de l'écran d'accueil gardait toujours l'icône d'origine ; il prend maintenant l'icône choisie, et le choix est réappliqué après chaque mise à jour. Bouton « Fermer Cinevo pour appliquer » si le téléphone tarde."
+      },
+      {
+        "plateforme": "tous",
+        "texte": "Script des reels v3 : le verdict pub/pas pub est gardé 3 s par vidéo pour moins solliciter le téléphone."
+      }
+    ]
+  },
+  {
     "date": "2026-12-23T20:29:00Z",
     "titre": "Mises à jour repensées (iOS, Android, Windows)",
     "items": [

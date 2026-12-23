@@ -241,6 +241,8 @@ fun UpdateCheck() {
     var offered by remember { mutableStateOf<NewVersion?>(null) }
     var pill by remember { mutableStateOf<NewVersion?>(null) }
     LaunchedEffect(Unit) {
+        // L'icône choisie dans les Réglages est réappliquée (et le raccourci « nom » suit).
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { com.faxel.app.ui.AppIcons.sync(context) }
         val v = Updater.check(context) ?: return@LaunchedEffect
         if (Updater.ignored(context) == v.number) return@LaunchedEffect
         if (Updater.snoozed(context)) pill = v else {

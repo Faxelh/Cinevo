@@ -912,4 +912,6 @@
     <string name="upd_skip">Skip this version</string>
     <string name="upd_pill">%1$s %2$s is ready</string>
     <string name="upd_go">Let\'s go</string>
+    <string name="icon_apply_now">Close Cinevo to apply</string>
+    <string name="icon_changed_hint">Icon changed. It shows on the home screen within a few seconds; if your phone keeps the old one, close Cinevo and open it again.</string>
 </resources>

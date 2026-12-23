@@ -1,12 +1,36 @@
 [
   {
-    "date": "2026-12-23T20:29:00Z",
+    "date": "2026-12-23T20:44:00Z",
     "titre": "Nouveautés du 23 décembre",
     "titre_en": "What's new on December 23",
     "titre_es": "Novedades del 23 de diciembre",
     "titre_de": "Neu am 23. Dezember",
     "titre_ru": "Новое 23 декабря",
     "items": [
+      {
+        "plateforme": "android",
+        "texte": "Icône de l'application corrigée : le raccourci « nom » de l'écran d'accueil gardait toujours l'icône d'origine ; il prend maintenant l'icône choisie, et le choix est réappliqué après chaque mise à jour. Bouton « Fermer Cinevo pour appliquer » si le téléphone tarde.",
+        "en": "App icon fixed: the home-screen \"name\" shortcut always kept the original icon; it now uses the chosen one, and the choice is reapplied after every update. \"Close Cinevo to apply\" button if the phone is slow to refresh.",
+        "es": "Icono de la app corregido: el acceso directo «nombre» de la pantalla de inicio siempre mantenía el icono original; ahora usa el elegido y la elección se vuelve a aplicar tras cada actualización. Botón «Cerrar Cinevo para aplicar» si el teléfono tarda.",
+        "de": "App-Symbol behoben: Die „Name“-Verknüpfung auf dem Startbildschirm behielt immer das Originalsymbol; jetzt nutzt sie das gewählte, und die Wahl wird nach jedem Update erneut angewendet. Taste „Cinevo schließen und anwenden“, falls das Telefon langsam ist.",
+        "ru": "Значок приложения исправлен: ярлык «имя» на главном экране всегда оставался со старым значком; теперь он берёт выбранный, а выбор применяется заново после каждого обновления. Кнопка «Закрыть Cinevo и применить», если телефон медлит."
+      },
+      {
+        "plateforme": "tous",
+        "texte": "Boutons des reels (suivant, automatique, anti-pub) aussi sur TikTok, Snapchat, Threads, X, Kwai, Likee et Pinterest, en plus de Facebook, Instagram et YouTube Shorts.",
+        "en": "Reel buttons (next, auto, ad skip) now also on TikTok, Snapchat, Threads, X, Kwai, Likee and Pinterest, besides Facebook, Instagram and YouTube Shorts.",
+        "es": "Botones de reels (siguiente, automático, antipublicidad) también en TikTok, Snapchat, Threads, X, Kwai, Likee y Pinterest, además de Facebook, Instagram y YouTube Shorts.",
+        "de": "Reel-Tasten (weiter, automatisch, Werbung überspringen) jetzt auch auf TikTok, Snapchat, Threads, X, Kwai, Likee und Pinterest, zusätzlich zu Facebook, Instagram und YouTube Shorts.",
+        "ru": "Кнопки рилсов (следующий, авто, пропуск рекламы) теперь также в TikTok, Snapchat, Threads, X, Kwai, Likee и Pinterest, помимо Facebook, Instagram и YouTube Shorts."
+      },
+      {
+        "plateforme": "tous",
+        "texte": "Anti-pub des reels renforcé : les vidéos de vente sont aussi passées (bouton « Discuter sur WhatsApp », « Envoyer un message », « Acheter », lien WhatsApp, ou un prix avec numéro et mots comme livraison ou commande).",
+        "en": "Stronger reel ad blocker: sales videos are skipped too (\"Chat on WhatsApp\", \"Send message\", \"Buy\" buttons, WhatsApp links, or a price with a phone number and words like delivery or order).",
+        "es": "Antipublicidad de reels reforzado: también se saltan los vídeos de venta (botón «Chatear por WhatsApp», «Enviar mensaje», «Comprar», enlace de WhatsApp, o un precio con teléfono y palabras como entrega o pedido).",
+        "de": "Stärkerer Werbeblocker für Reels: Auch Verkaufsvideos werden übersprungen („Auf WhatsApp chatten“, „Nachricht senden“, „Kaufen“, WhatsApp-Link oder ein Preis mit Telefonnummer und Wörtern wie Lieferung oder Bestellung).",
+        "ru": "Блокировка рекламы в рилсах усилена: продающие видео тоже пропускаются (кнопки «Чат в WhatsApp», «Написать», «Купить», ссылка на WhatsApp или цена с телефоном и словами вроде «доставка» или «заказ»)."
+      },
       {
         "plateforme": "android",
         "texte": "Android : progression du téléchargement en Mo dans la carte ; l'historique des nouveautés colore chaque ligne selon sa catégorie.",

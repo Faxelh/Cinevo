@@ -134,9 +134,9 @@ object Browser {
     private const val REEL_SCRIPT = """
 (function(dir, auto, ads){
   var R = window.__cinevoReels;
-  if (R && R.version !== 2) { if (R.timer) clearInterval(R.timer); R = null; }
+  if (R && R.version !== 3) { if (R.timer) clearInterval(R.timer); R = null; }
   if (!R) {
-    R = window.__cinevoReels = { version: 2, auto: false, ads: false, timer: null, last: 0, lastAuto: 0, lastAd: 0, skipped: 0 };
+    R = window.__cinevoReels = { version: 3, auto: false, ads: false, timer: null, last: 0, lastAuto: 0, lastAd: 0, skipped: 0 };
     R.videos = function () {
       return Array.prototype.slice.call(document.querySelectorAll('video')).filter(function (v) {
         var r = v.getBoundingClientRect(); return r.width > 80 && r.height > 80;
@@ -197,34 +197,57 @@ object Browser {
       document.dispatchEvent(new KeyboardEvent('keydown', { key: key, code: key, keyCode: d > 0 ? 40 : 38, bubbles: true }));
       return 'key';
     };
-    // Publicités et vidéos de vente : mention « Sponsorisé » ou bouton d'achat dans le bloc du reel.
-    // Seuls les petits textes isolés comptent (étiquette, bouton) : une légende qui parle d'« acheter »
-    // ne fait pas passer un reel normal pour une pub.
-    R.adWords = /^(sponsoris[ée]e?|sponsored|publicit[ée]|pub|annonce|commandit[ée]e?|contenu sponsoris[ée]|partenariat r[ée]mun[ée]r[ée]|paid partnership|patrocinado|publicidad|gesponsert|anzeige|реклама|acheter|achetez|acheter maintenant|achetez maintenant|buy now|shop now|order now|commander|commandez|voir l.offre|obtenir l.offre|get offer|en savoir plus|learn more|book now|réserver|install now|installer)$/i;
+    // Publicités et vidéos de vente (Facebook, Instagram, TikTok, YouTube Shorts, Snapchat, X, Threads…).
+    // 1. Signaux sûrs : mention « Sponsorisé », bouton d'achat ou de contact (« Discuter sur WhatsApp »,
+    //    « Envoyer un message », « Acheter »…), lien vers WhatsApp, Messenger ou une boutique.
+    // 2. Sinon, le texte du reel : un prix, un numéro de téléphone et des mots de vente
+    //    (livraison, commande, promo…) ensemble font une vidéo de vente.
+    R.adWords = /^(sponsoris[ée]e?|sponsored|publicit[ée]|pub|ad|annonce|commandit[ée]e?|contenu sponsoris[ée]|contenu promotionnel|promotional content|partenariat r[ée]mun[ée]r[ée]|paid partnership|patrocinado|publicidad|gesponsert|anzeige|реклама|acheter|achetez|acheter maintenant|achetez maintenant|buy now|shop now|order now|commander|commandez|commander maintenant|voir l.offre|obtenir l.offre|get offer|en savoir plus|learn more|book now|r[ée]server|install now|installer|installer maintenant|discuter sur whatsapp|discuter|chat on whatsapp|whatsapp|envoyer un message|envoyer un message whatsapp|send message|send whatsapp message|contacter|contactez.nous|contact us|appeler|call now|voir le produit|voir les produits|view product|voir la boutique|visit store|visiter la boutique|shop|s.inscrire|sign up|faire un don|donate now|obtenir un devis|get quote|demander un devis)$/i;
+    R.adLinks = 'a[href*="wa.me"],a[href*="whatsapp"],a[href*="m.me%2F"],a[href*="m.me/"],a[href*="/ads/"],a[href*="ad_id="],a[href*="/shop/"],a[href*="shop.app"],a[href*="tiktok.com/view/product"],a[href*="instagram.com/p/shop"]';
+    R.adTags = 'ytm-promoted-sparkles-web-renderer,ytm-ad-slot-renderer,ytd-ad-slot-renderer,ytm-companion-ad-renderer,ad-badge-view-model,[class*="ad-badge"],[class*="AdBadge"],[class*="ad-slot"],[data-ad-preview],[data-e2e*="ad-tag"],[data-e2e*="sponsor"],[data-testid*="placementTracking"]';
+    R.saleWords = ['livraison', 'livré', 'commande', 'commandez', 'en stock', 'disponible', 'promo', 'solde', 'réduction', 'reduction', 'remise', 'boutique', 'magasin', 'whatsapp', 'wa.me', 'inbox', 'en vente', 'à vendre', 'a vendre', 'à saisir', 'prix', 'tarif', 'achat', 'gros et détail', 'pièces', 'paiement', 'delivery', 'order now', 'discount', 'on sale', 'for sale', 'in stock', 'dm us', 'shipping', 'precio', 'envío', 'oferta', 'versand', 'angebot', 'доставка', 'цена'];
+    R.saleScore = function (text) {
+      var t = (text || '').toLowerCase(), score = 0;
+      if (/[0-9]{1,3}(?:[ .,]?[0-9]{3})+ ?(?:f|frs?|fcfa|cfa|xof|xaf|gnf|€|eur|euros?|dh|mad|da|dzd|[$]|usd|naira|ngn|ghs|cedis|ksh)(?![a-z])/.test(t) ||
+          /(?:prix|price|precio|preis|цена|tarif)[^a-z0-9]{0,4}[0-9]/.test(t)) score += 2;
+      if (/(?:^|[^0-9])[+]?[0-9]{2}(?:[ .-]?[0-9]{2}){3,5}(?:[^0-9]|$)/.test(t)) score += 1;
+      var words = 0;
+      for (var i = 0; i < R.saleWords.length && words < 3; i++) if (t.indexOf(R.saleWords[i]) >= 0) words++;
+      return score + words;
+    };
     R.card = function (video) {
       var el = video;
-      for (var i = 0; i < 12 && el && el.parentElement; i++) {
+      for (var i = 0; i < 14 && el && el.parentElement; i++) {
         var parent = el.parentElement, r = parent.getBoundingClientRect();
         if (parent.querySelectorAll('video').length > 1 || r.height > innerHeight * 1.5 || parent.scrollHeight > parent.clientHeight + 20) break;
         el = parent;
       }
       return el;
     };
+    R.verdicts = typeof WeakMap === 'function' ? new WeakMap() : null;
     R.isAd = function (video) {
+      // Le verdict est gardé ~3 s par vidéo : la page n'est pas relue sans arrêt (moins de chauffe).
+      var cached = R.verdicts && R.verdicts.get(video);
+      if (cached && Date.now() - cached.at < 3000) return cached.ad;
+      var ad = R.detect(video);
+      if (R.verdicts) R.verdicts.set(video, { ad: ad, at: Date.now() });
+      return ad;
+    };
+    R.detect = function (video) {
       var card = R.card(video);
       if (!card || !card.querySelectorAll) return false;
-      if (card.querySelector('ytm-promoted-sparkles-web-renderer,ytm-ad-slot-renderer,ytd-ad-slot-renderer,[class*="ad-badge"],[data-ad-preview],a[href*="/ads/"],a[href*="ad_id="]')) return true;
+      if (card.querySelector(R.adTags) || card.querySelector(R.adLinks)) return true;
       var labelled = card.querySelectorAll('[aria-label]');
       for (var a = 0; a < labelled.length && a < 300; a++) {
         if (R.adWords.test((labelled[a].getAttribute('aria-label') || '').trim())) return true;
       }
-      var nodes = card.querySelectorAll('span,a,div,b,strong');
-      for (var n = 0; n < nodes.length && n < 600; n++) {
-        if (nodes[n].childElementCount > 0) continue;
+      var nodes = card.querySelectorAll('span,a,div,b,strong,button,p');
+      for (var n = 0; n < nodes.length && n < 800; n++) {
+        if (nodes[n].childElementCount > 1) continue;
         var t = (nodes[n].textContent || '').trim();
         if (t.length > 0 && t.length < 40 && R.adWords.test(t)) return true;
       }
-      return false;
+      return R.saleScore((card.innerText || card.textContent || '').slice(0, 4000)) >= 3;
     };
     R.tick = function () {
       var cur = R.current(R.videos());
@@ -264,7 +287,11 @@ object Browser {
     fun isReelSite(address: String): Boolean {
         val uri = runCatching { android.net.Uri.parse(address) }.getOrNull() ?: return false
         val host = uri.host?.lowercase() ?: return false
-        if ("facebook.com" in host || host.endsWith("fb.watch") || "instagram.com" in host) return true
+        val reelHosts = listOf(
+            "facebook.com", "fb.watch", "instagram.com", "tiktok.com", "snapchat.com", "threads.net", "threads.com",
+            "x.com", "twitter.com", "kwai.com", "likee.video",
+        )
+        if (reelHosts.any { host == it || host.endsWith(".$it") } || "pinterest." in host) return true
         return "youtube.com" in host && (uri.path ?: "").startsWith("/shorts")
     }
 
