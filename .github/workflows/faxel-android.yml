@@ -60,6 +60,7 @@ jobs:
           [ "$N" -ge 1 ] 2>/dev/null || N=1
           echo "APP_VERSION=$ANNEE.$MOIS.$N" >> "$GITHUB_ENV"
           echo "APP_BUILD=$(( $(date -u +%s) / 60 ))" >> "$GITHUB_ENV"
+          echo "APP_BUILD_TIME=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_ENV"
           echo "Version : $ANNEE.$MOIS.$N"
 
       - uses: actions/setup-python@v5

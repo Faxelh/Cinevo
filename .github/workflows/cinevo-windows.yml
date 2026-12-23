@@ -44,7 +44,7 @@ jobs:
         run: |
           VERSION="$(date -u +%y.%m).${GITHUB_RUN_NUMBER}"
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
-          printf '{"version": "%s", "build": %s, "date": "%s"}\n' "$VERSION" "$GITHUB_RUN_NUMBER" "$(date -u +%Y-%m-%dT%H:%M:00Z)" > windows/version.json
+          printf '{"version": "%s", "build": %s, "date": "%s"}\n' "$VERSION" "$GITHUB_RUN_NUMBER" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > windows/version.json
           echo "- Version : $VERSION" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Paquets (Qt, yt-dlp, PyInstaller)
