@@ -228,7 +228,7 @@ object Browser {
         view?.evaluateJavascript(REEL_SCRIPT.replace("__DIR__", direction.toString()).replace("__AUTO__", "null"), null)
     }
 
-    fun setReelAuto(on: Boolean) {
+    fun changeReelAuto(on: Boolean) {
         reelAuto = on
         Prefs.prefs.edit().putBoolean("reelAuto", on).apply()
         view?.evaluateJavascript(REEL_SCRIPT.replace("__DIR__", "0").replace("__AUTO__", if (on) "true" else "false"), null)
@@ -1178,7 +1178,7 @@ private fun ReelButtons(modifier: Modifier) {
         Box(
             Modifier.size(38.dp).clip(CircleShape)
                 .background(if (Browser.reelAuto) accent else Color.Black.copy(alpha = 0.45f))
-                .clickable { Browser.setReelAuto(!Browser.reelAuto) },
+                .clickable { Browser.changeReelAuto(!Browser.reelAuto) },
             contentAlignment = Alignment.Center,
         ) { Icon(Icons.Rounded.AllInclusive, stringResource(R.string.reel_auto), tint = Color.White, modifier = Modifier.size(20.dp)) }
     }

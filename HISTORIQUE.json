@@ -1,5 +1,15 @@
 [
   {
+    "date": "2026-12-23T19:30:00Z",
+    "titre": "Correctif build Android #181",
+    "items": [
+      {
+        "plateforme": "android",
+        "texte": "BrowserScreen.kt : setReelAuto() avait la même signature que le setter de la propriété reelAuto (« Platform declaration clash ») ; renommée changeReelAuto()."
+      }
+    ]
+  },
+  {
     "date": "2026-12-23T19:19:00Z",
     "titre": "Correctif build Android #178/#179",
     "items": [
