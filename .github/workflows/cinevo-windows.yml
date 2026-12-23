@@ -50,7 +50,7 @@ jobs:
       - name: Paquets (Qt, yt-dlp, PyInstaller)
         run: |
           python -m pip install --upgrade pip
-          python -m pip install "pyside6>=6.7" "yt-dlp>=2026.12.6" yt-dlp-ejs requests pyinstaller pytest
+          python -m pip install "pyside6>=6.8" "yt-dlp>=2026.12.6" yt-dlp-ejs requests numpy pyinstaller pytest
 
       - name: Tests du moteur
         continue-on-error: true
@@ -66,6 +66,15 @@ jobs:
           Invoke-WebRequest "https://github.com/denoland/deno/releases/latest/download/deno-x86_64-pc-windows-msvc.zip" -OutFile deno.zip
           Expand-Archive deno.zip -DestinationPath windows/bin -Force
           Get-ChildItem windows/bin
+
+      - name: FFmpeg (vignettes, outils, passer l'intro)
+        shell: pwsh
+        run: |
+          Invoke-WebRequest "https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-win64-gpl.zip" -OutFile ffmpeg.zip
+          Expand-Archive ffmpeg.zip -DestinationPath ffmpeg-tmp -Force
+          $exe = Get-ChildItem ffmpeg-tmp -Recurse -Filter ffmpeg.exe | Select-Object -First 1
+          Copy-Item $exe.FullName windows/bin/ffmpeg.exe
+          Get-Item windows/bin/ffmpeg.exe | Select-Object Name, Length
 
       - name: Application (PyInstaller)
         working-directory: windows
