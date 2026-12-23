@@ -87,6 +87,10 @@ def rounded(pixmap, width, height, radius=10):
     return out
 
 
+class _LocalRelay(QObject):
+    ready = Signal(str, str)
+
+
 class Thumbnails(QObject):
     """Vignettes en ligne, gardées sur le disque : une liste de mille vidéos reste fluide."""
     loaded = Signal(str)
@@ -123,6 +127,38 @@ class Thumbnails(QObject):
             reply = self.network.get(QNetworkRequest(QUrl(url)))
             reply.finished.connect(lambda r=reply, u=url: self._done(r, u))
         return None
+
+    def for_entry(self, entry):
+        """Vignette d'un élément : celle du site, sinon une image tirée de la vidéo (FFmpeg, en arrière-plan)."""
+        pixmap = self.get(entry.get("thumbnail") or "")
+        if pixmap is not None:
+            return pixmap
+        path = entry.get("filepath") or ""
+        if not path or is_audio(entry):
+            return None
+        if path in self.memory:
+            return self.memory[path]
+        if path in self.pending:
+            return None
+        from . import ffmpeg
+        if not ffmpeg.available():
+            return None
+        self.pending.add(path)
+        if not hasattr(self, "_pool"):
+            from concurrent.futures import ThreadPoolExecutor
+            self._pool = ThreadPoolExecutor(max_workers=2)   # deux à la fois : la liste reste fluide
+            self._relay = _LocalRelay()
+            self._relay.ready.connect(self._local_done)
+        folder = os.path.join(self.folder, "local")
+        self._pool.submit(lambda: self._relay.ready.emit(path, ffmpeg.thumbnail(path, folder) or ""))
+        return None
+
+    def _local_done(self, path, image):
+        self.pending.discard(path)
+        pixmap = QPixmap(image) if image else QPixmap()
+        self.memory[path] = pixmap if not pixmap.isNull() else None
+        if self.memory[path] is not None:
+            self.loaded.emit(path)
 
     def _done(self, reply, url):
         self.pending.discard(url)

@@ -2,7 +2,7 @@
 
 import datetime
 
-from PySide6.QtCore import QLocale, Qt
+from PySide6.QtCore import QLocale, QSize, Qt
 from PySide6.QtGui import QGuiApplication
 from PySide6.QtWidgets import (QFrame, QGridLayout, QHBoxLayout, QLabel, QLineEdit, QListWidget,
                                QListWidgetItem, QPushButton, QVBoxLayout, QWidget)
@@ -60,6 +60,23 @@ class HomePage(QWidget):
             self.stat_labels.append((value, caption))
         layout.addLayout(self.stats)
 
+        # « Continuer à regarder » : les vidéos commencées, là où vous vous étiez arrêté.
+        self.resume_title = QLabel(L("Continuer à regarder"))
+        self.resume_title.setStyleSheet("font-size:17px; font-weight:700;")
+        self.resume = QListWidget()
+        self.resume.setViewMode(QListWidget.ViewMode.IconMode)
+        self.resume.setFlow(QListWidget.Flow.LeftToRight)
+        self.resume.setWrapping(False)
+        self.resume.setIconSize(QSize(208, 117))
+        self.resume.setFixedHeight(176)
+        self.resume.setSpacing(8)
+        self.resume.setMovement(QListWidget.Movement.Static)
+        self.resume.itemDoubleClicked.connect(self._play_recent)
+        self.resume.itemClicked.connect(self._play_recent)
+        layout.addWidget(self.resume_title)
+        layout.addWidget(self.resume)
+        window.thumbnails.loaded.connect(lambda _u: self._fill_resume())
+
         row = QHBoxLayout()
         left = QVBoxLayout()
         self.active_title = QLabel(L("En cours"))
@@ -97,11 +114,31 @@ class HomePage(QWidget):
         for (value, caption), (v, c) in zip(self.stat_labels, values):
             value.setText(v)
             caption.setText(c)
+        self._fill_resume()
         self.recent.clear()
         for entry in entries[:30]:
             item = QListWidgetItem(("♪  " if is_audio(entry) else "▶  ") + (entry.get("title") or ""))
             item.setData(Qt.ItemDataRole.UserRole, entry)
             self.recent.addItem(item)
+
+    def _fill_resume(self):
+        from PySide6.QtCore import QSettings
+        from PySide6.QtGui import QIcon
+        from ..util import placeholder, rounded
+        settings = QSettings()
+        entries = [e for e in (self.engine.library or {}).get("entries") or []
+                   if e.get("exists") and not is_audio(e) and int(settings.value("pos/" + (e.get("filepath") or ""), 0) or 0) > 0]
+        self.resume_title.setVisible(bool(entries))
+        self.resume.setVisible(bool(entries))
+        self.resume.clear()
+        for entry in entries[:20]:
+            pixmap = self.window_.thumbnails.for_entry(entry)
+            icon = QIcon(rounded(pixmap, 208, 117, 10) if pixmap else placeholder(208, 117))
+            position = int(settings.value("pos/" + entry.get("filepath"), 0)) / 1000
+            item = QListWidgetItem(icon, f"{entry.get('title') or ''}\n" + L("Reprendre à {time}", time=clock(position)))
+            item.setData(Qt.ItemDataRole.UserRole, entry)
+            item.setSizeHint(QSize(220, 168))
+            self.resume.addItem(item)
 
     def _jobs(self, jobs):
         active = [j for j in jobs if j.get("active")]

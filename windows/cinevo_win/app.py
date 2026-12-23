@@ -15,7 +15,8 @@ from PySide6.QtWidgets import (QApplication, QButtonGroup, QHBoxLayout, QLabel, 
 from . import APP_NAME, i18n, theme
 from .engine import Engine, cache_dir
 from .i18n import L
-from .players import AudioBar, VideoPlayer
+from .audioplayer import AudioBar, AudioEngine, NowPlaying
+from .videoplayer import VideoPlayer
 from .util import Thumbnails, Toast, glyph_icon
 
 REPO = "Faxelh/Cinevo"
@@ -112,19 +113,25 @@ class MainWindow(QMainWindow):
         right_layout.setSpacing(0)
         self.stack = QStackedWidget()
         right_layout.addWidget(self.stack, 1)
-        self.audio = AudioBar()
+        self.audio_engine = AudioEngine(os.path.join(cache_dir(), "pochettes"))
+        self.audio = AudioBar(self, self.audio_engine)
         right_layout.addWidget(self.audio)
 
         self.home = HomePage(self)
         self.download = DownloadPage(self)
         self.library = LibraryPage(self)
         self.browser = BrowserPage(self)
+        from .pages.tools import ToolsPage
+        self.tools = ToolsPage(self)
         self.settings_page = SettingsPage(self)
+        self.now_playing = NowPlaying(self, self.audio_engine)
         self.video = VideoPlayer()
         self.video.closed.connect(self._close_video)
+        self.video.closed.connect(lambda: self.home._fill_resume())
+        self.video.closed.connect(lambda: self.library.view.viewport().update())
         self.pages = [("home", L("Accueil"), self.home), ("download", L("Télécharger"), self.download),
                       ("library", L("Bibliothèque"), self.library), ("globe", L("Navigateur"), self.browser),
-                      ("settings", L("Réglages"), self.settings_page)]
+                      ("\uE90F", L("Outils"), self.tools), ("settings", L("Réglages"), self.settings_page)]
         self.group = QButtonGroup(self)
         self.nav = []
         for index, (glyph, label, page) in enumerate(self.pages):
@@ -141,6 +148,7 @@ class MainWindow(QMainWindow):
             side.addWidget(button)
             self.nav.append(button)
         self.stack.addWidget(self.video)
+        self.stack.addWidget(self.now_playing)
         side.addStretch(1)
         self.status = QLabel(L("Démarrage du moteur…"))
         self.status.setObjectName("subtitle")
@@ -161,7 +169,8 @@ class MainWindow(QMainWindow):
         self.engine.jobs_changed.connect(self._jobs)
         self.engine.start()
         self.restoreGeometry(QSettings().value("geometry", b""))
-        QTimer.singleShot(4000, lambda: self.check_updates(manual=False))
+        if QSettings().value("autoUpdate", True, type=bool):
+            QTimer.singleShot(4000, lambda: self.check_updates(manual=False))
 
     # -- navigation -------------------------------------------------------
 
@@ -172,7 +181,7 @@ class MainWindow(QMainWindow):
 
     def set_sidebar_visible(self, visible):
         self.sidebar.setVisible(visible)
-        self.audio.setVisible(visible and bool(self.audio.queue))
+        self.audio.setVisible(visible and bool(self.audio_engine.queue))
 
     def open_download(self, url, start=False):
         self.show_page(1)
@@ -183,12 +192,25 @@ class MainWindow(QMainWindow):
             self.download.analyze()
 
     def play_videos(self, files, index=0):
-        self.audio.pause()
+        self.audio_engine.pause()
         self.stack.setCurrentWidget(self.video)
         self.video.open_files(files, index)
 
     def play_audio(self, files, index=0):
-        self.audio.play(files, index)
+        if self.video.player.source().isValid():
+            self.video.player.pause()
+        self.audio_engine.play(files, index)
+
+    def open_now_playing(self):
+        if self.audio_engine.queue:
+            self.stack.setCurrentWidget(self.now_playing)
+
+    def close_now_playing(self):
+        self.show_page(self._previous_page)
+
+    def open_tool(self, path, key="compress"):
+        self.show_page(self.pages.index(next(p for p in self.pages if p[2] is self.tools)))
+        self.tools.open_with(path, key)
 
     def play_path(self, path):
         if not path:

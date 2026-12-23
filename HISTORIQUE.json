@@ -1,5 +1,47 @@
 [
   {
+    "date": "2026-12-23T20:04:00Z",
+    "titre": "Cinevo Windows : lecteurs vidéo et audio, séries, outils",
+    "items": [
+      {
+        "plateforme": "windows",
+        "texte": "Nouveau lecteur vidéo façon plateforme de streaming : commandes en surimpression qui se cachent seules, barre de lecture avec aperçu du temps au survol, reprise là où vous vous étiez arrêté, plein écran au double-clic, raccourcis clavier, capture d'image, mini-lecteur flottant."
+      },
+      {
+        "plateforme": "windows",
+        "texte": "Séries : « Passer le récap », « Passer l'intro » (détection par empreinte sonore, comme sur iPhone) et « Épisode suivant » avec compte à rebours."
+      },
+      {
+        "plateforme": "windows",
+        "texte": "Sous-titres : pistes intégrées, deuxième langue, décalage, synchronisation automatique, taille, mode apprentissage."
+      },
+      {
+        "plateforme": "windows",
+        "texte": "Nouveau lecteur audio : écran « Lecture en cours » avec pochette, visualiseur, paroles synchronisées, file d'attente, aléatoire, répétition, minuterie de sommeil et vitesse."
+      },
+      {
+        "plateforme": "windows",
+        "texte": "Bibliothèque : affichage en grille avec vignettes, onglets Séries (regroupées par saison et épisode) et Films, barre de progression de lecture, menu Outils au clic droit."
+      },
+      {
+        "plateforme": "windows",
+        "texte": "Accueil : rangée « Continuer à regarder ». Les durées des fichiers ajoutés à la main sont lues automatiquement."
+      },
+      {
+        "plateforme": "windows",
+        "texte": "Nouvelle page Outils : compresser, couper un extrait, extraire le son, retirer un filigrane (rectangle tracé sur l'image), incruster les sous-titres. FFmpeg est fourni avec l'installateur."
+      },
+      {
+        "plateforme": "windows",
+        "texte": "Réglages : « Nouveautés » et option « Rechercher les mises à jour au démarrage » (la mise à jour automatique était déjà là)."
+      },
+      {
+        "plateforme": "windows",
+        "texte": "152 nouveaux textes traduits en anglais, espagnol, allemand et russe."
+      }
+    ]
+  },
+  {
     "date": "2026-12-23T19:42:00Z",
     "titre": "Cinevo Windows : vraie icône",
     "items": [

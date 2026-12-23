@@ -1,0 +1,178 @@
+"""FFmpeg, livré avec Cinevo pour Windows : vignettes, analyse du son, découpe, compression,
+filigrane, extraction du son, sous-titres incrustés. Tous les travaux tournent en arrière-plan."""
+
+import hashlib
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import threading
+
+from PySide6.QtCore import QObject, Signal
+
+_CREATE = 0x08000000 if sys.platform.startswith("win") else 0   # pas de fenêtre noire sous Windows
+
+
+def binary(name="ffmpeg"):
+    from .engine import bundled_tool
+    exe = name + (".exe" if sys.platform.startswith("win") else "")
+    return bundled_tool(exe) or shutil.which(name)
+
+
+def available():
+    return binary() is not None
+
+
+def run(args, timeout=None):
+    tool = binary()
+    if not tool:
+        raise RuntimeError("FFmpeg introuvable")
+    return subprocess.run([tool, "-hide_banner", "-nostdin", *args], capture_output=True, timeout=timeout,
+                          creationflags=_CREATE)
+
+
+def probe(path):
+    """Durée (s), largeur, hauteur, et présence de son, lues dans la sortie d'FFmpeg."""
+    try:
+        result = run(["-i", path], timeout=30)
+    except Exception:  # noqa: BLE001
+        return {}
+    text = result.stderr.decode("utf-8", "replace")
+    info = {}
+    match = re.search(r"Duration: (\d+):(\d+):(\d+(?:\.\d+)?)", text)
+    if match:
+        h, m, s = match.groups()
+        info["duration"] = int(h) * 3600 + int(m) * 60 + float(s)
+    match = re.search(r"Video: .*?(\d{2,5})x(\d{2,5})", text)
+    if match:
+        info["width"], info["height"] = int(match.group(1)), int(match.group(2))
+    info["audio"] = "Audio:" in text
+    return info
+
+
+def thumbnail(path, folder, width=320):
+    """Image d'une vidéo (à 10 % de sa durée), gardée en cache. Renvoie le chemin, ou None."""
+    try:
+        stat = os.stat(path)
+    except OSError:
+        return None
+    key = hashlib.sha1(f"{path}|{stat.st_size}|{int(stat.st_mtime)}".encode("utf-8")).hexdigest()
+    target = os.path.join(folder, key + ".jpg")
+    if os.path.exists(target):
+        return target
+    os.makedirs(folder, exist_ok=True)
+    duration = probe(path).get("duration") or 10
+    at = max(0.5, min(duration * 0.1, 60))
+    try:
+        run(["-ss", f"{at:.2f}", "-i", path, "-frames:v", "1", "-vf", f"scale={width}:-2", "-q:v", "4", "-y", target],
+            timeout=40)
+    except Exception:  # noqa: BLE001
+        return None
+    return target if os.path.exists(target) else None
+
+
+def cover(path, folder):
+    """Pochette intégrée d'un fichier son (si elle existe)."""
+    key = hashlib.sha1(path.encode("utf-8")).hexdigest()
+    target = os.path.join(folder, key + "-cover.jpg")
+    if os.path.exists(target):
+        return target if os.path.getsize(target) > 0 else None
+    os.makedirs(folder, exist_ok=True)
+    try:
+        run(["-i", path, "-an", "-frames:v", "1", "-y", target], timeout=20)
+    except Exception:  # noqa: BLE001
+        pass
+    if not os.path.exists(target):
+        open(target, "wb").close()   # rien : on ne recommence pas à chaque affichage
+        return None
+    return target if os.path.getsize(target) > 0 else None
+
+
+def samples(path, start=0.0, seconds=None, rate=16000):
+    """Son mono (numpy float32) pour l'empreinte sonore et l'analyse de la voix."""
+    import numpy as np
+    args = []
+    if start:
+        args += ["-ss", f"{start:.2f}"]
+    args += ["-i", path]
+    if seconds:
+        args += ["-t", f"{seconds:.2f}"]
+    args += ["-vn", "-ac", "1", "-ar", str(rate), "-f", "f32le", "-"]
+    try:
+        result = run(args, timeout=600)
+    except Exception:  # noqa: BLE001
+        return np.zeros(0, dtype=np.float32)
+    return np.frombuffer(result.stdout, dtype=np.float32)
+
+
+class Job(QObject):
+    """Un travail FFmpeg suivi (progression 0…1), annulable."""
+    progress = Signal(float)
+    finished = Signal(bool, str)
+
+    def __init__(self, args, duration, output):
+        super().__init__()
+        self.args = args
+        self.duration = max(0.1, duration or 0.1)
+        self.output = output
+        self.process = None
+        self.cancelled = False
+
+    def start(self):
+        threading.Thread(target=self._run, daemon=True).start()
+
+    def cancel(self):
+        self.cancelled = True
+        if self.process:
+            try:
+                self.process.kill()
+            except OSError:
+                pass
+
+    def _run(self):
+        tool = binary()
+        if not tool:
+            self.finished.emit(False, "FFmpeg introuvable")
+            return
+        command = [tool, "-hide_banner", "-nostdin", "-y", "-progress", "pipe:1", "-nostats", *self.args, self.output]
+        try:
+            self.process = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                                            creationflags=_CREATE, text=True, encoding="utf-8", errors="replace")
+            errors = []
+            threading.Thread(target=lambda: errors.extend(self.process.stderr.readlines()), daemon=True).start()
+            for line in self.process.stdout:
+                if line.startswith("out_time_ms=") or line.startswith("out_time_us="):
+                    try:
+                        value = int(line.split("=", 1)[1]) / 1_000_000
+                        self.progress.emit(min(1.0, value / self.duration))
+                    except ValueError:
+                        pass
+            code = self.process.wait()
+        except Exception as error:  # noqa: BLE001
+            self.finished.emit(False, str(error))
+            return
+        if self.cancelled:
+            try:
+                os.remove(self.output)
+            except OSError:
+                pass
+            self.finished.emit(False, "Annulé")
+            return
+        ok = code == 0 and os.path.exists(self.output)
+        self.finished.emit(ok, self.output if ok else "".join(errors[-6:]).strip() or f"FFmpeg {code}")
+
+
+def unique(path):
+    if not os.path.exists(path):
+        return path
+    base, ext = os.path.splitext(path)
+    n = 2
+    while os.path.exists(f"{base} ({n}){ext}"):
+        n += 1
+    return f"{base} ({n}){ext}"
+
+
+def json_safe(value):
+    return json.loads(json.dumps(value, default=str))

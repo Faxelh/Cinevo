@@ -158,12 +158,70 @@ class Engine(QObject):
             if result.get("error"):
                 return
             self._rev = result.get("rev", self._rev)
+            self._fill_durations(result)
             self.library = result
             self.library_changed.emit(result)
         if force:
             self.call_async("rescan", lambda _r: self.call_async("library", done))
         else:
             self.call_async("library", done)
+
+    # -- durées des fichiers ajoutés à la main ---------------------------------
+
+    def _durations_file(self):
+        return os.path.join(data_dir(), "durees.json")
+
+    def _fill_durations(self, library):
+        """Les fichiers copiés à la main n'ont pas de durée : FFmpeg la lit une fois, en arrière-plan."""
+        import json
+        if not hasattr(self, "_durations"):
+            try:
+                with open(self._durations_file(), encoding="utf-8") as handle:
+                    self._durations = json.load(handle)
+            except (OSError, ValueError):
+                self._durations = {}
+            self._probing = False
+        missing = []
+        for entry in library.get("entries") or []:
+            path = entry.get("filepath") or ""
+            if entry.get("duration") or not path or not entry.get("exists", True):
+                continue
+            if path in self._durations:
+                entry["duration"] = self._durations[path]
+            else:
+                missing.append(path)
+        if not missing or self._probing:
+            return
+        from . import ffmpeg
+        if not ffmpeg.available():
+            return
+        self._probing = True
+
+        def work():
+            found = {}
+            for path in missing[:400]:
+                found[path] = round(ffmpeg.probe(path).get("duration") or 0, 1)
+            return found
+
+        def finished(found, _error=None):
+            self._probing = False
+            if not found:
+                return
+            self._durations.update(found)
+            try:
+                with open(self._durations_file(), "w", encoding="utf-8") as handle:
+                    json.dump(self._durations, handle)
+            except OSError:
+                pass
+            self.refresh_library()
+
+        def thread():
+            try:
+                found = work()
+            except Exception:  # noqa: BLE001
+                found = {}
+            self._relay.done.emit(finished, found)
+        threading.Thread(target=thread, daemon=True, name="cinevo-durees").start()
 
     # -- raccourcis -------------------------------------------------------
 

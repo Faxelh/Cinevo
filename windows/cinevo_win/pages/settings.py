@@ -40,6 +40,13 @@ class SettingsPage(QWidget):
         check.clicked.connect(lambda: window.check_updates(manual=True))
         form.addRow(L("Version"), self.version_label)
         form.addRow("", check)
+        auto = QCheckBox(L("Rechercher les mises à jour au démarrage"))
+        auto.setChecked(QSettings().value("autoUpdate", True, type=bool))
+        auto.toggled.connect(lambda on: QSettings().setValue("autoUpdate", on))
+        form.addRow("", auto)
+        news = QPushButton(L("Nouveautés"))
+        news.clicked.connect(self._news)
+        form.addRow("", news)
 
         # Téléchargements
         _box, form = self._section(layout, L("Téléchargements"))
@@ -144,6 +151,36 @@ class SettingsPage(QWidget):
         self.engine.ready.connect(lambda _i: self._load_engine_settings())
         if self.engine.started:
             self._load_engine_settings()
+
+    def _news(self):
+        """Historique des nouveautés (le même que sur iPhone)."""
+        import json
+        from PySide6.QtWidgets import QDialog, QTextBrowser
+        from ..app import resource
+        try:
+            with open(resource("historique.json"), encoding="utf-8") as handle:
+                cards = json.load(handle)
+        except (OSError, ValueError):
+            cards = []
+        code = i18n.code()
+        html = []
+        for card in cards[:30]:
+            title = card.get("titre_" + code) if code != "fr" else None
+            html.append(f"<h3>{title or card.get('titre', '')}</h3><ul>")
+            for item in card.get("items") or []:
+                if item.get("plateforme") == "android":
+                    continue
+                text = item.get(code) if code != "fr" else None
+                html.append(f"<li>{text or item.get('texte', '')}</li>")
+            html.append("</ul>")
+        dialog = QDialog(self)
+        dialog.setWindowTitle(L("Nouveautés"))
+        dialog.resize(720, 640)
+        view = QTextBrowser(dialog)
+        view.setHtml("".join(html) or L("Aucune nouveauté."))
+        box = QVBoxLayout(dialog)
+        box.addWidget(view)
+        dialog.exec()
 
     def _section(self, layout, title):
         label = QLabel(title)

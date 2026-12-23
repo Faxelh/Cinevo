@@ -11,15 +11,17 @@ datas = [
     ("cinevo_win/reel.js", "cinevo_win"),
     ("cinevo.ico", "."),
     ("cinevo.png", "."),
+    ("../ios/Resources/historique.json", "."),
 ]
 if os.path.exists("version.json"):
     datas.append(("version.json", "."))
 datas += collect_data_files("yt_dlp_ejs")
 binaries = []
-if os.path.exists(os.path.join("bin", "deno.exe")):
-    binaries.append((os.path.join("bin", "deno.exe"), "bin"))
+for tool in ("deno.exe", "ffmpeg.exe"):
+    if os.path.exists(os.path.join("bin", tool)):
+        binaries.append((os.path.join("bin", tool), "bin"))
 
-hidden = collect_submodules("faxel") + collect_submodules("yt_dlp") + collect_submodules("yt_dlp_ejs") \
+hidden = ["numpy"] + collect_submodules("faxel") + collect_submodules("yt_dlp") + collect_submodules("yt_dlp_ejs") \
     + collect_submodules("cinevo_win")
 
 a = Analysis(

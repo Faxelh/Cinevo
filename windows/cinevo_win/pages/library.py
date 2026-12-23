@@ -49,49 +49,44 @@ class EntryModel(QAbstractListModel):
 
 
 class EntryDelegate(QStyledItemDelegate):
+    """Dessine une ligne (liste) ou une affiche (grille), avec la progression de lecture."""
+    GRID_W, GRID_H = 236, 196
+
     def __init__(self, page):
         super().__init__(page)
         self.page = page
 
     def sizeHint(self, option, index):
+        if self.page.grid:
+            return QSize(self.GRID_W, self.GRID_H)
         return QSize(option.rect.width(), ROW_HEIGHT)
 
-    def paint(self, painter: QPainter, option, index):
-        entry = index.data(Qt.ItemDataRole.UserRole)
+    def _thumb(self, entry, width, height):
+        if entry.get("kind") == "series":
+            first = entry.get("episodes", [{}])[0]
+            pixmap = self.page.window_.thumbnails.for_entry(first)
+        else:
+            pixmap = self.page.window_.thumbnails.for_entry(entry)
+        return rounded(pixmap, width, height, 10) if pixmap else placeholder(width, height, is_audio(entry))
+
+    def _progress(self, entry):
+        path = entry.get("filepath") or ""
+        settings = QSettings()
+        position = float(settings.value("pos/" + path, 0) or 0)
+        duration = float(settings.value("posDuration/" + path, 0) or 0) or (float(entry.get("duration") or 0) * 1000)
+        return position / duration if position and duration else 0
+
+    def _bar(self, painter, x, y, width, fraction):
         c = theme.colors()
-        painter.save()
-        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-        rect = option.rect.adjusted(4, 3, -4, -3)
-        if option.state & QStyle.StateFlag.State_Selected:
-            painter.setBrush(QColor(c["surface2"]))
-            painter.setPen(Qt.PenStyle.NoPen)
-            painter.drawRoundedRect(rect, 10, 10)
-        elif option.state & QStyle.StateFlag.State_MouseOver:
-            hover = QColor(c["surface2"])
-            hover.setAlpha(120)
-            painter.setBrush(hover)
-            painter.setPen(Qt.PenStyle.NoPen)
-            painter.drawRoundedRect(rect, 10, 10)
-        audio = is_audio(entry)
-        pixmap = self.page.window_.thumbnails.get(entry.get("thumbnail") or "")
-        thumb = rounded(pixmap, THUMB_W, THUMB_H, 8) if pixmap else placeholder(THUMB_W, THUMB_H, audio)
-        top = rect.top() + (rect.height() - THUMB_H) // 2
-        painter.drawPixmap(rect.left() + 6, top, thumb)
-        if entry.get("filepath") in self.page.favorites:
-            painter.setFont(theme.icon_font(13))
-            painter.setPen(QColor("#EF4444"))
-            painter.drawText(QRect(rect.left() + 8, top + 2, 20, 18), Qt.AlignmentFlag.AlignLeft, theme.ICON["heartfill"])
-        text_left = rect.left() + THUMB_W + 18
-        width = rect.right() - text_left - 10
-        title_font = QFont(option.font)
-        title_font.setPointSizeF(option.font.pointSizeF() + 0.5)
-        title_font.setWeight(QFont.Weight.DemiBold)
-        painter.setFont(title_font)
-        painter.setPen(QColor(c["text"] if entry.get("exists", True) else c["muted"]))
-        title = index.data()
-        metrics = painter.fontMetrics()
-        painter.drawText(QRect(text_left, rect.top() + 12, width, 22), Qt.AlignmentFlag.AlignLeft,
-                         metrics.elidedText(title, Qt.TextElideMode.ElideRight, width))
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.setBrush(QColor(0, 0, 0, 140))
+        painter.drawRoundedRect(QRect(x, y, width, 4), 2, 2)
+        painter.setBrush(QColor(c["accent"]))
+        painter.drawRoundedRect(QRect(x, y, int(width * min(1, fraction)), 4), 2, 2)
+
+    def _details(self, entry):
+        if entry.get("kind") == "series":
+            return L("{count} épisodes", count=len(entry.get("episodes") or []))
         parts = []
         if entry.get("platform_name"):
             parts.append(entry["platform_name"])
@@ -99,19 +94,83 @@ class EntryDelegate(QStyledItemDelegate):
             parts.append(clock(entry["duration"]))
         if entry.get("filesize"):
             parts.append(size(entry["filesize"]))
-        if entry.get("date"):
+        if not self.page.grid and entry.get("date"):
             parts.append(entry["date"])
         if not entry.get("exists", True):
             parts.insert(0, L("Fichier introuvable"))
-        painter.setFont(option.font)
-        painter.setPen(QColor(c["muted"]))
-        painter.drawText(QRect(text_left, rect.top() + 36, width, 20), Qt.AlignmentFlag.AlignLeft,
-                         painter.fontMetrics().elidedText("  ·  ".join(parts), Qt.TextElideMode.ElideRight, width))
+        return "  ·  ".join(parts)
+
+    def paint(self, painter: QPainter, option, index):
+        entry = index.data(Qt.ItemDataRole.UserRole)
+        c = theme.colors()
+        painter.save()
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        rect = option.rect.adjusted(5, 4, -5, -4)
+        hover = option.state & QStyle.StateFlag.State_MouseOver
+        if option.state & QStyle.StateFlag.State_Selected or hover:
+            color = QColor(c["surface2"])
+            if not option.state & QStyle.StateFlag.State_Selected:
+                color.setAlpha(140)
+            painter.setBrush(color)
+            painter.setPen(Qt.PenStyle.NoPen)
+            painter.drawRoundedRect(rect, 12, 12)
+        title = index.data()
+        title_font = QFont(option.font)
+        title_font.setWeight(QFont.Weight.DemiBold)
+        if self.page.grid:
+            tw, th = rect.width() - 12, int((rect.width() - 12) * 9 / 16)
+            x, y = rect.left() + 6, rect.top() + 6
+            painter.drawPixmap(x, y, self._thumb(entry, tw, th))
+            fraction = self._progress(entry)
+            if fraction:
+                self._bar(painter, x + 8, y + th - 10, tw - 16, fraction)
+            if entry.get("duration") and entry.get("kind") != "series":
+                badge = clock(entry["duration"])
+                painter.setFont(option.font)
+                width = painter.fontMetrics().horizontalAdvance(badge) + 12
+                painter.setBrush(QColor(0, 0, 0, 170))
+                painter.setPen(Qt.PenStyle.NoPen)
+                painter.drawRoundedRect(QRect(x + tw - width - 6, y + 6, width, 20), 6, 6)
+                painter.setPen(QColor("white"))
+                painter.drawText(QRect(x + tw - width - 6, y + 6, width, 20), Qt.AlignmentFlag.AlignCenter, badge)
+            if entry.get("filepath") in self.page.favorites:
+                painter.setFont(theme.icon_font(14))
+                painter.setPen(QColor("#EF4444"))
+                painter.drawText(QRect(x + 8, y + 6, 20, 20), Qt.AlignmentFlag.AlignLeft, theme.ICON["heartfill"])
+            painter.setFont(title_font)
+            painter.setPen(QColor(c["text"]))
+            text_rect = QRect(x, y + th + 8, tw, 38)
+            painter.drawText(text_rect, Qt.AlignmentFlag.AlignLeft | Qt.TextFlag.TextWordWrap,
+                             painter.fontMetrics().elidedText(title, Qt.TextElideMode.ElideRight, tw * 2 - 20))
+            painter.setFont(option.font)
+            painter.setPen(QColor(c["muted"]))
+            painter.drawText(QRect(x, y + th + 44, tw, 18), Qt.AlignmentFlag.AlignLeft,
+                             painter.fontMetrics().elidedText(self._details(entry), Qt.TextElideMode.ElideRight, tw))
+        else:
+            top = rect.top() + (rect.height() - THUMB_H) // 2
+            painter.drawPixmap(rect.left() + 6, top, self._thumb(entry, THUMB_W, THUMB_H))
+            fraction = self._progress(entry)
+            if fraction:
+                self._bar(painter, rect.left() + 10, top + THUMB_H - 8, THUMB_W - 8, fraction)
+            if entry.get("filepath") in self.page.favorites:
+                painter.setFont(theme.icon_font(13))
+                painter.setPen(QColor("#EF4444"))
+                painter.drawText(QRect(rect.left() + 8, top + 2, 20, 18), Qt.AlignmentFlag.AlignLeft, theme.ICON["heartfill"])
+            text_left = rect.left() + THUMB_W + 18
+            width = rect.right() - text_left - 10
+            painter.setFont(title_font)
+            painter.setPen(QColor(c["text"] if entry.get("exists", True) else c["muted"]))
+            painter.drawText(QRect(text_left, rect.top() + 12, width, 22), Qt.AlignmentFlag.AlignLeft,
+                             painter.fontMetrics().elidedText(title, Qt.TextElideMode.ElideRight, width))
+            painter.setFont(option.font)
+            painter.setPen(QColor(c["muted"]))
+            painter.drawText(QRect(text_left, rect.top() + 36, width, 20), Qt.AlignmentFlag.AlignLeft,
+                             painter.fontMetrics().elidedText(self._details(entry), Qt.TextElideMode.ElideRight, width))
         painter.restore()
 
 
 class LibraryPage(QWidget):
-    TABS = ["videos", "sounds", "favorites", "playlists", "vault"]
+    TABS = ["videos", "series", "films", "sounds", "favorites", "playlists", "vault"]
 
     def __init__(self, window):
         super().__init__()
@@ -121,6 +180,8 @@ class LibraryPage(QWidget):
         self.favorites = set()
         self.vault_open = False
         self.current_playlist = None
+        self.current_series = None
+        self.grid = QSettings().value("libraryGrid", True, type=bool)
         layout = QVBoxLayout(self)
         layout.setContentsMargins(28, 22, 28, 16)
         header = QHBoxLayout()
@@ -137,9 +198,9 @@ class LibraryPage(QWidget):
         layout.addLayout(header)
 
         self.tabs = QTabBar()
-        for label in (L("Vidéos"), L("Sons"), L("Favoris"), L("Playlists"), L("Coffre")):
+        for label in (L("Vidéos"), L("Séries"), L("Films"), L("Sons"), L("Favoris"), L("Playlists"), L("Coffre")):
             self.tabs.addTab(label)
-        self.tabs.currentChanged.connect(lambda _i: self.refresh())
+        self.tabs.currentChanged.connect(self._tab_changed)
         layout.addWidget(self.tabs)
 
         tools = QHBoxLayout()
@@ -155,8 +216,15 @@ class LibraryPage(QWidget):
         self.play_all = QPushButton(L("Tout lire"))
         self.play_all.setObjectName("primary")
         self.play_all.clicked.connect(lambda: self._play(0))
+        self.back_series = QPushButton(L("‹ Toutes les séries"))
+        self.back_series.clicked.connect(self._leave_series)
+        self.back_series.hide()
+        self.layout_button = QPushButton(L("Liste") if self.grid else L("Grille"))
+        self.layout_button.clicked.connect(self._toggle_layout)
+        tools.addWidget(self.back_series)
         tools.addWidget(self.search, 1)
         tools.addWidget(self.sort)
+        tools.addWidget(self.layout_button)
         tools.addWidget(self.play_all)
         layout.addLayout(tools)
 
@@ -167,7 +235,9 @@ class LibraryPage(QWidget):
         self.view.setMouseTracking(True)
         self.view.setUniformItemSizes(True)
         self.view.setSelectionMode(QListView.SelectionMode.ExtendedSelection)
-        self.view.doubleClicked.connect(lambda index: self._play(index.row()))
+        self.view.doubleClicked.connect(self._open)
+        self.view.setResizeMode(QListView.ResizeMode.Adjust)
+        self._apply_layout()
         self.view.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         self.view.customContextMenuRequested.connect(self._menu)
 
@@ -201,6 +271,38 @@ class LibraryPage(QWidget):
         from ..engine import documents_dir
         return documents_dir()
 
+    def _apply_layout(self):
+        self.view.setViewMode(QListView.ViewMode.IconMode if self.grid else QListView.ViewMode.ListMode)
+        self.view.setFlow(QListView.Flow.LeftToRight if self.grid else QListView.Flow.TopToBottom)
+        self.view.setWrapping(self.grid)
+        self.view.setMovement(QListView.Movement.Static)
+        self.view.setSpacing(4 if self.grid else 0)
+        self.view.setUniformItemSizes(True)
+        self.view.doItemsLayout()
+
+    def _toggle_layout(self):
+        self.grid = not self.grid
+        QSettings().setValue("libraryGrid", self.grid)
+        self.layout_button.setText(L("Liste") if self.grid else L("Grille"))
+        self._apply_layout()
+        self.refresh()
+
+    def _tab_changed(self, _index):
+        self.current_series = None
+        self.refresh()
+
+    def _leave_series(self):
+        self.current_series = None
+        self.refresh()
+
+    def _open(self, index):
+        entry = index.data(Qt.ItemDataRole.UserRole)
+        if entry.get("kind") == "series":
+            self.current_series = entry.get("title")
+            self.refresh()
+            return
+        self._play(index.row())
+
     def _sort_changed(self):
         QSettings().setValue("librarySort", self.sort.currentData())
         self.refresh()
@@ -216,8 +318,24 @@ class LibraryPage(QWidget):
         self.favorites = set(library.get("favorites") or [])
         tab = self.tab()
         self.side.setVisible(tab == "playlists")
+        from .. import series as series_mod
+        videos = [e for e in entries if not is_audio(e)]
+        self.back_series.setVisible(tab == "series" and self.current_series is not None)
         if tab == "videos":
-            shown = [e for e in entries if not is_audio(e)]
+            episodes = series_mod.episode_paths(videos)
+            film_paths = {e.get("filepath") for e in series_mod.films(videos)}
+            shown = [e for e in videos if e.get("filepath") not in episodes and e.get("filepath") not in film_paths]
+        elif tab == "series":
+            groups = series_mod.groups(videos)
+            if self.current_series and self.current_series in groups:
+                shown = groups[self.current_series]
+            else:
+                self.current_series = None
+                self.back_series.hide()
+                shown = [{"kind": "series", "title": name, "episodes": items, "filepath": "serie:" + name}
+                         for name, items in groups.items()]
+        elif tab == "films":
+            shown = series_mod.films(videos)
         elif tab == "sounds":
             shown = [e for e in entries if is_audio(e)]
         elif tab == "favorites":
@@ -238,7 +356,7 @@ class LibraryPage(QWidget):
             shown = [e for e in shown if query in (e.get("title") or "").lower()
                      or query in (e.get("uploader") or "").lower() or query in (e.get("filepath") or "").lower()]
         key = self.sort.currentData()
-        if tab != "playlists":
+        if tab not in ("playlists", "series"):
             if key == "title":
                 shown.sort(key=lambda e: (e.get("title") or "").lower())
             elif key == "size":
@@ -246,9 +364,11 @@ class LibraryPage(QWidget):
             elif key == "duration":
                 shown.sort(key=lambda e: -(e.get("duration") or 0))
         self.model.set_entries(shown)
-        self.count.setText(L("{count} éléments", count=len(shown)))
+        self.count.setText(L("1 élément") if len(shown) == 1 else L("{count} éléments", count=len(shown)))
         self.empty.setVisible(not shown)
         messages = {"videos": L("Aucune vidéo. Téléchargez-en depuis l'onglet Télécharger ou le navigateur."),
+                    "series": L("Aucune série : nommez les épisodes « Ma série S01E02 » pour les regrouper."),
+                    "films": L("Aucun film : les vidéos de plus de 40 minutes qui ne sont pas des épisodes apparaissent ici."),
                     "sounds": L("Aucun son pour le moment."),
                     "favorites": L("Aucun favori : clic droit sur une vidéo › Ajouter aux favoris."),
                     "playlists": L("Choisissez ou créez une playlist."),
@@ -303,7 +423,12 @@ class LibraryPage(QWidget):
             return
         row = max(0, min(row, len(entries) - 1))
         entry = entries[row]
-        same = [e for e in entries if is_audio(e) == is_audio(entry) and e.get("exists", True)]
+        if entry.get("kind") == "series":
+            entries = entry.get("episodes") or []
+            if not entries:
+                return
+            entry, row = entries[0], 0
+        same = [e for e in entries if e.get("kind") != "series" and is_audio(e) == is_audio(entry) and e.get("exists", True)]
         files = [e.get("filepath") for e in same]
         index = files.index(entry.get("filepath")) if entry.get("filepath") in files else 0
         if is_audio(entry):
@@ -319,6 +444,8 @@ class LibraryPage(QWidget):
         if not index.isValid():
             return
         entry = index.data(Qt.ItemDataRole.UserRole)
+        if entry.get("kind") == "series":
+            return
         selected = self._selected() or [entry]
         menu = QMenu(self)
         menu.addAction(L("Lire")).triggered.connect(lambda: self._play(index.row()))
@@ -343,6 +470,11 @@ class LibraryPage(QWidget):
         else:
             menu.addAction(L("Ranger dans le Coffre")).triggered.connect(lambda: [
                 self.engine.call_async("vault_add", lambda _r: self.engine.refresh_library(), entry=e) for e in selected])
+        tools = menu.addMenu(L("Outils"))
+        for key, label in (("compress", L("Compresser une copie")), ("clip", L("Couper un extrait…")),
+                           ("audio", L("Extraire le son")), ("watermark", L("Retirer un filigrane…")),
+                           ("burn", L("Incruster les sous-titres"))):
+            tools.addAction(label).triggered.connect(lambda _c=False, k=key: self.window_.open_tool(entry.get("filepath"), k))
         menu.addSeparator()
         menu.addAction(L("Afficher dans l'Explorateur")).triggered.connect(lambda: reveal(entry.get("filepath")))
         if entry.get("url"):
