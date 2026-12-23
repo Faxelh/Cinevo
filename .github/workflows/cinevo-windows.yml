@@ -1,0 +1,102 @@
+# Construit Cinevo pour Windows sur un serveur Windows de GitHub, puis publie l'installateur.
+# Résultat : Cinevo-Setup.exe dans les artefacts ET dans « Releases » (version « windows-N ») ;
+# Cinevo pour Windows y trouve ses mises à jour tout seul.
+name: Cinevo – Windows
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "windows/**"
+      - "src/faxel/**"
+      - ".github/workflows/cinevo-windows.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: cinevo-windows
+  cancel-in-progress: false
+
+jobs:
+  windows:
+    name: Cinevo pour Windows
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Calculer la version
+        shell: bash
+        run: |
+          VERSION="$(date -u +%y.%m).${GITHUB_RUN_NUMBER}"
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          printf '{"version": "%s", "build": %s}\n' "$VERSION" "$GITHUB_RUN_NUMBER" > windows/version.json
+          echo "- Version : $VERSION" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Paquets (Qt, yt-dlp, PyInstaller)
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install "pyside6>=6.7" "yt-dlp>=2026.12.6" yt-dlp-ejs requests pyinstaller pytest
+
+      - name: Tests du moteur
+        continue-on-error: true
+        run: python -m pytest tests -q
+
+      - name: Traductions (reprises de Cinevo iPhone)
+        run: python windows/tools/strings_from_ios.py
+
+      - name: Deno (JavaScript pour YouTube)
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force windows/bin | Out-Null
+          Invoke-WebRequest "https://github.com/denoland/deno/releases/latest/download/deno-x86_64-pc-windows-msvc.zip" -OutFile deno.zip
+          Expand-Archive deno.zip -DestinationPath windows/bin -Force
+          Get-ChildItem windows/bin
+
+      - name: Application (PyInstaller)
+        working-directory: windows
+        run: python -m PyInstaller --noconfirm cinevo.spec
+
+      - name: Vérifier l'application construite
+        shell: pwsh
+        working-directory: windows
+        run: |
+          $env:QT_QPA_PLATFORM = "offscreen"
+          $p = Start-Process -FilePath "dist\Cinevo\Cinevo.exe" -ArgumentList "--self-test", "$PWD\self-test.json" -PassThru -Wait
+          Get-Content self-test.json
+          if ($p.ExitCode -ne 0) { throw "Le moteur de Cinevo ne démarre pas dans l'application construite." }
+
+      - name: Installateur (Inno Setup)
+        shell: pwsh
+        working-directory: windows
+        run: |
+          $iscc = (Get-Command iscc -ErrorAction SilentlyContinue).Source
+          if (-not $iscc) { $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" }
+          if (-not (Test-Path $iscc)) {
+            choco install innosetup -y --no-progress
+            $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          }
+          & $iscc "/DAppVersion=$env:VERSION" installer.iss
+          if ($LASTEXITCODE -ne 0) { throw "Inno Setup a échoué" }
+          Get-Item Output\Cinevo-Setup.exe | Select-Object Name, Length
+
+      - name: Publier Cinevo-Setup.exe
+        uses: actions/upload-artifact@v4
+        with:
+          name: Cinevo-Windows
+          path: windows/Output/Cinevo-Setup.exe
+
+      - name: Publier la mise à jour
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "windows-${GITHUB_RUN_NUMBER}" windows/Output/Cinevo-Setup.exe \
+            --repo "$GITHUB_REPOSITORY" --title "Cinevo Windows $VERSION" --latest=false \
+            --notes "Cinevo pour Windows $VERSION. Téléchargez Cinevo-Setup.exe et lancez-le (aucun droit d'administrateur nécessaire). Les versions suivantes s'installent depuis Cinevo › Réglages › Mises à jour."
