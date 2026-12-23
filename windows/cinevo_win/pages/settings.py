@@ -35,7 +35,9 @@ class SettingsPage(QWidget):
 
         # Mises à jour (en haut, comme sur iPhone)
         updates, form = self._section(layout, L("Mises à jour"))
-        self.version_label = QLabel(window.version)
+        from ..updates import local_time, window_build_date
+        built = window_build_date()
+        self.version_label = QLabel(window.version + (f"  ·  {L('déployée le')} {local_time(built)}" if built else ""))
         check = QPushButton(L("Rechercher une mise à jour"))
         check.clicked.connect(lambda: window.check_updates(manual=True))
         form.addRow(L("Version"), self.version_label)

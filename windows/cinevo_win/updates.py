@@ -27,7 +27,9 @@ from . import theme
 from .i18n import L
 
 REPO = "Faxelh/Cinevo"
-CHANGES_URL = f"https://raw.githubusercontent.com/{REPO}/main/HISTORIQUE.json"
+# Même historique que l'iPhone et Android (points pour les utilisateurs, traduits) ; les points
+# propres à Windows y ont la plateforme « windows ».
+CHANGES_URL = f"https://raw.githubusercontent.com/{REPO}/main/ios/Resources/historique.json"
 SNOOZE_HOURS = 24
 
 # -- classement des changements -----------------------------------------------
@@ -69,21 +71,37 @@ def _parse_date(text):
 
 
 def decode_changes(entries):
-    """Entrées d'HISTORIQUE.json qui concernent Windows, les plus récentes d'abord."""
+    """Entrées d'HISTORIQUE.json qui concernent Windows, les plus récentes d'abord.
+    Chaque ligne peut avoir sa propre heure de mise en ligne (« date » du point)."""
     result = []
     for entry in entries or []:
         when = _parse_date(entry.get("date"))
-        lines = [item.get("texte", "") for item in entry.get("items") or []
+        items = [item for item in entry.get("items") or []
                  if (item.get("plateforme") or "tous").lower() in ("windows", "tous") and item.get("texte")]
-        if when and lines:
-            result.append({"date": when, "title": entry.get("titre") or "", "lines": lines})
+        if when and items:
+            from . import i18n
+            code = i18n.code()
+            result.append({"date": when, "title": (entry.get("titre_" + code) if code != "fr" else None) or entry.get("titre") or "",
+                           "lines": [(item.get(code) if code != "fr" else None) or item["texte"] for item in items],
+                           "times": [_parse_date(item.get("date")) for item in items]})
     result.sort(key=lambda e: e["date"], reverse=True)
     return result
 
 
+def _keep(change, keep):
+    indices = [i for i in range(len(change["lines"])) if keep(i)]
+    times = change.get("times") or [None] * len(change["lines"])
+    return dict(change, lines=[change["lines"][i] for i in indices], times=[times[i] for i in indices])
+
+
+def local_time(when):
+    """« 23/12/2026 · 20:44:12 » à l'heure de l'ordinateur."""
+    return when.astimezone().strftime("%d/%m/%Y · %H:%M:%S") if when else ""
+
+
 def bundled_changes():
     from .app import resource
-    for path in (resource("HISTORIQUE.json"), resource("..", "HISTORIQUE.json")):
+    for path in (resource("historique.json"), resource("..", "ios", "Resources", "historique.json")):
         try:
             with open(path, encoding="utf-8") as handle:
                 return decode_changes(json.load(handle))
@@ -93,9 +111,27 @@ def bundled_changes():
 
 
 def since(changes, when):
+    """Lignes mises en ligne après `when`, ligne par ligne (une carte peut mélanger anciens et nouveaux points)."""
     if when is None:
         return changes[:1]
-    return [c for c in changes if c["date"] > when]
+    result = []
+    for change in changes:
+        times = change.get("times") or [None] * len(change["lines"])
+        kept = _keep(change, lambda i: (times[i] or change["date"]) > when)
+        if kept["lines"]:
+            result.append(kept)
+    return result
+
+
+def pending(remote):
+    """Les vrais nouveaux points de la version en ligne : ceux qui ne sont pas dans l'app installée."""
+    installed = {line for change in bundled_changes() for line in change["lines"]}
+    result = []
+    for change in remote:
+        kept = _keep(change, lambda i: change["lines"][i] not in installed)
+        if kept["lines"]:
+            result.append(kept)
+    return result
 
 
 def grouped(changes):
@@ -289,8 +325,8 @@ def _chip(kind, count):
     return label
 
 
-def _line(text, color):
-    """Une ligne « ● texte » qui se replie sur plusieurs lignes."""
+def _line(text, color, clock=""):
+    """Une ligne « ● texte » qui se replie sur plusieurs lignes (avec son heure hh:mm:ss si connue)."""
     row = QWidget()
     box = QHBoxLayout(row)
     box.setContentsMargins(0, 0, 0, 0)
@@ -299,7 +335,8 @@ def _line(text, color):
     dot.setStyleSheet(f"color:{color}; font-size:11px;")
     dot.setAlignment(Qt.AlignmentFlag.AlignTop)
     dot.setFixedWidth(12)
-    label = QLabel(text)
+    label = QLabel(text if not clock else
+                   f"{text}<br><span style='color:{theme.colors()['muted']}; font-size:11px'>{clock}</span>")
     label.setWordWrap(True)
     label.setStyleSheet(f"color:{theme.colors()['text']}; font-size:13px;")
     box.addWidget(dot, 0, Qt.AlignmentFlag.AlignTop)
@@ -368,8 +405,7 @@ class UpdateDialog(QDialog):
         c = theme.colors()
         self.setStyleSheet(f"QDialog {{ background:{c['surface']}; }}")
         published = _parse_date(info.get("published"))
-        installed = window_build_date()
-        changes = since(decode_changes(info.get("changes")), installed) or decode_changes(info.get("changes"))[:1]
+        changes = pending(decode_changes(info.get("changes")))
         groups = grouped(changes)
         behind = max(1, info.get("build", 0) - getattr(window, "build", 0)) if getattr(window, "build", 0) else 0
 
@@ -394,7 +430,13 @@ class UpdateDialog(QDialog):
             chips.addWidget(late)
         chips.addStretch(1)
         inner.addLayout(chips)
-        inner.addWidget(changes_view(groups), 1)
+        if any(groups.values()):
+            inner.addWidget(changes_view(groups), 1)
+        else:
+            generic = QLabel(L("Corrections de stabilité et améliorations des performances."))
+            generic.setStyleSheet(f"color:{c['muted']}; font-size:14px;")
+            inner.addWidget(generic)
+            inner.addStretch(1)
 
         self.bar = QProgressBar()
         self.bar.setTextVisible(False)
@@ -525,13 +567,14 @@ class HistoryDialog(QDialog):
             layout.addWidget(QLabel(L("Aucune nouveauté.")))
         for change in changes[:40]:
             head = QLabel(f"<span style='font-size:15px; font-weight:700'>{change['title']}</span><br>"
-                          f"<span style='color:{c['muted']}'>{change['date'].strftime('%d/%m/%Y')} · {relative(change['date'])}</span>")
+                          f"<span style='color:{c['muted']}'>{local_time(change['date'])} · {relative(change['date'])}</span>")
             head.setStyleSheet("margin-top:12px;")
             head.setWordWrap(True)
             layout.addWidget(head)
-            for line in change["lines"]:
+            times = change.get("times") or [None] * len(change["lines"])
+            for line, at in zip(change["lines"], times):
                 _title, _glyph, color = kind_style(classify(line))
-                layout.addWidget(_line(line, color))
+                layout.addWidget(_line(line, color, at.astimezone().strftime("%H:%M:%S") if at else ""))
         legend = QHBoxLayout()
         for kind in KINDS:
             title, _glyph, color = kind_style(kind)
@@ -571,7 +614,7 @@ def just_updated(build):
     current = window_build_date()
     settings.setValue("updates/lastBuild", build)
     if current:
-        settings.setValue("updates/lastBuildDate", current.strftime("%Y-%m-%dT%H:%M:00Z"))
+        settings.setValue("updates/lastBuildDate", current.strftime("%Y-%m-%dT%H:%M:%SZ"))
     if 0 < previous < build:
         return previous_date or (current - datetime.timedelta(days=1) if current else None)
     return None

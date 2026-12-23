@@ -916,4 +916,5 @@
     <string name="upd_go">C\'est parti</string>
     <string name="icon_apply_now">Fermer Cinevo pour appliquer</string>
     <string name="icon_changed_hint">Icône changée. Elle apparaît sur l\'écran d\'accueil en quelques secondes ; si votre téléphone garde l\'ancienne, fermez Cinevo puis rouvrez-le.</string>
+    <string name="upd_deployed">Déployée le %1$s</string>
 </resources>

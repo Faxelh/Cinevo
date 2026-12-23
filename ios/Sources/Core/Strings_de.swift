@@ -1404,4 +1404,5 @@ let DE: [String: String] = [
     "Ignorer cette version": "Diese Version überspringen",
     "Voici ce qui a changé depuis votre dernière version.": "Das hat sich seit deiner letzten Version geändert.",
     "C'est parti": "Los geht's",
+    "Déployée le": "Bereitgestellt am",
 ]

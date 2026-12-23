@@ -1,6 +1,6 @@
 [
   {
-    "date": "2026-12-23T20:44:00Z",
+    "date": "2026-12-23T20:56:57Z",
     "titre": "Nouveautés du 23 décembre",
     "titre_en": "What's new on December 23",
     "titre_es": "Novedades del 23 de diciembre",
@@ -8,12 +8,40 @@
     "titre_ru": "Новое 23 декабря",
     "items": [
       {
+        "plateforme": "tous",
+        "texte": "Heure de mise en ligne au format hh:mm:ss : à côté de la date de chaque mise à jour, sous chaque point, et « Déployée le » (date et heure de compilation) dans Réglages › Mises à jour.",
+        "en": "Release time in hh:mm:ss: next to each update's date, under each point, and \"Deployed on\" (build date and time) in Settings › Updates.",
+        "es": "Hora de publicación en formato hh:mm:ss: junto a la fecha de cada actualización, bajo cada punto, y «Desplegada el» (fecha y hora de compilación) en Ajustes › Actualizaciones.",
+        "de": "Veröffentlichungszeit im Format hh:mm:ss: neben dem Datum jedes Updates, unter jedem Punkt und „Bereitgestellt am“ (Datum und Uhrzeit des Builds) unter Einstellungen › Updates.",
+        "ru": "Время публикации в формате чч:мм:сс: рядом с датой каждого обновления, под каждым пунктом и «Развёрнута» (дата и время сборки) в Настройках › Обновления.",
+        "date": "2026-12-23T20:56:57Z"
+      },
+      {
+        "plateforme": "tous",
+        "texte": "La carte « Nouvelle version » ne montre plus que les points qui ne sont pas encore dans votre version.",
+        "en": "The \"New version\" card now only shows points that aren't in your version yet.",
+        "es": "La tarjeta «Nueva versión» solo muestra los puntos que aún no están en tu versión.",
+        "de": "Die Karte „Neue Version“ zeigt nur noch Punkte, die noch nicht in deiner Version sind.",
+        "ru": "Карточка «Новая версия» показывает только пункты, которых ещё нет в вашей версии.",
+        "date": "2026-12-23T20:56:57Z"
+      },
+      {
+        "plateforme": "tous",
+        "texte": "Historique des nouveautés : « Pas encore installé » n'apparaît plus que s'il existe vraiment une version plus récente, et ne liste que ses vrais nouveaux points (plus les points déjà installés le même jour).",
+        "en": "Changelog: \"Not installed yet\" now only appears when a newer version really exists, and lists only its truly new points (no longer the ones already installed the same day).",
+        "es": "Historial de novedades: «Aún no instalado» solo aparece si de verdad hay una versión más reciente, y solo muestra sus puntos realmente nuevos (ya no los ya instalados ese día).",
+        "de": "Neuigkeiten-Verlauf: „Noch nicht installiert“ erscheint nur noch, wenn es wirklich eine neuere Version gibt, und listet nur deren echte neue Punkte (nicht mehr die am selben Tag bereits installierten).",
+        "ru": "История изменений: «Ещё не установлено» появляется только при наличии действительно новой версии и показывает только её настоящие новые пункты (а не уже установленные в тот же день).",
+        "date": "2026-12-23T20:56:57Z"
+      },
+      {
         "plateforme": "android",
         "texte": "Icône de l'application corrigée : le raccourci « nom » de l'écran d'accueil gardait toujours l'icône d'origine ; il prend maintenant l'icône choisie, et le choix est réappliqué après chaque mise à jour. Bouton « Fermer Cinevo pour appliquer » si le téléphone tarde.",
         "en": "App icon fixed: the home-screen \"name\" shortcut always kept the original icon; it now uses the chosen one, and the choice is reapplied after every update. \"Close Cinevo to apply\" button if the phone is slow to refresh.",
         "es": "Icono de la app corregido: el acceso directo «nombre» de la pantalla de inicio siempre mantenía el icono original; ahora usa el elegido y la elección se vuelve a aplicar tras cada actualización. Botón «Cerrar Cinevo para aplicar» si el teléfono tarda.",
         "de": "App-Symbol behoben: Die „Name“-Verknüpfung auf dem Startbildschirm behielt immer das Originalsymbol; jetzt nutzt sie das gewählte, und die Wahl wird nach jedem Update erneut angewendet. Taste „Cinevo schließen und anwenden“, falls das Telefon langsam ist.",
-        "ru": "Значок приложения исправлен: ярлык «имя» на главном экране всегда оставался со старым значком; теперь он берёт выбранный, а выбор применяется заново после каждого обновления. Кнопка «Закрыть Cinevo и применить», если телефон медлит."
+        "ru": "Значок приложения исправлен: ярлык «имя» на главном экране всегда оставался со старым значком; теперь он берёт выбранный, а выбор применяется заново после каждого обновления. Кнопка «Закрыть Cinevo и применить», если телефон медлит.",
+        "date": "2026-12-23T20:44:00Z"
       },
       {
         "plateforme": "tous",
@@ -21,7 +49,8 @@
         "en": "Reel buttons (next, auto, ad skip) now also on TikTok, Snapchat, Threads, X, Kwai, Likee and Pinterest, besides Facebook, Instagram and YouTube Shorts.",
         "es": "Botones de reels (siguiente, automático, antipublicidad) también en TikTok, Snapchat, Threads, X, Kwai, Likee y Pinterest, además de Facebook, Instagram y YouTube Shorts.",
         "de": "Reel-Tasten (weiter, automatisch, Werbung überspringen) jetzt auch auf TikTok, Snapchat, Threads, X, Kwai, Likee und Pinterest, zusätzlich zu Facebook, Instagram und YouTube Shorts.",
-        "ru": "Кнопки рилсов (следующий, авто, пропуск рекламы) теперь также в TikTok, Snapchat, Threads, X, Kwai, Likee и Pinterest, помимо Facebook, Instagram и YouTube Shorts."
+        "ru": "Кнопки рилсов (следующий, авто, пропуск рекламы) теперь также в TikTok, Snapchat, Threads, X, Kwai, Likee и Pinterest, помимо Facebook, Instagram и YouTube Shorts.",
+        "date": "2026-12-23T20:44:00Z"
       },
       {
         "plateforme": "tous",
@@ -29,7 +58,17 @@
         "en": "Stronger reel ad blocker: sales videos are skipped too (\"Chat on WhatsApp\", \"Send message\", \"Buy\" buttons, WhatsApp links, or a price with a phone number and words like delivery or order).",
         "es": "Antipublicidad de reels reforzado: también se saltan los vídeos de venta (botón «Chatear por WhatsApp», «Enviar mensaje», «Comprar», enlace de WhatsApp, o un precio con teléfono y palabras como entrega o pedido).",
         "de": "Stärkerer Werbeblocker für Reels: Auch Verkaufsvideos werden übersprungen („Auf WhatsApp chatten“, „Nachricht senden“, „Kaufen“, WhatsApp-Link oder ein Preis mit Telefonnummer und Wörtern wie Lieferung oder Bestellung).",
-        "ru": "Блокировка рекламы в рилсах усилена: продающие видео тоже пропускаются (кнопки «Чат в WhatsApp», «Написать», «Купить», ссылка на WhatsApp или цена с телефоном и словами вроде «доставка» или «заказ»)."
+        "ru": "Блокировка рекламы в рилсах усилена: продающие видео тоже пропускаются (кнопки «Чат в WhatsApp», «Написать», «Купить», ссылка на WhatsApp или цена с телефоном и словами вроде «доставка» или «заказ»).",
+        "date": "2026-12-23T20:44:00Z"
+      },
+      {
+        "plateforme": "windows",
+        "texte": "Choix de l'icône dans Réglages (les 17 icônes de l'iPhone) : la fenêtre et la barre des tâches changent tout de suite, le menu Démarrer et le Bureau suivent, et le choix est gardé après les mises à jour.",
+        "en": "Icon choice in Settings (the 17 iPhone icons): the window and taskbar change right away, the Start menu and desktop follow, and the choice is kept after updates.",
+        "es": "Elección de icono en Ajustes (los 17 iconos del iPhone): la ventana y la barra de tareas cambian al instante, el menú Inicio y el escritorio siguen, y la elección se conserva tras las actualizaciones.",
+        "de": "Symbolauswahl in den Einstellungen (die 17 iPhone-Symbole): Fenster und Taskleiste ändern sich sofort, Startmenü und Desktop folgen, und die Wahl bleibt nach Updates erhalten.",
+        "ru": "Выбор значка в настройках (17 значков iPhone): окно и панель задач меняются сразу, меню «Пуск» и рабочий стол — следом, а выбор сохраняется после обновлений.",
+        "date": "2026-12-23T20:44:00Z"
       },
       {
         "plateforme": "android",
@@ -37,7 +76,8 @@
         "en": "Android: download progress in MB inside the card; the changelog colors each line by category.",
         "es": "Android: progreso de descarga en MB dentro de la tarjeta; el historial colorea cada línea según su categoría.",
         "de": "Android: Download-Fortschritt in MB in der Karte; der Verlauf färbt jede Zeile nach Kategorie.",
-        "ru": "Android: прогресс загрузки в МБ прямо в карточке; история изменений раскрашивает строки по группам."
+        "ru": "Android: прогресс загрузки в МБ прямо в карточке; история изменений раскрашивает строки по группам.",
+        "date": "2026-12-23T20:29:00Z"
       },
       {
         "plateforme": "tous",
@@ -45,7 +85,8 @@
         "en": "After installing, \"Update installed\" shows what changed since your last version, with the same categories and colors.",
         "es": "Tras instalar, «Actualización instalada» muestra lo que ha cambiado desde tu última versión, con las mismas categorías y colores.",
         "de": "Nach der Installation zeigt „Update installiert“, was sich seit deiner letzten Version geändert hat – mit denselben Kategorien und Farben.",
-        "ru": "После установки экран «Обновление установлено» показывает, что изменилось с прошлой версии, с теми же группами и цветами."
+        "ru": "После установки экран «Обновление установлено» показывает, что изменилось с прошлой версии, с теми же группами и цветами.",
+        "date": "2026-12-23T20:29:00Z"
       },
       {
         "plateforme": "tous",
@@ -53,7 +94,8 @@
         "en": "Three clear choices: \"Update\", \"Later\" (the card comes back tomorrow, a small pill reminds you at the top of the screen) or \"Skip this version\".",
         "es": "Tres opciones claras: «Actualizar», «Más tarde» (la tarjeta vuelve mañana y una pastilla discreta lo recuerda arriba) u «Omitir esta versión».",
         "de": "Drei klare Optionen: „Aktualisieren“, „Später“ (die Karte kommt morgen wieder, ein kleiner Hinweis oben erinnert daran) oder „Diese Version überspringen“.",
-        "ru": "Три понятных варианта: «Обновить», «Позже» (карточка вернётся завтра, а сверху появится напоминание) или «Пропустить эту версию»."
+        "ru": "Три понятных варианта: «Обновить», «Позже» (карточка вернётся завтра, а сверху появится напоминание) или «Пропустить эту версию».",
+        "date": "2026-12-23T20:29:00Z"
       },
       {
         "plateforme": "tous",
@@ -61,7 +103,26 @@
         "en": "Redesigned updates: a \"New version\" card with the version, release date, size and changes sorted into New features, Fixes and Faster.",
         "es": "Actualizaciones rediseñadas: una tarjeta «Nueva versión» con la versión, la fecha, el tamaño y los cambios clasificados en Novedades, Correcciones y Más rápido.",
         "de": "Neu gestaltete Updates: eine Karte „Neue Version“ mit Version, Datum, Größe und den Änderungen, sortiert nach Neuerungen, Fehlerbehebungen und Schneller.",
-        "ru": "Обновления по-новому: карточка «Новая версия» с номером, датой, размером и изменениями по группам: Новое, Исправления, Быстрее."
+        "ru": "Обновления по-новому: карточка «Новая версия» с номером, датой, размером и изменениями по группам: Новое, Исправления, Быстрее.",
+        "date": "2026-12-23T20:29:00Z"
+      },
+      {
+        "plateforme": "windows",
+        "texte": "Bibliothèque en grille avec vignettes, onglets Séries et Films, « Continuer à regarder » sur l'Accueil et nouvelle page Outils (compresser, couper, extraire le son, retirer un filigrane, incruster les sous-titres).",
+        "en": "Grid library with thumbnails, Series and Movies tabs, \"Continue watching\" on Home and a new Tools page (compress, trim, extract audio, remove a watermark, burn in subtitles).",
+        "es": "Biblioteca en cuadrícula con miniaturas, pestañas Series y Películas, «Seguir viendo» en Inicio y nueva página Herramientas (comprimir, recortar, extraer el sonido, quitar una marca de agua, incrustar subtítulos).",
+        "de": "Mediathek als Raster mit Vorschaubildern, Tabs Serien und Filme, „Weiterschauen“ auf der Startseite und neue Seite Werkzeuge (komprimieren, schneiden, Ton extrahieren, Wasserzeichen entfernen, Untertitel einbrennen).",
+        "ru": "Медиатека сеткой с миниатюрами, вкладки «Сериалы» и «Фильмы», «Продолжить просмотр» на главной и новая страница «Инструменты» (сжать, обрезать, извлечь звук, убрать водяной знак, вшить субтитры).",
+        "date": "2026-12-23T20:04:00Z"
+      },
+      {
+        "plateforme": "windows",
+        "texte": "Nouveau lecteur vidéo façon streaming (commandes qui se cachent seules, reprise, plein écran, mini-lecteur, passer l'intro et le récap, épisode suivant) et nouveau lecteur audio avec pochette, paroles synchronisées et file d'attente.",
+        "en": "New streaming-style video player (auto-hiding controls, resume, fullscreen, mini player, skip intro and recap, next episode) and a new audio player with artwork, synced lyrics and queue.",
+        "es": "Nuevo reproductor de vídeo estilo streaming (controles que se ocultan solos, reanudar, pantalla completa, minirreproductor, saltar intro y resumen, siguiente episodio) y nuevo reproductor de audio con carátula, letras sincronizadas y cola.",
+        "de": "Neuer Videoplayer im Streaming-Stil (automatisch ausblendende Steuerung, Fortsetzen, Vollbild, Mini-Player, Intro und Rückblick überspringen, nächste Folge) und neuer Audioplayer mit Cover, synchronisierten Songtexten und Warteschlange.",
+        "ru": "Новый видеоплеер в стиле стриминга (сами скрывающиеся элементы, продолжение, полный экран, мини-плеер, пропуск заставки и пересказа, следующая серия) и новый аудиоплеер с обложкой, синхронным текстом и очередью.",
+        "date": "2026-12-23T20:04:00Z"
       },
       {
         "plateforme": "tous",
@@ -69,7 +130,8 @@
         "en": "Browser: new button under the magic reel button to skip ads and sales videos (“Sponsored”, “Buy now”, “Learn more”…). When on, it moves to the next reel as soon as an ad appears. The setting is kept.",
         "es": "Navegador: nuevo botón bajo el botón mágico de los reels para omitir anuncios y vídeos de venta («Patrocinado», «Comprar», «Más información»…). Activado, pasa solo al siguiente reel en cuanto aparece un anuncio. El ajuste se guarda.",
         "de": "Browser: neue Taste unter dem Zauberknopf der Reels, um Werbung und Verkaufsvideos zu überspringen („Gesponsert“, „Jetzt kaufen“, „Mehr erfahren“…). Aktiviert springt sie zum nächsten Reel, sobald Werbung erscheint. Die Einstellung bleibt gespeichert.",
-        "ru": "Браузер: новая кнопка под волшебной кнопкой рилсов, чтобы пропускать рекламу и продающие видео («Реклама», «Купить», «Подробнее»…). Если включена, сразу переходит к следующему рилсу при появлении рекламы. Настройка сохраняется."
+        "ru": "Браузер: новая кнопка под волшебной кнопкой рилсов, чтобы пропускать рекламу и продающие видео («Реклама», «Купить», «Подробнее»…). Если включена, сразу переходит к следующему рилсу при появлении рекламы. Настройка сохраняется.",
+        "date": "2026-12-23T19:36:00Z"
       },
       {
         "plateforme": "tous",
@@ -77,7 +139,8 @@
         "en": "Browser: new magic button on Facebook (and Instagram, YouTube Shorts). On the right edge, one tap moves to the next reel or video; the small arrow goes back to the previous one.",
         "es": "Navegador: nuevo botón mágico en Facebook (e Instagram, YouTube Shorts). En el borde derecho, un toque pasa al siguiente reel o video; la flechita vuelve al anterior.",
         "de": "Browser: neuer Zauberknopf auf Facebook (und Instagram, YouTube Shorts). Am rechten Rand wechselt ein Tippen zum nächsten Reel oder Video; der kleine Pfeil geht zurück.",
-        "ru": "Браузер: новая волшебная кнопка на Facebook (а также Instagram, YouTube Shorts). У правого края одно касание переходит к следующему рилсу или видео; маленькая стрелка возвращает к предыдущему."
+        "ru": "Браузер: новая волшебная кнопка на Facebook (а также Instagram, YouTube Shorts). У правого края одно касание переходит к следующему рилсу или видео; маленькая стрелка возвращает к предыдущему.",
+        "date": "2026-12-23T18:45:00Z"
       },
       {
         "plateforme": "tous",
@@ -85,7 +148,8 @@
         "en": "Browser: ∞ button to play reels one after another. When a reel ends, the next one starts without touching the screen. The setting is kept.",
         "es": "Navegador: botón ∞ para encadenar los reels solos. Al terminar cada reel, empieza el siguiente sin tocar la pantalla. El ajuste se guarda.",
         "de": "Browser: ∞-Taste, um Reels automatisch nacheinander abzuspielen. Am Ende jedes Reels startet das nächste, ohne den Bildschirm zu berühren. Die Einstellung bleibt gespeichert.",
-        "ru": "Браузер: кнопка ∞ для автоматического перехода между рилсами. В конце каждого рилса сам начинается следующий. Настройка сохраняется."
+        "ru": "Браузер: кнопка ∞ для автоматического перехода между рилсами. В конце каждого рилса сам начинается следующий. Настройка сохраняется.",
+        "date": "2026-12-23T18:45:00Z"
       },
       {
         "plateforme": "tous",
@@ -93,7 +157,8 @@
         "en": "Faster browsing in a large library: sorting by size (and the Films tab on Android) no longer re-reads every file from disk at each comparison.",
         "es": "Navegación más rápida en una biblioteca grande: ordenar por tamaño (y la pestaña Películas en Android) ya no vuelve a leer cada archivo del disco en cada comparación.",
         "de": "Schnelleres Blättern in großen Mediatheken: Die Sortierung nach Größe (und der Filme-Tab auf Android) liest nicht mehr bei jedem Vergleich jede Datei neu von der Festplatte.",
-        "ru": "Быстрее навигация по большой медиатеке: сортировка по размеру (и вкладка «Фильмы» на Android) больше не перечитывает каждый файл с диска при каждом сравнении."
+        "ru": "Быстрее навигация по большой медиатеке: сортировка по размеру (и вкладка «Фильмы» на Android) больше не перечитывает каждый файл с диска при каждом сравнении.",
+        "date": "2026-12-23T06:19:00Z"
       },
       {
         "plateforme": "android",
@@ -101,7 +166,8 @@
         "en": "Library, Settings and Cleanup: lists computed once per library change and each file's type remembered, instead of recalculating at every display.",
         "es": "Biblioteca, Ajustes y Limpieza: listas calculadas una sola vez por cambio de biblioteca y el tipo de cada archivo memorizado, en lugar de recalcularse en cada visualización.",
         "de": "Mediathek, Einstellungen und Aufräumen: Listen werden einmal pro Mediathek-Änderung berechnet und der Typ jeder Datei gemerkt, statt bei jeder Anzeige neu.",
-        "ru": "Медиатека, настройки и очистка: списки считаются один раз при изменении медиатеки, тип каждого файла запоминается, а не пересчитывается при каждом показе."
+        "ru": "Медиатека, настройки и очистка: списки считаются один раз при изменении медиатеки, тип каждого файла запоминается, а не пересчитывается при каждом показе.",
+        "date": "2026-12-23T06:19:00Z"
       },
       {
         "plateforme": "ios",
@@ -109,7 +175,8 @@
         "en": "Home and lists: date and number formats are kept in memory instead of being recreated at each display (smoother scrolling).",
         "es": "Inicio y listas: los formatos de fecha y número se guardan en memoria en lugar de recrearse en cada visualización (desplazamiento más fluido).",
         "de": "Start und Listen: Datums- und Zahlenformate bleiben im Speicher, statt bei jeder Anzeige neu erstellt zu werden (flüssigeres Scrollen).",
-        "ru": "Главная и списки: форматы дат и чисел хранятся в памяти, а не создаются заново при каждом показе (прокрутка плавнее)."
+        "ru": "Главная и списки: форматы дат и чисел хранятся в памяти, а не создаются заново при каждом показе (прокрутка плавнее).",
+        "date": "2026-12-23T06:19:00Z"
       }
     ]
   },

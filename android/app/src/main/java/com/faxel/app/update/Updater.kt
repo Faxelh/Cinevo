@@ -81,6 +81,14 @@ object Updater {
     val currentBuild: Int get() = BuildConfig.VERSION_CODE
     val currentVersion: String get() = BuildConfig.VERSION_NAME
 
+    /** Date et heure de compilation (écrite par GitHub, sinon le numéro de build en minutes). */
+    val buildTime: Long
+        get() = runCatching {
+            java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", java.util.Locale.US)
+                .apply { timeZone = java.util.TimeZone.getTimeZone("UTC") }
+                .parse(BuildConfig.BUILD_TIME)?.time
+        }.getOrNull() ?: (currentBuild * 60_000L)
+
     private fun prefs(ctx: Context) = ctx.getSharedPreferences("updates", Context.MODE_PRIVATE)
 
     /** Vérifie au plus une fois par jour, sauf si `force`. Renvoie la version plus récente, ou null. */
@@ -299,6 +307,10 @@ fun UpdateSettingsRow() {
             Text(
                 stringResource(R.string.upd_installed, Updater.currentVersion),
                 color = Color.Gray, fontSize = 13.sp,
+            )
+            Text(
+                stringResource(R.string.upd_deployed, Changelog.day(Updater.buildTime)),
+                color = Color.Gray, fontSize = 12.sp,
             )
         }
         if (Updater.checking) {

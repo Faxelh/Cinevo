@@ -58,7 +58,20 @@ class ChangeEntry(
     val lines: List<String>,
     /** Catégorie de chaque ligne (Nouveautés / Correctifs / Plus rapide), d'après le texte français. */
     val kinds: List<ChangeKind> = emptyList(),
-)
+    /** Heure de mise en ligne de chaque ligne (0 : celle de la carte). */
+    val times: List<Long> = emptyList(),
+    /** Texte français de chaque ligne (pour comparer avec la version installée). */
+    val keys: List<String> = emptyList(),
+) {
+    /** La même mise à jour, réduite aux lignes gardées. */
+    fun keeping(keep: (index: Int) -> Boolean): ChangeEntry {
+        val indices = lines.indices.filter(keep)
+        return ChangeEntry(
+            date, title, time, indices.map { lines[it] }, indices.mapNotNull { kinds.getOrNull(it) },
+            indices.map { times.getOrElse(it) { 0L } }, indices.map { keys.getOrElse(it) { lines[it] } },
+        )
+    }
+}
 
 /**
  * Historique des nouveautés : intégré à l'app (tout ce qui est installé) et en ligne
@@ -117,14 +130,18 @@ object Changelog {
                 val obj = array.getJSONObject(i)
                 val date = obj.optString("date")
                 val items = obj.optJSONArray("items") ?: continue
-                val pairs = (0 until items.length()).mapNotNull { j ->
-                    val item = items.getJSONObject(j)
-                    val platform = item.optString("plateforme", "").lowercase()
-                    if (platform != "ios") localized(item, "texte") to ChangeKind.of(item.optString("texte")) else null
-                }.filter { it.first.isNotBlank() }
-                if (pairs.isEmpty()) continue
+                val kept = (0 until items.length()).map { items.getJSONObject(it) }.filter { item ->
+                    item.optString("plateforme", "").lowercase() !in setOf("ios", "windows") && localized(item, "texte").isNotBlank()
+                }
+                if (kept.isEmpty()) continue
                 val time = parseDate(date, format)
-                list += ChangeEntry(date, localized(obj, "titre"), time, pairs.map { it.first }, pairs.map { it.second })
+                list += ChangeEntry(
+                    date, localized(obj, "titre"), time,
+                    kept.map { localized(it, "texte") },
+                    kept.map { ChangeKind.of(it.optString("texte")) },
+                    kept.map { item -> item.optString("date").takeIf { it.isNotBlank() }?.let { parseDate(it, format) } ?: 0L },
+                    kept.map { it.optString("texte") },
+                )
             }
         } catch (e: Exception) {
         }
@@ -154,11 +171,26 @@ object Changelog {
         }
     }
 
-    /** Les mises à jour publiées après la compilation `build` (minutes depuis 1970). */
-    fun since(build: Int, list: List<ChangeEntry>): List<ChangeEntry> = list.filter { it.time > build * 60_000L }
+    /** Les lignes mises en ligne après la compilation `build` (minutes depuis 1970), ligne par ligne. */
+    fun since(build: Int, list: List<ChangeEntry>): List<ChangeEntry> = list.map { entry ->
+        entry.keeping { i -> (entry.times.getOrElse(i) { 0L }.takeIf { it > 0 } ?: entry.time) > build * 60_000L }
+    }.filter { it.lines.isNotEmpty() }
 
-    fun day(entry: ChangeEntry): String =
-        DateFormat.getDateInstance(DateFormat.LONG, Locale.getDefault()).format(Date(entry.time))
+    /** Les vrais nouveaux points de la version en ligne : ceux qui ne sont pas dans l'app installée. */
+    fun pending(context: Context, remote: List<ChangeEntry>): List<ChangeEntry> {
+        val installed = bundled(context).flatMap { it.keys }.toHashSet()
+        return remote.map { entry -> entry.keeping { i -> entry.keys.getOrElse(i) { entry.lines[i] } !in installed } }
+            .filter { it.lines.isNotEmpty() }
+    }
+
+    /** Heure « hh:mm:ss » (heure du téléphone). */
+    fun clock(time: Long): String = SimpleDateFormat("HH:mm:ss", Locale.US).format(Date(time))
+
+    /** « 23 décembre 2026 · 20:44:12 ». */
+    fun day(entry: ChangeEntry): String = day(entry.time)
+
+    fun day(time: Long): String =
+        DateFormat.getDateInstance(DateFormat.LONG, Locale.getDefault()).format(Date(time)) + " · " + clock(time)
 }
 
 /** Une mise à jour et ses correctifs. */
@@ -177,7 +209,11 @@ fun ChangeBlock(entry: ChangeEntry, dark: Boolean = true) {
                         .background(kind.color),
                 )
                 Spacer(Modifier.width(10.dp))
-                Text(line, color = text, fontSize = 15.sp)
+                Column {
+                    Text(line, color = text, fontSize = 15.sp)
+                    val at = entry.times.getOrElse(index) { 0L }
+                    if (at > 0) Text(Changelog.clock(at), color = Color.Gray, fontSize = 11.sp)
+                }
             }
         }
     }
@@ -190,8 +226,8 @@ fun ChangelogDialog(onDismiss: () -> Unit) {
     val installed = remember { Changelog.bundled(context) }
     var upcoming by remember { mutableStateOf<List<ChangeEntry>>(emptyList()) }
     LaunchedEffect(Unit) {
-        upcoming = Changelog.since(Updater.currentBuild, Changelog.remote())
-            .filter { up -> installed.none { it.date == up.date } }
+        // « Pas encore installé » seulement s'il existe vraiment une version plus récente, et seulement ses vrais nouveaux points.
+        upcoming = if (Updater.check(context) != null) Changelog.pending(context, Changelog.remote()) else emptyList()
     }
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Surface(Modifier.fillMaxSize(), color = Bg) {

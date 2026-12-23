@@ -18,6 +18,8 @@ android {
         // chaque APK est plus récent que le précédent, l'app sait proposer la mise à jour.
         versionCode = System.getenv("APP_BUILD")?.toInt() ?: (System.currentTimeMillis() / 60000).toInt()
         versionName = System.getenv("APP_VERSION") ?: "2026.1.0"
+        // Date et heure exactes de la compilation (affichées dans Réglages › Mises à jour).
+        buildConfigField("String", "BUILD_TIME", "\"" + (System.getenv("APP_BUILD_TIME") ?: "") + "\"")
         ndk {
             // Tous les processeurs courants (téléphones, tablettes, Chromebooks).
             abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64")

@@ -914,4 +914,5 @@
     <string name="upd_go">Los geht\'s</string>
     <string name="icon_apply_now">Cinevo schließen und anwenden</string>
     <string name="icon_changed_hint">Symbol geändert. Es erscheint in wenigen Sekunden auf dem Startbildschirm; zeigt dein Telefon noch das alte, schließe Cinevo und öffne es erneut.</string>
+    <string name="upd_deployed">Bereitgestellt am %1$s</string>
 </resources>

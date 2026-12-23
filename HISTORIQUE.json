@@ -1,5 +1,31 @@
 [
   {
+    "date": "2026-12-23T20:56:57Z",
+    "titre": "Historique : vrais nouveaux points et heure hh:mm:ss",
+    "items": [
+      {
+        "plateforme": "tous",
+        "texte": "Historique des nouveautés : « Pas encore installé » n'apparaît plus que s'il existe vraiment une version plus récente, et ne liste que ses vrais nouveaux points (plus les points déjà installés le même jour)."
+      },
+      {
+        "plateforme": "tous",
+        "texte": "La carte « Nouvelle version » ne montre plus que les points qui ne sont pas encore dans votre version."
+      },
+      {
+        "plateforme": "tous",
+        "texte": "Heure de mise en ligne au format hh:mm:ss : à côté de la date de chaque mise à jour, sous chaque point, et « Déployée le » (date et heure de compilation) dans Réglages › Mises à jour."
+      },
+      {
+        "plateforme": "tous",
+        "texte": "Chaque point de l'historique peut porter sa propre « date » (heure de mise en ligne, avec les secondes) ; les dates s'écrivent maintenant %Y-%m-%dT%H:%M:%SZ."
+      },
+      {
+        "plateforme": "tous",
+        "texte": "Workflows : heure exacte de compilation (ios/Resources/build.json, APP_BUILD_TIME pour Android, version.json avec les secondes pour Windows)."
+      }
+    ]
+  },
+  {
     "date": "2026-12-23T20:44:00Z",
     "titre": "Reels : vidéos de vente et autres plateformes ; icône corrigée",
     "items": [

@@ -53,6 +53,23 @@ final class Updater: ObservableObject {
         Int(Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "") ?? 0
     }
 
+    /// Date et heure de compilation de la version installée (build.json écrit par GitHub,
+    /// sinon le numéro de build, en minutes depuis 1970).
+    static var buildDate: Date {
+        if let url = Bundle.main.url(forResource: "build", withExtension: "json"),
+           let data = try? Data(contentsOf: url),
+           let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+           let text = json["date"] as? String, let date = ChangeEntry.parse(text) {
+            return date
+        }
+        return Date(timeIntervalSince1970: Double(shared.currentBuild) * 60)
+    }
+
+    /// « 23 décembre 2026 · 20:47:31 ».
+    static var buildDateText: String {
+        buildDate.formatted(.dateTime.day().month(.wide).year().locale(Lang.locale)) + " · " + ChangeEntry.clock(buildDate)
+    }
+
     var currentVersion: String {
         Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0"
     }
@@ -68,7 +85,7 @@ final class Updater: ObservableObject {
             if available == nil, let data = UserDefaults.standard.data(forKey: "updates.cached"),
                let cached = try? JSONDecoder().decode(AvailableVersion.self, from: data), cached.number > currentBuild {
                 available = cached
-                news = Changelog.since(build: currentBuild, in: await Changelog.remote())
+                news = Changelog.pending(in: await Changelog.remote())
             }
             return available
         }
@@ -107,8 +124,7 @@ final class Updater: ObservableObject {
             } else {
                 UserDefaults.standard.removeObject(forKey: "updates.cached")
             }
-            news = available == nil ? [] : Changelog.since(build: currentBuild, in: await Changelog.remote())
-            if available != nil && news.isEmpty { news = Array(await Changelog.remote().prefix(1)) }
+            news = available == nil ? [] : Changelog.pending(in: await Changelog.remote())
             return available
         } catch {
             failed = true
@@ -355,6 +371,11 @@ struct UpdatesView: View {
                     Text(L("Version installée"))
                     Spacer()
                     Text("\(updater.currentVersion) (\(updater.currentBuild))").foregroundColor(.secondary)
+                }
+                HStack {
+                    Text(L("Déployée le"))
+                    Spacer()
+                    Text(Updater.buildDateText).foregroundColor(.secondary).monospacedDigit()
                 }
                 Button {
                     Task {

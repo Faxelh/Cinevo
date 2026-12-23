@@ -5,6 +5,8 @@ struct ChangeEntry: Decodable, Identifiable, Hashable {
     struct Item: Decodable, Hashable {
         let texte: String
         let plateforme: String?
+        /// Heure de mise en ligne de ce point (facultative, sinon celle de la carte).
+        let date: String?
         // Traductions : la ligne s'affiche dans la langue de l'app quand elle existe.
         let en: String?
         let es: String?
@@ -21,6 +23,8 @@ struct ChangeEntry: Decodable, Identifiable, Hashable {
             default: return texte
             }
         }
+
+        var time: Date? { date.flatMap(ChangeEntry.parse) }
     }
 
     let date: String
@@ -44,7 +48,9 @@ struct ChangeEntry: Decodable, Identifiable, Hashable {
 
     var id: String { date }
 
-    var time: Date {
+    var time: Date { Self.parse(date) ?? .distantPast }
+
+    static func parse(_ date: String) -> Date? {
         if let parsed = ISO8601DateFormatter().date(from: date) { return parsed }
         // Accepte aussi « 2026-12-20T10:23 » (sans secondes ni Z, heure UTC).
         let fallback = DateFormatter()
@@ -54,19 +60,34 @@ struct ChangeEntry: Decodable, Identifiable, Hashable {
             fallback.dateFormat = pattern
             if let parsed = fallback.date(from: date.hasSuffix("Z") ? String(date.dropLast()) : date) { return parsed }
         }
-        return .distantPast
+        return nil
     }
 
     /// Lignes qui concernent l'iPhone.
     var lines: [String] {
         items.filter { item in
             let p = (item.plateforme ?? "").lowercased()
-            return p != "android"
+            return p != "android" && p != "windows"
         }.map { $0.text }
     }
 
+    /// « 23 décembre 2026 · 20:44:12 » : la date et l'heure de mise en ligne.
     var dayText: String {
-        time.formatted(.dateTime.day().month(.wide).year().locale(Lang.locale))
+        time.formatted(.dateTime.day().month(.wide).year().locale(Lang.locale)) + " · " + Self.clock(time)
+    }
+
+    /// Heure « hh:mm:ss » (heure du téléphone).
+    static func clock(_ date: Date) -> String {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.dateFormat = "HH:mm:ss"
+        return formatter.string(from: date)
+    }
+
+    /// La même mise à jour, réduite à certains points.
+    func keeping(_ keep: (Item) -> Bool) -> ChangeEntry {
+        ChangeEntry(date: date, titre: titre, titre_en: titre_en, titre_es: titre_es, titre_de: titre_de, titre_ru: titre_ru,
+                    items: items.filter(keep))
     }
 }
 
@@ -97,10 +118,17 @@ enum Changelog {
         return decode(data)
     }
 
-    /// Les mises à jour publiées après la compilation `build` (minutes depuis 1970).
+    /// Les points mis en ligne après la compilation `build` (minutes depuis 1970), point par point :
+    /// une carte du jour peut mélanger des points déjà installés et des nouveaux.
     static func since(build: Int, in list: [ChangeEntry]) -> [ChangeEntry] {
         let limit = Date(timeIntervalSince1970: Double(build) * 60)
-        return list.filter { $0.time > limit }
+        return list.map { entry in entry.keeping { ($0.time ?? entry.time) > limit } }.filter { !$0.lines.isEmpty }
+    }
+
+    /// Les vrais nouveaux points de la version en ligne : ceux qui ne sont pas déjà dans l'app installée.
+    static func pending(in remote: [ChangeEntry]) -> [ChangeEntry] {
+        let installed = Set(bundled.flatMap { $0.items.map { $0.texte } })
+        return remote.map { $0.keeping { !installed.contains($0.texte) } }.filter { !$0.lines.isEmpty }
     }
 
     /// Texte court pour une alerte : « • correctif » (au plus `limit` lignes).
@@ -122,13 +150,20 @@ struct ChangeList: View {
     var body: some View {
         ForEach(entries) { entry in
             Section {
-                ForEach(entry.lines, id: \.self) { line in
+                ForEach(entry.items.filter { !["android", "windows"].contains(($0.plateforme ?? "").lowercased()) }, id: \.self) { item in
+                    let kind = ChangeKind.of(item.texte)
                     HStack(alignment: .top, spacing: 10) {
-                        Image(systemName: "checkmark.circle.fill")
-                            .font(.ui(size: 14))
-                            .foregroundColor(.accentColor)
+                        Image(systemName: kind.symbol)
+                            .font(.ui(size: 13))
+                            .foregroundColor(kind.color)
+                            .frame(width: 18)
                             .padding(.top, 2)
-                        Text(line).font(.ui(size: 15))
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text(item.text).font(.ui(size: 15))
+                            if let time = item.time {
+                                Text(ChangeEntry.clock(time)).font(.ui(size: 11).monospacedDigit()).foregroundColor(.secondary)
+                            }
+                        }
                     }
                     .padding(.vertical, 2)
                 }
@@ -157,6 +192,11 @@ struct ChangelogView: View {
                     Spacer()
                     Text(updater.currentVersion).foregroundColor(.secondary)
                 }
+                HStack {
+                    Text(L("Déployée le"))
+                    Spacer()
+                    Text(Updater.buildDateText).foregroundColor(.secondary).monospacedDigit()
+                }
             }
             if !upcoming.isEmpty {
                 Section {
@@ -166,7 +206,7 @@ struct ChangelogView: View {
                 }
                 ChangeList(entries: upcoming)
             }
-            let installed = Changelog.bundled.filter { entry in !upcoming.contains(where: { $0.id == entry.id }) }
+            let installed = Changelog.bundled
             if installed.isEmpty && upcoming.isEmpty {
                 Text(L("Aucun historique pour le moment.")).foregroundColor(.secondary)
             }
@@ -175,7 +215,10 @@ struct ChangelogView: View {
         .navigationTitle(L("Historique des nouveautés"))
         .navigationBarTitleDisplayMode(.inline)
         .task {
-            upcoming = Changelog.since(build: updater.currentBuild, in: await Changelog.remote())
+            // « Pas encore installé » seulement s'il existe vraiment une version plus récente,
+            // et seulement ses vrais nouveaux points.
+            await updater.check()
+            upcoming = updater.available == nil ? [] : Changelog.pending(in: await Changelog.remote())
         }
     }
 }
@@ -303,7 +346,7 @@ extension Changelog {
         var groups: [ChangeKind: [String]] = [:]
         var seen = Set<String>()
         for entry in entries {
-            for item in entry.items where (item.plateforme ?? "").lowercased() != "android" {
+            for item in entry.items where !["android", "windows"].contains((item.plateforme ?? "").lowercased()) {
                 let text = item.text
                 guard !seen.contains(text) else { continue }
                 seen.insert(text)

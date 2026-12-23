@@ -273,8 +273,7 @@ fun UpdateDialog(version: NewVersion, close: (ignore: Boolean) -> Unit) {
     val scope = rememberCoroutineScope()
     var news by remember { mutableStateOf<List<ChangeEntry>>(emptyList()) }
     LaunchedEffect(version.number) {
-        val remote = Changelog.remote()
-        news = Changelog.since(Updater.currentBuild, remote).ifEmpty { remote.take(1) }
+        news = Changelog.pending(context, Changelog.remote())
     }
     val groups = remember(news) { groupChanges(news) }
     val later = { if (!Updater.downloading) { Updater.snooze(context); close(false) } }
