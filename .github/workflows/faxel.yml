@@ -11,6 +11,7 @@ on:
     branches: [main]
     paths-ignore:
       - "android/**"
+      - "windows/**"
       - "*.zip"
       - ".github/**"
       - "README.md"
