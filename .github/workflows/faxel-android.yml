@@ -17,6 +17,7 @@ on:
 
 permissions:
   contents: write
+  actions: write
 
 concurrency:
   group: faxel-apk
@@ -146,3 +147,10 @@ jobs:
             | grep -E '^android-[0-9]+$' | sort -t- -k2 -n -r | tail -n +6 \
             | xargs -r -I{} gh release delete {} --repo "$DEPOT" --yes --cleanup-tag || true
           echo "- Publié : Cinevo $APP_VERSION (android-$APP_BUILD)" >> "$GITHUB_STEP_SUMMARY"
+
+      # GitHub n'enchaîne pas tout seul après une compilation lancée par son robot : on démarre l'essai nous-mêmes.
+      - name: Essayer l'APK sur plusieurs Android
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: gh workflow run test-android.yml --repo "${{ github.repository }}" --ref main || true
