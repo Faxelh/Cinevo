@@ -1,0 +1,135 @@
+# Installe et démarre le dernier Cinevo.apk publié sur plusieurs versions d'Android.
+#
+# Se lance tout seul après chaque « Cinevo – Android » réussi. Si un téléphone refuse l'APK,
+# la raison exacte d'Android s'affiche en rouge (au lieu de « le package semble ne pas être valide »).
+# Les captures d'écran sont publiées dans la Release « tests-android ».
+
+name: Cinevo – Test Android
+
+on:
+  workflow_run:
+    workflows: ["Cinevo – Android"]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: test-android
+  cancel-in-progress: true
+
+jobs:
+  installer:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { nom: "Android 7", api: 24, cible: google_apis, abi: "" }
+          # Android 11 sait aussi exécuter les bibliothèques 32 bits des téléphones simples.
+          - { nom: "Android 11 (32 bits)", api: 30, cible: google_apis, abi: "armeabi-v7a" }
+          - { nom: "Android 13", api: 33, cible: google_apis, abi: "" }
+          - { nom: "Android 14", api: 34, cible: google_apis, abi: "" }
+          - { nom: "Android 15", api: 35, cible: google_apis, abi: "" }
+    name: ${{ matrix.nom }}
+    steps:
+      - name: Dernier Cinevo.apk publié
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DEPOT: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -e
+          TAG=$(gh release list --repo "$DEPOT" --limit 100 --json tagName -q '.[].tagName' \
+            | grep -E '^android-[0-9]+$' | sort -t- -k2 -n -r | head -1)
+          echo "Version testée : $TAG"
+          gh release download "$TAG" --repo "$DEPOT" --pattern Cinevo.apk
+          SDK="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          SIGNER=$(ls "$SDK"/build-tools/*/apksigner | sort -V | tail -1)
+          "$SIGNER" verify -v --min-sdk-version 21 Cinevo.apk | head -6 | tee signature.txt
+          { echo "### ${{ matrix.nom }} — $TAG"; echo '```'; cat signature.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Accélération de l'émulateur
+        shell: bash
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Préparer l'essai
+        shell: bash
+        run: |
+          cat > essai.sh <<'FIN'
+          NOM="$1"; ABI="$2"; API="$3"
+          OPTION=""; [ -n "$ABI" ] && OPTION="--abi $ABI"
+          adb shell getprop ro.product.cpu.abilist
+          SORTIE=$(adb install -r $OPTION Cinevo.apk 2>&1)
+          echo "$SORTIE"
+          if ! echo "$SORTIE" | grep -q Success; then
+            RAISON=$(echo "$SORTIE" | tr '\n' ' ' | tail -c 600)
+            echo "::error title=$NOM : installation refusée::$RAISON"
+            exit 1
+          fi
+          echo "- Installation : réussie" >> "$GITHUB_STEP_SUMMARY"
+          adb shell pm grant com.faxel.app android.permission.POST_NOTIFICATIONS > /dev/null 2>&1
+          adb logcat -c
+          adb shell monkey -p com.faxel.app -c android.intent.category.LAUNCHER 1 > /dev/null 2>&1
+          sleep 40
+          adb exec-out screencap -p > "ecran-$API.png"
+          adb logcat -d > "journal-$API.txt"
+          if grep -q "FATAL EXCEPTION" "journal-$API.txt" || [ -z "$(adb shell pidof com.faxel.app)" ]; then
+            RAISON=$(grep -A6 "FATAL EXCEPTION" "journal-$API.txt" | cut -c1-200 | tr '\n' ' ' | head -c 900)
+            echo "::error title=$NOM : l'app s'arrête au démarrage::${RAISON:-processus absent}"
+            exit 1
+          fi
+          echo "- Démarrage : réussi" >> "$GITHUB_STEP_SUMMARY"
+          FIN
+
+      - name: Installer et démarrer Cinevo
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: ${{ matrix.cible }}
+          arch: x86_64
+          profile: pixel_4
+          ram-size: 3072M
+          disk-size: 6G
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          disable-animations: true
+          script: bash essai.sh "${{ matrix.nom }}" "${{ matrix.abi }}" "${{ matrix.api }}"
+
+      - name: Garder l'écran et le journal
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: essai-${{ matrix.api }}
+          path: |
+            ecran-*.png
+            journal-*.txt
+          if-no-files-found: ignore
+          retention-days: 7
+
+  captures:
+    needs: installer
+    if: always() && needs.installer.result != 'skipped'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: essai-*
+          merge-multiple: true
+      - name: Publier les captures d'écran
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DEPOT: ${{ github.repository }}
+        shell: bash
+        run: |
+          ls -l
+          ls ecran-*.png > /dev/null 2>&1 || { echo "Aucune capture."; exit 0; }
+          gh release view tests-android --repo "$DEPOT" > /dev/null 2>&1 || \
+            gh release create tests-android --repo "$DEPOT" --prerelease --latest=false \
+              --title "Tests Android" --notes "Captures d'écran des essais automatiques. Rien à installer ici."
+          gh release upload tests-android ecran-*.png --repo "$DEPOT" --clobber
