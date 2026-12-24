@@ -156,7 +156,16 @@ jobs:
         run: |
           # XcodeGen 2.43.0 téléchargé directement produisait une app qui ne se lance pas :
           # on reprend la version de brew, la seule avec laquelle l'app démarre.
-          brew install xcodegen
+          # Sur un Mac Intel, brew le fabrique depuis les sources : une coupure du réseau suffisait à
+          # faire échouer tout le build. On réessaie donc plusieurs fois.
+          export HOMEBREW_NO_INSTALL_CLEANUP=1
+          for essai in 1 2 3 4 5; do
+            command -v xcodegen > /dev/null && break
+            brew install xcodegen && break
+            echo "::warning title=XcodeGen::Essai $essai raté, nouvelle tentative."
+            sleep $((essai * 15))
+          done
+          command -v xcodegen
           cd ios && xcodegen generate
           xcodegen --version
 
