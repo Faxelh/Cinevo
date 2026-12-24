@@ -384,6 +384,11 @@ struct SettingsView: View {
                         SettingsLabel(title: L("Utiliser mes connexions"), icon: "person.crop.circle.badge.checkmark",
                                       color: .green)
                     }
+                    NavigationLink {
+                        ConnectedAccountsView()
+                    } label: {
+                        SettingsLabel(title: L("Comptes connectés"), icon: "person.2.badge.key.fill", color: .indigo)
+                    }
                     Button {
                         model.showBrowser = true
                     } label: {

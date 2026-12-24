@@ -229,6 +229,7 @@ fun SettingsScreen() {
             item { Toggle(stringResource(R.string.sch_charge), "", Prefs.downloadChargeOnly.value) { Prefs.downloadChargeOnly.value = it } }
             item { Toggle(stringResource(R.string.sch_night), "", Prefs.downloadNightOnly.value) { Prefs.downloadNightOnly.value = it } }
             item { Toggle(stringResource(R.string.browser_cookies), stringResource(R.string.browser_cookies_hint), engine.optBoolean("use_browser_cookies", false)) { Engine.setSetting("use_browser_cookies", it) } }
+            item { ConnectedAccountsRow() }
             item {
                 ChoiceText(
                     stringResource(R.string.search_engine),

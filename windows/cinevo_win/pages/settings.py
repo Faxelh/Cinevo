@@ -121,6 +121,13 @@ class SettingsPage(QWidget):
             form.addRow("", box)
             self.toggles[key] = box
 
+        # Comptes connectés dans le navigateur
+        _box, form = self._section(layout, L("Comptes connectés"))
+        holder = QWidget()
+        self.accounts = QVBoxLayout(holder)
+        self.accounts.setContentsMargins(0, 0, 0, 0)
+        form.addRow(holder)
+
         # Apparence
         _box, form = self._section(layout, L("Apparence"))
         self.theme_choice = QComboBox()
@@ -224,10 +231,45 @@ class SettingsPage(QWidget):
                 box.blockSignals(True)
                 box.setChecked(bool(values.get(key)))
                 box.blockSignals(False)
+            self.window_.browser._write_cookies()
         self.engine.call_async("settings", done, values={})
 
     def _engine_setting(self, key, value):
         self.engine.call_async("settings", None, values={key: value})
+        if key == "use_browser_cookies":
+            self.window_.browser._write_cookies()
+
+    def showEvent(self, event):
+        super().showEvent(event)
+        self._fill_accounts()
+
+    def _fill_accounts(self):
+        while self.accounts.count():
+            widget = self.accounts.takeAt(0).widget()
+            if widget:
+                widget.deleteLater()
+        for name, connected in self.window_.browser.accounts():
+            if not connected:
+                continue
+            line = QWidget()
+            row = QHBoxLayout(line)
+            row.setContentsMargins(0, 0, 0, 0)
+            label = QLabel(f"<span style='color:#10B981'>●</span>&nbsp; {name}")
+            button = QPushButton(L("Se déconnecter"))
+            button.clicked.connect(lambda _c=False, n=name: self._sign_out(n))
+            row.addWidget(label, 1)
+            row.addWidget(button)
+            self.accounts.addWidget(line)
+        if not self.accounts.count():
+            empty = QLabel(L("Aucun compte connecté. Connectez-vous à un site dans le Navigateur."))
+            empty.setObjectName("subtitle")
+            empty.setWordWrap(True)
+            self.accounts.addWidget(empty)
+
+    def _sign_out(self, name):
+        self.window_.browser.sign_out(name)
+        self._fill_accounts()
+        self.window_.toast(L("Déconnecté de {name}.", name=name))
 
     def _choose_folder(self):
         from ..engine import documents_dir
@@ -252,6 +294,7 @@ class SettingsPage(QWidget):
 
     def _forget(self):
         self.window_.browser.forget_cookies()
+        self._fill_accounts()
         self.engine.call_async("forget_cookies", None)
         self.window_.toast(L("Déconnecté de tous les sites."))
 

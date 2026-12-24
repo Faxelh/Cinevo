@@ -1193,10 +1193,12 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
 
     func exportCookies() {
         let enabled = UserDefaults.standard.object(forKey: "useCookies") as? Bool ?? true
-        guard enabled else { return }
+        // Onglet privé : ses connexions ne sont jamais écrites sur l'iPhone.
+        guard enabled, webView.configuration.websiteDataStore.isPersistent else { return }
+        let host = webView.url?.host?.lowercased() ?? ""
         webView.configuration.websiteDataStore.httpCookieStore.getAllCookies { cookies in
             var lines = ["# Netscape HTTP Cookie File", "# Exporté par Cinevo", ""]
-            for cookie in cookies {
+            for cookie in cookies where WebAccount.shareable(cookie.domain, page: host) {
                 let domain = cookie.domain
                 let flag = domain.hasPrefix(".") ? "TRUE" : "FALSE"
                 let secure = cookie.isSecure ? "TRUE" : "FALSE"

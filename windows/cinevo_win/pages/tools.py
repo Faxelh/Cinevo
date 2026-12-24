@@ -74,6 +74,38 @@ class _ZonePicker(QLabel):
         return (x, y, w, h) if w > 4 and h > 4 else None
 
 
+class _ToolCard(QPushButton):
+    """Carte d'outil : pastille colorée avec son icône, nom et explication."""
+
+    def __init__(self, glyph, color, name, hint):
+        super().__init__()
+        from .. import theme
+        self.setCheckable(True)
+        self.setMinimumHeight(78)
+        self.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.setObjectName("toolCard")
+        tint = QColor(color)
+        self.setStyleSheet(
+            f"QPushButton#toolCard {{ text-align:left; padding:0; border-radius:14px; }}"
+            f"QPushButton#toolCard:checked {{ border:2px solid {color};"
+            f" background: rgba({tint.red()},{tint.green()},{tint.blue()},0.12); }}")
+        row = QHBoxLayout(self)
+        row.setContentsMargins(14, 10, 14, 10)
+        row.setSpacing(14)
+        badge = QLabel(glyph)
+        badge.setFont(theme.icon_font(22))
+        badge.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        badge.setFixedSize(46, 46)
+        badge.setStyleSheet(f"background:{color}; color:white; border-radius:13px;")
+        text = QLabel(f"<div style='font-size:14px; font-weight:600'>{name}</div>"
+                      f"<div style='color:{theme.colors()['muted']}; font-size:12px'>{hint}</div>")
+        text.setWordWrap(True)
+        for label in (badge, text):
+            label.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
+            row.addWidget(label)
+        row.setStretch(1, 1)
+
+
 class ToolsPage(QWidget):
     def __init__(self, window):
         super().__init__()
@@ -93,17 +125,15 @@ class ToolsPage(QWidget):
             layout.addWidget(missing)
 
         grid = QGridLayout()
-        self.tools = [("compress", "\uE7B8", L("Compresser une copie"), L("Vidéo plus légère, même durée")),
-                      ("clip", "\uE8C6", L("Couper un extrait…"), L("Garder seulement un passage")),
-                      ("audio", "\uE8D6", L("Extraire le son"), L("La bande son en M4A ou MP3")),
-                      ("watermark", "\uE945", L("Retirer un filigrane…"), L("Effacer un logo ou un nom d'utilisateur")),
-                      ("burn", "\uE7F0", L("Incruster les sous-titres"), L("Les sous-titres font partie de l'image"))]
+        self.tools = [("compress", "\uE7B8", "#3B82F6", L("Compresser une copie"), L("Vidéo plus légère, même durée")),
+                      ("clip", "\uE8C6", "#F59E0B", L("Couper un extrait…"), L("Garder seulement un passage")),
+                      ("audio", "\uE8D6", "#EC4899", L("Extraire le son"), L("La bande son en M4A ou MP3")),
+                      ("watermark", "\uE771", "#8B5CF6", L("Retirer un filigrane…"), L("Effacer un logo ou un nom d'utilisateur")),
+                      ("burn", "\uE7F0", "#10B981", L("Incruster les sous-titres"), L("Les sous-titres font partie de l'image"))]
         self.tool_buttons = {}
-        for i, (key, glyph, name, hint) in enumerate(self.tools):
-            card = QPushButton(f"{name}\n{hint}")
-            card.setCheckable(True)
-            card.setMinimumHeight(64)
-            card.setStyleSheet("text-align:left; padding:10px 14px;")
+        grid.setSpacing(10)
+        for i, (key, glyph, color, name, hint) in enumerate(self.tools):
+            card = _ToolCard(glyph, color, name, hint)
             card.clicked.connect(lambda _c=False, k=key: self.choose(k))
             grid.addWidget(card, i // 3, i % 3)
             self.tool_buttons[key] = card

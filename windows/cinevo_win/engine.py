@@ -225,13 +225,13 @@ class Engine(QObject):
 
     # -- raccourcis -------------------------------------------------------
 
-    def download(self, url, media="video", quality=None, title=None):
+    def download(self, url, media="video", quality=None, title=None, callback=None):
         item = {"url": url, "media_type": media}
         if quality:
             item["quality"] = quality
         if title:
             item["fixed_title"] = title
-        self.call_async("import", None, items=[item], media_type=media, quality=quality)
+        self.call_async("import", callback, items=[item], media_type=media, quality=quality)
 
     def download_text(self, text, media="video", quality=None):
         self.call_async("import_text", None, text=text, media_type=media, quality=quality)

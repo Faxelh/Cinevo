@@ -1405,4 +1405,7 @@ let EN: [String: String] = [
     "Voici ce qui a changé depuis votre dernière version.": "Here's what changed since your last version.",
     "C'est parti": "Let's go",
     "Déployée le": "Deployed on",
+    "Comptes connectés": "Connected accounts",
+    "Se déconnecter": "Sign out",
+    "Aucun compte connecté. Connectez-vous à un site dans le Navigateur.": "No connected account. Sign in to a site in the Browser.",
 ]

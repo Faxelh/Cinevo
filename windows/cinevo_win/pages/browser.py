@@ -6,7 +6,7 @@ YouTube Shorts."""
 import os
 import time
 
-from PySide6.QtCore import QSettings, Qt, QUrl
+from PySide6.QtCore import QSettings, Qt, QTimer, QUrl
 from PySide6.QtWebEngineCore import QWebEnginePage, QWebEngineProfile, QWebEngineSettings
 from PySide6.QtWebEngineWidgets import QWebEngineView
 from PySide6.QtWidgets import (QHBoxLayout, QLineEdit, QMenu, QPushButton, QToolButton, QVBoxLayout,
@@ -22,12 +22,35 @@ SITES = [("YouTube", "https://m.youtube.com"), ("Facebook", "https://www.faceboo
          ("Dailymotion", "https://www.dailymotion.com"), ("Pinterest", "https://www.pinterest.com")]
 
 # Adresse du reel / de la vidéo visible plutôt que celle du fil (la même idée que sur iPhone).
-PROBE = """(function(){try{var vs=[].slice.call(document.querySelectorAll('video'));var best=null,score=0;
+# Si l'adresse désigne déjà une vidéo précise, c'est elle : un lien voisin serait une autre vidéo.
+PROBE = """(function(){try{if(/[/](reel|reels|shorts|videos?|status|p)[/][^/?#]*[0-9A-Za-z_-]{5,}|[/]watch[/]?[?].*v=/.test(
+location.pathname+location.search))return location.href;var vs=[].slice.call(document.querySelectorAll('video'));var best=null,score=0;
 vs.forEach(function(v){var r=v.getBoundingClientRect(),w=Math.max(0,Math.min(r.right,innerWidth)-Math.max(r.left,0)),
 h=Math.max(0,Math.min(r.bottom,innerHeight)-Math.max(r.top,0)),s=w*h+(!v.paused?1e8:0);if(w*h>0&&s>score){score=s;best=v;}});
-if(best){var n=best;for(var i=0;i<8&&n;i++,n=n.parentElement){var a=n.querySelector&&n.querySelector(
+if(best){var n=best;for(var i=0;i<8&&n;i++,n=n.parentElement){if(n.querySelectorAll('video').length>1)break;var a=n.querySelector&&n.querySelector(
 'a[href*="/reel/"],a[href*="/reels/"],a[href*="/videos/"],a[href*="/status/"],a[href*="/video/"],a[href*="/p/"]');
 if(a)return a.href;}}return location.href;}catch(e){return location.href;}})()"""
+
+
+# Sites dont les connexions peuvent servir aux téléchargements (comptes connectés).
+ACCOUNTS = [("YouTube", ("youtube.com", "google.com"), ("SAPISID", "__Secure-3PSID", "LOGIN_INFO")),
+            ("Facebook", ("facebook.com",), ("c_user",)),
+            ("Instagram", ("instagram.com",), ("sessionid",)),
+            ("TikTok", ("tiktok.com",), ("sessionid", "sid_tt")),
+            ("X", ("x.com", "twitter.com"), ("auth_token",)),
+            ("Threads", ("threads.net", "threads.com"), ("sessionid",)),
+            ("Snapchat", ("snapchat.com",), ("sc-a-nonce", "__Host-sc-a-session")),
+            ("Pinterest", ("pinterest.com", "pinterest.fr"), ("_pinterest_sess",)),
+            ("Vimeo", ("vimeo.com",), ("vimeo",)),
+            ("Dailymotion", ("dailymotion.com",), ("access_token", "dmaid"))]
+MEDIA_DOMAINS = tuple(d for _name, domains, _keys in ACCOUNTS for d in domains) + (
+    "youtu.be", "fb.watch", "googlevideo.com", "twitch.tv", "reddit.com", "bilibili.com", "rumble.com",
+    "kwai.com", "likee.video", "soundcloud.com")
+
+
+def media_domain(domain):
+    domain = domain.lstrip(".").lower()
+    return any(domain == d or domain.endswith("." + d) for d in MEDIA_DOMAINS)
 
 
 def _reel_script():
@@ -37,6 +60,13 @@ def _reel_script():
             return handle.read()
     except OSError:
         return ""
+
+
+class _Page(QWebEnginePage):
+    """Les liens « nouvel onglet » (connexion Facebook, liens de YouTube…) s'ouvrent dans la page."""
+
+    def createWindow(self, _kind):
+        return self
 
 
 class BrowserPage(QWidget):
@@ -71,10 +101,17 @@ class BrowserPage(QWidget):
         self.address = QLineEdit()
         self.address.setPlaceholderText(L("Rechercher ou saisir une adresse"))
         self.address.returnPressed.connect(self._go)
+        # Télécharger tout de suite la vidéo affichée (sans quitter la page) ; ▾ pour choisir.
         self.download_button = QPushButton("  " + L("Télécharger"))
         self.download_button.setIcon(glyph_icon("download", "#FFFFFF"))
         self.download_button.setObjectName("primary")
-        self.download_button.clicked.connect(self._download)
+        self.download_button.setToolTip(L("Télécharger la vidéo affichée tout de suite"))
+        self.download_button.clicked.connect(lambda: self.direct_download())
+        self.download_more = QToolButton()
+        self.download_more.setText("▾")
+        self.download_more.setToolTip(L("Choisir le format"))
+        self.download_more.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
+        self.download_more.setMenu(self._download_menu(self.download_more))
         sites = QToolButton()
         sites.setText(theme.ICON["globe"])
         sites.setFont(theme.icon_font(18))
@@ -89,6 +126,7 @@ class BrowserPage(QWidget):
         bar_layout.addWidget(self.address, 1)
         bar_layout.addWidget(sites)
         bar_layout.addWidget(self.download_button)
+        bar_layout.addWidget(self.download_more)
         layout.addWidget(bar)
 
         chips = QWidget()
@@ -103,11 +141,15 @@ class BrowserPage(QWidget):
         layout.addWidget(chips)
 
         self.view = QWebEngineView()
-        page = QWebEnginePage(self.profile, self.view)
+        page = _Page(self.profile, self.view)
         self.view.setPage(page)
         settings = page.settings()
         settings.setAttribute(QWebEngineSettings.WebAttribute.PlaybackRequiresUserGesture, False)
         settings.setAttribute(QWebEngineSettings.WebAttribute.FullScreenSupportEnabled, True)
+        # Pas de fenêtre publicitaire ouverte sans clic.
+        settings.setAttribute(QWebEngineSettings.WebAttribute.JavascriptCanOpenWindows, False)
+        page.renderProcessTerminated.connect(self._page_crashed)
+        self.crashes = []
         page.fullScreenRequested.connect(lambda request: request.accept())
         self.view.urlChanged.connect(self._url_changed)
         self.view.loadFinished.connect(self._loaded)
@@ -140,6 +182,22 @@ class BrowserPage(QWidget):
         self.reel_loop.clicked.connect(lambda: self.set_reel_auto(not self.reel_auto))
         self._paint_loop()
         self.reels.hide()
+
+        # Bouton flottant « télécharger » sur la vidéo (comme sur iPhone) : un clic, et c'est parti.
+        self.float_download = QToolButton(holder)
+        self.float_download.setText(theme.ICON["download"])
+        self.float_download.setFont(theme.icon_font(24))
+        self.float_download.setFixedSize(58, 58)
+        self.float_download.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.float_download.setToolTip(L("Télécharger cette vidéo (clic droit : choisir le format)"))
+        self.float_download.clicked.connect(lambda: self.direct_download())
+        self.float_download.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
+        self.float_download.customContextMenuRequested.connect(
+            lambda point: self._download_menu(self.float_download).exec(self.float_download.mapToGlobal(point)))
+        self._paint_float(None)
+        self.float_download.hide()
+        self.tracked = {}          # téléchargements lancés d'ici : numéro -> relevés où il manque
+        window.engine.jobs_changed.connect(self._jobs)
         holder.resizeEvent = self._holder_resized
         self.load(QSettings().value("browserHome", "https://m.youtube.com"))
 
@@ -154,6 +212,7 @@ class BrowserPage(QWidget):
         return button
 
     def _holder_resized(self, event):
+        self.float_download.move(18, self.holder.height() // 2 + 40)
         self.reels.adjustSize()
         self.reels.move(self.holder.width() - self.reels.width() - 12, (self.holder.height() - self.reels.height()) // 2)
         QWidget.resizeEvent(self.holder, event)
@@ -183,12 +242,33 @@ class BrowserPage(QWidget):
         self.forward_button.setEnabled(self.view.history().canGoForward())
         self.reels.setVisible(self.is_reel_site(text))
         self.reels.raise_()
+        self.float_download.setVisible(self.is_video_site(text))
+        self.float_download.raise_()
         if self.is_reel_site(text) and (self.reel_auto or self.reel_ads):
             self._run_reel(0, "true" if self.reel_auto else "null", "true" if self.reel_ads else "null")
+
+    def _page_crashed(self, status, _code):
+        """Page plantée (souvent la mémoire) : rechargée toute seule, sans boucler."""
+        if status == QWebEnginePage.RenderProcessTerminationStatus.NormalTerminationStatus:
+            return
+        now = time.time()
+        self.crashes = [t for t in self.crashes if now - t < 60] + [now]
+        if len(self.crashes) <= 3:
+            QTimer.singleShot(500, self.view.reload)
+        else:
+            self.window_.toast(L("Cette page plante souvent : essayez de la recharger plus tard."))
 
     def _loaded(self, _ok):
         self._url_changed(self.view.url())
         self._write_cookies()
+
+    @staticmethod
+    def is_video_site(address):
+        host = (QUrl(address).host() or "").lower()
+        sites = ("youtube.com", "youtu.be", "facebook.com", "fb.watch", "instagram.com", "tiktok.com", "x.com",
+                 "twitter.com", "threads.net", "threads.com", "vimeo.com", "dailymotion.com", "snapchat.com",
+                 "kwai.com", "likee.video", "twitch.tv", "reddit.com", "bilibili.com", "rumble.com")
+        return any(host == site or host.endswith("." + site) for site in sites) or "pinterest." in host
 
     @staticmethod
     def is_reel_site(address):
@@ -202,14 +282,89 @@ class BrowserPage(QWidget):
 
     # -- téléchargement ---------------------------------------------------
 
-    def _download(self):
+    def _download_menu(self, parent):
+        menu = QMenu(parent)
+        default_quality = QSettings().value("defaultQuality", "1080p")
+        menu.addAction(L("Vidéo · qualité par défaut ({quality})", quality=default_quality)).triggered.connect(
+            lambda: self.direct_download("video", default_quality))
+        menu.addAction(L("Vidéo · meilleure qualité")).triggered.connect(lambda: self.direct_download("video", "Meilleure"))
+        menu.addAction(L("Vidéo · 720p (plus léger)")).triggered.connect(lambda: self.direct_download("video", "720p"))
+        menu.addAction(L("Son seul")).triggered.connect(lambda: self.direct_download("audio", None))
+        menu.addSeparator()
+        menu.addAction(L("Ouvrir dans Télécharger pour choisir…")).triggered.connect(self._download)
+        return menu
+
+    def _probe(self, callback):
         fallback = self.view.url().toString()
 
         def got(result):
-            url = result if isinstance(result, str) and result.startswith("http") else fallback
+            callback(result if isinstance(result, str) and result.startswith("http") else fallback)
+        self.view.page().runJavaScript(PROBE, 0, got)
+
+    def direct_download(self, media=None, quality=None):
+        """Télécharge la vidéo affichée sans quitter le navigateur."""
+        media = media or QSettings().value("defaultMedia", "video")
+        if media == "video" and quality is None:
+            quality = QSettings().value("defaultQuality", "1080p")
+
+        def go(url):
+            self._write_cookies()
+
+            def queued(result):
+                ids = result.get("ids") or []
+                if result.get("error") or not ids:
+                    self.window_.toast(L("Téléchargement impossible."))
+                    self._paint_float(None)
+                    return
+                self.tracked.update(dict.fromkeys(ids, 0))
+            self._paint_float(0.0)
+            self.window_.engine.download(url, media, quality if media == "video" else None, callback=queued)
+            self.window_.toast(L("Téléchargement lancé : vous pouvez continuer à naviguer."))
+        self._probe(go)
+
+    def _download(self):
+        def go(url):
             self._write_cookies()
             self.window_.open_download(url)
-        self.view.page().runJavaScript(PROBE, 0, got)
+        self._probe(go)
+
+    def _jobs(self, jobs):
+        """Progression des téléchargements lancés d'ici, sur le bouton flottant."""
+        if not self.tracked:
+            return
+        known = {job.get("id"): job for job in jobs}
+        for ident in list(self.tracked):
+            job = known.get(ident)
+            if job is None and self.tracked[ident] < 3:
+                self.tracked[ident] += 1      # pas encore dans la file (relevé parti juste avant)
+                continue
+            if job and (job.get("active") or job.get("status") == "paused"):
+                continue
+            # Terminé, échoué ou retiré de la file : le message de fin est affiché par la fenêtre.
+            if job and job.get("status") == "skipped":
+                self.window_.toast(job.get("message") or L("Déjà téléchargé."))
+            self.tracked.pop(ident, None)
+        running = [known[ident] for ident in self.tracked if ident in known]
+        if running:
+            self._paint_float(sum(float(job.get("fraction") or 0) for job in running) / len(running))
+        elif not self.tracked:
+            self._paint_float(None)
+
+    def _paint_float(self, fraction):
+        accent = theme.accent()
+        if fraction is None:
+            self.float_download.setText(theme.ICON["download"])
+            self.float_download.setFont(theme.icon_font(24))
+        else:
+            self.float_download.setText(f"{int(fraction * 100)}%")
+            font = self.float_download.font()
+            font.setFamilies(["Segoe UI Variable", "Segoe UI"])
+            font.setPixelSize(15)
+            font.setBold(True)
+            self.float_download.setFont(font)
+        self.float_download.setStyleSheet(
+            f"QToolButton {{ background:{accent}; color:white; border-radius:29px; border:2px solid rgba(255,255,255,0.35); }}"
+            f"QToolButton:hover {{ border:2px solid white; }}")
 
     # -- bouton magique ---------------------------------------------------
 
@@ -251,14 +406,33 @@ class BrowserPage(QWidget):
     def _cookie_removed(self, cookie):
         self.cookies.pop(self._key(cookie), None)
 
+    def _cookies_allowed(self):
+        settings = getattr(self.window_, "settings_page", None)
+        return bool(settings and settings.toggles["use_browser_cookies"].isChecked())
+
+    def _remove_cookie_file(self):
+        from ..engine import data_dir
+        try:
+            os.remove(os.path.join(data_dir(), "cookies.txt"))
+        except OSError:
+            pass
+
     def _write_cookies(self):
         """Fichier cookies.txt (format Netscape) lu par yt-dlp quand « Utiliser mes connexions » est activé."""
         from ..engine import data_dir
+        target = os.path.join(data_dir(), "cookies.txt")
+        if not self._cookies_allowed():
+            self._remove_cookie_file()
+            return
+        current = (self.view.url().host() or "").lower()
         lines = ["# Netscape HTTP Cookie File", "# Cinevo pour Windows"]
         now = int(time.time())
         for cookie in self.cookies.values():
             domain = cookie.domain()
-            if not domain:
+            # Sécurité : seules les connexions des sites de vidéos sont données au moteur
+            # (et celles du site affiché), pas celles de tout ce qui a été visité.
+            bare = domain.lstrip(".").lower()
+            if not domain or not (media_domain(domain) or current == bare or current.endswith("." + bare)):
                 continue
             expiry = int(cookie.expirationDate().toSecsSinceEpoch()) if not cookie.isSessionCookie() else now + 86400 * 30
             name = bytes(cookie.name()).decode("utf-8", "replace")
@@ -268,10 +442,35 @@ class BrowserPage(QWidget):
             lines.append("\t".join([domain, flag, cookie.path() or "/", secure, str(expiry), name, value]))
         try:
             os.makedirs(data_dir(), exist_ok=True)
-            with open(os.path.join(data_dir(), "cookies.txt"), "w", encoding="utf-8") as handle:
+            with open(target, "w", encoding="utf-8") as handle:
                 handle.write("\n".join(lines) + "\n")
         except OSError:
             pass
+
+    def accounts(self):
+        """[(nom, connecté ?)] d'après les cookies de connexion de chaque site."""
+        result = []
+        for name, domains, keys in ACCOUNTS:
+            connected = False
+            for cookie in self.cookies.values():
+                domain = cookie.domain().lstrip(".").lower()
+                if any(domain == d or domain.endswith("." + d) for d in domains) and \
+                        bytes(cookie.name()).decode("utf-8", "replace") in keys:
+                    connected = True
+                    break
+            result.append((name, connected))
+        return result
+
+    def sign_out(self, name):
+        """Déconnecte un seul site (ses cookies sont effacés du navigateur et du moteur)."""
+        domains = next((d for n, d, _k in ACCOUNTS if n == name), ())
+        store = self.profile.cookieStore()
+        for key, cookie in list(self.cookies.items()):
+            domain = cookie.domain().lstrip(".").lower()
+            if any(domain == d or domain.endswith("." + d) for d in domains):
+                store.deleteCookie(cookie)
+                self.cookies.pop(key, None)
+        self._write_cookies()
 
     def forget_cookies(self):
         self.profile.cookieStore().deleteAllCookies()
@@ -280,6 +479,7 @@ class BrowserPage(QWidget):
 
     def release(self):
         """Ferme la page avant son profil (sinon Chromium se plaint à la fermeture)."""
+        self._remove_cookie_file()       # rien ne reste en clair quand Cinevo est fermé
         page = self.view.page()
         self.view.setPage(None)
         page.deleteLater()

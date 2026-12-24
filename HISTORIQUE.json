@@ -1,5 +1,39 @@
 [
   {
+    "date": "2026-12-24T05:18:02Z",
+    "titre": "Windows : téléchargement direct, Cinevo Connect, comptes connectés, sécurité",
+    "items": [
+      {
+        "plateforme": "windows",
+        "texte": "Navigateur : un vrai bouton de téléchargement direct sur la vidéo (Facebook, YouTube, TikTok, Instagram…). Un clic et ça télécharge, sans quitter la page, avec le pourcentage sur le bouton ; clic droit ou ▾ pour choisir la qualité ou le son seul."
+      },
+      {
+        "plateforme": "windows",
+        "texte": "Mes appareils (Cinevo Connect) : scannez un QR code avec l'iPhone ou l'Android pour envoyer des liens au PC et regarder ou récupérer ses vidéos sur le téléphone, par le Wi-Fi de la maison, sans compte."
+      },
+      {
+        "plateforme": "tous",
+        "texte": "Comptes connectés : la liste des sites où vous êtes connecté dans le navigateur, avec un bouton pour se déconnecter de chacun."
+      },
+      {
+        "plateforme": "ios",
+        "texte": "Sécurité : seules les connexions des sites de vidéos et du site affiché servent aux téléchargements, et celles d'un onglet privé ne sont plus jamais écrites sur l'iPhone."
+      },
+      {
+        "plateforme": "windows",
+        "texte": "Sécurité et stabilité corrigées : mises à jour vérifiées avant installation, connexions effacées du disque à la fermeture, page plantée rechargée toute seule, une seule fenêtre Cinevo à la fois, liens « nouvel onglet » qui s'ouvrent enfin."
+      },
+      {
+        "plateforme": "windows",
+        "texte": "Outils avec icônes en couleur, et menu de gauche sans le nom Cinevo (il est déjà dans la barre de titre)."
+      },
+      {
+        "plateforme": "windows",
+        "texte": "Technique : connect.py (serveur local à code secret), guard.py (instance unique, plantages.txt), vendor/segno 1.6.6 (QR, BSD), SHA-256 de la release GitHub vérifié, tests/test_windows_connect.py."
+      }
+    ]
+  },
+  {
     "date": "2026-12-23T20:56:57Z",
     "titre": "Historique : vrais nouveaux points et heure hh:mm:ss",
     "items": [

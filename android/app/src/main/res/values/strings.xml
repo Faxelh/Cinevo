@@ -917,4 +917,8 @@
     <string name="icon_apply_now">Fermer Cinevo pour appliquer</string>
     <string name="icon_changed_hint">Icône changée. Elle apparaît sur l\'écran d\'accueil en quelques secondes ; si votre téléphone garde l\'ancienne, fermez Cinevo puis rouvrez-le.</string>
     <string name="upd_deployed">Déployée le %1$s</string>
+    <string name="accounts_title">Comptes connectés</string>
+    <string name="accounts_sign_out">Se déconnecter</string>
+    <string name="accounts_none">Aucun compte connecté. Connectez-vous à un site dans le Navigateur.</string>
+    <string name="accounts_hint">Voir les sites où vous êtes connecté, et s\'en déconnecter</string>
 </resources>

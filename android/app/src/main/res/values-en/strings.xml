@@ -915,4 +915,8 @@
     <string name="icon_apply_now">Close Cinevo to apply</string>
     <string name="icon_changed_hint">Icon changed. It shows on the home screen within a few seconds; if your phone keeps the old one, close Cinevo and open it again.</string>
     <string name="upd_deployed">Deployed on %1$s</string>
+    <string name="accounts_title">Connected accounts</string>
+    <string name="accounts_sign_out">Sign out</string>
+    <string name="accounts_none">No connected account. Sign in to a site in the Browser.</string>
+    <string name="accounts_hint">See the sites you\'re signed in to, and sign out</string>
 </resources>

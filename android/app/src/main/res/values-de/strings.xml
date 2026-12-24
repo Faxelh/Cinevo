@@ -915,4 +915,8 @@
     <string name="icon_apply_now">Cinevo schließen und anwenden</string>
     <string name="icon_changed_hint">Symbol geändert. Es erscheint in wenigen Sekunden auf dem Startbildschirm; zeigt dein Telefon noch das alte, schließe Cinevo und öffne es erneut.</string>
     <string name="upd_deployed">Bereitgestellt am %1$s</string>
+    <string name="accounts_title">Verbundene Konten</string>
+    <string name="accounts_sign_out">Abmelden</string>
+    <string name="accounts_none">Kein Konto verbunden. Melde dich im Browser bei einer Seite an.</string>
+    <string name="accounts_hint">Seiten ansehen, bei denen du angemeldet bist, und dich abmelden</string>
 </resources>

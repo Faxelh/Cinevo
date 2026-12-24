@@ -1,5 +1,69 @@
 [
   {
+    "date": "2026-12-24T05:18:02Z",
+    "titre": "Nouveautés du 24 décembre",
+    "titre_en": "What's new on December 24",
+    "titre_es": "Novedades del 24 de diciembre",
+    "titre_de": "Neuigkeiten vom 24. Dezember",
+    "titre_ru": "Что нового 24 декабря",
+    "items": [
+      {
+        "plateforme": "windows",
+        "texte": "Navigateur : un vrai bouton de téléchargement direct sur la vidéo (Facebook, YouTube, TikTok, Instagram…). Un clic et ça télécharge, sans quitter la page, avec le pourcentage sur le bouton ; clic droit ou ▾ pour choisir la qualité ou le son seul.",
+        "en": "Browser: a real direct-download button on the video (Facebook, YouTube, TikTok, Instagram…). One click downloads without leaving the page, with the percentage on the button; right-click or ▾ to choose the quality or audio only.",
+        "es": "Navegador: un verdadero botón de descarga directa sobre el vídeo (Facebook, YouTube, TikTok, Instagram…). Un clic descarga sin salir de la página, con el porcentaje en el botón; clic derecho o ▾ para elegir calidad o solo sonido.",
+        "de": "Browser: echter Direkt-Download-Button auf dem Video (Facebook, YouTube, TikTok, Instagram…). Ein Klick lädt herunter, ohne die Seite zu verlassen, mit Prozentanzeige; Rechtsklick oder ▾ für Qualität oder nur Ton.",
+        "ru": "Браузер: настоящая кнопка прямой загрузки на видео (Facebook, YouTube, TikTok, Instagram…). Один клик — и видео скачивается, не покидая страницу, с процентами на кнопке; правый клик или ▾ — качество или только звук.",
+        "date": "2026-12-24T05:18:02Z"
+      },
+      {
+        "plateforme": "windows",
+        "texte": "Mes appareils (Cinevo Connect) : scannez un QR code avec l'iPhone ou l'Android pour envoyer des liens au PC et regarder ou récupérer ses vidéos sur le téléphone, par le Wi-Fi de la maison, sans compte.",
+        "en": "My devices (Cinevo Connect): scan a QR code with your iPhone or Android to send links to the PC and watch or save its videos on your phone, over home Wi-Fi, no account.",
+        "es": "Mis dispositivos (Cinevo Connect): escanea un código QR con el iPhone o Android para enviar enlaces al PC y ver o guardar sus vídeos en el teléfono, por el Wi-Fi de casa y sin cuenta.",
+        "de": "Meine Geräte (Cinevo Connect): QR-Code mit iPhone oder Android scannen, um Links an den PC zu senden und seine Videos auf dem Telefon anzusehen oder zu speichern – über das Heim-WLAN, ohne Konto.",
+        "ru": "Мои устройства (Cinevo Connect): отсканируйте QR-код на iPhone или Android, чтобы отправлять ссылки на ПК и смотреть или сохранять его видео на телефоне — по домашнему Wi-Fi, без аккаунта.",
+        "date": "2026-12-24T05:18:02Z"
+      },
+      {
+        "plateforme": "tous",
+        "texte": "Comptes connectés : la liste des sites où vous êtes connecté dans le navigateur, avec un bouton pour se déconnecter de chacun.",
+        "en": "Connected accounts: the list of sites you're signed in to in the browser, with a sign-out button for each.",
+        "es": "Cuentas conectadas: la lista de sitios donde has iniciado sesión en el navegador, con un botón para cerrar cada una.",
+        "de": "Verbundene Konten: Liste der Seiten, bei denen du im Browser angemeldet bist, mit Abmelde-Button für jede.",
+        "ru": "Подключённые аккаунты: список сайтов, где вы вошли в браузере, с кнопкой выхода для каждого.",
+        "date": "2026-12-24T05:18:02Z"
+      },
+      {
+        "plateforme": "ios",
+        "texte": "Sécurité : seules les connexions des sites de vidéos et du site affiché servent aux téléchargements, et celles d'un onglet privé ne sont plus jamais écrites sur l'iPhone.",
+        "en": "Security: only sign-ins for video sites and the current site are used for downloads, and those from a private tab are never written to the iPhone.",
+        "es": "Seguridad: solo se usan para las descargas las sesiones de sitios de vídeo y del sitio mostrado, y las de una pestaña privada nunca se escriben en el iPhone.",
+        "de": "Sicherheit: Für Downloads werden nur Anmeldungen von Videoseiten und der aktuellen Seite genutzt; die aus privaten Tabs werden nie auf dem iPhone gespeichert.",
+        "ru": "Безопасность: для загрузок используются только входы на видеосайты и текущий сайт, а входы из приватной вкладки никогда не записываются на iPhone.",
+        "date": "2026-12-24T05:18:02Z"
+      },
+      {
+        "plateforme": "windows",
+        "texte": "Sécurité et stabilité corrigées : mises à jour vérifiées avant installation, connexions effacées du disque à la fermeture, page plantée rechargée toute seule, une seule fenêtre Cinevo à la fois, liens « nouvel onglet » qui s'ouvrent enfin.",
+        "en": "Security and stability fixed: updates verified before installing, sign-in file erased on exit, crashed pages reload by themselves, only one Cinevo window at a time, \"new tab\" links finally open.",
+        "es": "Seguridad y estabilidad corregidas: actualizaciones verificadas antes de instalar, archivo de sesiones borrado al cerrar, páginas bloqueadas que se recargan solas, una sola ventana de Cinevo a la vez y enlaces de «nueva pestaña» que por fin se abren.",
+        "de": "Sicherheit und Stabilität behoben: Updates werden vor der Installation geprüft, Anmeldedatei beim Beenden gelöscht, abgestürzte Seiten laden selbst neu, nur ein Cinevo-Fenster gleichzeitig, „Neuer Tab“-Links öffnen sich endlich.",
+        "ru": "Исправлены безопасность и стабильность: обновления проверяются перед установкой, файл входов удаляется при закрытии, упавшие страницы перезагружаются сами, только одно окно Cinevo, ссылки «в новой вкладке» наконец открываются.",
+        "date": "2026-12-24T05:18:02Z"
+      },
+      {
+        "plateforme": "windows",
+        "texte": "Outils avec icônes en couleur, et menu de gauche sans le nom Cinevo (il est déjà dans la barre de titre).",
+        "en": "Tools with colored icons, and a left menu without the Cinevo name (it's already in the title bar).",
+        "es": "Herramientas con iconos de color y menú izquierdo sin el nombre Cinevo (ya está en la barra de título).",
+        "de": "Werkzeuge mit farbigen Symbolen und linkes Menü ohne den Namen Cinevo (er steht schon in der Titelleiste).",
+        "ru": "Инструменты с цветными значками и левое меню без названия Cinevo (оно уже есть в заголовке окна).",
+        "date": "2026-12-24T05:18:02Z"
+      }
+    ]
+  },
+  {
     "date": "2026-12-23T20:56:57Z",
     "titre": "Nouveautés du 23 décembre",
     "titre_en": "What's new on December 23",

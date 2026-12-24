@@ -11,6 +11,7 @@ Même présentation que sur iPhone et Android :
 from __future__ import annotations
 
 import datetime
+import hashlib
 import json
 import os
 import re
@@ -196,6 +197,7 @@ class UpdateCheck(QThread):
                 name = release.get("name") or tag
                 best = {"build": build, "url": asset.get("browser_download_url"), "name": name,
                         "version": name.split()[-1], "size": asset.get("size") or 0,
+                        "digest": asset.get("digest") or "",
                         "published": release.get("published_at") or ""}
         if best is None:
             self.found.emit({})
@@ -207,17 +209,32 @@ class UpdateCheck(QThread):
         self.found.emit(best)
 
 
+def trusted(url):
+    """Seuls les fichiers publiés dans le dépôt de Cinevo sont acceptés."""
+    return url.startswith(f"https://github.com/{REPO}/releases/download/")
+
+
+def genuine(received, sha256, size, digest):
+    if size and received != size:
+        return False
+    return not digest.startswith("sha256:") or digest[7:].lower() == sha256
+
+
 class Download(QThread):
     progress = Signal(int, int)
     done = Signal(str)
 
-    def __init__(self, url, parent=None):
+    def __init__(self, info, parent=None):
         super().__init__(parent)
-        self.url = url
+        self.url, self.size, self.digest = info["url"], info.get("size") or 0, info.get("digest") or ""
 
     def run(self):
-        target = os.path.join(tempfile.gettempdir(), "Cinevo-Setup.exe")
+        # Dossier neuf et privé : aucun autre programme n'a pu y préparer un faux installateur.
+        target = os.path.join(tempfile.mkdtemp(prefix="cinevo-maj-"), "Cinevo-Setup.exe")
         try:
+            if not trusted(self.url):
+                raise ValueError("adresse inattendue")
+            digest = hashlib.sha256()
             request = urllib.request.Request(self.url, headers={"User-Agent": "Cinevo"})
             with urllib.request.urlopen(request, timeout=30) as response, open(target + ".part", "wb") as out:
                 total = int(response.headers.get("Content-Length") or 0)
@@ -227,8 +244,12 @@ class Download(QThread):
                     if not chunk:
                         break
                     out.write(chunk)
+                    digest.update(chunk)
                     received += len(chunk)
                     self.progress.emit(received, total)
+            # L'installateur n'est lancé que s'il est complet et identique à celui publié sur GitHub.
+            if not genuine(received, digest.hexdigest(), self.size, self.digest):
+                raise ValueError("fichier incomplet ou modifié")
             os.replace(target + ".part", target)
             self.done.emit(target)
         except Exception:  # noqa: BLE001
@@ -487,7 +508,7 @@ class UpdateDialog(QDialog):
         self.state.show()
         self.state.setText(L("Téléchargement de la mise à jour…"))
         self._started = time.time()
-        self.download = Download(self.info["url"], self)
+        self.download = Download(self.info, self)
         self.download.progress.connect(self._progress)
         self.download.done.connect(self._downloaded)
         self.download.start()

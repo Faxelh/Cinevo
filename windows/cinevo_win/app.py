@@ -72,11 +72,10 @@ class MainWindow(QMainWindow):
             from PySide6.QtGui import QPixmap
             logo.setPixmap(QPixmap(logo_path).scaled(34, 34, Qt.AspectRatioMode.KeepAspectRatio,
                                                      Qt.TransformationMode.SmoothTransformation))
-        brand = QLabel(APP_NAME)
-        brand.setStyleSheet(f"font-size:22px; font-weight:800; color:{theme.accent()}; padding:0 4px;")
-        self.brand = brand
+        # Le nom est déjà dans la barre de titre de Windows : ici, seulement l'icône choisie.
+        logo.setToolTip(APP_NAME)
         brand_row.addWidget(logo)
-        brand_row.addWidget(brand, 1)
+        brand_row.addStretch(1)
         side.addLayout(brand_row)
 
         right = QWidget()
@@ -95,6 +94,8 @@ class MainWindow(QMainWindow):
         self.browser = BrowserPage(self)
         from .pages.tools import ToolsPage
         self.tools = ToolsPage(self)
+        from .pages.devices import DevicesPage
+        self.devices = DevicesPage(self)
         self.settings_page = SettingsPage(self)
         self.now_playing = NowPlaying(self, self.audio_engine)
         self.video = VideoPlayer()
@@ -103,7 +104,8 @@ class MainWindow(QMainWindow):
         self.video.closed.connect(lambda: self.library.view.viewport().update())
         self.pages = [("home", L("Accueil"), self.home), ("download", L("Télécharger"), self.download),
                       ("library", L("Bibliothèque"), self.library), ("globe", L("Navigateur"), self.browser),
-                      ("\uE90F", L("Outils"), self.tools), ("settings", L("Réglages"), self.settings_page)]
+                      ("\uE90F", L("Outils"), self.tools),
+                      ("\uE8EA", L("Mes appareils"), self.devices), ("settings", L("Réglages"), self.settings_page)]
         self.group = QButtonGroup(self)
         self.nav = []
         for index, (glyph, label, page) in enumerate(self.pages):
@@ -207,12 +209,17 @@ class MainWindow(QMainWindow):
     def _close_video(self):
         self.show_page(self._previous_page)
 
+    def bring_forward(self):
+        self.setWindowState(self.windowState() & ~Qt.WindowState.WindowMinimized)
+        self.show()
+        self.raise_()
+        self.activateWindow()
+
     def toast(self, text):
         self.toaster.show_text(text)
 
     def apply_theme(self):
         theme.apply(QApplication.instance())
-        self.brand.setStyleSheet(f"font-size:22px; font-weight:800; color:{theme.accent()}; padding:0 4px;")
         self.library.view.viewport().update()
         for button in self.nav:
             button.setIcon(glyph_icon(button.property("glyph")))
@@ -282,6 +289,7 @@ class MainWindow(QMainWindow):
     def closeEvent(self, event):
         QSettings().setValue("geometry", self.saveGeometry())
         self.video.close_player()
+        self.devices.release()
         self.browser.release()
         self.engine.shutdown()
         super().closeEvent(event)
@@ -323,10 +331,16 @@ def main():
         except Exception:  # noqa: BLE001
             pass
     app = QApplication(sys.argv)
+    from . import guard
+    guard.install_logs()
+    lock = guard.SingleInstance()
+    if not lock.first:
+        return 0          # Cinevo est déjà ouvert : sa fenêtre vient d'être ramenée devant
     if os.path.exists(resource("cinevo.ico")):
         app.setWindowIcon(QIcon(resource("cinevo.ico")))
     i18n.init()
     theme.apply(app)
     window = MainWindow()
     window.show()
+    lock.activated.connect(window.bring_forward)
     return app.exec()

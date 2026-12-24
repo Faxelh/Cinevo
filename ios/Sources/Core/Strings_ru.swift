@@ -1405,4 +1405,7 @@ let RU: [String: String] = [
     "Voici ce qui a changé depuis votre dernière version.": "Вот что изменилось с вашей прошлой версии.",
     "C'est parti": "Поехали",
     "Déployée le": "Развёрнута",
+    "Comptes connectés": "Подключённые аккаунты",
+    "Se déconnecter": "Выйти",
+    "Aucun compte connecté. Connectez-vous à un site dans le Navigateur.": "Нет подключённых аккаунтов. Войдите на сайт в браузере.",
 ]
