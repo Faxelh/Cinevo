@@ -165,13 +165,14 @@ class SettingsPage(QWidget):
 
         # Navigateur
         _box, form = self._section(layout, L("Navigateur"))
-        self.home = QComboBox()
-        from .browser import SITES
-        for name, url in SITES:
-            self.home.addItem(name, url)
-        self.home.setCurrentIndex(max(0, self.home.findData(QSettings().value("browserHome", "https://m.youtube.com"))))
-        self.home.currentIndexChanged.connect(lambda _i: QSettings().setValue("browserHome", self.home.currentData()))
-        form.addRow(L("Page d'accueil"), self.home)
+        gpu = QCheckBox(L("Accélération graphique du navigateur"))
+        gpu.setChecked(QSettings().value("browserGpu", True, type=bool))
+        gpu.toggled.connect(self._gpu)
+        form.addRow("", gpu)
+        hint = QLabel(L("Décochez si les pages scintillent encore quand vous les faites défiler, puis redémarrez Cinevo."))
+        hint.setObjectName("subtitle")
+        hint.setWordWrap(True)
+        form.addRow("", hint)
         forget = QPushButton(L("Se déconnecter de tous les sites"))
         forget.setObjectName("danger")
         forget.clicked.connect(self._forget)
@@ -291,6 +292,10 @@ class SettingsPage(QWidget):
         i18n.set_language(self.language.currentData())
         self.engine.call_async("language", None, language=i18n.code())
         QMessageBox.information(self, L("Langue"), L("Redémarrez Cinevo pour changer la langue partout."))
+
+    def _gpu(self, on):
+        QSettings().setValue("browserGpu", on)
+        self.window_.toast(L("Redémarrez Cinevo pour appliquer ce réglage."))
 
     def _forget(self):
         self.window_.browser.forget_cookies()

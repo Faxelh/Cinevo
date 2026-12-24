@@ -62,8 +62,12 @@ def icon_button(glyph, tip="", size=18, parent=None):
 def placeholder(width, height, audio=False):
     pixmap = QPixmap(width, height)
     c = theme.colors()
-    pixmap.fill(QColor(c["surface2"]))
+    pixmap.fill(Qt.GlobalColor.transparent)
     painter = QPainter(pixmap)
+    painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+    painter.setPen(Qt.PenStyle.NoPen)
+    painter.setBrush(QColor(c["surface2"]))
+    painter.drawRoundedRect(0, 0, width, height, 12, 12)
     painter.setPen(QColor(c["muted"]))
     painter.setFont(theme.icon_font(int(min(width, height) * 0.35)))
     painter.drawText(pixmap.rect(), Qt.AlignmentFlag.AlignCenter, theme.ICON["music" if audio else "video"])
@@ -100,6 +104,7 @@ class Thumbnails(QObject):
         self.folder = folder
         os.makedirs(folder, exist_ok=True)
         self.memory = {}
+        self.failures = {}
         self.pending = set()
         self.network = QNetworkAccessManager(self)
 
@@ -172,7 +177,13 @@ class Thumbnails(QObject):
             except OSError:
                 pass
             self.memory[url] = pixmap
+            while len(self.memory) > 900:          # les plus anciennes sont relues du disque au besoin
+                self.memory.pop(next(iter(self.memory)))
             self.loaded.emit(url)
+        else:
+            self.failures[url] = self.failures.get(url, 0) + 1
+            if self.failures[url] >= 2:
+                self.memory[url] = None            # image absente : on ne la redemande plus
 
 
 class Toast(QLabel):

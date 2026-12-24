@@ -232,6 +232,7 @@ class VideoPlayer(QWidget):
             self.player.videoSink().subtitleTextChanged.connect(self._embedded)
         except (AttributeError, RuntimeError):
             pass
+        self.titles = {}
         self.analysed.connect(lambda _p: self._refresh_skip(self.player.position()))
 
         layout = QVBoxLayout(self)
@@ -425,6 +426,15 @@ class VideoPlayer(QWidget):
 
     # -- lecture ------------------------------------------------------------
 
+    def open_streams(self, streams, index=0):
+        """Vidéos en ligne : [(adresse, titre)]."""
+        self.titles = dict(streams)
+        self.open_files([url for url, _title in streams], index)
+
+    @staticmethod
+    def _online(path):
+        return path.startswith(("http://", "https://"))
+
     def open_files(self, files, index=0):
         self.files = [f for f in files if f]
         if self.files:
@@ -439,8 +449,9 @@ class VideoPlayer(QWidget):
         self._countdown = None
         self.index = index
         path = self.files[index]
-        name = os.path.splitext(os.path.basename(path))[0]
-        info = series.parse(path)
+        online = self._online(path)
+        name = self.titles.get(path) or os.path.splitext(os.path.basename(path))[0]
+        info = None if online else series.parse(path)
         self.title.setText(name if not info else info[0])
         if info:
             self.subtitle_line.setText(L("Saison {s} · Épisode {e}", s=info[1], e=info[2]))
@@ -449,7 +460,7 @@ class VideoPlayer(QWidget):
         self.prev_button.setEnabled(index > 0)
         self.next_button.setEnabled(index < len(self.files) - 1)
         self.second_cues = []
-        found = subtitles.find(path)
+        found = [] if online else subtitles.find(path)
         self.subtitle_path = found[0] if found and QSettings().value("autoSubtitles", True, type=bool) else None
         self.cues = subtitles.load(self.subtitle_path) if self.subtitle_path else []
         self.delay = float(QSettings().value("subdelay/" + path, 0.0))
@@ -459,7 +470,7 @@ class VideoPlayer(QWidget):
         recap_end = QSettings().value("recap/" + path, None)
         self.recap = (0.0, float(recap_end)) if recap_end not in (None, "", "0", 0) and float(recap_end) > 3 else None
         self.seek.marks = []
-        self.player.setSource(QUrl.fromLocalFile(path))
+        self.player.setSource(QUrl.fromEncoded(path.encode()) if online else QUrl.fromLocalFile(path))
         saved = int(QSettings().value("pos/" + path, 0))
         self._resume_at = saved - 1500 if saved > 10_000 else None
         self.player.setPlaybackRate(float(QSettings().value("videoSpeed", 1.0)))
@@ -481,7 +492,7 @@ class VideoPlayer(QWidget):
     def _analyse_opening(self, path):
         """En arrière-plan : générique (comparé aux épisodes voisins) puis récapitulatif."""
         from . import ffmpeg
-        if not ffmpeg.available() or not series.parse(path):
+        if self._online(path) or not ffmpeg.available() or not series.parse(path):
             return
         neighbours = series.neighbours(path, self.files)
         if not neighbours:

@@ -233,6 +233,22 @@ class FixedTitleTest(unittest.TestCase):
         self.assertEqual(item["files"], [item["filepath"]])
 
 
+class ProtectedServiceTest(unittest.TestCase):
+    """Netflix et compagnie : un message clair tout de suite, sans essai ni nouvelle tentative."""
+
+    def test_message(self):
+        from faxel.core import errors, platforms
+        from faxel.engine import downloader
+        for url in ("https://www.netflix.com/watch/80100172", "https://www.disneyplus.com/play/x", "https://tv.apple.com/fr/movie/x"):
+            with self.assertRaises(Exception) as caught:
+                downloader.analyze(url)
+            message, category = downloader.explain(caught.exception)
+            self.assertIn("application officielle", message)
+            self.assertNotIn(category, errors.RETRYABLE)
+        for url in ("https://www.youtube.com/watch?v=abcdefghijk", "https://notnetflix.com/x", "https://archive.org/details/x"):
+            self.assertFalse(platforms.is_protected(url))
+
+
 class TikTokStatusCodeTest(unittest.TestCase):
     def test_codes_are_explained(self):
         from faxel.core.errors import explain

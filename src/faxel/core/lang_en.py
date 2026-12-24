@@ -289,6 +289,10 @@ EN = {
         "This site delivers the video in a format (MPEG-TS/HLS) that Cinevo can't convert on a phone yet.",
     "Ce lien ne correspond pas à une vidéo prise en charge.": "This link isn't a supported video.",
     "Lien invalide.": "Invalid link.",
+    "Ce service (Netflix, Prime Video, Disney+…) protège ses vidéos (DRM) : Cinevo ne peut pas les "
+    "télécharger. Pour regarder sans connexion, utilisez le téléchargement de son application officielle.":
+        "This service (Netflix, Prime Video, Disney+…) protects its videos (DRM): Cinevo can't download them. "
+        "To watch offline, use the download feature in its official app.",
     "Contenu protégé par DRM : téléchargement impossible.": "DRM-protected content: can't be downloaded.",
     "Ce direct n’a pas encore commencé.": "This live stream hasn't started yet.",
     "YouTube n’a pas pu être déchiffré avec le moteur JavaScript du téléphone. Réessayez ; si ça persiste, "

@@ -129,6 +129,8 @@ def _photo_post(url):
 def analyze(url, stop=None, whole_playlist=False):
     """Infos pour l'écran d'analyse (titre, miniature, qualités…) ou liste d'une playlist."""
     url = url.strip()
+    if platforms.is_protected(url):
+        raise FaxelError("faxel:protected")
     real_url, post = _photo_post(url)
     if post is not None:
         return {
@@ -623,6 +625,8 @@ def download(job, emit, stop, history=None):
     """
     settings = config.get_settings()
     url = job["url"].strip()
+    if platforms.is_protected(url):
+        raise FaxelError("faxel:protected")
     work_dir = os.path.join(config.WORK_DIR, job["id"])
     os.makedirs(work_dir, exist_ok=True)
 

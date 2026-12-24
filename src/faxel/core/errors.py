@@ -37,6 +37,12 @@ def explain(error, platform=None):
             "à venir. Réessayez quand la rediffusion sera disponible.",
             "live",
         )
+    if has("faxel:protected"):
+        return (
+            "Ce service (Netflix, Prime Video, Disney+…) protège ses vidéos (DRM) : Cinevo ne peut pas les "
+            "télécharger. Pour regarder sans connexion, utilisez le téléchargement de son application officielle.",
+            "unsupported",
+        )
     if has("faxel:duplicate"):
         return ("Déjà téléchargé (fichier présent).", "duplicate")
     if has("faxel:stalled"):

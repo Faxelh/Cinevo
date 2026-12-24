@@ -18,6 +18,10 @@ PLATFORMS = {
     "other": {"name": "Autres liens", "hosts": (), "icon": "other", "symbol": "⌁"},
 }
 
+# Abonnements dont toutes les vidéos sont protégées (DRM) : on le dit tout de suite, clairement.
+PROTECTED = ("netflix.com", "primevideo.com", "disneyplus.com", "hbomax.com", "max.com", "tv.apple.com",
+             "paramountplus.com", "crunchyroll.com")
+
 # Onglets "vidéo unique" affichés dans le menu, dans cet ordre.
 SINGLE_TABS = ("youtube", "facebook", "tiktok", "instagram", "x", "threads", "other")
 
@@ -67,6 +71,11 @@ def extract_urls(text):
         if is_http_url(url):
             urls.append(url)
     return urls
+
+
+def is_protected(url):
+    host = _host(url)
+    return any(_host_matches(host, service) for service in PROTECTED)
 
 
 def detect_platform(url):

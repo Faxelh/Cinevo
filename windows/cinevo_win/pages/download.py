@@ -3,43 +3,18 @@ Recherche en ligne : trouver une vidéo ou un morceau et le télécharger d'un c
 
 import re
 
-from PySide6.QtCore import QRect, QSettings, QSize, Qt
-from PySide6.QtGui import QColor, QFont, QGuiApplication, QIcon, QPainter, QPixmap
+from PySide6.QtCore import QSettings, QSize, Qt
+from PySide6.QtGui import QGuiApplication
 from PySide6.QtWidgets import (QComboBox, QFrame, QHBoxLayout, QLabel, QLineEdit, QListWidget,
                                QListWidgetItem, QPlainTextEdit, QProgressBar, QPushButton, QTabWidget,
                                QVBoxLayout, QWidget)
 
 from ..i18n import L
 from ..util import FlowLayout, clock, icon_button, placeholder, rounded
+from ..sites import SITES, badge
 from .analysis import AnalysisCard
 
 LINK = re.compile(r"https?://[^\s<>\"']+")
-SITES = [("YouTube", "https://m.youtube.com", "#E11D2E"), ("Facebook", "https://www.facebook.com", "#1877F2"),
-         ("TikTok", "https://www.tiktok.com", "#0F9BA8"), ("Instagram", "https://www.instagram.com", "#D6336C"),
-         ("X", "https://x.com", "#3F4654"), ("Threads", "https://www.threads.com", "#6B7280"),
-         ("Vimeo", "https://vimeo.com", "#0E9AC4"), ("Dailymotion", "https://www.dailymotion.com", "#4B5BD7"),
-         ("Pinterest", "https://www.pinterest.com", "#C8102E"), ("SoundCloud", "https://soundcloud.com", "#EA580C"),
-         ("Twitch", "https://www.twitch.tv", "#7C3AED"), ("Reddit", "https://www.reddit.com", "#E8590C")]
-
-
-def _badge(name, color):
-    """Pastille de couleur avec l'initiale du site."""
-    pixmap = QPixmap(48, 48)
-    pixmap.fill(Qt.GlobalColor.transparent)
-    painter = QPainter(pixmap)
-    painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-    painter.setPen(Qt.PenStyle.NoPen)
-    painter.setBrush(QColor(color))
-    painter.drawRoundedRect(0, 0, 48, 48, 14, 14)
-    font = QFont("Segoe UI")
-    font.setPixelSize(27)
-    font.setBold(True)
-    painter.setFont(font)
-    painter.setPen(QColor("white"))
-    painter.drawText(QRect(0, 0, 48, 48), Qt.AlignmentFlag.AlignCenter, name[0])
-    painter.end()
-    return QIcon(pixmap)
-
 QUALITIES = ["Meilleure", "4320p", "2160p", "1440p", "1080p", "720p", "480p", "360p"]
 
 
@@ -169,7 +144,7 @@ class DownloadPage(QWidget):
         for name, url, color in SITES:
             button = QPushButton(name)
             button.setObjectName("site")
-            button.setIcon(_badge(name, color))
+            button.setIcon(badge(name, color))
             button.setIconSize(QSize(24, 24))
             button.setCursor(Qt.CursorShape.PointingHandCursor)
             button.setToolTip(L("Ouvrir {name} dans le Navigateur", name=name))

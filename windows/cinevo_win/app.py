@@ -96,14 +96,17 @@ class MainWindow(QMainWindow):
         self.tools = ToolsPage(self)
         from .pages.devices import DevicesPage
         self.devices = DevicesPage(self)
+        from .pages.films import FilmsPage
+        self.films = FilmsPage(self)
         self.settings_page = SettingsPage(self)
         self.now_playing = NowPlaying(self, self.audio_engine)
         self.video = VideoPlayer()
         self.video.closed.connect(self._close_video)
-        self.video.closed.connect(lambda: self.home._fill_resume())
+        self.video.closed.connect(lambda: self.home.refresh())
         self.video.closed.connect(lambda: self.library.view.viewport().update())
         self.pages = [("home", L("Accueil"), self.home), ("download", L("Télécharger"), self.download),
                       ("library", L("Bibliothèque"), self.library), ("globe", L("Navigateur"), self.browser),
+                      ("\uE8B2", L("Films libres"), self.films),
                       ("\uE90F", L("Outils"), self.tools),
                       ("\uE8EA", L("Mes appareils"), self.devices), ("settings", L("Réglages"), self.settings_page)]
         self.group = QButtonGroup(self)
@@ -168,9 +171,30 @@ class MainWindow(QMainWindow):
         self.sidebar.setVisible(visible)
         self.audio.setVisible(visible and bool(self.audio_engine.queue))
 
+    def browser_full_screen(self, on):
+        """Vidéo en plein écran depuis une page du navigateur."""
+        if on == self.isFullScreen():
+            return
+        if on:
+            self._was_maximized = self.isMaximized()
+        self.set_sidebar_visible(not on)
+        if on:
+            self.showFullScreen()
+        elif getattr(self, "_was_maximized", False):
+            self.showMaximized()
+        else:
+            self.showNormal()
+
     def open_site(self, url):
-        self.browser.load(url)
+        if self.browser.tab.blank:
+            self.browser.load(url)
+        else:
+            self.browser.new_tab(url)
         self.show_page(next(i for i, page in enumerate(self.pages) if page[2] is self.browser))
+
+    def open_page(self, name):
+        page = getattr(self, name)
+        self.show_page(next(i for i, entry in enumerate(self.pages) if entry[2] is page))
 
     def open_download(self, url, start=False):
         self.show_page(1)
@@ -184,6 +208,12 @@ class MainWindow(QMainWindow):
         self.audio_engine.pause()
         self.stack.setCurrentWidget(self.video)
         self.video.open_files(files, index)
+
+    def play_stream(self, streams, index=0):
+        """Films libres : [(adresse, titre)] lus directement en ligne."""
+        self.audio_engine.pause()
+        self.stack.setCurrentWidget(self.video)
+        self.video.open_streams(streams, index)
 
     def play_audio(self, files, index=0):
         if self.video.player.source().isValid():
@@ -334,6 +364,10 @@ def main():
             ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("Faxel.Cinevo")
         except Exception:  # noqa: BLE001
             pass
+    if not QSettings().value("browserGpu", True, type=bool):
+        # Réglages › Navigateur : à désactiver si l'image scintille avec une carte graphique particulière.
+        flags = os.environ.get("QTWEBENGINE_CHROMIUM_FLAGS", "")
+        os.environ["QTWEBENGINE_CHROMIUM_FLAGS"] = (flags + " --disable-gpu --disable-gpu-compositing").strip()
     app = QApplication(sys.argv)
     from . import guard
     guard.install_logs()

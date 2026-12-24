@@ -140,6 +140,21 @@ def apply(app):
         #hero QLineEdit {{ font-size: 16px; padding: 12px 14px; border-radius: 12px; background: {c['bg']}; }}
         #drop {{ background: {c['surface']}; border: 2px dashed {c['border']}; border-radius: 16px; }}
         #drop[over="true"] {{ border: 2px dashed {c['accent']}; background: {soft}; }}
+        #tabStrip, #browserBar {{ background: {c['surface']}; }}
+        #browserBar {{ border-bottom: 1px solid {c['border']}; }}
+        #browserTabs {{ background: transparent; }}
+        #browserTabs::tab {{ background: transparent; color: {c['muted']}; padding: 8px 12px; margin-right: 3px;
+            border: none; border-top-left-radius: 10px; border-top-right-radius: 10px; min-width: 90px; max-width: 200px; }}
+        #browserTabs::tab:selected {{ background: {c['surface2']}; color: {c['text']}; border: none; font-weight: 600; }}
+        #browserTabs::tab:hover:!selected {{ background: {c['bg']}; }}
+        QToolButton#tabClose {{ background: transparent; border: none; border-radius: 10px; padding: 0; color: {c['muted']}; }}
+        QToolButton#tabClose:hover {{ background: {c['border']}; color: {c['text']}; }}
+        #address {{ border-radius: 18px; padding: 8px 16px; background: {c['bg']}; }}
+        QPushButton#tile {{ background: {c['surface']}; border: 1px solid {c['border']}; border-radius: 16px;
+            text-align: left; padding: 12px 14px; font-size: 15px; font-weight: 600; }}
+        QPushButton#tile:hover {{ background: {c['surface2']}; border: 1px solid {c['accent']}; }}
+        #notice {{ background: {soft}; border-bottom: 1px solid {c['border']}; }}
+        QScrollArea {{ background: transparent; border: none; }}
         #section {{ font-size: 17px; font-weight: 700; }}
         QPushButton#danger {{ background: transparent; color: {c['danger']}; }}
         QToolButton {{ background: transparent; border: none; border-radius: 8px; padding: 6px; }}

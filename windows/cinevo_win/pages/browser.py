@@ -4,22 +4,22 @@ magique des reels (suivant / précédent / enchaînement automatique) sur Facebo
 YouTube Shorts."""
 
 import os
+import re
 import time
 
-from PySide6.QtCore import QSettings, Qt, QTimer, QUrl
+from PySide6.QtCore import QSettings, QSize, Qt, QTimer, QUrl, Signal
+from PySide6.QtGui import QColor, QIcon, QKeySequence, QShortcut
 from PySide6.QtWebEngineCore import QWebEnginePage, QWebEngineProfile, QWebEngineSettings
 from PySide6.QtWebEngineWidgets import QWebEngineView
-from PySide6.QtWidgets import (QHBoxLayout, QLineEdit, QMenu, QPushButton, QToolButton, QVBoxLayout,
-                               QWidget)
+from PySide6.QtWidgets import (QFrame, QGridLayout, QHBoxLayout, QLabel, QLineEdit, QMenu, QProgressBar,
+                               QPushButton, QScrollArea, QStackedWidget, QTabBar, QToolButton, QVBoxLayout, QWidget)
 
 from .. import theme
 from ..i18n import L
+from ..sites import SERVICES, SITES, badge, open_outside, service_for
 from ..util import glyph_icon, icon_button
 
-SITES = [("YouTube", "https://m.youtube.com"), ("Facebook", "https://www.facebook.com"),
-         ("TikTok", "https://www.tiktok.com"), ("Instagram", "https://www.instagram.com"),
-         ("X", "https://x.com"), ("Threads", "https://www.threads.net"), ("Vimeo", "https://vimeo.com"),
-         ("Dailymotion", "https://www.dailymotion.com"), ("Pinterest", "https://www.pinterest.com")]
+DARK = "#2B2E37"        # boutons posés sur la page : opaques, pour ne pas la recomposer à chaque image
 
 # Adresse du reel / de la vidéo visible plutôt que celle du fil (la même idée que sur iPhone).
 # Si l'adresse désigne déjà une vidéo précise, c'est elle : un lien voisin serait une autre vidéo.
@@ -62,14 +62,138 @@ def _reel_script():
         return ""
 
 
-class _Page(QWebEnginePage):
-    """Les liens « nouvel onglet » (connexion Facebook, liens de YouTube…) s'ouvrent dans la page."""
+# Couleur de fond de la page (vide si elle n'en a pas : c'est alors du blanc).
+BACKGROUND = """(function(){try{var e=[document.body,document.documentElement];for(var i=0;i<2;i++){if(!e[i])continue;
+var c=getComputedStyle(e[i]).backgroundColor;if(c&&c!=='transparent'&&!/, 0[)]$/.test(c))return c;}return '';}catch(x){return '';}})()"""
 
-    def createWindow(self, _kind):
-        return self
+
+class _Page(QWebEnginePage):
+    """Page d'un onglet. Les liens « nouvel onglet » (connexion, liens de YouTube…) ouvrent un vrai onglet."""
+
+    def __init__(self, browser, parent):
+        super().__init__(browser.profile, parent)
+        self.browser = browser
+
+    def createWindow(self, kind):
+        background = kind == QWebEnginePage.WebWindowType.WebBrowserBackgroundTab
+        return self.browser.new_tab(activate=not background, start=False).view.page()
+
+
+class _TabBar(QTabBar):
+    """Barre d'onglets : clic du milieu pour fermer, croix discrète à droite de chaque onglet."""
+    closing = Signal(int)
+
+    def add(self, title):
+        index = self.addTab(title)
+        cross = icon_button("close", L("Fermer l'onglet"), 10)
+        cross.setObjectName("tabClose")
+        cross.setFixedSize(20, 20)
+        cross.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        cross.clicked.connect(lambda: self.closing.emit(self._index_of(cross)))
+        self.setTabButton(index, QTabBar.ButtonPosition.RightSide, cross)
+        return index
+
+    def _index_of(self, cross):
+        return next((i for i in range(self.count()) if self.tabButton(i, QTabBar.ButtonPosition.RightSide) is cross), -1)
+
+    def mouseReleaseEvent(self, event):
+        if event.button() == Qt.MouseButton.MiddleButton:
+            self.closing.emit(self.tabAt(event.position().toPoint()))
+            return
+        super().mouseReleaseEvent(event)
+
+
+class _Tab:
+    """Un onglet : sa page, l'adresse à charger quand on l'ouvrira, et la couleur de fond connue."""
+
+    def __init__(self, view, pending=None, title=""):
+        self.view = view
+        self.pending = pending
+        self.title = title
+        self.blank = True
+        self.crashes = []
+        self.probed = 0
+        self.color = None
+
+
+class _StartPage(QScrollArea):
+    """Page de départ d'un onglet : recherche, sites, et abonnements."""
+
+    def __init__(self, browser):
+        super().__init__()
+        self.setWidgetResizable(True)
+        self.setFrameShape(QFrame.Shape.NoFrame)
+        body = QWidget()
+        body.setObjectName("page")
+        self.setWidget(body)
+        outer = QHBoxLayout(body)
+        outer.addStretch(1)
+        column = QWidget()
+        column.setMaximumWidth(980)
+        column.setMinimumWidth(620)
+        outer.addWidget(column, 8)
+        outer.addStretch(1)
+        layout = QVBoxLayout(column)
+        layout.setContentsMargins(10, 46, 10, 30)
+        layout.setSpacing(16)
+        title = QLabel(L("Que voulez-vous regarder ?"))
+        title.setStyleSheet("font-size:30px; font-weight:800;")
+        title.setAlignment(Qt.AlignmentFlag.AlignHCenter)
+        layout.addWidget(title)
+        hero = QFrame()
+        hero.setObjectName("hero")
+        row = QHBoxLayout(hero)
+        row.setContentsMargins(14, 14, 14, 14)
+        self.search = QLineEdit()
+        self.search.setPlaceholderText(L("Rechercher ou saisir une adresse"))
+        self.search.returnPressed.connect(lambda: browser.go(self.search.text()))
+        go = QPushButton(L("Rechercher"))
+        go.setObjectName("primary")
+        go.setMinimumHeight(46)
+        go.clicked.connect(lambda: browser.go(self.search.text()))
+        row.addWidget(self.search, 1)
+        row.addWidget(go)
+        layout.addWidget(hero)
+        layout.addSpacing(8)
+        layout.addWidget(self._section(L("Vos sites")))
+        layout.addWidget(self._tiles([(n, c, (lambda u=u: browser.load(u))) for n, u, c in SITES]))
+        layout.addSpacing(10)
+        layout.addWidget(self._section(L("Vos abonnements")))
+        hint = QLabel(L("Leurs vidéos sont protégées : connectez-vous et regardez dans le navigateur de votre ordinateur. "
+                        "Pour regarder sans connexion, utilisez le téléchargement de leur application officielle."))
+        hint.setObjectName("subtitle")
+        hint.setWordWrap(True)
+        layout.addWidget(hint)
+        layout.addWidget(self._tiles([(s[0], s[2], (lambda u=s[1]: open_outside(u))) for s in SERVICES]))
+        layout.addStretch(1)
+
+    @staticmethod
+    def _section(text):
+        label = QLabel(text)
+        label.setObjectName("section")
+        return label
+
+    @staticmethod
+    def _tiles(items):
+        box = QWidget()
+        grid = QGridLayout(box)
+        grid.setContentsMargins(0, 0, 0, 0)
+        grid.setSpacing(12)
+        for index, (name, color, action) in enumerate(items):
+            tile = QPushButton("  " + name)
+            tile.setObjectName("tile")
+            tile.setIcon(badge(name, color, 72))
+            tile.setIconSize(QSize(36, 36))
+            tile.setMinimumHeight(64)
+            tile.setCursor(Qt.CursorShape.PointingHandCursor)
+            tile.clicked.connect(lambda _c=False, a=action: a())
+            grid.addWidget(tile, index // 4, index % 4)
+        return box
 
 
 class BrowserPage(QWidget):
+    FREEZE_AFTER = 5 * 60        # secondes : un onglet caché et muet s'endort (moins de mémoire et de chauffe)
+
     def __init__(self, window):
         super().__init__()
         self.window_ = window
@@ -91,16 +215,43 @@ class BrowserPage(QWidget):
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(0)
+
+        # Onglets
+        strip = QWidget()
+        strip.setObjectName("tabStrip")
+        strip_layout = QHBoxLayout(strip)
+        strip_layout.setContentsMargins(10, 8, 10, 0)
+        strip_layout.setSpacing(4)
+        self.bar = _TabBar()
+        self.bar.setObjectName("browserTabs")
+        self.bar.setMovable(True)
+        self.bar.setExpanding(False)
+        self.bar.setDrawBase(False)
+        self.bar.setElideMode(Qt.TextElideMode.ElideRight)
+        self.bar.setUsesScrollButtons(True)
+        self.bar.setIconSize(QSize(16, 16))
+        self.bar.currentChanged.connect(self._tab_changed)
+        self.bar.closing.connect(self.close_tab)
+        self.bar.tabMoved.connect(lambda a, b: self.tabs.insert(b, self.tabs.pop(a)))
+        plus = icon_button("add", L("Nouvel onglet"), 14)
+        plus.clicked.connect(lambda: self.new_tab())
+        strip_layout.addWidget(self.bar, 0)
+        strip_layout.addWidget(plus)
+        strip_layout.addStretch(1)
+        layout.addWidget(strip)
+
         bar = QWidget()
+        bar.setObjectName("browserBar")
         bar_layout = QHBoxLayout(bar)
-        bar_layout.setContentsMargins(10, 8, 10, 6)
+        bar_layout.setContentsMargins(10, 8, 10, 8)
         self.back_button = icon_button("back", L("Précédent"))
         self.forward_button = icon_button("forward", L("Suivant"))
         self.reload_button = icon_button("refresh", L("Recharger"))
         home = icon_button("home", L("Accueil du navigateur"))
         self.address = QLineEdit()
+        self.address.setObjectName("address")
         self.address.setPlaceholderText(L("Rechercher ou saisir une adresse"))
-        self.address.returnPressed.connect(self._go)
+        self.address.returnPressed.connect(lambda: self.go(self.address.text()))
         # Télécharger tout de suite la vidéo affichée (sans quitter la page) ; ▾ pour choisir.
         self.download_button = QPushButton("  " + L("Télécharger"))
         self.download_button.setIcon(glyph_icon("download", "#FFFFFF"))
@@ -112,55 +263,45 @@ class BrowserPage(QWidget):
         self.download_more.setToolTip(L("Choisir le format"))
         self.download_more.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
         self.download_more.setMenu(self._download_menu(self.download_more))
-        sites = QToolButton()
-        sites.setText(theme.ICON["globe"])
-        sites.setFont(theme.icon_font(18))
-        sites.setToolTip(L("Sites favoris"))
-        sites.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
-        menu = QMenu(sites)
-        for name, url in SITES:
-            menu.addAction(name).triggered.connect(lambda _c=False, u=url: self.load(u))
-        sites.setMenu(menu)
         for widget in (self.back_button, self.forward_button, self.reload_button, home):
             bar_layout.addWidget(widget)
         bar_layout.addWidget(self.address, 1)
-        bar_layout.addWidget(sites)
         bar_layout.addWidget(self.download_button)
         bar_layout.addWidget(self.download_more)
         layout.addWidget(bar)
+        self.loading = QProgressBar()
+        self.loading.setTextVisible(False)
+        self.loading.setFixedHeight(2)
+        self.loading.setRange(0, 100)
+        self.loading.setValue(0)
+        layout.addWidget(self.loading)
 
-        chips = QWidget()
-        chips_layout = QHBoxLayout(chips)
-        chips_layout.setContentsMargins(10, 0, 10, 6)
-        for name, url in SITES[:6]:
-            chip = QPushButton(name)
-            chip.setStyleSheet("padding:4px 12px; border-radius:13px;")
-            chip.clicked.connect(lambda _c=False, u=url: self.load(u))
-            chips_layout.addWidget(chip)
-        chips_layout.addStretch(1)
-        layout.addWidget(chips)
+        # Netflix, Prime Video… : leurs vidéos ne se lisent pas ici, on propose le bon endroit.
+        self.notice = QFrame()
+        self.notice.setObjectName("notice")
+        notice = QHBoxLayout(self.notice)
+        notice.setContentsMargins(16, 10, 12, 10)
+        self.notice_text = QLabel()
+        self.notice_text.setWordWrap(True)
+        self.notice_button = QPushButton(L("Ouvrir dans mon navigateur"))
+        self.notice_button.setObjectName("primary")
+        self.notice_button.clicked.connect(lambda: open_outside(self.view.url().toString()))
+        notice.addWidget(self.notice_text, 1)
+        notice.addWidget(self.notice_button)
+        self.notice.hide()
+        layout.addWidget(self.notice)
 
-        self.view = QWebEngineView()
-        page = _Page(self.profile, self.view)
-        self.view.setPage(page)
-        settings = page.settings()
-        settings.setAttribute(QWebEngineSettings.WebAttribute.PlaybackRequiresUserGesture, False)
-        settings.setAttribute(QWebEngineSettings.WebAttribute.FullScreenSupportEnabled, True)
-        # Pas de fenêtre publicitaire ouverte sans clic.
-        settings.setAttribute(QWebEngineSettings.WebAttribute.JavascriptCanOpenWindows, False)
-        page.renderProcessTerminated.connect(self._page_crashed)
-        self.crashes = []
-        page.fullScreenRequested.connect(lambda request: request.accept())
-        self.view.urlChanged.connect(self._url_changed)
-        self.view.loadFinished.connect(self._loaded)
-        self.back_button.clicked.connect(self.view.back)
-        self.forward_button.clicked.connect(self.view.forward)
-        self.reload_button.clicked.connect(self.view.reload)
-        home.clicked.connect(lambda: self.load(QSettings().value("browserHome", "https://m.youtube.com")))
+        self.back_button.clicked.connect(lambda: self.view.back())
+        self.forward_button.clicked.connect(lambda: self.view.forward())
+        self.reload_button.clicked.connect(lambda: self.view.reload())
+        home.clicked.connect(self.go_home)
         holder = QWidget()
         holder_layout = QVBoxLayout(holder)
         holder_layout.setContentsMargins(0, 0, 0, 0)
-        holder_layout.addWidget(self.view)
+        self.pages = QStackedWidget()
+        self.start = _StartPage(self)
+        self.pages.addWidget(self.start)
+        holder_layout.addWidget(self.pages)
         layout.addWidget(holder, 1)
         self.holder = holder
 
@@ -170,10 +311,10 @@ class BrowserPage(QWidget):
         reels.setContentsMargins(0, 0, 0, 0)
         reels.setSpacing(10)
         accent = theme.accent()
-        self.reel_prev = self._round_button("up", L("Reel précédent"), 38, "rgba(0,0,0,0.55)")
+        self.reel_prev = self._round_button("up", L("Reel précédent"), 38, DARK)
         self.reel_next = self._round_button("magic", L("Reel suivant"), 54, accent)
-        self.reel_loop = self._round_button("infinity", L("Enchaîner les reels automatiquement"), 38, "rgba(0,0,0,0.55)")
-        self.reel_ads_button = self._round_button("block", L("Ignorer les publicités et vidéos de vente"), 38, "rgba(0,0,0,0.55)")
+        self.reel_loop = self._round_button("infinity", L("Enchaîner les reels automatiquement"), 38, DARK)
+        self.reel_ads_button = self._round_button("block", L("Ignorer les publicités et vidéos de vente"), 38, DARK)
         self.reel_ads_button.clicked.connect(lambda: self.set_reel_ads(not self.reel_ads))
         for button in (self.reel_prev, self.reel_next, self.reel_loop, self.reel_ads_button):
             reels.addWidget(button, 0, Qt.AlignmentFlag.AlignHCenter)
@@ -194,12 +335,163 @@ class BrowserPage(QWidget):
         self.float_download.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         self.float_download.customContextMenuRequested.connect(
             lambda point: self._download_menu(self.float_download).exec(self.float_download.mapToGlobal(point)))
+        self._float_state = ""
         self._paint_float(None)
         self.float_download.hide()
         self.tracked = {}          # téléchargements lancés d'ici : numéro -> relevés où il manque
         window.engine.jobs_changed.connect(self._jobs)
         holder.resizeEvent = self._holder_resized
-        self.load(QSettings().value("browserHome", "https://m.youtube.com"))
+
+        self.tabs = []
+        self._sleep = QTimer(self)
+        self._sleep.setInterval(60_000)
+        self._sleep.timeout.connect(self._freeze_hidden)
+        self._sleep.start()
+        for keys, action in (("Ctrl+T", lambda: self.new_tab()), ("Ctrl+W", lambda: self.close_tab(self.bar.currentIndex())),
+                             ("Ctrl+L", self._focus_address), ("Ctrl+R", lambda: self.view.reload()), ("F5", lambda: self.view.reload()),
+                             ("Ctrl+Tab", lambda: self._cycle(1)), ("Ctrl+Shift+Tab", lambda: self._cycle(-1))):
+            shortcut = QShortcut(QKeySequence(keys), self)
+            shortcut.setContext(Qt.ShortcutContext.WidgetWithChildrenShortcut)
+            shortcut.activated.connect(action)
+        self._restore()
+
+    # -- onglets ----------------------------------------------------------
+
+    @property
+    def tab(self):
+        index = self.bar.currentIndex()
+        return self.tabs[index] if 0 <= index < len(self.tabs) else self.tabs[0]
+
+    @property
+    def view(self):
+        return self.tab.view
+
+    def _find(self, view):
+        return next((i for i, tab in enumerate(self.tabs) if tab.view is view), -1)
+
+    def new_tab(self, url=None, activate=True, start=True, title=""):
+        """Nouvel onglet ; avec `url` et sans l'activer, la page n'est chargée que lorsqu'on l'ouvre."""
+        view = QWebEngineView()
+        page = _Page(self, view)
+        view.setPage(page)
+        page.setBackgroundColor(QColor(theme.colors()["bg"]))
+        settings = page.settings()
+        settings.setAttribute(QWebEngineSettings.WebAttribute.PlaybackRequiresUserGesture, False)
+        settings.setAttribute(QWebEngineSettings.WebAttribute.FullScreenSupportEnabled, True)
+        settings.setAttribute(QWebEngineSettings.WebAttribute.ScrollAnimatorEnabled, True)      # défilement fluide
+        # Pas de fenêtre publicitaire ouverte sans clic.
+        settings.setAttribute(QWebEngineSettings.WebAttribute.JavascriptCanOpenWindows, False)
+        tab = _Tab(view, None if activate else url, title)
+        tab.blank = start and not url
+        page.renderProcessTerminated.connect(lambda status, _code, t=tab: self._page_crashed(t, status))
+        page.fullScreenRequested.connect(self._full_screen)
+        page.windowCloseRequested.connect(lambda v=view: self.close_tab(self._find(v)))
+        view.urlChanged.connect(lambda new, t=tab: self._url_changed(new, t))
+        view.titleChanged.connect(lambda text, t=tab: self._titled(t, text))
+        view.iconChanged.connect(lambda icon, t=tab: self._iconed(t, icon))
+        view.loadStarted.connect(lambda t=tab: setattr(t, "probed", 0))
+        view.loadProgress.connect(lambda value, t=tab: self._progress(t, value))
+        view.loadFinished.connect(lambda _ok, t=tab: self._loaded(t))
+        self.pages.addWidget(view)
+        self.tabs.append(tab)
+        index = self.bar.add(title or L("Nouvel onglet"))
+        if activate:
+            self.bar.setCurrentIndex(index)
+            if url:
+                self.load(url)
+        self._show_current()
+        return tab
+
+    def close_tab(self, index):
+        if not 0 <= index < len(self.tabs):
+            return
+        tab = self.tabs.pop(index)
+        self.bar.blockSignals(True)
+        self.bar.removeTab(index)
+        self.bar.blockSignals(False)
+        self.pages.removeWidget(tab.view)
+        page = tab.view.page()
+        tab.view.setPage(None)
+        page.deleteLater()
+        tab.view.deleteLater()
+        if not self.tabs:
+            self.new_tab()
+        self._tab_changed(self.bar.currentIndex())
+
+    def _cycle(self, step):
+        self.bar.setCurrentIndex((self.bar.currentIndex() + step) % len(self.tabs))
+
+    def _tab_changed(self, _index):
+        if not self.tabs or not 0 <= self.bar.currentIndex() < len(self.tabs):
+            return
+        tab = self.tab
+        if tab.pending:
+            url, tab.pending = tab.pending, None
+            tab.blank = False
+            tab.view.setUrl(QUrl(url))
+        self._show_current()
+
+    def _show_current(self):
+        """Affiche la page (ou la page de départ) de l'onglet, et met la barre d'outils à jour."""
+        tab = self.tab
+        self.pages.setCurrentWidget(self.start if tab.blank else tab.view)
+        self.loading.setValue(0)
+        self._refresh_bar(tab)
+
+    def _titled(self, tab, text):
+        tab.title = text
+        index = self._find(tab.view)
+        if index >= 0 and not tab.blank:
+            self.bar.setTabText(index, (text or L("Nouvel onglet"))[:40].replace("&", "&&"))
+            self.bar.setTabToolTip(index, text)
+
+    def _iconed(self, tab, icon):
+        index = self._find(tab.view)
+        if index >= 0:
+            self.bar.setTabIcon(index, icon)
+
+    def _freeze_hidden(self):
+        now = time.monotonic()
+        for tab in self.tabs:
+            page = tab.view.page()
+            if tab.view.isVisible() or page.recentlyAudible() or tab.blank or tab.pending:
+                tab.hidden_since = now
+            elif now - getattr(tab, "hidden_since", now) > self.FREEZE_AFTER \
+                    and page.lifecycleState() == QWebEnginePage.LifecycleState.Active:
+                page.setLifecycleState(QWebEnginePage.LifecycleState.Frozen)
+
+    def _restore(self):
+        """Les onglets de la dernière fois, sans rien charger : la page n'est lue que si on l'ouvre."""
+        saved = QSettings().value("browserTabs", []) or []
+        if isinstance(saved, str):
+            saved = [saved]
+        for line in saved[:12]:
+            url, _, title = str(line).partition("\t")
+            if url.startswith("http"):
+                self.new_tab(url, activate=False, title=title[:40])
+        self.new_tab()
+
+    def _save_tabs(self):
+        lines = []
+        for tab in self.tabs:
+            url = tab.pending or tab.view.url().toString()
+            if url.startswith("http") and not tab.blank:
+                lines.append(f"{url}\t{tab.title}")
+            elif tab.pending:
+                lines.append(f"{tab.pending}\t{tab.title}")
+        QSettings().setValue("browserTabs", lines[-12:])
+
+    def _focus_address(self):
+        self.address.setFocus()
+        self.address.selectAll()
+
+    def _full_screen(self, request):
+        """Vidéo en plein écran : la page prend toute la fenêtre, puis tout l'écran."""
+        request.accept()
+        on = request.toggleOn()
+        for widget in (self.bar.parentWidget(), self.address.parentWidget(), self.loading):
+            widget.setVisible(not on)
+        self.window_.browser_full_screen(on)
 
     def _round_button(self, glyph, tip, side, background):
         button = QToolButton()
@@ -220,10 +512,22 @@ class BrowserPage(QWidget):
     # -- navigation -------------------------------------------------------
 
     def load(self, url):
+        self.tab.blank = False
+        self.tab.pending = None
         self.view.setUrl(QUrl(url))
+        self._show_current()
 
-    def _go(self):
-        text = self.address.text().strip()
+    def go_home(self):
+        self.tab.blank = True
+        self.view.stop()
+        index = self.bar.currentIndex()
+        self.bar.setTabText(index, L("Nouvel onglet"))
+        self.bar.setTabIcon(index, QIcon())
+        self.start.search.clear()
+        self._show_current()
+
+    def go(self, text):
+        text = text.strip()
         if not text:
             return
         if " " in text or ("." not in text and not text.startswith("http")):
@@ -234,32 +538,84 @@ class BrowserPage(QWidget):
             url = text
         self.load(url)
 
-    def _url_changed(self, url):
+    def _url_changed(self, url, tab):
         text = url.toString()
+        if text.startswith("http"):
+            if tab.blank:
+                tab.blank = False
+                if tab is self.tab:
+                    self.pages.setCurrentWidget(tab.view)
+            self._probe_background(tab)
+        if tab is self.tab:
+            self._refresh_bar(tab)
+            if self.is_reel_site(text) and (self.reel_auto or self.reel_ads):
+                self._run_reel(0, "true" if self.reel_auto else "null", "true" if self.reel_ads else "null")
+
+    def _refresh_bar(self, tab):
+        text = "" if tab.blank else tab.view.url().toString()
         if not self.address.hasFocus():
             self.address.setText(text)
-        self.back_button.setEnabled(self.view.history().canGoBack())
-        self.forward_button.setEnabled(self.view.history().canGoForward())
-        self.reels.setVisible(self.is_reel_site(text))
-        self.reels.raise_()
-        self.float_download.setVisible(self.is_video_site(text))
-        self.float_download.raise_()
-        if self.is_reel_site(text) and (self.reel_auto or self.reel_ads):
-            self._run_reel(0, "true" if self.reel_auto else "null", "true" if self.reel_ads else "null")
+        history = tab.view.history()
+        self.back_button.setEnabled(not tab.blank and history.canGoBack())
+        self.forward_button.setEnabled(not tab.blank and history.canGoForward())
+        self.reload_button.setEnabled(not tab.blank)
+        service = service_for(text) if text else None
+        if service:
+            self.notice_text.setText(L("{name} protège ses vidéos : elles ne se lisent pas ici et ne peuvent pas être "
+                                       "téléchargées par Cinevo. Ouvrez-les dans votre navigateur pour les regarder.",
+                                       name=service[0]))
+        self.notice.setVisible(bool(service))
+        self._show_over(self.reels, bool(text) and self.is_reel_site(text))
+        self._show_over(self.float_download, bool(text) and self.is_video_site(text))
+        self.download_button.setEnabled(bool(text) and not service)
+        self.download_more.setEnabled(bool(text) and not service)
 
-    def _page_crashed(self, status, _code):
+    @staticmethod
+    def _show_over(widget, wanted):
+        """Montre ou cache un bouton posé sur la page, seulement quand ça change : le redessiner à
+        chaque nouvelle adresse (un fil de reels en change sans arrêt) faisait scintiller la page."""
+        if wanted == widget.isHidden():
+            widget.setVisible(wanted)
+            if wanted:
+                widget.raise_()
+
+    def _progress(self, tab, value):
+        # La couleur de la page est relue deux fois pendant le chargement, sans attendre la fin.
+        for step, limit in ((1, 30), (2, 70)):
+            if value >= limit and tab.probed < step:
+                tab.probed = step
+                self._probe_background(tab)
+        if tab is self.tab:
+            self.loading.setValue(value if value < 100 else 0)
+
+    def _probe_background(self, tab):
+        """Donne au moteur la couleur de fond de la page. Sans cela, la partie pas encore dessinée d'une page
+        sombre apparaît en blanc quand on défile vite : ce sont ces éclairs que l'on voyait."""
+        def got(value):
+            numbers = [float(n) for n in re.findall(r"[0-9.]+", value or "")][:3]
+            color = QColor(*(int(n) for n in numbers)) if len(numbers) == 3 else QColor("white")
+            if tab in self.tabs and color.isValid() and color != tab.color:
+                tab.color = color
+                tab.view.page().setBackgroundColor(color)
+        if tab.view.page():
+            tab.view.page().runJavaScript(BACKGROUND, 0, got)
+
+    def _page_crashed(self, tab, status):
         """Page plantée (souvent la mémoire) : rechargée toute seule, sans boucler."""
         if status == QWebEnginePage.RenderProcessTerminationStatus.NormalTerminationStatus:
             return
         now = time.time()
-        self.crashes = [t for t in self.crashes if now - t < 60] + [now]
-        if len(self.crashes) <= 3:
-            QTimer.singleShot(500, self.view.reload)
+        tab.crashes = [t for t in tab.crashes if now - t < 60] + [now]
+        if len(tab.crashes) <= 3:
+            QTimer.singleShot(500, lambda: tab in self.tabs and tab.view.reload())
         else:
             self.window_.toast(L("Cette page plante souvent : essayez de la recharger plus tard."))
 
-    def _loaded(self, _ok):
-        self._url_changed(self.view.url())
+    def _loaded(self, tab):
+        self._probe_background(tab)
+        if tab is self.tab:
+            self.loading.setValue(0)
+            self._url_changed(tab.view.url(), tab)
         self._write_cookies()
 
     @staticmethod
@@ -352,6 +708,10 @@ class BrowserPage(QWidget):
 
     def _paint_float(self, fraction):
         accent = theme.accent()
+        state = f"{accent}|{'' if fraction is None else int(fraction * 100)}"
+        if state == self._float_state:
+            return
+        self._float_state = state
         if fraction is None:
             self.float_download.setText(theme.ICON["download"])
             self.float_download.setFont(theme.icon_font(24))
@@ -385,7 +745,7 @@ class BrowserPage(QWidget):
 
     def _paint_loop(self):
         for button, on in ((self.reel_loop, self.reel_auto), (self.reel_ads_button, self.reel_ads)):
-            background = theme.accent() if on else "rgba(0,0,0,0.55)"
+            background = theme.accent() if on else DARK
             button.setStyleSheet(f"QToolButton {{ background:{background}; color:white; border-radius:19px; }}")
 
     def set_reel_ads(self, on):
@@ -480,6 +840,9 @@ class BrowserPage(QWidget):
     def release(self):
         """Ferme la page avant son profil (sinon Chromium se plaint à la fermeture)."""
         self._remove_cookie_file()       # rien ne reste en clair quand Cinevo est fermé
-        page = self.view.page()
-        self.view.setPage(None)
-        page.deleteLater()
+        self._save_tabs()
+        self._sleep.stop()
+        for tab in self.tabs:
+            page = tab.view.page()
+            tab.view.setPage(None)
+            page.deleteLater()

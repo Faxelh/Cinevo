@@ -1,5 +1,35 @@
 [
   {
+    "date": "2026-12-24T07:29:47Z",
+    "titre": "Windows : navigateur à onglets, Films libres, nouvel accueil",
+    "items": [
+      {
+        "plateforme": "windows",
+        "texte": "Navigateur : les éclairs blancs pendant le défilement sont corrigés. Cinevo reprend la couleur de la page et ne redessine plus ses boutons par-dessus sans raison."
+      },
+      {
+        "plateforme": "windows",
+        "texte": "Navigateur à onglets : plusieurs sites ouverts en même temps, retrouvés au prochain démarrage, et une page d'accueil avec tous vos sites."
+      },
+      {
+        "plateforme": "windows",
+        "texte": "Films libres : des milliers de classiques, dessins animés et séries anciennes à regarder tout de suite ou à télécharger, sans compte."
+      },
+      {
+        "plateforme": "windows",
+        "texte": "Accueil, nouvelle présentation : lien à coller en haut, grandes vignettes pour reprendre une vidéo, derniers ajouts et téléchargements en cours."
+      },
+      {
+        "plateforme": "windows",
+        "texte": "Vos abonnements : Netflix, Prime Video, Disney+, Canal+… s'ouvrent d'un clic dans le navigateur de votre ordinateur, où vous êtes déjà connecté."
+      },
+      {
+        "plateforme": "tous",
+        "texte": "Liens Netflix, Prime Video, Disney+… : Cinevo explique tout de suite que ces vidéos sont protégées, au lieu d'essayer longtemps puis d'échouer."
+      }
+    ]
+  },
+  {
     "date": "2026-12-24T05:35:34Z",
     "titre": "Windows : Télécharger et Outils repensés",
     "items": [

@@ -1,12 +1,66 @@
 [
   {
-    "date": "2026-12-24T05:35:34Z",
+    "date": "2026-12-24T07:29:47Z",
     "titre": "Nouveautés du 24 décembre",
     "titre_en": "What's new on December 24",
     "titre_es": "Novedades del 24 de diciembre",
     "titre_de": "Neuigkeiten vom 24. Dezember",
     "titre_ru": "Что нового 24 декабря",
     "items": [
+      {
+        "plateforme": "windows",
+        "texte": "Navigateur : les éclairs blancs pendant le défilement sont corrigés. Cinevo reprend la couleur de la page et ne redessine plus ses boutons par-dessus sans raison.",
+        "en": "Browser: the white flashes while scrolling are fixed. Cinevo uses the page's own colour and no longer redraws its buttons for no reason.",
+        "es": "Navegador: corregidos los destellos blancos al desplazarse. Cinevo usa el color de la página y ya no redibuja sus botones sin motivo.",
+        "de": "Browser: Das weiße Aufblitzen beim Scrollen ist behoben. Cinevo übernimmt die Farbe der Seite und zeichnet seine Knöpfe nicht mehr unnötig neu.",
+        "ru": "Браузер: исправлены белые вспышки при прокрутке. Cinevo берёт цвет самой страницы и больше не перерисовывает кнопки без причины.",
+        "date": "2026-12-24T07:29:47Z"
+      },
+      {
+        "plateforme": "windows",
+        "texte": "Navigateur à onglets : plusieurs sites ouverts en même temps, retrouvés au prochain démarrage, et une page d'accueil avec tous vos sites.",
+        "en": "Tabbed browser: several sites open at once, back again at the next start, and a home page with all your sites.",
+        "es": "Navegador con pestañas: varios sitios abiertos a la vez, recuperados al volver a abrir, y una página de inicio con todos tus sitios.",
+        "de": "Browser mit Tabs: mehrere Seiten gleichzeitig offen, beim nächsten Start wieder da, und eine Startseite mit allen deinen Seiten.",
+        "ru": "Браузер с вкладками: несколько сайтов одновременно, они вернутся при следующем запуске, и стартовая страница со всеми вашими сайтами.",
+        "date": "2026-12-24T07:29:47Z"
+      },
+      {
+        "plateforme": "windows",
+        "texte": "Films libres : des milliers de classiques, dessins animés et séries anciennes à regarder tout de suite ou à télécharger, sans compte.",
+        "en": "Free films: thousands of classics, cartoons and old TV shows to watch right away or download, with no account.",
+        "es": "Películas libres: miles de clásicos, dibujos animados y series antiguas para ver al momento o descargar, sin cuenta.",
+        "de": "Freie Filme: Tausende Klassiker, Zeichentrickfilme und alte Serien, sofort ansehen oder herunterladen, ohne Konto.",
+        "ru": "Свободные фильмы: тысячи классических фильмов, мультфильмов и старых сериалов, смотрите сразу или скачивайте, без аккаунта.",
+        "date": "2026-12-24T07:29:47Z"
+      },
+      {
+        "plateforme": "windows",
+        "texte": "Accueil, nouvelle présentation : lien à coller en haut, grandes vignettes pour reprendre une vidéo, derniers ajouts et téléchargements en cours.",
+        "en": "New home page: paste a link at the top, large thumbnails to resume a video, latest additions and downloads in progress.",
+        "es": "Nuevo inicio: pega un enlace arriba, miniaturas grandes para reanudar un vídeo, últimos añadidos y descargas en curso.",
+        "de": "Neue Startseite: Link oben einfügen, große Vorschaubilder zum Weiterschauen, zuletzt hinzugefügt und laufende Downloads.",
+        "ru": "Новая главная: ссылка сверху, крупные обложки для продолжения просмотра, последние добавления и текущие загрузки.",
+        "date": "2026-12-24T07:29:47Z"
+      },
+      {
+        "plateforme": "windows",
+        "texte": "Vos abonnements : Netflix, Prime Video, Disney+, Canal+… s'ouvrent d'un clic dans le navigateur de votre ordinateur, où vous êtes déjà connecté.",
+        "en": "Your subscriptions: Netflix, Prime Video, Disney+, Canal+… open in one click in your computer's browser, where you're already signed in.",
+        "es": "Tus suscripciones: Netflix, Prime Video, Disney+, Canal+… se abren con un clic en el navegador de tu ordenador, donde ya has iniciado sesión.",
+        "de": "Deine Abos: Netflix, Prime Video, Disney+, Canal+… öffnen sich mit einem Klick im Browser deines Computers, wo du schon angemeldet bist.",
+        "ru": "Ваши подписки: Netflix, Prime Video, Disney+, Canal+… открываются одним щелчком в браузере компьютера, где вы уже вошли.",
+        "date": "2026-12-24T07:29:47Z"
+      },
+      {
+        "plateforme": "tous",
+        "texte": "Liens Netflix, Prime Video, Disney+… : Cinevo explique tout de suite que ces vidéos sont protégées, au lieu d'essayer longtemps puis d'échouer.",
+        "en": "Netflix, Prime Video, Disney+… links: Cinevo tells you straight away that these videos are protected, instead of trying for a long time and failing.",
+        "es": "Enlaces de Netflix, Prime Video, Disney+…: Cinevo avisa enseguida de que esos vídeos están protegidos, en vez de intentarlo mucho rato y fallar.",
+        "de": "Links von Netflix, Prime Video, Disney+…: Cinevo sagt sofort, dass diese Videos geschützt sind, statt es lange zu versuchen und zu scheitern.",
+        "ru": "Ссылки Netflix, Prime Video, Disney+…: Cinevo сразу сообщает, что эти видео защищены, а не пытается долго и безуспешно.",
+        "date": "2026-12-24T07:29:47Z"
+      },
       {
         "plateforme": "windows",
         "texte": "Télécharger, nouvelle présentation : collez un lien, Cinevo montre la vidéo avec ses vraies qualités (4K, 1080p, 720p…, son seul) et vous touchez celle que vous voulez. Vos sites s'ouvrent d'un clic juste en dessous.",
