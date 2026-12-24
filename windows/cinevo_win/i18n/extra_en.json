@@ -239,7 +239,6 @@
  "Cinéma muet": "Silent films",
  "Dessins animés": "Cartoons",
  "Séries anciennes": "Classic TV",
- "Des milliers de classiques, dessins animés et séries anciennes des collections publiques d'Internet Archive. Sans compte : regardez tout de suite, ou téléchargez.": "Thousands of classics, cartoons and old TV shows from the Internet Archive's public collections. No account needed: watch right away, or download.",
  "Rechercher un film, un acteur, un thème": "Search for a film, an actor, a topic",
  "En français": "In French",
  "‹ Tous les films": "‹ All films",
@@ -260,5 +259,6 @@
  "Accélération graphique du navigateur": "Browser graphics acceleration",
  "Décochez si les pages scintillent encore quand vous les faites défiler, puis redémarrez Cinevo.": "Turn this off if pages still flicker when you scroll, then restart Cinevo.",
  "Redémarrez Cinevo pour appliquer ce réglage.": "Restart Cinevo to apply this setting.",
- "Fermer l'onglet": "Close tab"
+ "Fermer l'onglet": "Close tab",
+ "Classiques, dessins animés et séries d'avant 1964 signalés comme libres de droits (domaine public, États-Unis) sur Internet Archive. Sans compte : regardez tout de suite, ou téléchargez.": "Classics, cartoons and TV shows from before 1964 listed as free of rights (US public domain) on the Internet Archive. No account needed: watch right away, or download."
 }
