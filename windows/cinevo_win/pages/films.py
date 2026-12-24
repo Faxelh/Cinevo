@@ -1,5 +1,5 @@
-"""Films libres : les collections publiques d'Internet Archive (classiques du cinéma, dessins animés,
-séries anciennes), à regarder tout de suite ou à télécharger, sans compte."""
+"""Films libres : les films du domaine public des collections d'Internet Archive (classiques du cinéma,
+dessins animés, séries anciennes), à regarder tout de suite ou à télécharger, sans compte."""
 
 import html
 import json
@@ -21,7 +21,11 @@ SEARCH = "https://archive.org/advancedsearch.php?"
 PER_PAGE = 48
 CARD = (208, 156)
 # Titres pour adultes mal rangés dans les collections générales.
-UNWANTED = re.compile(r"\b(sex|sexy|nude|nudes|nudist|naked|erotic\w*|porn\w*|xxx|stripper\w*|burlesque)\b|dr\.?sex", re.I)
+UNWANTED = re.compile(r"\b(sex|sexy|nude|nudes|nudist\w*|naked|[eé]roti\w*|porn\w*|xxx|strip[- ]?teas\w*|stripper\w*|burlesque|libertin\w*|"
+                      r"pervers\w*|molest\w*)\b|dr\.?sex|nudist", re.I)
+# Les collections contiennent aussi des films récents encore protégés, déposés par des particuliers. On ne garde que
+# ce qui est libre : sorti avant 1931, ou d'avant 1964 et signalé comme appartenant au domaine public.
+FREE = "(year:[1880 TO 1930] OR (year:[1931 TO 1963] AND licenseurl:*publicdomain*))"
 
 
 def genres():
@@ -38,7 +42,7 @@ def one(value):
 
 
 def search_url(collection, text="", french=False, page=1):
-    query = f"collection:{collection} AND mediatype:movies"
+    query = f"collection:{collection} AND mediatype:movies AND {FREE}"
     words = re.sub(r'[^\w\s\'-]', " ", text).strip()
     if words:
         query += " AND " + " AND ".join(f'(title:"{w}" OR subject:"{w}" OR creator:"{w}")' for w in words.split()[:6])
@@ -135,8 +139,8 @@ class FilmsPage(QWidget):
         box = QVBoxLayout(hero)
         box.setContentsMargins(20, 16, 20, 16)
         box.setSpacing(12)
-        hint = QLabel(L("Des milliers de classiques, dessins animés et séries anciennes des collections publiques d'Internet Archive. "
-                        "Sans compte : regardez tout de suite, ou téléchargez."))
+        hint = QLabel(L("Classiques, dessins animés et séries d'avant 1964 signalés comme libres de droits (domaine public, États-Unis) "
+                        "sur Internet Archive. Sans compte : regardez tout de suite, ou téléchargez."))
         hint.setObjectName("subtitle")
         hint.setWordWrap(True)
         box.addWidget(hint)
