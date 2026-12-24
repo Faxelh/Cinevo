@@ -234,9 +234,13 @@ jobs:
           if gh release view "ios-$NUMERO" --repo "$DEPOT" > /dev/null 2>&1; then
             echo "La version ios-$NUMERO est déjà publiée."; exit 0
           fi
-          reessayer gh release create "ios-$NUMERO" Cinevo.ipa \
+          # Si un fichier de .github a changé sur main pendant la compilation, GitHub refuse (403) une
+          # version accrochée à l'ancien commit : on l'accroche alors au dernier commit de main.
+          gh release create "ios-$NUMERO" Cinevo.ipa \
             --repo "$DEPOT" --title "Cinevo iPhone $APP_VERSION" \
-            --notes "$NOTES" --target "${{ github.sha }}"
+            --notes "$NOTES" --target "${{ github.sha }}" \
+          || reessayer gh release create "ios-$NUMERO" Cinevo.ipa \
+            --repo "$DEPOT" --title "Cinevo iPhone $APP_VERSION" --notes "$NOTES"
           TAILLE=$(stat -f%z Cinevo.ipa)
           DATE=$(date -u +%Y-%m-%dT%H:%M:%SZ)
           BASE="https://github.com/$DEPOT/releases/download"
