@@ -1,6 +1,6 @@
 [
   {
-    "date": "2026-12-24T09:17:12Z",
+    "date": "2026-12-24T09:52:53Z",
     "titre": "Nouveautés du 24 décembre",
     "titre_en": "What's new on December 24",
     "titre_es": "Novedades del 24 de diciembre",
@@ -8,13 +8,42 @@
     "titre_ru": "Что нового 24 декабря",
     "items": [
       {
+        "plateforme": "tous",
+        "texte": "Anti-pub des reels : les publicités en image sont maintenant passées aussi, pas seulement les vidéos. Un petit message « Publicité ignorée » en tient le compte.",
+        "en": "Reel ad skipping: image ads are now skipped too, not just videos. A small “Ad skipped” message keeps count.",
+        "es": "Antianuncios de los reels: ahora también se saltan los anuncios con imagen, no solo los vídeos. Un pequeño mensaje « Anuncio omitido » lleva la cuenta.",
+        "de": "Werbung in Reels: Jetzt wird auch Werbung mit Bildern übersprungen, nicht nur Videos. Eine kleine Meldung „Werbung übersprungen“ zählt mit.",
+        "ru": "Реклама в reels: теперь пропускаются и рекламные картинки, а не только видео. Небольшое сообщение «Реклама пропущена» ведёт счёт.",
+        "date": "2026-12-24T09:52:53Z",
+        "ouvrir": "navigateur"
+      },
+      {
+        "plateforme": "tous",
+        "texte": "Historique des nouveautés en accordéons : une journée se déplie d'un toucher, avec recherche, filtres et pastille « Nouveau » sur ce que vous n'avez pas encore lu.",
+        "en": "What's new as an accordion: each day unfolds with a tap, with search, filters and a “New” badge on what you haven't read yet.",
+        "es": "Historial de novedades en acordeón: cada día se despliega con un toque, con búsqueda, filtros y la etiqueta « Nuevo » en lo que aún no has leído.",
+        "de": "Neuigkeiten als Akkordeon: Jeder Tag klappt mit einem Tippen auf, mit Suche, Filtern und „Neu“ bei allem, was du noch nicht gelesen hast.",
+        "ru": "История новинок в виде аккордеона: каждый день раскрывается касанием, есть поиск, фильтры и метка «Новое» на непрочитанном.",
+        "date": "2026-12-24T09:52:53Z"
+      },
+      {
+        "plateforme": "tous",
+        "texte": "Bouton « Essayer » dans l'historique : il ouvre directement l'écran où se trouve la nouveauté.",
+        "en": "“Try it” button in the history: it opens the screen where the new feature is.",
+        "es": "Botón « Probar » en el historial: abre directamente la pantalla donde está la novedad.",
+        "de": "„Ausprobieren“ in den Neuigkeiten: öffnet direkt den Bildschirm mit der neuen Funktion.",
+        "ru": "Кнопка «Попробовать» в истории: сразу открывает экран с новой функцией.",
+        "date": "2026-12-24T09:52:53Z"
+      },
+      {
         "plateforme": "ios",
         "texte": "Navigation privée : téléchargez aussi depuis un onglet privé. Cinevo utilise la connexion de cet onglet, pas celle de votre compte habituel, et l'oublie ensuite.",
         "en": "Private browsing: you can also download from a private tab. Cinevo uses that tab's sign-in, not your usual account, and forgets it afterwards.",
         "es": "Navegación privada: también puedes descargar desde una pestaña privada. Cinevo usa la sesión de esa pestaña, no la de tu cuenta habitual, y luego la olvida.",
         "de": "Privates Surfen: Du kannst auch aus einem privaten Tab herunterladen. Cinevo nutzt die Anmeldung dieses Tabs, nicht dein übliches Konto, und vergisst sie danach.",
         "ru": "Приватный просмотр: скачивать можно и из приватной вкладки. Cinevo использует вход из этой вкладки, а не ваш обычный аккаунт, и затем забывает его.",
-        "date": "2026-12-24T09:17:12Z"
+        "date": "2026-12-24T09:17:12Z",
+        "ouvrir": "navigateur"
       },
       {
         "plateforme": "windows",
@@ -32,7 +61,8 @@
         "es": "Navegador con pestañas: varios sitios abiertos a la vez, recuperados al volver a abrir, y una página de inicio con todos tus sitios.",
         "de": "Browser mit Tabs: mehrere Seiten gleichzeitig offen, beim nächsten Start wieder da, und eine Startseite mit allen deinen Seiten.",
         "ru": "Браузер с вкладками: несколько сайтов одновременно, они вернутся при следующем запуске, и стартовая страница со всеми вашими сайтами.",
-        "date": "2026-12-24T07:29:47Z"
+        "date": "2026-12-24T07:29:47Z",
+        "ouvrir": "navigateur"
       },
       {
         "plateforme": "windows",
@@ -41,7 +71,8 @@
         "es": "Películas libres: miles de clásicos, dibujos animados y series antiguas para ver al momento o descargar, sin cuenta.",
         "de": "Freie Filme: Tausende Klassiker, Zeichentrickfilme und alte Serien, sofort ansehen oder herunterladen, ohne Konto.",
         "ru": "Свободные фильмы: тысячи классических фильмов, мультфильмов и старых сериалов, смотрите сразу или скачивайте, без аккаунта.",
-        "date": "2026-12-24T07:29:47Z"
+        "date": "2026-12-24T07:29:47Z",
+        "ouvrir": "films"
       },
       {
         "plateforme": "windows",
@@ -50,7 +81,8 @@
         "es": "Nuevo inicio: pega un enlace arriba, miniaturas grandes para reanudar un vídeo, últimos añadidos y descargas en curso.",
         "de": "Neue Startseite: Link oben einfügen, große Vorschaubilder zum Weiterschauen, zuletzt hinzugefügt und laufende Downloads.",
         "ru": "Новая главная: ссылка сверху, крупные обложки для продолжения просмотра, последние добавления и текущие загрузки.",
-        "date": "2026-12-24T07:29:47Z"
+        "date": "2026-12-24T07:29:47Z",
+        "ouvrir": "accueil"
       },
       {
         "plateforme": "windows",
@@ -59,7 +91,8 @@
         "es": "Tus suscripciones: Netflix, Prime Video, Disney+, Canal+… se abren con un clic en el navegador de tu ordenador, donde ya has iniciado sesión.",
         "de": "Deine Abos: Netflix, Prime Video, Disney+, Canal+… öffnen sich mit einem Klick im Browser deines Computers, wo du schon angemeldet bist.",
         "ru": "Ваши подписки: Netflix, Prime Video, Disney+, Canal+… открываются одним щелчком в браузере компьютера, где вы уже вошли.",
-        "date": "2026-12-24T07:29:47Z"
+        "date": "2026-12-24T07:29:47Z",
+        "ouvrir": "navigateur"
       },
       {
         "plateforme": "tous",
@@ -77,7 +110,8 @@
         "es": "Descargar, nuevo diseño: pega un enlace y Cinevo muestra el vídeo con sus calidades reales (4K, 1080p, 720p…, solo sonido); elige la que quieras. Tus sitios se abren con un clic justo debajo.",
         "de": "Herunterladen im neuen Design: Link einfügen, Cinevo zeigt das Video mit den echten Qualitäten (4K, 1080p, 720p…, nur Ton) – einfach anklicken. Deine Seiten öffnen sich mit einem Klick darunter.",
         "ru": "«Скачать» в новом виде: вставьте ссылку, и Cinevo покажет видео с реальными качествами (4K, 1080p, 720p…, только звук) — выберите нужное. Ваши сайты открываются одним кликом ниже.",
-        "date": "2026-12-24T05:35:34Z"
+        "date": "2026-12-24T05:35:34Z",
+        "ouvrir": "telecharger"
       },
       {
         "plateforme": "windows",
@@ -86,7 +120,8 @@
         "es": "Listas: marca los vídeos que quieras, filtra la lista (por ejemplo «temporada 2») y descarga toda la selección. La cola se ordena en curso, terminados y errores.",
         "de": "Playlists: gewünschte Videos anhaken, Liste filtern (z. B. „Staffel 2“) und die ganze Auswahl herunterladen. Die Warteschlange trennt laufend, fertig und fehlgeschlagen.",
         "ru": "Плейлисты: отметьте нужные видео, отфильтруйте список (например, «сезон 2») и скачайте всё выбранное. Очередь делится на текущие, завершённые и ошибки.",
-        "date": "2026-12-24T05:35:34Z"
+        "date": "2026-12-24T05:35:34Z",
+        "ouvrir": "telecharger"
       },
       {
         "plateforme": "windows",
@@ -95,7 +130,8 @@
         "es": "Herramientas, nuevo diseño: suelta un vídeo, mira su vista previa, sigue el porcentaje y el tiempo restante, y luego el tamaño ahorrado (antes → después) con un botón para reproducir la copia.",
         "de": "Werkzeuge im neuen Design: Video ablegen, Vorschau sehen, Prozent und Restzeit verfolgen, danach die gesparte Größe (vorher → nachher) mit Taste zum Abspielen der Kopie.",
         "ru": "Инструменты в новом виде: перетащите видео, увидите предпросмотр, процент и оставшееся время, а затем сэкономленный размер (до → после) и кнопку для просмотра копии.",
-        "date": "2026-12-24T05:35:34Z"
+        "date": "2026-12-24T05:35:34Z",
+        "ouvrir": "outils"
       },
       {
         "plateforme": "windows",
@@ -104,7 +140,8 @@
         "es": "Herramientas más rápidas: se usa la tarjeta gráfica (NVIDIA, Intel o AMD) cuando está disponible, y se vuelve al procesador automáticamente si rechaza un vídeo.",
         "de": "Schnellere Werkzeuge: Die Grafikkarte (NVIDIA, Intel oder AMD) wird genutzt, wenn vorhanden; lehnt sie ein Video ab, übernimmt automatisch der Prozessor.",
         "ru": "Инструменты быстрее: используется видеокарта (NVIDIA, Intel или AMD), если она есть, а если она не принимает видео — автоматически процессор.",
-        "date": "2026-12-24T05:35:34Z"
+        "date": "2026-12-24T05:35:34Z",
+        "ouvrir": "outils"
       },
       {
         "plateforme": "windows",
@@ -113,7 +150,8 @@
         "es": "Navegador: un verdadero botón de descarga directa sobre el vídeo (Facebook, YouTube, TikTok, Instagram…). Un clic descarga sin salir de la página, con el porcentaje en el botón; clic derecho o ▾ para elegir calidad o solo sonido.",
         "de": "Browser: echter Direkt-Download-Button auf dem Video (Facebook, YouTube, TikTok, Instagram…). Ein Klick lädt herunter, ohne die Seite zu verlassen, mit Prozentanzeige; Rechtsklick oder ▾ für Qualität oder nur Ton.",
         "ru": "Браузер: настоящая кнопка прямой загрузки на видео (Facebook, YouTube, TikTok, Instagram…). Один клик — и видео скачивается, не покидая страницу, с процентами на кнопке; правый клик или ▾ — качество или только звук.",
-        "date": "2026-12-24T05:18:02Z"
+        "date": "2026-12-24T05:18:02Z",
+        "ouvrir": "navigateur"
       },
       {
         "plateforme": "windows",
@@ -122,7 +160,8 @@
         "es": "Mis dispositivos (Cinevo Connect): escanea un código QR con el iPhone o Android para enviar enlaces al PC y ver o guardar sus vídeos en el teléfono, por el Wi-Fi de casa y sin cuenta.",
         "de": "Meine Geräte (Cinevo Connect): QR-Code mit iPhone oder Android scannen, um Links an den PC zu senden und seine Videos auf dem Telefon anzusehen oder zu speichern – über das Heim-WLAN, ohne Konto.",
         "ru": "Мои устройства (Cinevo Connect): отсканируйте QR-код на iPhone или Android, чтобы отправлять ссылки на ПК и смотреть или сохранять его видео на телефоне — по домашнему Wi-Fi, без аккаунта.",
-        "date": "2026-12-24T05:18:02Z"
+        "date": "2026-12-24T05:18:02Z",
+        "ouvrir": "appareils"
       },
       {
         "plateforme": "tous",
@@ -158,7 +197,8 @@
         "es": "Herramientas con iconos de color y menú izquierdo sin el nombre Cinevo (ya está en la barra de título).",
         "de": "Werkzeuge mit farbigen Symbolen und linkes Menü ohne den Namen Cinevo (er steht schon in der Titelleiste).",
         "ru": "Инструменты с цветными значками и левое меню без названия Cinevo (оно уже есть в заголовке окна).",
-        "date": "2026-12-24T05:18:02Z"
+        "date": "2026-12-24T05:18:02Z",
+        "ouvrir": "outils"
       }
     ]
   },
@@ -213,7 +253,8 @@
         "es": "Botones de reels (siguiente, automático, antipublicidad) también en TikTok, Snapchat, Threads, X, Kwai, Likee y Pinterest, además de Facebook, Instagram y YouTube Shorts.",
         "de": "Reel-Tasten (weiter, automatisch, Werbung überspringen) jetzt auch auf TikTok, Snapchat, Threads, X, Kwai, Likee und Pinterest, zusätzlich zu Facebook, Instagram und YouTube Shorts.",
         "ru": "Кнопки рилсов (следующий, авто, пропуск рекламы) теперь также в TikTok, Snapchat, Threads, X, Kwai, Likee и Pinterest, помимо Facebook, Instagram и YouTube Shorts.",
-        "date": "2026-12-23T20:44:00Z"
+        "date": "2026-12-23T20:44:00Z",
+        "ouvrir": "navigateur"
       },
       {
         "plateforme": "tous",
@@ -222,7 +263,8 @@
         "es": "Antipublicidad de reels reforzado: también se saltan los vídeos de venta (botón «Chatear por WhatsApp», «Enviar mensaje», «Comprar», enlace de WhatsApp, o un precio con teléfono y palabras como entrega o pedido).",
         "de": "Stärkerer Werbeblocker für Reels: Auch Verkaufsvideos werden übersprungen („Auf WhatsApp chatten“, „Nachricht senden“, „Kaufen“, WhatsApp-Link oder ein Preis mit Telefonnummer und Wörtern wie Lieferung oder Bestellung).",
         "ru": "Блокировка рекламы в рилсах усилена: продающие видео тоже пропускаются (кнопки «Чат в WhatsApp», «Написать», «Купить», ссылка на WhatsApp или цена с телефоном и словами вроде «доставка» или «заказ»).",
-        "date": "2026-12-23T20:44:00Z"
+        "date": "2026-12-23T20:44:00Z",
+        "ouvrir": "navigateur"
       },
       {
         "plateforme": "windows",
@@ -276,7 +318,8 @@
         "es": "Biblioteca en cuadrícula con miniaturas, pestañas Series y Películas, «Seguir viendo» en Inicio y nueva página Herramientas (comprimir, recortar, extraer el sonido, quitar una marca de agua, incrustar subtítulos).",
         "de": "Mediathek als Raster mit Vorschaubildern, Tabs Serien und Filme, „Weiterschauen“ auf der Startseite und neue Seite Werkzeuge (komprimieren, schneiden, Ton extrahieren, Wasserzeichen entfernen, Untertitel einbrennen).",
         "ru": "Медиатека сеткой с миниатюрами, вкладки «Сериалы» и «Фильмы», «Продолжить просмотр» на главной и новая страница «Инструменты» (сжать, обрезать, извлечь звук, убрать водяной знак, вшить субтитры).",
-        "date": "2026-12-23T20:04:00Z"
+        "date": "2026-12-23T20:04:00Z",
+        "ouvrir": "bibliotheque"
       },
       {
         "plateforme": "windows",
@@ -294,7 +337,8 @@
         "es": "Navegador: nuevo botón bajo el botón mágico de los reels para omitir anuncios y vídeos de venta («Patrocinado», «Comprar», «Más información»…). Activado, pasa solo al siguiente reel en cuanto aparece un anuncio. El ajuste se guarda.",
         "de": "Browser: neue Taste unter dem Zauberknopf der Reels, um Werbung und Verkaufsvideos zu überspringen („Gesponsert“, „Jetzt kaufen“, „Mehr erfahren“…). Aktiviert springt sie zum nächsten Reel, sobald Werbung erscheint. Die Einstellung bleibt gespeichert.",
         "ru": "Браузер: новая кнопка под волшебной кнопкой рилсов, чтобы пропускать рекламу и продающие видео («Реклама», «Купить», «Подробнее»…). Если включена, сразу переходит к следующему рилсу при появлении рекламы. Настройка сохраняется.",
-        "date": "2026-12-23T19:36:00Z"
+        "date": "2026-12-23T19:36:00Z",
+        "ouvrir": "navigateur"
       },
       {
         "plateforme": "tous",
@@ -303,7 +347,8 @@
         "es": "Navegador: nuevo botón mágico en Facebook (e Instagram, YouTube Shorts). En el borde derecho, un toque pasa al siguiente reel o video; la flechita vuelve al anterior.",
         "de": "Browser: neuer Zauberknopf auf Facebook (und Instagram, YouTube Shorts). Am rechten Rand wechselt ein Tippen zum nächsten Reel oder Video; der kleine Pfeil geht zurück.",
         "ru": "Браузер: новая волшебная кнопка на Facebook (а также Instagram, YouTube Shorts). У правого края одно касание переходит к следующему рилсу или видео; маленькая стрелка возвращает к предыдущему.",
-        "date": "2026-12-23T18:45:00Z"
+        "date": "2026-12-23T18:45:00Z",
+        "ouvrir": "navigateur"
       },
       {
         "plateforme": "tous",
@@ -312,7 +357,8 @@
         "es": "Navegador: botón ∞ para encadenar los reels solos. Al terminar cada reel, empieza el siguiente sin tocar la pantalla. El ajuste se guarda.",
         "de": "Browser: ∞-Taste, um Reels automatisch nacheinander abzuspielen. Am Ende jedes Reels startet das nächste, ohne den Bildschirm zu berühren. Die Einstellung bleibt gespeichert.",
         "ru": "Браузер: кнопка ∞ для автоматического перехода между рилсами. В конце каждого рилса сам начинается следующий. Настройка сохраняется.",
-        "date": "2026-12-23T18:45:00Z"
+        "date": "2026-12-23T18:45:00Z",
+        "ouvrir": "navigateur"
       },
       {
         "plateforme": "tous",
@@ -330,7 +376,8 @@
         "es": "Biblioteca, Ajustes y Limpieza: listas calculadas una sola vez por cambio de biblioteca y el tipo de cada archivo memorizado, en lugar de recalcularse en cada visualización.",
         "de": "Mediathek, Einstellungen und Aufräumen: Listen werden einmal pro Mediathek-Änderung berechnet und der Typ jeder Datei gemerkt, statt bei jeder Anzeige neu.",
         "ru": "Медиатека, настройки и очистка: списки считаются один раз при изменении медиатеки, тип каждого файла запоминается, а не пересчитывается при каждом показе.",
-        "date": "2026-12-23T06:19:00Z"
+        "date": "2026-12-23T06:19:00Z",
+        "ouvrir": "bibliotheque"
       },
       {
         "plateforme": "ios",
@@ -339,7 +386,8 @@
         "es": "Inicio y listas: los formatos de fecha y número se guardan en memoria en lugar de recrearse en cada visualización (desplazamiento más fluido).",
         "de": "Start und Listen: Datums- und Zahlenformate bleiben im Speicher, statt bei jeder Anzeige neu erstellt zu werden (flüssigeres Scrollen).",
         "ru": "Главная и списки: форматы дат и чисел хранятся в памяти, а не создаются заново при каждом показе (прокрутка плавнее).",
-        "date": "2026-12-23T06:19:00Z"
+        "date": "2026-12-23T06:19:00Z",
+        "ouvrir": "accueil"
       }
     ]
   },
@@ -405,7 +453,8 @@
         "en": "Series: “Skip intro” rebuilt from scratch. Cinevo compares the sound fingerprint of the start of two episodes (like song recognition) to find the exact opening, instead of plain loudness, which was wrong or found nothing.",
         "es": "Series: «Saltar intro» rehecho desde cero. Cinevo compara la huella sonora del inicio de dos episodios (como el reconocimiento de canciones) para encontrar la cabecera exacta, en lugar del simple volumen, que se equivocaba o no encontraba nada.",
         "de": "Serien: „Intro überspringen“ komplett neu. Cinevo vergleicht den Klang-Fingerabdruck des Anfangs zweier Folgen (wie bei der Song-Erkennung), um den genauen Vorspann zu finden, statt nur die Lautstärke, die sich irrte oder nichts fand.",
-        "ru": "Сериалы: «Пропустить заставку» переделано с нуля. Cinevo сравнивает звуковой отпечаток начала двух серий (как при распознавании песен), чтобы найти точную заставку, вместо простой громкости, которая ошибалась или ничего не находила."
+        "ru": "Сериалы: «Пропустить заставку» переделано с нуля. Cinevo сравнивает звуковой отпечаток начала двух серий (как при распознавании песен), чтобы найти точную заставку, вместо простой громкости, которая ошибалась или ничего не находила.",
+        "ouvrir": "bibliotheque"
       },
       {
         "plateforme": "tous",
@@ -413,7 +462,8 @@
         "en": "Series: “Skip recap” now checks, episode by episode, whether the part before the intro reuses clips from the previous episode. A recap can be skipped; an episode's opening scene never is.",
         "es": "Series: «Saltar resumen» comprueba ahora, episodio por episodio, si la parte anterior a la intro reutiliza fragmentos del episodio anterior. Un resumen se salta; una escena de apertura del episodio, nunca.",
         "de": "Serien: „Rückblick überspringen“ prüft jetzt Folge für Folge, ob der Teil vor dem Intro Ausschnitte der vorherigen Folge enthält. Ein Rückblick wird übersprungen, eine Eröffnungsszene der Folge nie.",
-        "ru": "Сериалы: «Пропустить краткое содержание» теперь проверяет для каждой серии, содержит ли часть до заставки отрывки из предыдущей серии. Краткое содержание пропускается, начальная сцена серии — никогда."
+        "ru": "Сериалы: «Пропустить краткое содержание» теперь проверяет для каждой серии, содержит ли часть до заставки отрывки из предыдущей серии. Краткое содержание пропускается, начальная сцена серии — никогда.",
+        "ouvrir": "bibliotheque"
       },
       {
         "plateforme": "tous",
@@ -445,7 +495,8 @@
         "en": "Library: much faster first scan of a large library (one write instead of one per file), and files with accented names always recognized.",
         "es": "Biblioteca: primera exploración mucho más rápida en una biblioteca grande (una sola escritura en lugar de una por archivo), y archivos con tildes siempre reconocidos.",
         "de": "Mediathek: viel schnellerer erster Durchlauf bei großen Mediatheken (ein Schreibvorgang statt einer pro Datei), und Dateien mit Akzenten werden immer erkannt.",
-        "ru": "Медиатека: гораздо более быстрое первое сканирование большой медиатеки (одна запись вместо записи на каждый файл), файлы с диакритикой всегда распознаются."
+        "ru": "Медиатека: гораздо более быстрое первое сканирование большой медиатеки (одна запись вместо записи на каждый файл), файлы с диакритикой всегда распознаются.",
+        "ouvrir": "bibliotheque"
       },
       {
         "plateforme": "tous",
@@ -729,7 +780,8 @@
         "en": "Browser: the home page and site shortcuts (YouTube, Facebook, Instagram, X, Threads…) now show each site's icon instead of just the name.",
         "es": "Navegador: la página de inicio y los accesos a sitios (YouTube, Facebook, Instagram, X, Threads…) muestran el icono de cada sitio en vez del nombre solo.",
         "de": "Browser: Startseite und Seitenverknüpfungen (YouTube, Facebook, Instagram, X, Threads…) zeigen jetzt das Symbol jeder Seite statt nur den Namen.",
-        "ru": "Браузер: домашняя страница и ярлыки сайтов (YouTube, Facebook, Instagram, X, Threads…) теперь показывают значок каждого сайта, а не только название."
+        "ru": "Браузер: домашняя страница и ярлыки сайтов (YouTube, Facebook, Instagram, X, Threads…) теперь показывают значок каждого сайта, а не только название.",
+        "ouvrir": "navigateur"
       },
       {
         "plateforme": "tous",
@@ -1191,7 +1243,8 @@
         "en": "Series: “Skip recap” then “Skip intro”, like Netflix. Cinevo finds each episode's intro, even when a recap pushes it back.",
         "es": "Series: «Saltar resumen» y luego «Saltar intro», como en Netflix. Cinevo encuentra la intro de cada episodio aunque un resumen la retrase.",
         "de": "Serien: „Rückblick überspringen“, dann „Intro überspringen“, wie bei Netflix. Cinevo findet das Intro jeder Folge, auch wenn ein Rückblick es verschiebt.",
-        "ru": "Сериалы: «Пропустить краткое содержание», затем «Пропустить заставку», как в Netflix. Cinevo находит заставку каждой серии, даже если её сдвигает краткое содержание."
+        "ru": "Сериалы: «Пропустить краткое содержание», затем «Пропустить заставку», как в Netflix. Cinevo находит заставку каждой серии, даже если её сдвигает краткое содержание.",
+        "ouvrir": "bibliotheque"
       },
       {
         "plateforme": "tous",
@@ -1207,7 +1260,8 @@
         "en": "Smoother library: series are no longer recalculated on every redraw.",
         "es": "Biblioteca más fluida: las series ya no se recalculan en cada vista.",
         "de": "Flüssigere Mediathek: Serien werden nicht mehr bei jeder Anzeige neu berechnet.",
-        "ru": "Библиотека работает плавнее: сериалы больше не пересчитываются при каждом показе."
+        "ru": "Библиотека работает плавнее: сериалы больше не пересчитываются при каждом показе.",
+        "ouvrir": "bibliotheque"
       },
       {
         "plateforme": "tous",
@@ -1455,7 +1509,8 @@
         "en": "Library: during a selection, the tab bar and the bubble step aside; the actions (Gallery, Files, Share, Delete) are no longer hidden. The “Select” button moves to the right, away from Back.",
         "es": "Biblioteca: durante una selección, la barra de pestañas y la burbuja se apartan; las acciones (Galería, Archivos, Compartir, Eliminar) ya no quedan ocultas. El botón «Seleccionar» pasa a la derecha, lejos de Atrás.",
         "de": "Mediathek: Während einer Auswahl verschwinden Tab-Leiste und Blase; die Aktionen (Galerie, Dateien, Teilen, Löschen) sind nicht mehr verdeckt. „Auswählen“ steht jetzt rechts, weg von Zurück.",
-        "ru": "Библиотека: во время выбора панель вкладок и пузырь скрываются, и действия (Галерея, Файлы, Поделиться, Удалить) больше не закрыты. Кнопка «Выбрать» перенесена вправо, подальше от «Назад»."
+        "ru": "Библиотека: во время выбора панель вкладок и пузырь скрываются, и действия (Галерея, Файлы, Поделиться, Удалить) больше не закрыты. Кнопка «Выбрать» перенесена вправо, подальше от «Назад».",
+        "ouvrir": "bibliotheque"
       },
       {
         "plateforme": "ios",
@@ -1487,7 +1542,8 @@
         "en": "Browser: the page no longer comes back blank after leaving the app, and Facebook reels no longer jump while playing.",
         "es": "Navegador: la página ya no vuelve en blanco al salir de la app y los reels de Facebook ya no saltan.",
         "de": "Browser: Die Seite ist nach dem Verlassen der App nicht mehr weiß, und Facebook-Reels springen nicht mehr.",
-        "ru": "Браузер: страница больше не становится белой после выхода из приложения, а рилсы Facebook не прыгают."
+        "ru": "Браузер: страница больше не становится белой после выхода из приложения, а рилсы Facebook не прыгают.",
+        "ouvrir": "navigateur"
       },
       {
         "plateforme": "tous",
@@ -1545,7 +1601,8 @@
         "en": "Browser: new grid tab view, with a preview of each page, its title and site. Tabs now come to the Android browser.",
         "es": "Navegador: nueva vista de pestañas en cuadrícula, con vista previa de cada página, su título y su sitio. Las pestañas llegan al navegador de Android.",
         "de": "Browser: neue Tab-Übersicht als Raster mit Vorschau jeder Seite, Titel und Website. Tabs gibt es jetzt auch im Android-Browser.",
-        "ru": "Браузер: новая сетка вкладок с превью каждой страницы, её заголовком и сайтом. Вкладки появились и в браузере Android."
+        "ru": "Браузер: новая сетка вкладок с превью каждой страницы, её заголовком и сайтом. Вкладки появились и в браузере Android.",
+        "ouvrir": "navigateur"
       },
       {
         "plateforme": "tous",
@@ -1553,7 +1610,8 @@
         "en": "Browser: “More” menu with find in page, desktop site, page text size, sharing and copying the link.",
         "es": "Navegador: menú «Más» con búsqueda en la página, versión de escritorio, tamaño del texto, compartir y copiar el enlace.",
         "de": "Browser: „Mehr“-Menü mit Suche auf der Seite, Desktop-Version, Textgröße, Teilen und Link kopieren.",
-        "ru": "Браузер: меню «Ещё» с поиском на странице, версией для ПК, размером текста, отправкой и копированием ссылки."
+        "ru": "Браузер: меню «Ещё» с поиском на странице, версией для ПК, размером текста, отправкой и копированием ссылки.",
+        "ouvrir": "navigateur"
       },
       {
         "plateforme": "tous",
@@ -2232,7 +2290,8 @@
         "en": "Private browsing, and one-gesture clearing of cookies, caches and history.",
         "es": "Navegación privada y borrado en un gesto de cookies, cachés e historial.",
         "de": "Privates Surfen und Löschen von Cookies, Caches und Verlauf mit einer Geste.",
-        "ru": "Приватный просмотр и удаление cookie, кэша и истории одним жестом."
+        "ru": "Приватный просмотр и удаление cookie, кэша и истории одним жестом.",
+        "ouvrir": "navigateur"
       },
       {
         "plateforme": "ios",
@@ -2403,7 +2462,8 @@
         "en": "Reorganised home, built-in audio player and unified navigation between the tabs.",
         "es": "Inicio reorganizado, reproductor de audio integrado y navegación unificada entre pestañas.",
         "de": "Neu geordneter Start, eingebauter Audioplayer und einheitliche Navigation zwischen den Tabs.",
-        "ru": "Перестроенный главный экран, встроенный аудиоплеер и единая навигация между вкладками."
+        "ru": "Перестроенный главный экран, встроенный аудиоплеер и единая навигация между вкладками.",
+        "ouvrir": "accueil"
       }
     ],
     "titre_en": "Home and navigation",

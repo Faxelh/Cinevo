@@ -921,4 +921,9 @@
     <string name="accounts_sign_out">Se déconnecter</string>
     <string name="accounts_none">Aucun compte connecté. Connectez-vous à un site dans le Navigateur.</string>
     <string name="accounts_hint">Voir les sites où vous êtes connecté, et s\'en déconnecter</string>
+    <string name="changelog_new">Nouveau</string>
+    <string name="changelog_try">Essayer</string>
+    <string name="changelog_search">Rechercher dans les nouveautés</string>
+    <string name="changelog_all">Tout</string>
+    <string name="changelog_open_all">Tout ouvrir</string>
 </resources>

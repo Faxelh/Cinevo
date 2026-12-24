@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import datetime
 import hashlib
+import html
 import json
 import os
 import re
@@ -19,13 +20,14 @@ import tempfile
 import time
 import urllib.request
 
-from PySide6.QtCore import QSettings, Qt, QThread, Signal
+from PySide6.QtCore import QLocale, QSettings, Qt, QThread, QTimer, Signal
 from PySide6.QtGui import QColor, QFont, QLinearGradient, QPainter, QPainterPath
-from PySide6.QtWidgets import (QDialog, QFrame, QHBoxLayout, QLabel, QProgressBar, QPushButton, QScrollArea,
+from PySide6.QtWidgets import (QDialog, QFrame, QHBoxLayout, QLabel, QLineEdit, QProgressBar, QPushButton, QScrollArea,
                                QVBoxLayout, QWidget)
 
 from . import theme
 from .i18n import L
+from .i18n import code as i18n_code
 
 REPO = "Faxelh/Cinevo"
 # Même historique que l'iPhone et Android (points pour les utilisateurs, traduits) ; les points
@@ -84,15 +86,16 @@ def decode_changes(entries):
             code = i18n.code()
             result.append({"date": when, "title": (entry.get("titre_" + code) if code != "fr" else None) or entry.get("titre") or "",
                            "lines": [(item.get(code) if code != "fr" else None) or item["texte"] for item in items],
-                           "times": [_parse_date(item.get("date")) for item in items]})
+                           "times": [_parse_date(item.get("date")) for item in items],
+                           "kinds": [classify(item["texte"]) for item in items],
+                           "places": [item.get("ouvrir") or "" for item in items]})
     result.sort(key=lambda e: e["date"], reverse=True)
     return result
 
 
 def _keep(change, keep):
     indices = [i for i in range(len(change["lines"])) if keep(i)]
-    times = change.get("times") or [None] * len(change["lines"])
-    return dict(change, lines=[change["lines"][i] for i in indices], times=[times[i] for i in indices])
+    return dict(change, **{key: [change[key][i] for i in indices] for key in ("lines", "times", "kinds", "places") if change.get(key)})
 
 
 def local_time(when):
@@ -571,50 +574,225 @@ class WhatsNewDialog(QDialog):
         layout.addLayout(inner, 1)
 
 
+# Écran ouvert par le bouton « Essayer » d'une nouveauté.
+PLACES = {"accueil": "home", "bibliotheque": "library", "telecharger": "download", "navigateur": "browser",
+          "films": "films", "outils": "tools", "appareils": "devices"}
+
+
+class _Day(QFrame):
+    """Une journée de l'historique : l'en-tête se clique pour l'ouvrir ou la refermer."""
+
+    def __init__(self, dialog, change, shown, search, new, expanded):
+        super().__init__()
+        self.dialog, self.change, self.shown, self.search, self.new = dialog, change, shown, search, new
+        self.setObjectName("card")
+        self.lines = None
+        c = theme.colors()
+        self.layout_ = QVBoxLayout(self)
+        self.layout_.setContentsMargins(0, 0, 0, 0)
+        self.layout_.setSpacing(0)
+        self.head = QPushButton()
+        self.head.setObjectName("dayHead")
+        self.head.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.head.setMinimumHeight(76)
+        self.head.setAccessibleName(change["title"])
+        self.head.clicked.connect(lambda: dialog.toggle(self))
+        row = QHBoxLayout(self.head)
+        row.setContentsMargins(14, 10, 16, 10)
+        row.setSpacing(14)
+        when = change["date"].astimezone()
+        month = QLocale(i18n_code()).toString(when.date(), "MMM")
+        self.badge = QLabel(f"<div style='font-size:19px; font-weight:800'>{when.day}</div><div style='font-size:10px'>{month}</div>")
+        self.badge.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.badge.setFixedSize(50, 50)
+        title = QLabel(html.escape(change["title"]) or local_time(change["date"]))
+        title.setStyleSheet("font-size:15px; font-weight:700;")
+        title.setWordWrap(True)
+        counts = "&nbsp;&nbsp; ".join(
+            f"<span style='color:{kind_style(kind)[2]}'><span style='font-family:\"Segoe Fluent Icons\",\"Segoe MDL2 Assets\"'>"
+            f"{kind_style(kind)[1]}</span> <b>{number}</b></span>"
+            for kind in KINDS if (number := sum(1 for i in shown if change["kinds"][i] == kind)))
+        if new:
+            counts += f"&nbsp;&nbsp; <span style='color:#E5484D'><b>● {L('Nouveau')}</b></span>"
+        info = QLabel(f"<span style='color:{c['muted']}'>{local_time(change['date'])} · {relative(change['date'])}</span><br>{counts}")
+        texts = QVBoxLayout()
+        texts.setSpacing(2)
+        texts.addWidget(title)
+        texts.addWidget(info)
+        self.arrow = QLabel()
+        self.arrow.setFont(theme.icon_font(13))
+        self.arrow.setStyleSheet(f"color:{c['muted']}; font-family:'Segoe Fluent Icons','Segoe MDL2 Assets';")
+        row.addWidget(self.badge)
+        row.addLayout(texts, 1)
+        row.addWidget(self.arrow)
+        for label in (self.badge, title, info, self.arrow):
+            label.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
+        self.layout_.addWidget(self.head)
+        self.set_open(expanded)
+
+    def set_open(self, on):
+        self.opened = on
+        c = theme.colors()
+        soft = QColor(c["accent"])
+        soft.setAlpha(38)
+        self.badge.setStyleSheet(f"border-radius:13px; background:{c['accent'] if on else soft.name(QColor.NameFormat.HexArgb)};"
+                                 f"color:{'#FFFFFF' if on else c['accent']};")
+        self.arrow.setText(theme.ICON["up" if on else "down"])
+        if on and self.lines is None:
+            self._fill()            # les lignes ne sont créées qu'à la première ouverture
+        if self.lines is not None:
+            self.lines.setVisible(on)
+
+    def _fill(self):
+        self.lines = QWidget()
+        box = QVBoxLayout(self.lines)
+        box.setContentsMargins(18, 0, 16, 14)
+        box.setSpacing(8)
+        change = self.change
+        for i in self.shown:
+            row = QWidget()
+            line = QHBoxLayout(row)
+            line.setContentsMargins(0, 0, 0, 0)
+            at = change["times"][i]
+            clock = at.astimezone().strftime("%H:%M:%S") if at else ""
+            if i in self.new:
+                clock += f" &nbsp;<span style='color:#E5484D'>● {L('Nouveau')}</span>"
+            line.addWidget(_line(_mark(change["lines"][i], self.search), kind_style(change["kinds"][i])[2], clock), 1)
+            place = PLACES.get(change["places"][i])
+            if place:
+                button = QPushButton(L("Essayer"))
+                button.setObjectName("chip")
+                button.setCursor(Qt.CursorShape.PointingHandCursor)
+                button.clicked.connect(lambda _c=False, p=place: self.dialog.try_it(p))
+                line.addWidget(button, 0, Qt.AlignmentFlag.AlignTop)
+            box.addWidget(row)
+        self.layout_.addWidget(self.lines)
+
+
+def _mark(text, search):
+    """Le mot cherché ressort dans le texte."""
+    start = text.lower().find(search.lower()) if search else -1
+    if start < 0:
+        return html.escape(text)
+    end = start + len(search)
+    return (f"{html.escape(text[:start])}<span style='background-color:#B8860B; color:#FFFFFF'>{html.escape(text[start:end])}</span>"
+            f"{html.escape(text[end:])}")
+
+
 class HistoryDialog(QDialog):
-    """Toutes les nouveautés, par date, avec la couleur de leur catégorie."""
+    """Toutes les nouveautés : une journée par accordéon, avec recherche, filtres et « Essayer »."""
 
     def __init__(self, parent):
         super().__init__(parent)
+        self.window_ = parent.window()
         self.setWindowTitle(L("Nouveautés"))
-        self.resize(640, 680)
-        c = theme.colors()
-        body = QWidget()
-        layout = QVBoxLayout(body)
-        layout.setContentsMargins(24, 18, 24, 18)
-        layout.setSpacing(6)
-        changes = bundled_changes()
-        if not changes:
-            layout.addWidget(QLabel(L("Aucune nouveauté.")))
-        for change in changes[:40]:
-            head = QLabel(f"<span style='font-size:15px; font-weight:700'>{change['title']}</span><br>"
-                          f"<span style='color:{c['muted']}'>{local_time(change['date'])} · {relative(change['date'])}</span>")
-            head.setStyleSheet("margin-top:12px;")
-            head.setWordWrap(True)
-            layout.addWidget(head)
-            times = change.get("times") or [None] * len(change["lines"])
-            for line, at in zip(change["lines"], times):
-                _title, _glyph, color = kind_style(classify(line))
-                layout.addWidget(_line(line, color, at.astimezone().strftime("%H:%M:%S") if at else ""))
-        legend = QHBoxLayout()
-        for kind in KINDS:
-            title, _glyph, color = kind_style(kind)
-            label = QLabel(f"<span style='color:{color}'>●</span> {title}")
-            legend.addWidget(label)
-        legend.addStretch(1)
-        layout.addStretch(1)
-        scroll = QScrollArea()
-        scroll.setWidget(body)
-        scroll.setWidgetResizable(True)
-        scroll.setFrameShape(QFrame.Shape.NoFrame)
-        scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self.resize(720, 740)
+        self.changes = bundled_changes()
+        # Heure du point le plus récent déjà vu lors d'une visite précédente (vide : première visite).
+        self.seen = _parse_date(QSettings().value("changelogSeen", "") or "")
+        self.opened = {i for i, change in enumerate(self.changes) if i == 0 or self._new(change)}
+        latest = max((self._time(change, i) for change in self.changes for i in range(len(change["lines"]))), default=None)
+        if latest:
+            QSettings().setValue("changelogSeen", latest.strftime("%Y-%m-%dT%H:%M:%SZ"))
         outer = QVBoxLayout(self)
-        outer.setContentsMargins(0, 8, 0, 0)
-        box = QWidget()
-        box.setLayout(legend)
-        box.setContentsMargins(20, 0, 20, 0)
-        outer.addWidget(box)
-        outer.addWidget(scroll, 1)
+        outer.setContentsMargins(0, 16, 0, 0)
+        outer.setSpacing(10)
+        top = QHBoxLayout()
+        top.setContentsMargins(20, 0, 20, 0)
+        self.search = QLineEdit()
+        self.search.setPlaceholderText(L("Rechercher dans les nouveautés"))
+        self.search.setClearButtonEnabled(True)
+        self.all_button = QPushButton()
+        self.all_button.setMinimumHeight(42)
+        self.all_button.clicked.connect(self._toggle_all)
+        top.addWidget(self.search, 1)
+        top.addWidget(self.all_button)
+        outer.addLayout(top)
+        chips = QHBoxLayout()
+        chips.setContentsMargins(20, 0, 20, 0)
+        self.filter = None
+        self.chips = {}
+        for kind in (None, *KINDS):
+            chip = QPushButton(L("Tout") if kind is None else kind_style(kind)[0])
+            chip.setObjectName("chip")
+            chip.setCheckable(True)
+            chip.setChecked(kind is None)
+            chip.clicked.connect(lambda _c=False, k=kind: self._choose(k))
+            chips.addWidget(chip)
+            self.chips[kind] = chip
+        chips.addStretch(1)
+        outer.addLayout(chips)
+        self.scroll = QScrollArea()
+        self.scroll.setWidgetResizable(True)
+        self.scroll.setFrameShape(QFrame.Shape.NoFrame)
+        self.scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        outer.addWidget(self.scroll, 1)
+        # On attend la fin de la frappe avant de refaire la liste.
+        self.typing = QTimer(self)
+        self.typing.setSingleShot(True)
+        self.typing.setInterval(180)
+        self.typing.timeout.connect(self._fill)
+        self.search.textChanged.connect(lambda _t: self.typing.start())
+        self._fill()
+
+    @staticmethod
+    def _time(change, i):
+        return change["times"][i] or change["date"]
+
+    def _new(self, change):
+        return {i for i in range(len(change["lines"])) if self.seen and self._time(change, i) > self.seen}
+
+    def _choose(self, kind):
+        self.filter = None if kind == self.filter else kind
+        for name, chip in self.chips.items():
+            chip.setChecked(name == self.filter)
+        self._fill()
+
+    def _fill(self):
+        search = self.search.text().strip()
+        narrowed = bool(search) or self.filter is not None
+        body = QWidget()
+        body.setObjectName("page")
+        layout = QVBoxLayout(body)
+        layout.setContentsMargins(20, 4, 20, 20)
+        layout.setSpacing(10)
+        self.days = []
+        for index, change in enumerate(self.changes):
+            shown = [i for i, line in enumerate(change["lines"])
+                     if (self.filter is None or change["kinds"][i] == self.filter) and search.lower() in line.lower()]
+            if not shown:
+                continue
+            day = _Day(self, change, shown, search, self._new(change) & set(shown), narrowed or index in self.opened)
+            day.index = index
+            layout.addWidget(day)
+            self.days.append(day)
+        if not self.days:
+            label = QLabel(L("Aucun résultat") if narrowed else L("Aucune nouveauté."))
+            label.setObjectName("subtitle")
+            layout.addWidget(label)
+        layout.addStretch(1)
+        self.scroll.setWidget(body)
+        self.all_button.setEnabled(not narrowed)
+        self._label()
+
+    def _label(self):
+        self.all_button.setText(L("Tout fermer") if self.opened else L("Tout ouvrir"))
+
+    def toggle(self, day):
+        day.set_open(not day.opened)
+        if not self.search.text().strip() and self.filter is None:
+            (self.opened.add if day.opened else self.opened.discard)(day.index)
+            self._label()
+
+    def _toggle_all(self):
+        self.opened = set() if self.opened else set(range(len(self.changes)))
+        for day in self.days:
+            day.set_open(day.index in self.opened)
+        self._label()
+
+    def try_it(self, place):
+        self.accept()
+        self.window_.open_page(place)
 
 
 def window_build_date():

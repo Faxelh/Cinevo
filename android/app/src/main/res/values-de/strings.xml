@@ -919,4 +919,9 @@
     <string name="accounts_sign_out">Abmelden</string>
     <string name="accounts_none">Kein Konto verbunden. Melde dich im Browser bei einer Seite an.</string>
     <string name="accounts_hint">Seiten ansehen, bei denen du angemeldet bist, und dich abmelden</string>
+    <string name="changelog_new">Neu</string>
+    <string name="changelog_try">Ausprobieren</string>
+    <string name="changelog_search">Neuigkeiten durchsuchen</string>
+    <string name="changelog_all">Alle</string>
+    <string name="changelog_open_all">Alle öffnen</string>
 </resources>

@@ -1,5 +1,19 @@
 [
   {
+    "date": "2026-12-24T09:52:53Z",
+    "titre": "Reels : pubs en image ignorées ; historique en accordéons",
+    "items": [
+      {
+        "plateforme": "tous",
+        "texte": "reel.js v4 : la publicité est cherchée dans la fiche au milieu de l'écran (vidéo, image ou carrousel) et non plus à partir d'une balise vidéo ; pictogrammes autour de « Sponsorisée » ignorés ; saut d'exactement une fiche ; plusieurs essais puis pause si la page ne bouge pas."
+      },
+      {
+        "plateforme": "tous",
+        "texte": "Historique : accordéon par jour, recherche, filtres, « Nouveau » (changelogSeen), clé « ouvrir » (accueil, bibliotheque, telecharger, navigateur ; Windows : films, outils, appareils) pour le bouton « Essayer »."
+      }
+    ]
+  },
+  {
     "date": "2026-12-24T09:17:12Z",
     "titre": "iPhone : téléchargements autorisés en navigation privée",
     "items": [

@@ -147,6 +147,8 @@ def apply(app):
             border: none; border-top-left-radius: 10px; border-top-right-radius: 10px; min-width: 90px; max-width: 200px; }}
         #browserTabs::tab:selected {{ background: {c['surface2']}; color: {c['text']}; border: none; font-weight: 600; }}
         #browserTabs::tab:hover:!selected {{ background: {c['bg']}; }}
+        QPushButton#dayHead {{ background: transparent; border: none; border-radius: 16px; text-align: left; padding: 0; }}
+        QPushButton#dayHead:hover {{ background: {c['surface2']}; }}
         QToolButton#tabClose {{ background: transparent; border: none; border-radius: 10px; padding: 0; color: {c['muted']}; }}
         QToolButton#tabClose:hover {{ background: {c['border']}; color: {c['text']}; }}
         #address {{ border-radius: 18px; padding: 8px 16px; background: {c['bg']}; }}

@@ -919,4 +919,9 @@
     <string name="accounts_sign_out">Cerrar sesión</string>
     <string name="accounts_none">Ninguna cuenta conectada. Inicia sesión en un sitio desde el Navegador.</string>
     <string name="accounts_hint">Ver los sitios donde has iniciado sesión y cerrarla</string>
+    <string name="changelog_new">Nuevo</string>
+    <string name="changelog_try">Probar</string>
+    <string name="changelog_search">Buscar en las novedades</string>
+    <string name="changelog_all">Todo</string>
+    <string name="changelog_open_all">Abrir todo</string>
 </resources>

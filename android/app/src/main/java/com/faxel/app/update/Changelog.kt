@@ -3,6 +3,27 @@ package com.faxel.app.update
 import com.faxel.app.ui.Ink
 import com.faxel.app.ui.Bg
 import android.content.Context
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.Icon
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import com.faxel.app.data.Prefs
+import com.faxel.app.ui.Muted
+import com.faxel.app.ui.Surface1
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -62,6 +83,8 @@ class ChangeEntry(
     val times: List<Long> = emptyList(),
     /** Texte français de chaque ligne (pour comparer avec la version installée). */
     val keys: List<String> = emptyList(),
+    /** Écran où se trouve chaque nouveauté (bouton « Essayer »), vide sinon. */
+    val places: List<String> = emptyList(),
 ) {
     /** La même mise à jour, réduite aux lignes gardées. */
     fun keeping(keep: (index: Int) -> Boolean): ChangeEntry {
@@ -69,6 +92,7 @@ class ChangeEntry(
         return ChangeEntry(
             date, title, time, indices.map { lines[it] }, indices.mapNotNull { kinds.getOrNull(it) },
             indices.map { times.getOrElse(it) { 0L } }, indices.map { keys.getOrElse(it) { lines[it] } },
+            indices.map { places.getOrElse(it) { "" } },
         )
     }
 }
@@ -141,6 +165,7 @@ object Changelog {
                     kept.map { ChangeKind.of(it.optString("texte")) },
                     kept.map { item -> item.optString("date").takeIf { it.isNotBlank() }?.let { parseDate(it, format) } ?: 0L },
                     kept.map { it.optString("texte") },
+                    kept.map { it.optString("ouvrir") },
                 )
             }
         } catch (e: Exception) {
@@ -193,41 +218,150 @@ object Changelog {
         DateFormat.getDateInstance(DateFormat.LONG, Locale.getDefault()).format(Date(time)) + " · " + clock(time)
 }
 
-/** Une mise à jour et ses correctifs. */
+/** « Essayer » : l'écran demandé, ouvert par la racine de l'app. */
+object ChangeNavigator {
+    /** accueil, bibliotheque, telecharger ou navigateur. */
+    val places = setOf("accueil", "bibliotheque", "telecharger", "navigateur")
+    var request by mutableStateOf<String?>(null)
+}
+
+/** Une journée de l'historique : l'en-tête se touche pour l'ouvrir ou la refermer. */
 @Composable
-fun ChangeBlock(entry: ChangeEntry, dark: Boolean = true) {
-    val text = if (dark) Ink else Color.Unspecified
-    Column(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
-        if (entry.title.isNotBlank()) Text(entry.title, color = text, fontSize = 17.sp, fontWeight = FontWeight.Bold)
-        Text(Changelog.day(entry), color = Color.Gray, fontSize = 12.sp)
-        Spacer(Modifier.height(6.dp))
-        entry.lines.forEachIndexed { index, line ->
-            val kind = entry.kinds.getOrNull(index) ?: ChangeKind.New
-            Row(Modifier.padding(vertical = 3.dp), verticalAlignment = Alignment.Top) {
-                Spacer(
-                    Modifier.padding(top = 7.dp).size(7.dp).clip(CircleShape)
-                        .background(kind.color),
-                )
-                Spacer(Modifier.width(10.dp))
-                Column {
-                    Text(line, color = text, fontSize = 15.sp)
-                    val at = entry.times.getOrElse(index) { 0L }
-                    if (at > 0) Text(Changelog.clock(at), color = Color.Gray, fontSize = 11.sp)
+private fun ChangeDay(
+    entry: ChangeEntry,
+    shown: List<Int>,
+    search: String,
+    isNew: (Int) -> Boolean,
+    expanded: Boolean,
+    onToggle: () -> Unit,
+    onTry: (String) -> Unit,
+) {
+    val primary = MaterialTheme.colorScheme.primary
+    val turn by animateFloatAsState(if (expanded) 180f else 0f, label = "chevron")
+    val locale = Locale.getDefault()
+    Column(Modifier.fillMaxWidth().padding(vertical = 5.dp).clip(RoundedCornerShape(18.dp)).background(Surface1)) {
+        Row(
+            Modifier.fillMaxWidth().clickable(onClick = onToggle).padding(horizontal = 14.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            // Le jour, comme une page de calendrier.
+            Column(
+                Modifier.size(48.dp).clip(RoundedCornerShape(13.dp)).background(if (expanded) primary else primary.copy(alpha = 0.15f)),
+                horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
+            ) {
+                val tint = if (expanded) Color.White else primary
+                Text(SimpleDateFormat("d", locale).format(Date(entry.time)), color = tint, fontSize = 19.sp, lineHeight = 21.sp, fontWeight = FontWeight.Black)
+                Text(SimpleDateFormat("MMM", locale).format(Date(entry.time)), color = tint, fontSize = 10.sp, lineHeight = 12.sp, fontWeight = FontWeight.SemiBold)
+            }
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text(entry.title.ifBlank { Changelog.day(entry) }, color = Ink, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                Text(Changelog.day(entry), color = Muted, fontSize = 12.sp)
+                Spacer(Modifier.height(3.dp))
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    ChangeKind.entries.forEach { kind ->
+                        val count = shown.count { (entry.kinds.getOrNull(it) ?: ChangeKind.New) == kind }
+                        if (count > 0) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Icon(kind.icon, kind.count(count), tint = kind.color, modifier = Modifier.size(13.dp))
+                                Spacer(Modifier.width(3.dp))
+                                Text("$count", color = kind.color, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                            }
+                        }
+                    }
+                    if (shown.any(isNew)) {
+                        Text(
+                            stringResource(R.string.changelog_new), color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.Bold,
+                            modifier = Modifier.clip(CircleShape).background(Color(0xFFE5484D)).padding(horizontal = 7.dp, vertical = 1.dp),
+                        )
+                    }
+                }
+            }
+            Icon(Icons.Filled.KeyboardArrowDown, null, tint = Muted, modifier = Modifier.rotate(turn))
+        }
+        AnimatedVisibility(expanded, enter = expandVertically() + fadeIn(), exit = shrinkVertically() + fadeOut()) {
+            Column(Modifier.padding(start = 14.dp, end = 14.dp, bottom = 12.dp)) {
+                shown.forEach { index -> ChangeLine(entry, index, search, isNew(index), onTry) }
+            }
+        }
+    }
+}
+
+/** Un point de l'historique, avec « Essayer » quand il correspond à un écran de l'app. */
+@Composable
+private fun ChangeLine(entry: ChangeEntry, index: Int, search: String, isNew: Boolean, onTry: (String) -> Unit) {
+    val kind = entry.kinds.getOrNull(index) ?: ChangeKind.New
+    val line = entry.lines[index]
+    Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.Top) {
+        Icon(kind.icon, null, tint = kind.color, modifier = Modifier.padding(top = 3.dp).size(15.dp))
+        Spacer(Modifier.width(10.dp))
+        Column(Modifier.weight(1f)) {
+            Text(highlight(line, search), color = Ink, fontSize = 15.sp)
+            Row(Modifier.fillMaxWidth().padding(top = 3.dp), verticalAlignment = Alignment.CenterVertically) {
+                val at = entry.times.getOrElse(index) { 0L }
+                if (at > 0) Text(Changelog.clock(at), color = Muted, fontSize = 11.sp)
+                if (isNew) {
+                    Spacer(Modifier.width(8.dp))
+                    Spacer(Modifier.size(7.dp).clip(CircleShape).background(Color(0xFFE5484D)))
+                }
+                Spacer(Modifier.weight(1f))
+                val place = entry.places.getOrElse(index) { "" }
+                if (place in ChangeNavigator.places) {
+                    val primary = MaterialTheme.colorScheme.primary
+                    Text(
+                        stringResource(R.string.changelog_try), color = primary, fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.clip(CircleShape).background(primary.copy(alpha = 0.15f)).clickable { onTry(place) }
+                            .padding(horizontal = 14.dp, vertical = 7.dp),
+                    )
                 }
             }
         }
     }
 }
 
-/** Plein écran : tout l'historique (et ce que la prochaine version apportera). */
+/** Le mot cherché ressort dans le texte. */
+private fun highlight(line: String, search: String): AnnotatedString {
+    val start = if (search.isBlank()) -1 else line.indexOf(search, ignoreCase = true)
+    if (start < 0) return AnnotatedString(line)
+    return buildAnnotatedString {
+        append(line)
+        addStyle(SpanStyle(background = Color(0x66FFD54F)), start, start + search.length)
+    }
+}
+
+/** Plein écran : une journée par accordéon, avec recherche et filtres (et ce que la prochaine version apportera). */
 @Composable
 fun ChangelogDialog(onDismiss: () -> Unit) {
     val context = LocalContext.current
     val installed = remember { Changelog.bundled(context) }
     var upcoming by remember { mutableStateOf<List<ChangeEntry>>(emptyList()) }
+    var search by remember { mutableStateOf("") }
+    var filter by remember { mutableStateOf<ChangeKind?>(null) }
+    // Heure du point le plus récent déjà vu lors d'une visite précédente (0 : première visite).
+    val seen = remember { Prefs.prefs.getLong("changelogSeen", 0L) }
+    fun time(entry: ChangeEntry, index: Int) = entry.times.getOrElse(index) { 0L }.takeIf { it > 0 } ?: entry.time
+    fun isNew(entry: ChangeEntry, index: Int) = seen > 0 && time(entry, index) > seen
+    // La dernière journée est dépliée, avec celles qui ont des points pas encore vus.
+    var opened by remember {
+        mutableStateOf(
+            installed.filterIndexed { i, entry -> i == 0 || entry.lines.indices.any { isNew(entry, it) } }.map { it.date }.toSet(),
+        )
+    }
     LaunchedEffect(Unit) {
+        val latest = installed.flatMap { entry -> entry.lines.indices.map { time(entry, it) } }.maxOrNull() ?: 0L
+        if (latest > 0) Prefs.prefs.edit().putLong("changelogSeen", latest).apply()
         // « Pas encore installé » seulement s'il existe vraiment une version plus récente, et seulement ses vrais nouveaux points.
         upcoming = if (Updater.check(context) != null) Changelog.pending(context, Changelog.remote()) else emptyList()
+    }
+    val query = search.trim()
+    val narrowed = query.isNotEmpty() || filter != null
+    fun matching(entry: ChangeEntry): List<Int> = entry.lines.indices.filter { i ->
+        (filter == null || (entry.kinds.getOrNull(i) ?: ChangeKind.New) == filter) &&
+            (query.isEmpty() || entry.lines[i].contains(query, ignoreCase = true))
+    }
+    val go: (String) -> Unit = { place ->
+        ChangeNavigator.request = place
+        onDismiss()
     }
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Surface(Modifier.fillMaxSize(), color = Bg) {
@@ -240,30 +374,70 @@ fun ChangelogDialog(onDismiss: () -> Unit) {
                             color = Color.Gray, fontSize = 13.sp,
                         )
                     }
+                    TextButton(
+                        onClick = { opened = if (opened.isEmpty()) (installed.map { it.date } + upcoming.map { "+" + it.date }).toSet() else emptySet() },
+                        enabled = !narrowed,
+                    ) { Text(stringResource(if (opened.isEmpty()) R.string.changelog_open_all else R.string.close_all_tabs)) }
                     TextButton(onClick = onDismiss) { Text(stringResource(R.string.changelog_close)) }
                 }
-                LazyColumn(
-                    Modifier.fillMaxSize().padding(horizontal = 20.dp),
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                OutlinedTextField(
+                    search, { search = it }, singleLine = true, shape = CircleShape,
+                    placeholder = { Text(stringResource(R.string.changelog_search)) },
+                    leadingIcon = { Icon(Icons.Filled.Search, null) },
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+                )
+                Row(
+                    Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
+                    ChangeFilter(stringResource(R.string.changelog_all), MaterialTheme.colorScheme.primary, filter == null) { filter = null }
+                    ChangeKind.entries.forEach { kind ->
+                        ChangeFilter(kind.title(), kind.color, filter == kind) { filter = if (filter == kind) null else kind }
+                    }
+                }
+                Spacer(Modifier.height(6.dp))
+                LazyColumn(Modifier.fillMaxSize().padding(horizontal = 14.dp)) {
                     if (upcoming.isNotEmpty()) {
-                        item {
+                        item(key = "upcoming") {
                             Text(
                                 stringResource(R.string.changelog_upcoming), color = Color(0xFFFFA726), fontSize = 13.sp,
-                                modifier = Modifier.padding(top = 12.dp),
+                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 8.dp),
                             )
                         }
-                        upcoming.forEach { entry -> item { ChangeBlock(entry) } }
                     }
-                    if (installed.isEmpty() && upcoming.isEmpty()) {
-                        item { Text(stringResource(R.string.changelog_empty), color = Color.Gray, modifier = Modifier.padding(top = 16.dp)) }
+                    (upcoming.map { "+" + it.date to it } + installed.map { it.date to it }).forEach { (key, entry) ->
+                        val shown = matching(entry)
+                        if (shown.isNotEmpty()) {
+                            item(key = key) {
+                                ChangeDay(
+                                    entry, shown, query, { !key.startsWith("+") && isNew(entry, it) }, narrowed || key in opened,
+                                    onToggle = { opened = if (key in opened) opened - key else opened + key }, onTry = go,
+                                )
+                            }
+                        }
                     }
-                    installed.forEach { entry -> item { ChangeBlock(entry) } }
-                    item { Spacer(Modifier.height(40.dp)) }
+                    if ((upcoming + installed).all { matching(it).isEmpty() }) {
+                        item(key = "empty") {
+                            Text(
+                                stringResource(if (narrowed) R.string.no_results else R.string.changelog_empty), color = Color.Gray,
+                                modifier = Modifier.padding(16.dp),
+                            )
+                        }
+                    }
+                    item(key = "end") { Spacer(Modifier.height(40.dp)) }
                 }
             }
         }
     }
+}
+
+@Composable
+private fun ChangeFilter(text: String, color: Color, selected: Boolean, onClick: () -> Unit) {
+    Text(
+        text, color = if (selected) Color.White else color, fontSize = 14.sp, fontWeight = FontWeight.SemiBold,
+        modifier = Modifier.clip(CircleShape).background(if (selected) color else color.copy(alpha = 0.15f))
+            .clickable(onClick = onClick).padding(horizontal = 14.dp, vertical = 8.dp),
+    )
 }
 
 /** Ligne des réglages « Historique des nouveautés ». */

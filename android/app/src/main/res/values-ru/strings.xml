@@ -919,4 +919,9 @@
     <string name="accounts_sign_out">Выйти</string>
     <string name="accounts_none">Нет подключённых аккаунтов. Войдите на сайт в браузере.</string>
     <string name="accounts_hint">Сайты, где вы вошли, и выход из них</string>
+    <string name="changelog_new">Новое</string>
+    <string name="changelog_try">Попробовать</string>
+    <string name="changelog_search">Поиск по новинкам</string>
+    <string name="changelog_all">Все</string>
+    <string name="changelog_open_all">Открыть всё</string>
 </resources>

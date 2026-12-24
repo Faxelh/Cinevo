@@ -122,6 +122,21 @@ fun FaxelRoot() {
         return
     }
 
+    // Historique des nouveautés : « Essayer » ouvre l'écran de la fonction.
+    val wanted = com.faxel.app.update.ChangeNavigator.request
+    LaunchedEffect(wanted) {
+        if (wanted == null) return@LaunchedEffect
+        com.faxel.app.update.ChangeNavigator.request = null
+        searchOpen = false
+        audioOpen = false
+        tab = when (wanted) {
+            "bibliotheque" -> Tab.Library
+            "telecharger" -> Tab.Download
+            "navigateur" -> Tab.Browser
+            else -> Tab.Home
+        }
+    }
+
     LaunchedEffect(Engine.pendingLink) {
         if (Engine.pendingLink != null) {
             tab = Tab.Download

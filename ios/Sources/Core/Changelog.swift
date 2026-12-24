@@ -7,6 +7,8 @@ struct ChangeEntry: Decodable, Identifiable, Hashable {
         let plateforme: String?
         /// Heure de mise en ligne de ce point (facultative, sinon celle de la carte).
         let date: String?
+        /// Écran où se trouve cette nouveauté (bouton « Essayer »), facultatif.
+        let ouvrir: String?
         // Traductions : la ligne s'affiche dans la langue de l'app quand elle existe.
         let en: String?
         let es: String?
@@ -63,13 +65,15 @@ struct ChangeEntry: Decodable, Identifiable, Hashable {
         return nil
     }
 
-    /// Lignes qui concernent l'iPhone.
-    var lines: [String] {
+    /// Points qui concernent l'iPhone.
+    var phoneItems: [Item] {
         items.filter { item in
             let p = (item.plateforme ?? "").lowercased()
             return p != "android" && p != "windows"
-        }.map { $0.text }
+        }
     }
+
+    var lines: [String] { phoneItems.map { $0.text } }
 
     /// « 23 décembre 2026 · 20:44:12 » : la date et l'heure de mise en ligne.
     var dayText: String {
@@ -143,46 +147,164 @@ enum Changelog {
     }
 }
 
-/// Liste de mises à jour avec leurs correctifs.
-struct ChangeList: View {
-    let entries: [ChangeEntry]
+/// Écran de l'app ouvert par le bouton « Essayer » d'une nouveauté.
+enum ChangeDestination: String {
+    case accueil, bibliotheque, telecharger, navigateur
+
+    static let opened = Notification.Name("cinevoOpenDestination")
+
+    func open() { NotificationCenter.default.post(name: Self.opened, object: rawValue) }
+}
+
+/// Une journée de l'historique : l'en-tête se touche pour l'ouvrir ou la refermer.
+private struct ChangeDay: View {
+    let entry: ChangeEntry
+    let items: [ChangeEntry.Item]
+    let search: String
+    /// Points mis en ligne après la dernière visite de l'historique.
+    let isNew: (ChangeEntry.Item) -> Bool
+    let expanded: Bool
+    let toggle: () -> Void
 
     var body: some View {
-        ForEach(entries) { entry in
-            Section {
-                ForEach(entry.items.filter { !["android", "windows"].contains(($0.plateforme ?? "").lowercased()) }, id: \.self) { item in
-                    let kind = ChangeKind.of(item.texte)
-                    HStack(alignment: .top, spacing: 10) {
-                        Image(systemName: kind.symbol)
-                            .font(.ui(size: 13))
-                            .foregroundColor(kind.color)
-                            .frame(width: 18)
-                            .padding(.top, 2)
-                        VStack(alignment: .leading, spacing: 3) {
-                            Text(item.text).font(.ui(size: 15))
-                            if let time = item.time {
-                                Text(ChangeEntry.clock(time)).font(.ui(size: 11).monospacedDigit()).foregroundColor(.secondary)
-                            }
-                        }
+        Section {
+            Button(action: toggle) { header }
+                .buttonStyle(.plain)
+                .accessibilityHint(expanded ? L("Refermer") : L("Ouvrir"))
+            if expanded {
+                ForEach(items, id: \.self) { item in
+                    ChangeRow(item: item, search: search, isNew: isNew(item))
+                }
+            }
+        }
+    }
+
+    private var newCount: Int { items.filter(isNew).count }
+
+    private var header: some View {
+        HStack(spacing: 12) {
+            badge
+            VStack(alignment: .leading, spacing: 4) {
+                Text(entry.title ?? entry.dayText)
+                    .font(.ui(size: 16, weight: .bold))
+                    .foregroundColor(.primary)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(entry.dayText)
+                    .font(.ui(size: 12).monospacedDigit())
+                    .foregroundColor(.secondary)
+                counts
+            }
+            Spacer(minLength: 4)
+            Image(systemName: "chevron.down")
+                .font(.system(size: 13, weight: .bold))
+                .foregroundColor(.secondary)
+                .rotationEffect(.degrees(expanded ? 180 : 0))
+        }
+        .padding(.vertical, 4)
+        .contentShape(Rectangle())
+    }
+
+    /// Le jour, comme une page de calendrier.
+    private var badge: some View {
+        VStack(spacing: 0) {
+            Text(entry.time.formatted(.dateTime.day().locale(Lang.locale)))
+                .font(.system(size: 20, weight: .heavy, design: .rounded))
+            Text(entry.time.formatted(.dateTime.month(.abbreviated).locale(Lang.locale)))
+                .font(.system(size: 10, weight: .semibold))
+        }
+        .foregroundColor(expanded ? .white : .accentColor)
+        .frame(width: 46, height: 46)
+        .background(RoundedRectangle(cornerRadius: 13, style: .continuous)
+            .fill(expanded ? Color.accentColor : Color.accentColor.opacity(0.14)))
+    }
+
+    private var counts: some View {
+        HStack(spacing: 10) {
+            ForEach(ChangeKind.allCases) { kind in
+                let count = items.filter { ChangeKind.of($0.texte) == kind }.count
+                if count > 0 {
+                    HStack(spacing: 3) {
+                        Image(systemName: kind.symbol).font(.system(size: 10, weight: .semibold))
+                        Text("\(count)").font(.system(size: 12, weight: .semibold).monospacedDigit())
                     }
+                    .foregroundColor(kind.color)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(kind.count(count))
+                }
+            }
+            if newCount > 0 {
+                Text(L("Nouveau"))
+                    .font(.system(size: 10, weight: .bold))
+                    .foregroundColor(.white)
+                    .padding(.horizontal, 7)
                     .padding(.vertical, 2)
-                }
-            } header: {
-                VStack(alignment: .leading, spacing: 2) {
-                    if let title = entry.title {
-                        Text(title).font(.ui(size: 17, weight: .bold)).foregroundColor(.primary).textCase(nil)
-                    }
-                    Text(entry.dayText).font(.ui(size: 12)).textCase(nil)
-                }
+                    .background(Capsule().fill(Color.red))
             }
         }
     }
 }
 
-/// Réglages › Historique des nouveautés : tout ce qui a été ajouté ou corrigé.
+/// Un point de l'historique, avec « Essayer » quand il correspond à un écran de l'app.
+private struct ChangeRow: View {
+    let item: ChangeEntry.Item
+    let search: String
+    let isNew: Bool
+
+    var body: some View {
+        let kind = ChangeKind.of(item.texte)
+        HStack(alignment: .top, spacing: 10) {
+            Image(systemName: kind.symbol)
+                .font(.ui(size: 13))
+                .foregroundColor(kind.color)
+                .frame(width: 18)
+                .padding(.top, 2)
+            VStack(alignment: .leading, spacing: 5) {
+                Text(highlighted).font(.ui(size: 15)).fixedSize(horizontal: false, vertical: true)
+                HStack(spacing: 8) {
+                    if let time = item.time {
+                        Text(ChangeEntry.clock(time)).font(.ui(size: 11).monospacedDigit()).foregroundColor(.secondary)
+                    }
+                    if isNew { Circle().fill(Color.red).frame(width: 7, height: 7).accessibilityLabel(L("Nouveau")) }
+                    Spacer(minLength: 0)
+                    if let place = item.ouvrir.flatMap(ChangeDestination.init(rawValue:)) {
+                        Button { place.open() } label: {
+                            Label(L("Essayer"), systemImage: "arrow.up.forward")
+                                .font(.ui(size: 13, weight: .semibold))
+                                .padding(.horizontal, 12)
+                                .padding(.vertical, 6)
+                                .background(Capsule().fill(Color.accentColor.opacity(0.16)))
+                        }
+                        .buttonStyle(.borderless)
+                    }
+                }
+            }
+        }
+        .padding(.vertical, 2)
+    }
+
+    /// Le mot cherché ressort dans le texte.
+    private var highlighted: AttributedString {
+        var text = AttributedString(item.text)
+        if !search.isEmpty, let range = text.range(of: search, options: [.caseInsensitive, .diacriticInsensitive]) {
+            text[range].backgroundColor = Color.yellow.opacity(0.45)
+        }
+        return text
+    }
+}
+
+/// Réglages › Historique des nouveautés : une journée par accordéon, avec recherche et filtres.
 struct ChangelogView: View {
     @ObservedObject private var updater = Updater.shared
     @State private var upcoming: [ChangeEntry] = []
+    @State private var opened: Set<String> = []
+    @State private var search = ""
+    @State private var filter: ChangeKind?
+    /// Heure du point le plus récent déjà vu lors d'une visite précédente (0 : première visite).
+    @State private var seen: Double = 0
+    @State private var prepared = false
+
+    private var query: String { search.trimmingCharacters(in: .whitespaces) }
+    private var narrowed: Bool { !query.isEmpty || filter != nil }
 
     var body: some View {
         List {
@@ -198,28 +320,126 @@ struct ChangelogView: View {
                     Text(Updater.buildDateText).foregroundColor(.secondary).monospacedDigit()
                 }
             }
+            Section { filters }
+                .listRowInsets(EdgeInsets())
+                .listRowBackground(Color.clear)
             if !upcoming.isEmpty {
                 Section {
                     Text(L("Pas encore installé : disponible dans la prochaine mise à jour."))
                         .font(.ui(size: 13))
                         .foregroundColor(.orange)
                 }
-                ChangeList(entries: upcoming)
+                days(upcoming, prefix: "+")
             }
-            let installed = Changelog.bundled
-            if installed.isEmpty && upcoming.isEmpty {
-                Text(L("Aucun historique pour le moment.")).foregroundColor(.secondary)
+            days(Changelog.bundled, prefix: "")
+            if nothing {
+                Text(narrowed ? L("Aucun résultat") : L("Aucun historique pour le moment.")).foregroundColor(.secondary)
             }
-            ChangeList(entries: installed)
         }
+        .dockClearance()
+        .searchable(text: $search, prompt: L("Rechercher dans les nouveautés"))
         .navigationTitle(L("Historique des nouveautés"))
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .navigationBarTrailing) {
+                Button { toggleAll() } label: {
+                    Image(systemName: opened.isEmpty ? "rectangle.expand.vertical" : "rectangle.compress.vertical")
+                }
+                .disabled(narrowed)
+                .accessibilityLabel(opened.isEmpty ? L("Tout ouvrir") : L("Tout fermer"))
+            }
+        }
+        .onAppear(perform: prepare)
         .task {
             // « Pas encore installé » seulement s'il existe vraiment une version plus récente,
             // et seulement ses vrais nouveaux points.
             await updater.check()
             upcoming = updater.available == nil ? [] : Changelog.pending(in: await Changelog.remote())
         }
+    }
+
+    private var nothing: Bool {
+        (upcoming + Changelog.bundled).allSatisfy { matching($0).isEmpty }
+    }
+
+    private func days(_ entries: [ChangeEntry], prefix: String) -> some View {
+        ForEach(entries) { entry in
+            let items = matching(entry)
+            let key = prefix + entry.id
+            if !items.isEmpty {
+                ChangeDay(entry: entry, items: items, search: query, isNew: { prefix.isEmpty && isNew($0, in: entry) },
+                          expanded: narrowed || opened.contains(key)) {
+                    withAnimation(.easeInOut(duration: 0.22)) {
+                        if opened.contains(key) { opened.remove(key) } else { opened.insert(key) }
+                    }
+                }
+            }
+        }
+    }
+
+    /// Les points d'une journée qui correspondent au filtre et à la recherche.
+    private func matching(_ entry: ChangeEntry) -> [ChangeEntry.Item] {
+        guard narrowed else { return entry.phoneItems }
+        return entry.phoneItems.filter { item in
+            (filter == nil || ChangeKind.of(item.texte) == filter)
+                && (query.isEmpty || item.text.localizedStandardContains(query))
+        }
+    }
+
+    private func isNew(_ item: ChangeEntry.Item, in entry: ChangeEntry) -> Bool {
+        seen > 0 && (item.time ?? entry.time).timeIntervalSince1970 > seen
+    }
+
+    private var filters: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                chip(L("Tout"), symbol: nil, color: .accentColor, selected: filter == nil) { filter = nil }
+                ForEach(ChangeKind.allCases) { kind in
+                    chip(kind.title, symbol: kind.symbol, color: kind.color, selected: filter == kind) {
+                        filter = filter == kind ? nil : kind
+                    }
+                }
+            }
+            .padding(.horizontal, 2)
+        }
+    }
+
+    private func chip(_ title: String, symbol: String?, color: Color, selected: Bool, action: @escaping () -> Void) -> some View {
+        Button {
+            withAnimation(.easeInOut(duration: 0.2)) { action() }
+        } label: {
+            HStack(spacing: 6) {
+                if let symbol { Image(systemName: symbol).font(.system(size: 12, weight: .semibold)) }
+                Text(title).font(.ui(size: 14, weight: .semibold))
+            }
+            .foregroundColor(selected ? .white : color)
+            .padding(.horizontal, 14)
+            .padding(.vertical, 8)
+            .background(Capsule().fill(selected ? color : color.opacity(0.14)))
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+
+    private func toggleAll() {
+        withAnimation(.easeInOut(duration: 0.22)) {
+            opened = opened.isEmpty
+                ? Set(Changelog.bundled.map { $0.id } + upcoming.map { "+" + $0.id })
+                : []
+        }
+    }
+
+    /// À l'ouverture : la dernière journée est dépliée, avec celles qui ont des points pas encore vus.
+    private func prepare() {
+        guard !prepared else { return }
+        prepared = true
+        let entries = Changelog.bundled
+        seen = UserDefaults.standard.double(forKey: "changelogSeen")
+        var first = Set(entries.prefix(1).map { $0.id })
+        for entry in entries where entry.phoneItems.contains(where: { isNew($0, in: entry) }) { first.insert(entry.id) }
+        opened = first
+        let latest = entries.flatMap { entry in entry.phoneItems.map { ($0.time ?? entry.time).timeIntervalSince1970 } }.max() ?? 0
+        if latest > 0 { UserDefaults.standard.set(latest, forKey: "changelogSeen") }
     }
 }
 
@@ -269,6 +489,8 @@ struct WhatsNewView: View {
                 .background(.ultraThinMaterial)
             }
         }
+        // « Essayer » touché depuis l'historique : cette fenêtre se ferme pour montrer l'écran.
+        .onReceive(NotificationCenter.default.publisher(for: ChangeDestination.opened)) { _ in dismiss() }
     }
 
     private func row(_ title: String, _ symbol: String) -> some View {
@@ -346,7 +568,7 @@ extension Changelog {
         var groups: [ChangeKind: [String]] = [:]
         var seen = Set<String>()
         for entry in entries {
-            for item in entry.items where !["android", "windows"].contains((item.plateforme ?? "").lowercased()) {
+            for item in entry.phoneItems {
                 let text = item.text
                 guard !seen.contains(text) else { continue }
                 seen.insert(text)

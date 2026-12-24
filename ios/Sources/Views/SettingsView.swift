@@ -669,13 +669,14 @@ struct AboutView: View {
                 Text(L("Moteur de téléchargement"))
             }
             Section {
+                NavigationLink {
+                    ChangelogView()
+                } label: {
+                    Label(L("Historique des nouveautés"), systemImage: "clock.arrow.circlepath")
+                }
+            } footer: {
                 Text(L("Toutes les nouveautés et tous les correctifs, de la plus récente à la plus ancienne."))
-                    .font(.ui(size: 13))
-                    .foregroundColor(.secondary)
-            } header: {
-                Text(L("Historique des nouveautés"))
             }
-            ChangeList(entries: Changelog.bundled)
         }
         .dockClearance()
         .navigationTitle(L("À propos"))

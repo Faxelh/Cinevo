@@ -1408,4 +1408,9 @@ let RU: [String: String] = [
     "Comptes connectés": "Подключённые аккаунты",
     "Se déconnecter": "Выйти",
     "Aucun compte connecté. Connectez-vous à un site dans le Navigateur.": "Нет подключённых аккаунтов. Войдите на сайт в браузере.",
+    "Refermer": "Свернуть",
+    "Ouvrir": "Открыть",
+    "Essayer": "Попробовать",
+    "Tout ouvrir": "Открыть всё",
+    "Rechercher dans les nouveautés": "Поиск по новинкам",
 ]

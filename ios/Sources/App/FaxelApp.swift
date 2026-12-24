@@ -215,6 +215,19 @@ struct RootView: View {
                 model.lockVault()
             }
         }
+        // Historique des nouveautés : « Essayer » ouvre l'écran de la fonction.
+        .onReceive(NotificationCenter.default.publisher(for: ChangeDestination.opened)) { note in
+            guard let place = (note.object as? String).flatMap(ChangeDestination.init(rawValue:)) else { return }
+            withAnimation(.spring(response: 0.42, dampingFraction: 0.9)) {
+                model.showBrowser = place == .navigateur
+                switch place {
+                case .accueil: model.tab = .home
+                case .bibliotheque: model.tab = .library
+                case .telecharger: model.tab = .download
+                case .navigateur: break
+                }
+            }
+        }
     }
 
     private var mainTabs: some View {

@@ -1407,4 +1407,9 @@ let ES: [String: String] = [
     "Comptes connectés": "Cuentas conectadas",
     "Se déconnecter": "Cerrar sesión",
     "Aucun compte connecté. Connectez-vous à un site dans le Navigateur.": "Ninguna cuenta conectada. Inicia sesión en un sitio desde el Navegador.",
+    "Refermer": "Contraer",
+    "Ouvrir": "Abrir",
+    "Essayer": "Probar",
+    "Tout ouvrir": "Abrir todo",
+    "Rechercher dans les nouveautés": "Buscar en las novedades",
 ]

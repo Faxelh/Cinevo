@@ -1408,4 +1408,9 @@ let DE: [String: String] = [
     "Comptes connectés": "Verbundene Konten",
     "Se déconnecter": "Abmelden",
     "Aucun compte connecté. Connectez-vous à un site dans le Navigateur.": "Kein Konto verbunden. Melde dich im Browser bei einer Seite an.",
+    "Refermer": "Einklappen",
+    "Ouvrir": "Öffnen",
+    "Essayer": "Ausprobieren",
+    "Tout ouvrir": "Alle öffnen",
+    "Rechercher dans les nouveautés": "Neuigkeiten durchsuchen",
 ]

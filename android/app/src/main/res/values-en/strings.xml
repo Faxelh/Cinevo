@@ -919,4 +919,9 @@
     <string name="accounts_sign_out">Sign out</string>
     <string name="accounts_none">No connected account. Sign in to a site in the Browser.</string>
     <string name="accounts_hint">See the sites you\'re signed in to, and sign out</string>
+    <string name="changelog_new">New</string>
+    <string name="changelog_try">Try it</string>
+    <string name="changelog_search">Search what\'s new</string>
+    <string name="changelog_all">All</string>
+    <string name="changelog_open_all">Open all</string>
 </resources>
