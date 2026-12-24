@@ -947,4 +947,13 @@
     <string name="set_subtitles_hint">Estilo, visualización automática</string>
     <string name="set_text">Fuente y tamaño del texto</string>
     <string name="set_when">Cuándo descargar</string>
+    <string name="upd_space">No hay espacio suficiente: libere unos %1$s y vuelva a intentarlo.</string>
+    <string name="upd_broken">El archivo recibido está dañado. Inténtelo de nuevo con una mejor conexión.</string>
+    <string name="reel_auto_short">Seguir</string>
+    <string name="reel_ads_short">Sin anuncios</string>
+    <string name="reel_prev_short">Anterior</string>
+    <string name="reel_auto_on">Al terminar un reel, empieza el siguiente.</string>
+    <string name="reel_auto_off">Reproducción seguida desactivada.</string>
+    <string name="reel_ads_on">Se omitirán los anuncios.</string>
+    <string name="reel_ads_off">Los anuncios ya no se omiten.</string>
 </resources>

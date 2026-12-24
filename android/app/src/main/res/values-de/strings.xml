@@ -947,4 +947,13 @@
     <string name="set_subtitles_hint">Stil, automatische Anzeige</string>
     <string name="set_text">Schrift und Textgröße</string>
     <string name="set_when">Wann herunterladen</string>
+    <string name="upd_space">Nicht genug Speicherplatz: Geben Sie etwa %1$s frei und versuchen Sie es erneut.</string>
+    <string name="upd_broken">Die empfangene Datei ist beschädigt. Versuchen Sie es mit einer besseren Verbindung erneut.</string>
+    <string name="reel_auto_short">Fortlaufend</string>
+    <string name="reel_ads_short">Ohne Werbung</string>
+    <string name="reel_prev_short">Zurück</string>
+    <string name="reel_auto_on">Nach jedem Reel startet das nächste.</string>
+    <string name="reel_auto_off">Fortlaufende Wiedergabe beendet.</string>
+    <string name="reel_ads_on">Werbung wird übersprungen.</string>
+    <string name="reel_ads_off">Werbung wird nicht mehr übersprungen.</string>
 </resources>

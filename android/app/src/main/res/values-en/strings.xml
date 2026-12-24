@@ -947,4 +947,13 @@
     <string name="set_subtitles_hint">Style, automatic display</string>
     <string name="set_text">Font and text size</string>
     <string name="set_when">When to download</string>
+    <string name="upd_space">Not enough space: free up about %1$s, then try again.</string>
+    <string name="upd_broken">The downloaded file is damaged. Try again with a better connection.</string>
+    <string name="reel_auto_short">Autoplay</string>
+    <string name="reel_ads_short">No ads</string>
+    <string name="reel_prev_short">Previous</string>
+    <string name="reel_auto_on">When a reel ends, the next one starts.</string>
+    <string name="reel_auto_off">Autoplay stopped.</string>
+    <string name="reel_ads_on">Ads will be skipped.</string>
+    <string name="reel_ads_off">Ads are no longer skipped.</string>
 </resources>

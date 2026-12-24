@@ -947,4 +947,13 @@
     <string name="set_subtitles_hint">Стиль, автопоказ</string>
     <string name="set_text">Шрифт и размер текста</string>
     <string name="set_when">Когда скачивать</string>
+    <string name="upd_space">Недостаточно места: освободите около %1$s и попробуйте снова.</string>
+    <string name="upd_broken">Загруженный файл повреждён. Повторите попытку при лучшем соединении.</string>
+    <string name="reel_auto_short">Подряд</string>
+    <string name="reel_ads_short">Без рекламы</string>
+    <string name="reel_prev_short">Назад</string>
+    <string name="reel_auto_on">После каждого ролика запускается следующий.</string>
+    <string name="reel_auto_off">Автопереход выключен.</string>
+    <string name="reel_ads_on">Реклама будет пропускаться.</string>
+    <string name="reel_ads_off">Реклама больше не пропускается.</string>
 </resources>

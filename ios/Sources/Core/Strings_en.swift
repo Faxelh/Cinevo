@@ -1441,4 +1441,12 @@ let EN: [String: String] = [
     "Verrouillage et Coffre": "Lock and Vault",
     "Vidéo, musique, fond du lecteur": "Video, music, player background",
     "Vos fichiers": "Your files",
+    "Enchaîner": "Autoplay",
+    "Sans pub": "No ads",
+    "Précédent": "Previous",
+    "Choisir la qualité…": "Choose quality…",
+    "À la fin de chaque reel, le suivant démarre.": "When a reel ends, the next one starts.",
+    "Enchaînement arrêté.": "Autoplay stopped.",
+    "Les publicités seront ignorées.": "Ads will be skipped.",
+    "Les publicités ne sont plus ignorées.": "Ads are no longer skipped.",
 ]

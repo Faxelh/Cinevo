@@ -335,7 +335,7 @@ fun UpdateDialog(version: NewVersion, close: (ignore: Boolean) -> Unit) {
                             when {
                                 ok -> close(false)
                                 Updater.lastError != null ->
-                                    Toast.makeText(context, context.getString(R.string.upd_error), Toast.LENGTH_LONG).show()
+                                    Toast.makeText(context, Updater.problem ?: context.getString(R.string.upd_error), Toast.LENGTH_LONG).show()
                                 else -> Toast.makeText(context, context.getString(R.string.upd_allow), Toast.LENGTH_LONG).show()
                             }
                         }

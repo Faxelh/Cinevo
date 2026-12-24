@@ -548,8 +548,7 @@ class BrowserPage(QWidget):
             self._probe_background(tab)
         if tab is self.tab:
             self._refresh_bar(tab)
-            if self.is_reel_site(text) and (self.reel_auto or self.reel_ads):
-                self._run_reel(0, "true" if self.reel_auto else "null", "true" if self.reel_ads else "null")
+            self._restore_reels()
 
     def _refresh_bar(self, tab):
         text = "" if tab.blank else tab.view.url().toString()
@@ -733,6 +732,15 @@ class BrowserPage(QWidget):
             return
         script = self.reel_js.replace("__DIR__", str(direction)).replace("__AUTO__", auto).replace("__ADS__", ads)
         self.view.page().runJavaScript(script, 0)
+
+    def _restore_reels(self):
+        """Page de reels sans le script : il est remis (réglages, et relance d'une page restée noire)."""
+        if not self.reel_js or not self.is_reel_site(self.view.url().toString()):
+            return
+        script = (self.reel_js.replace("__DIR__", "0").replace("__AUTO__", "true" if self.reel_auto else "false")
+                  .replace("__ADS__", "true" if self.reel_ads else "false"))
+        self.view.page().runJavaScript(
+            "if(!(window.__cinevoReels&&window.__cinevoReels.version===5)){" + script + "}", 0)
 
     def reel_step(self, direction):
         self._run_reel(direction)

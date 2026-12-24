@@ -1440,4 +1440,12 @@ let ES: [String: String] = [
     "Verrouillage et Coffre": "Bloqueo y Caja fuerte",
     "Vidéo, musique, fond du lecteur": "Vídeo, música, fondo del reproductor",
     "Vos fichiers": "Tus archivos",
+    "Enchaîner": "Seguir",
+    "Sans pub": "Sin anuncios",
+    "Précédent": "Anterior",
+    "Choisir la qualité…": "Elegir la calidad…",
+    "À la fin de chaque reel, le suivant démarre.": "Al terminar un reel, empieza el siguiente.",
+    "Enchaînement arrêté.": "Reproducción seguida desactivada.",
+    "Les publicités seront ignorées.": "Se omitirán los anuncios.",
+    "Les publicités ne sont plus ignorées.": "Los anuncios ya no se omiten.",
 ]

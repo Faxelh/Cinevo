@@ -1,12 +1,78 @@
 [
   {
-    "date": "2026-12-24T12:18:34Z",
+    "date": "2026-12-24T22:48:09Z",
     "titre": "Nouveautés du 24 décembre",
     "titre_en": "What's new on December 24",
     "titre_es": "Novedades del 24 de diciembre",
     "titre_de": "Neuigkeiten vom 24. Dezember",
     "titre_ru": "Что нового 24 декабря",
     "items": [
+      {
+        "plateforme": "tous",
+        "texte": "Reels : un reel que vous regardez n'est plus jamais quitté avant la fin. Une pub se décide à l'arrivée, et un simple bouton « Envoyer un message » ou « En savoir plus » ne suffit plus.",
+        "en": "Reels: a reel you are watching is never left before the end. An ad is decided on arrival, and a simple “Send message” or “Learn more” button is no longer enough.",
+        "es": "Reels: un reel que está viendo ya no se abandona antes del final. Un anuncio se decide al llegar, y un simple botón «Enviar mensaje» o «Más información» ya no basta.",
+        "de": "Reels: Ein Reel, das Sie ansehen, wird nie mehr vor dem Ende verlassen. Werbung wird beim Ankommen erkannt, eine einfache Schaltfläche „Nachricht senden“ oder „Mehr dazu“ genügt nicht mehr.",
+        "ru": "Ролики: просматриваемый ролик больше не пропускается до конца. Реклама определяется сразу, а одной кнопки «Отправить сообщение» или «Подробнее» уже недостаточно.",
+        "date": "2026-12-24T22:48:09Z",
+        "ouvrir": "navigateur"
+      },
+      {
+        "plateforme": "tous",
+        "texte": "Publicité ignorée par erreur ? Touchez « Revoir » : le reel revient, et il reste.",
+        "en": "Ad skipped by mistake? Tap “Go back”: the reel returns, and stays.",
+        "es": "¿Anuncio omitido por error? Toque «Volver»: el reel vuelve y se queda.",
+        "de": "Werbung versehentlich übersprungen? Tippen Sie auf „Zurück“: Das Reel kommt wieder und bleibt.",
+        "ru": "Ролик пропущен по ошибке? Нажмите «Вернуть» — он вернётся и останется.",
+        "date": "2026-12-24T22:48:09Z"
+      },
+      {
+        "plateforme": "tous",
+        "texte": "Écran noir en revenant dans l'app : la vidéo reprend, et la page se relance seule si la suite ne charge plus.",
+        "en": "Black screen when coming back to the app: the video resumes, and the page restarts by itself if nothing more loads.",
+        "es": "Pantalla negra al volver a la app: el vídeo continúa y la página se reinicia sola si no se carga nada más.",
+        "de": "Schwarzer Bildschirm bei der Rückkehr in die App: Das Video läuft weiter, und die Seite startet von selbst neu, wenn nichts mehr lädt.",
+        "ru": "Чёрный экран при возврате в приложение: видео продолжается, а страница сама перезапускается, если ничего не загружается.",
+        "date": "2026-12-24T22:48:09Z"
+      },
+      {
+        "plateforme": "ios",
+        "texte": "Navigateur : les boutons des reels sont dans une barre sous la page. Le compte, la légende, « J'aime » et les commentaires ne sont plus recouverts.",
+        "en": "Browser: the reel buttons are now in a bar below the page. The account, caption, likes and comments are no longer covered.",
+        "es": "Navegador: los botones de los reels están en una barra debajo de la página. La cuenta, la descripción, los «Me gusta» y los comentarios ya no quedan tapados.",
+        "de": "Browser: Die Reel-Schaltflächen liegen jetzt in einer Leiste unter der Seite. Konto, Beschreibung, „Gefällt mir“ und Kommentare werden nicht mehr verdeckt.",
+        "ru": "Браузер: кнопки роликов теперь на панели под страницей. Аккаунт, подпись, отметки и комментарии больше не закрыты.",
+        "date": "2026-12-24T22:48:09Z",
+        "ouvrir": "navigateur"
+      },
+      {
+        "plateforme": "android",
+        "texte": "Navigateur : les boutons des reels sont dans une barre sous la page. Le compte, la légende, « J'aime » et les commentaires ne sont plus recouverts.",
+        "en": "Browser: the reel buttons are now in a bar below the page. The account, caption, likes and comments are no longer covered.",
+        "es": "Navegador: los botones de los reels están en una barra debajo de la página. La cuenta, la descripción, los «Me gusta» y los comentarios ya no quedan tapados.",
+        "de": "Browser: Die Reel-Schaltflächen liegen jetzt in einer Leiste unter der Seite. Konto, Beschreibung, „Gefällt mir“ und Kommentare werden nicht mehr verdeckt.",
+        "ru": "Браузер: кнопки роликов теперь на панели под страницей. Аккаунт, подпись, отметки и комментарии больше не закрыты.",
+        "date": "2026-12-24T22:48:09Z",
+        "ouvrir": "navigateur"
+      },
+      {
+        "plateforme": "android",
+        "texte": "Installation : l'app est maintenant signée dans les trois formats d'Android, pour être mieux acceptée par certains téléphones (Samsung Galaxy A14, par exemple).",
+        "en": "Installation: the app is now signed in all three Android formats, so that more phones accept it (Samsung Galaxy A14, for example).",
+        "es": "Instalación: la app está ahora firmada en los tres formatos de Android, para que más teléfonos la acepten (Samsung Galaxy A14, por ejemplo).",
+        "de": "Installation: Die App ist jetzt in allen drei Android-Formaten signiert, damit mehr Handys sie annehmen (zum Beispiel Samsung Galaxy A14).",
+        "ru": "Установка: приложение теперь подписано во всех трёх форматах Android, чтобы его принимало больше телефонов (например, Samsung Galaxy A14).",
+        "date": "2026-12-24T22:26:19Z"
+      },
+      {
+        "plateforme": "android",
+        "texte": "Mise à jour plus sûre : une coupure de réseau reprend là où elle s'est arrêtée, et Cinevo vérifie le fichier et la place libre avant d'ouvrir l'installation.",
+        "en": "Safer updates: a dropped connection resumes where it stopped, and Cinevo checks the file and the free space before opening the installer.",
+        "es": "Actualización más segura: si se corta la red, la descarga continúa donde se quedó, y Cinevo comprueba el archivo y el espacio libre antes de abrir la instalación.",
+        "de": "Sicherere Updates: Nach einem Netzabbruch geht es dort weiter, wo es aufgehört hat, und Cinevo prüft Datei und freien Speicher vor der Installation.",
+        "ru": "Более надёжное обновление: после обрыва сети загрузка продолжается с того же места, а Cinevo проверяет файл и свободное место перед установкой.",
+        "date": "2026-12-24T22:26:19Z"
+      },
       {
         "plateforme": "tous",
         "texte": "Réglages rangés par catégorie : une page courte, du plus utile au plus rare, puis des sous-pages. Fini la longue liste.",

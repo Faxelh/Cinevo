@@ -1441,4 +1441,12 @@ let DE: [String: String] = [
     "Verrouillage et Coffre": "Sperre und Tresor",
     "Vidéo, musique, fond du lecteur": "Video, Musik, Player-Hintergrund",
     "Vos fichiers": "Deine Dateien",
+    "Enchaîner": "Fortlaufend",
+    "Sans pub": "Ohne Werbung",
+    "Précédent": "Zurück",
+    "Choisir la qualité…": "Qualität wählen…",
+    "À la fin de chaque reel, le suivant démarre.": "Nach jedem Reel startet das nächste.",
+    "Enchaînement arrêté.": "Fortlaufende Wiedergabe beendet.",
+    "Les publicités seront ignorées.": "Werbung wird übersprungen.",
+    "Les publicités ne sont plus ignorées.": "Werbung wird nicht mehr übersprungen.",
 ]

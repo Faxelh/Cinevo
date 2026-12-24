@@ -33,7 +33,18 @@ android {
             storePassword = "faxelapp"
             keyAlias = "faxel"
             keyPassword = "faxelapp"
+            // Les trois formats de signature : certains Samsung (Galaxy A14…) répondaient
+            // « le package semble ne pas être valide » avec le seul format v2.
+            enableV1Signing = true
+            enableV2Signing = true
+            enableV3Signing = true
         }
+    }
+
+    // Pas de bloc de données supplémentaire à côté de la signature.
+    dependenciesInfo {
+        includeInApk = false
+        includeInBundle = false
     }
 
     buildTypes {

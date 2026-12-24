@@ -949,4 +949,13 @@
     <string name="set_subtitles_hint">Style, affichage automatique</string>
     <string name="set_text">Police et taille du texte</string>
     <string name="set_when">Quand télécharger</string>
+    <string name="upd_space">Pas assez de place : libérez environ %1$s, puis réessayez.</string>
+    <string name="upd_broken">Le fichier reçu est abîmé. Réessayez avec une meilleure connexion.</string>
+    <string name="reel_auto_short">Enchaîner</string>
+    <string name="reel_ads_short">Sans pub</string>
+    <string name="reel_prev_short">Précédent</string>
+    <string name="reel_auto_on">À la fin de chaque reel, le suivant démarre.</string>
+    <string name="reel_auto_off">Enchaînement arrêté.</string>
+    <string name="reel_ads_on">Les publicités seront ignorées.</string>
+    <string name="reel_ads_off">Les publicités ne sont plus ignorées.</string>
 </resources>

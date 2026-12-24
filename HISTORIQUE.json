@@ -1,5 +1,33 @@
 [
   {
+    "date": "2026-12-24T22:48:09Z",
+    "titre": "Reels v5 : décision à l'arrivée, garde contre l'écran noir, barre sous la page",
+    "items": [
+      {
+        "plateforme": "tous",
+        "texte": "reel.js v5 : follow (arrivée), filter (4 s au plus, 2 s pour une vente), chain (durée stable), guard/revive (page noire, 2 relances par 3 min), wake. Même script sur iPhone, Android et Windows."
+      },
+      {
+        "plateforme": "ios",
+        "texte": "BrowserView.swift : reelBar, isReelPage, restoreReels ; feedHook limité à TikTok."
+      },
+      {
+        "plateforme": "android",
+        "texte": "BrowserScreen.kt : ReelBar, runReels, restoreReels."
+      }
+    ]
+  },
+  {
+    "date": "2026-12-24T22:26:19Z",
+    "titre": "Android : signatures v1, v2 et v3 ; fichier de mise à jour vérifié",
+    "items": [
+      {
+        "plateforme": "android",
+        "texte": "build.gradle.kts : enableV1/V2/V3Signing, dependenciesInfo retiré de l'APK. Updater.kt : reprise (Range), empreinte SHA-256 donnée par GitHub, place libre. Nouveau test « Cinevo – Test Android » : installation et démarrage sur Android 7, 11, 13, 14 et 15."
+      }
+    ]
+  },
+  {
     "date": "2026-12-24T12:18:34Z",
     "titre": "Réglages par catégorie ; fluidité iPhone et Android",
     "items": [

@@ -7,6 +7,7 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
+import android.text.format.Formatter
 import android.widget.Toast
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
@@ -43,12 +44,16 @@ import androidx.core.content.FileProvider
 import com.faxel.app.BuildConfig
 import com.faxel.app.R
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import java.io.File
+import java.io.FileOutputStream
+import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
+import java.security.MessageDigest
 
 /** Nouvelle version publiée sur GitHub (onglet « Releases », étiquette android-NUMÉRO). */
 data class NewVersion(
@@ -59,6 +64,8 @@ data class NewVersion(
     /** Taille de l'APK (octets) et date de publication (ms). */
     val size: Long = 0L,
     val published: Long = 0L,
+    /** Empreinte SHA-256 du fichier publié (vide si GitHub ne la donne pas). */
+    val sha256: String = "",
 ) {
     /** Version affichée, ex. « 2026.1.3 » (dernier mot du titre de la Release). */
     val version: String get() = title.trim().substringAfterLast(' ')
@@ -76,6 +83,9 @@ object Updater {
     var downloading by mutableStateOf(false); private set
     var progress by mutableFloatStateOf(0f); private set
     var lastError by mutableStateOf<String?>(null); private set
+
+    /** Pourquoi la mise à jour n'a pas pu s'installer, dit clairement (place, fichier abîmé). */
+    var problem by mutableStateOf<String?>(null); private set
     var checked by mutableStateOf(false); private set
 
     val currentBuild: Int get() = BuildConfig.VERSION_CODE
@@ -129,6 +139,7 @@ object Updater {
                     best = NewVersion(
                         number, r.optString("name", tag), apk.optString("browser_download_url"), r.optString("body"),
                         apk.optLong("size", 0L), published,
+                        apk.optString("digest").takeIf { it.startsWith("sha256:") }?.removePrefix("sha256:").orEmpty(),
                     )
                 }
             }
@@ -162,6 +173,7 @@ object Updater {
                 org.json.JSONObject()
                     .put("number", version.number).put("title", version.title).put("url", version.apkUrl)
                     .put("notes", version.notes).put("size", version.size).put("published", version.published)
+                    .put("sha256", version.sha256)
                     .toString(),
             )
         }
@@ -172,12 +184,14 @@ object Updater {
         val o = org.json.JSONObject(prefs(ctx).getString("cached", null) ?: return null)
         NewVersion(
             o.getInt("number"), o.optString("title"), o.optString("url"), o.optString("notes"),
-            o.optLong("size"), o.optLong("published"),
+            o.optLong("size"), o.optLong("published"), o.optString("sha256"),
         )
     }.getOrNull()
 
     /** Télécharge l'APK puis ouvre l'installateur d'Android. Renvoie false si une autorisation manque. */
     suspend fun install(ctx: Context, version: NewVersion): Boolean {
+        lastError = null
+        problem = null
         // Android demande une fois l'autorisation « Installer des applis inconnues ».
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !ctx.packageManager.canRequestPackageInstalls()) {
             ctx.startActivity(
@@ -189,37 +203,30 @@ object Updater {
         val file = withContext(Dispatchers.IO) {
             downloading = true
             progress = 0f
-            lastError = null
             try {
                 val folder = File(ctx.cacheDir, "maj").apply { mkdirs() }
-                folder.listFiles()?.forEach { it.delete() }
                 val dest = File(folder, "Cinevo-${version.number}.apk")
-                var address = version.apkUrl
-                var c = URL(address).openConnection() as HttpURLConnection
-                c.instanceFollowRedirects = false
-                var hops = 0
-                while (c.responseCode in 300..399 && hops < 6) {
-                    address = c.getHeaderField("Location") ?: break
-                    c.disconnect()
-                    c = URL(address).openConnection() as HttpURLConnection
-                    c.instanceFollowRedirects = false
-                    hops++
-                }
-                val total = c.contentLengthLong
-                c.inputStream.use { input ->
-                    dest.outputStream().use { output ->
-                        val buffer = ByteArray(64 * 1024)
-                        var received = 0L
-                        while (true) {
-                            val n = input.read(buffer)
-                            if (n < 0) break
-                            output.write(buffer, 0, n)
-                            received += n
-                            if (total > 0) progress = received.toFloat() / total
-                        }
+                folder.listFiles()?.forEach { if (it != dest) it.delete() }
+                if (!healthy(ctx, dest, version)) {
+                    // Le fichier, la copie qu'en fait Android et ses bibliothèques : environ trois fois sa taille.
+                    val needed = version.size * 3 - dest.length()
+                    if (version.size > 0 && folder.usableSpace < needed) {
+                        problem = ctx.getString(R.string.upd_space, Formatter.formatShortFileSize(ctx, needed))
+                        throw IOException("espace insuffisant")
+                    }
+                    fetch(dest, version)
+                    if (!healthy(ctx, dest, version)) {
+                        // Fichier abîmé en route : on repart de zéro, une fois.
+                        dest.delete()
+                        progress = 0f
+                        fetch(dest, version)
+                    }
+                    if (!healthy(ctx, dest, version)) {
+                        dest.delete()
+                        problem = ctx.getString(R.string.upd_broken)
+                        throw IOException("fichier abîmé")
                     }
                 }
-                c.disconnect()
                 dest
             } catch (e: Exception) {
                 lastError = e.message ?: "?"
@@ -235,6 +242,94 @@ object Updater {
                 .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK),
         )
         return true
+    }
+
+    /** Le fichier est complet, identique à celui publié (empreinte) et lisible par Android. */
+    private fun healthy(ctx: Context, file: File, version: NewVersion): Boolean {
+        if (!file.isFile || file.length() == 0L) return false
+        if (version.size > 0 && file.length() != version.size) return false
+        if (version.sha256.isNotEmpty() && !sha256(file).equals(version.sha256, ignoreCase = true)) return false
+        val info = runCatching { ctx.packageManager.getPackageArchiveInfo(file.path, 0) }.getOrNull()
+        return info?.packageName == ctx.packageName
+    }
+
+    private fun sha256(file: File): String {
+        val digest = MessageDigest.getInstance("SHA-256")
+        file.inputStream().use { input ->
+            val buffer = ByteArray(256 * 1024)
+            while (true) {
+                val n = input.read(buffer)
+                if (n < 0) break
+                digest.update(buffer, 0, n)
+            }
+        }
+        return digest.digest().joinToString("") { "%02x".format(it) }
+    }
+
+    /** Télécharge l'APK ; une coupure de réseau reprend là où elle s'est arrêtée. */
+    private suspend fun fetch(dest: File, version: NewVersion) {
+        var attempt = 0
+        while (true) {
+            try {
+                receive(dest, version)
+                return
+            } catch (e: IOException) {
+                attempt++
+                if (attempt >= 4) throw e
+                delay(1500L * attempt)
+            }
+        }
+    }
+
+    private fun receive(dest: File, version: NewVersion) {
+        if (version.size > 0 && dest.length() > version.size) dest.delete()
+        val start = dest.length()
+        if (version.size > 0 && start == version.size) return
+        var address = version.apkUrl
+        var c = connect(address, start)
+        var hops = 0
+        while (c.responseCode in 300..399 && hops < 6) {
+            address = c.getHeaderField("Location") ?: break
+            c.disconnect()
+            c = connect(address, start)
+            hops++
+        }
+        try {
+            val code = c.responseCode
+            if (code != 200 && code != 206) {
+                if (code == 416) dest.delete()
+                throw IOException("GitHub : $code")
+            }
+            val resumed = code == 206
+            var received = if (resumed) start else 0L
+            val total = if (version.size > 0) version.size else received + c.contentLengthLong
+            c.inputStream.use { input ->
+                FileOutputStream(dest, resumed).use { output ->
+                    val buffer = ByteArray(64 * 1024)
+                    while (true) {
+                        val n = input.read(buffer)
+                        if (n < 0) break
+                        output.write(buffer, 0, n)
+                        received += n
+                        if (total > 0) progress = (received.toFloat() / total).coerceIn(0f, 1f)
+                    }
+                }
+            }
+            if (version.size > 0 && received < version.size) throw IOException("téléchargement coupé")
+        } finally {
+            c.disconnect()
+        }
+    }
+
+    private fun connect(address: String, start: Long): HttpURLConnection {
+        val c = URL(address).openConnection() as HttpURLConnection
+        c.instanceFollowRedirects = false
+        c.connectTimeout = 20_000
+        c.readTimeout = 30_000
+        c.setRequestProperty("User-Agent", "Faxel-Android")
+        c.setRequestProperty("Accept-Encoding", "identity")
+        if (start > 0) c.setRequestProperty("Range", "bytes=$start-")
+        return c
     }
 }
 

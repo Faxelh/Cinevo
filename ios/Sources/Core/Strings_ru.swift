@@ -1441,4 +1441,12 @@ let RU: [String: String] = [
     "Verrouillage et Coffre": "Блокировка и Сейф",
     "Vidéo, musique, fond du lecteur": "Видео, музыка, фон плеера",
     "Vos fichiers": "Ваши файлы",
+    "Enchaîner": "Подряд",
+    "Sans pub": "Без рекламы",
+    "Précédent": "Назад",
+    "Choisir la qualité…": "Выбрать качество…",
+    "À la fin de chaque reel, le suivant démarre.": "После каждого ролика запускается следующий.",
+    "Enchaînement arrêté.": "Автопереход выключен.",
+    "Les publicités seront ignorées.": "Реклама будет пропускаться.",
+    "Les publicités ne sont plus ignorées.": "Реклама больше не пропускается.",
 ]
