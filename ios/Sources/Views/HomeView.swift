@@ -6,6 +6,15 @@ private struct ConversionFolderGroup: Identifiable {
     var id: String { path }
 }
 
+/// Rangées de l'accueil, triées une seule fois par changement de la bibliothèque.
+private struct HomeShelves {
+    let byPath: [String: Track]
+    let added: [Track]
+    let videos: [Track]
+    let albums: [MusicGroup]
+    let artists: [MusicGroup]
+}
+
 /// Onglet Accueil : écoutés récemment, ajoutés récemment, albums, vidéos,
 /// playlists et artistes, comme la page d'accueil de Musique.
 struct HomeView: View {
@@ -27,11 +36,11 @@ struct HomeView: View {
     @State private var importing = false
     @State private var toolSheet: ToolSheet?
     @State private var conversionSearch = ""
+    @State private var shelvesMemo = Memo<String, HomeShelves>()
     @State private var cachedConversionGroups: [ConversionFolderGroup] = []
     @State private var cachedConversionVideos: [Track] = []
     @State private var conversionSearchIndex: [String: String] = [:]
     @AppStorage("faxelProfileName") private var profileName = "Faxel"
-    @AppStorage("faxelProfilePhotoPath") private var profilePhotoPath = ""
     @AppStorage("homeTitleSize") private var titleSize = 30.0
     @AppStorage("homeShortcuts") private var shortcutsRaw = HomeShortcut.defaultRaw
 
@@ -94,15 +103,6 @@ struct HomeView: View {
         }, uniquingKeysWith: { _, newest in newest })
     }
 
-    @ViewBuilder
-    private var profileImage: some View {
-        if let image = storedPhoto(profilePhotoPath) {
-            Image(uiImage: image).resizable().scaledToFill()
-        } else {
-            Image(AppIconOption.currentPreview).resizable().scaledToFill()
-        }
-    }
-
     /// Nom affiché : jamais vide, sans espaces superflus.
     private var displayName: String {
         let name = profileName.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -140,9 +140,7 @@ struct HomeView: View {
             }
             .buttonStyle(.plain)
             Button { model.tab = .settings } label: {
-                profileImage
-                    .frame(width: 72, height: 72)
-                    .clipShape(Circle())
+                ProfilePhoto(size: 72, placeholder: AppIconOption.currentPreview)
                     .overlay(Circle().stroke(Color.white.opacity(0.7), lineWidth: 2))
             }
             .buttonStyle(.plain)
@@ -225,13 +223,13 @@ struct HomeView: View {
             .refreshable {
                 await MainActor.run { model.rescan(force: true) }
             }
-            .onAppear { rebuildConversionIndex() }
-            .onChange(of: model.tracks) { _ in rebuildConversionIndex() }
             .libraryDestinations()
             .importer(isPresented: $importing)
             .sheet(item: $toolSheet) { sheet in
                 switch sheet {
                 case .chooseVideo:
+                    // La liste n'est préparée qu'à l'ouverture de cet écran (avant : à chaque changement
+                    // de la bibliothèque, même sans jamais s'en servir).
                     NavigationStack {
                         List {
                             if !conversionSearch.isEmpty {
@@ -269,6 +267,8 @@ struct HomeView: View {
                             Button(L("Fermer")) { conversionSearch = ""; toolSheet = nil }
                         } }
                     }
+                    .onAppear { rebuildConversionIndex() }
+                    .onChange(of: model.tracks) { _ in rebuildConversionIndex() }
                 case .convert(let track):
                     VideoAudioConversionView(track: track).environmentObject(model)
                 case .compress:
@@ -448,9 +448,13 @@ struct HomeView: View {
                 }
             }
 
-            // Index par chemin : une recherche directe au lieu de parcourir tous les sons pour chaque titre.
-            let byPath = Dictionary(songs.map { ($0.path, $0) }, uniquingKeysWith: { first, _ in first })
-            let recentPlayed = player.recent.prefix(30).compactMap { byPath[$0] }
+            let shelves = shelvesMemo.value(for: "\(model.tracksRevision)|\(library.revision)|\(Lang.code)") {
+                HomeShelves(byPath: Dictionary(songs.map { ($0.path, $0) }, uniquingKeysWith: { first, _ in first }),
+                            added: songs.sorted { $0.addedDate > $1.addedDate },
+                            videos: videos.sorted { $0.addedDate > $1.addedDate },
+                            albums: library.albums(songs), artists: library.artists(songs))
+            }
+            let recentPlayed = player.recent.prefix(30).compactMap { shelves.byPath[$0] }
             if !recentPlayed.isEmpty {
                 shelf(L("Écoutés récemment"), route: nil) {
                     ForEach(Array(recentPlayed.prefix(15).enumerated()), id: \.element.id) { index, track in
@@ -465,7 +469,7 @@ struct HomeView: View {
                 }
             }
 
-            let added = songs.sorted { $0.addedDate > $1.addedDate }
+            let added = shelves.added
             if !added.isEmpty {
                 shelf(L("Musique ajoutée récemment"), route: .songs) {
                     ForEach(Array(added.prefix(15).enumerated()), id: \.element.id) { index, track in
@@ -480,7 +484,7 @@ struct HomeView: View {
                 }
             }
 
-            let recentVideos = videos.sorted { $0.addedDate > $1.addedDate }
+            let recentVideos = shelves.videos
             if !recentVideos.isEmpty {
                 shelf(L("Vidéos"), route: .videos) {
                     ForEach(Array(recentVideos.prefix(12).enumerated()), id: \.element.id) { index, track in
@@ -494,7 +498,7 @@ struct HomeView: View {
                 }
             }
 
-            let albums = library.albums(songs)
+            let albums = shelves.albums
             if !albums.isEmpty {
                 shelf(L("Albums"), route: .albums) {
                     ForEach(albums.prefix(15)) { album in
@@ -521,7 +525,7 @@ struct HomeView: View {
                 }
             }
 
-            let artists = library.artists(songs)
+            let artists = shelves.artists
             if artists.count > 1 {
                 shelf(L("Artistes"), route: .artists) {
                     ForEach(artists.prefix(15)) { artist in

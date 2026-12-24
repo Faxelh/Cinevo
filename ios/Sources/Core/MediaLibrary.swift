@@ -35,9 +35,11 @@ struct MusicGroup: Identifiable, Hashable {
 final class MediaLibrary: ObservableObject {
     static let shared = MediaLibrary()
 
-    @Published private(set) var metas: [String: MediaMeta] = [:]
+    @Published private(set) var metas: [String: MediaMeta] = [:] { didSet { revision += 1 } }
     /// Pochettes choisies par l'utilisateur (clé du fichier → nom de l'image).
-    @Published private(set) var customCovers: [String: String] = MediaLibrary.loadCustomCovers()
+    @Published private(set) var customCovers: [String: String] = MediaLibrary.loadCustomCovers() { didSet { revision += 1 } }
+    /// Change avec les titres, durées et pochettes : clé des listes gardées en mémoire (voir `Memo`).
+    private(set) var revision = 0
 
     private let queue = DispatchQueue(label: "faxel.meta", qos: .utility)
     /// Date de modification déjà lue pour chaque fichier (utilisée seulement sur `queue`).

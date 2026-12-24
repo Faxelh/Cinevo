@@ -3,12 +3,13 @@
 import os
 
 from PySide6.QtCore import QSettings, QSize, Qt
-from PySide6.QtWidgets import (QCheckBox, QComboBox, QFileDialog, QFormLayout, QFrame, QHBoxLayout,
-                               QLabel, QMessageBox, QPushButton, QScrollArea, QSpinBox, QVBoxLayout,
-                               QWidget)
+from PySide6.QtWidgets import (QCheckBox, QComboBox, QFileDialog, QFormLayout, QFrame, QHBoxLayout, QLabel,
+                               QListWidget, QListWidgetItem, QMessageBox, QPushButton, QScrollArea, QSpinBox,
+                               QStackedWidget, QVBoxLayout, QWidget)
 
 from .. import i18n, theme
 from ..i18n import L
+from ..util import glyph_icon
 from .download import QUALITIES, quality_label
 
 
@@ -18,23 +19,47 @@ class SettingsPage(QWidget):
         self.window_ = window
         self.engine = window.engine
         self.setObjectName("page")
+        # Catégories à gauche, de la plus utile à la plus rare (même rangement que sur iPhone et Android).
         outer = QVBoxLayout(self)
-        outer.setContentsMargins(0, 0, 0, 0)
-        scroll = QScrollArea()
-        scroll.setWidgetResizable(True)
-        scroll.setFrameShape(QFrame.Shape.NoFrame)
-        outer.addWidget(scroll)
-        body = QWidget()
-        body.setObjectName("page")
-        scroll.setWidget(body)
-        layout = QVBoxLayout(body)
-        layout.setContentsMargins(28, 22, 28, 22)
+        outer.setContentsMargins(28, 22, 28, 0)
+        outer.setSpacing(14)
         title = QLabel(L("Réglages"))
         title.setObjectName("title")
-        layout.addWidget(title)
+        outer.addWidget(title)
+        columns = QHBoxLayout()
+        columns.setSpacing(18)
+        outer.addLayout(columns, 1)
+        self.categories = QListWidget()
+        self.categories.setObjectName("settingsNav")
+        self.categories.setFixedWidth(236)
+        self.categories.setIconSize(QSize(20, 20))
+        self.categories.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self.stack = QStackedWidget()
+        columns.addWidget(self.categories)
+        columns.addWidget(self.stack, 1)
+        self.layouts = {}
+        for key, glyph, label in (("downloads", "\uE896", L("Téléchargements")), ("playback", "\uE768", L("Lecture")),
+                                  ("browser", "\uE774", L("Navigateur")), ("look", "\uE790", L("Apparence et langue")),
+                                  ("files", "\uE8B7", L("Bibliothèque et stockage")), ("updates", "\uE72C", L("Mises à jour"))):
+            item = QListWidgetItem(glyph_icon(glyph), label)
+            item.setSizeHint(QSize(0, 44))
+            self.categories.addItem(item)
+            scroll = QScrollArea()
+            scroll.setWidgetResizable(True)
+            scroll.setFrameShape(QFrame.Shape.NoFrame)
+            body = QWidget()
+            body.setObjectName("page")
+            scroll.setWidget(body)
+            box = QVBoxLayout(body)
+            box.setContentsMargins(0, 0, 8, 22)
+            box.setAlignment(Qt.AlignmentFlag.AlignTop)
+            self.layouts[key] = box
+            self.stack.addWidget(scroll)
+        self.categories.currentRowChanged.connect(self._category)
+        self.categories.setCurrentRow(min(self.categories.count() - 1, max(0, QSettings().value("settingsCategory", 0, type=int))))
 
-        # Mises à jour (en haut, comme sur iPhone)
-        updates, form = self._section(layout, L("Mises à jour"))
+        # Mises à jour
+        updates, form = self._section("updates", L("Mises à jour"))
         from ..updates import local_time, window_build_date
         built = window_build_date()
         self.version_label = QLabel(window.version + (f"  ·  {L('déployée le')} {local_time(built)}" if built else ""))
@@ -55,37 +80,8 @@ class SettingsPage(QWidget):
         news.clicked.connect(self._news)
         form.addRow("", news)
 
-        # Icône de l'application (comme sur iPhone et Android)
-        _box, form = self._section(layout, L("Icône de l'application"))
-        from PySide6.QtWidgets import QListWidget, QListWidgetItem
-        from PySide6.QtGui import QIcon
-        from .. import appicon
-        self.icons = QListWidget()
-        self.icons.setViewMode(QListWidget.ViewMode.IconMode)
-        self.icons.setIconSize(QSize(56, 56))
-        self.icons.setGridSize(QSize(104, 92))
-        self.icons.setMovement(QListWidget.Movement.Static)
-        self.icons.setResizeMode(QListWidget.ResizeMode.Adjust)
-        self.icons.setWordWrap(True)
-        self.icons.setFixedHeight(204)
-        self.icons.setStyleSheet("QListWidget { background: transparent; border: none; }"
-                                 "QListWidget::item:selected { background: rgba(127,127,127,0.18); border-radius: 12px; }")
-        for key, name, _ico, preview in appicon.options():
-            item = QListWidgetItem(QIcon(preview), name)
-            item.setData(Qt.ItemDataRole.UserRole, key)
-            self.icons.addItem(item)
-            if key == appicon.current():
-                item.setSelected(True)
-                self.icons.setCurrentItem(item)
-        self.icons.itemClicked.connect(self._pick_icon)
-        form.addRow(self.icons)
-        hint = QLabel(L("La fenêtre et la barre des tâches changent tout de suite ; le menu Démarrer et le Bureau suivent en quelques secondes."))
-        hint.setWordWrap(True)
-        hint.setObjectName("subtitle")
-        form.addRow(hint)
-
         # Téléchargements
-        _box, form = self._section(layout, L("Téléchargements"))
+        _box, form = self._section("downloads", L("Téléchargements"))
         folder_row = QHBoxLayout()
         from ..engine import documents_dir
         self.folder = QLabel(documents_dir())
@@ -114,22 +110,19 @@ class SettingsPage(QWidget):
         self.toggles = {}
         for key, label in (("skip_duplicates", L("Ignorer les doublons")), ("clean_titles", L("Nettoyer les titres")),
                            ("auto_retry", L("Réessayer automatiquement")),
-                           ("use_browser_cookies", L("Utiliser mes connexions du navigateur")),
                            ("allow_av1", L("Autoriser AV1 (YouTube en 4K et 8K)"))):
-            box = QCheckBox(label)
-            box.toggled.connect(lambda on, k=key: self._engine_setting(k, on))
-            form.addRow("", box)
-            self.toggles[key] = box
+            form.addRow("", self._toggle(key, label))
 
         # Comptes connectés dans le navigateur
-        _box, form = self._section(layout, L("Comptes connectés"))
+        _box, form = self._section("browser", L("Comptes connectés"))
+        form.addRow(self._toggle("use_browser_cookies", L("Utiliser mes connexions du navigateur")))
         holder = QWidget()
         self.accounts = QVBoxLayout(holder)
         self.accounts.setContentsMargins(0, 0, 0, 0)
         form.addRow(holder)
 
         # Apparence
-        _box, form = self._section(layout, L("Apparence"))
+        _box, form = self._section("look", L("Apparence"))
         self.theme_choice = QComboBox()
         for label, key in ((L("Système"), "system"), (L("Clair"), "light"), (L("Sombre"), "dark")):
             self.theme_choice.addItem(label, key)
@@ -152,8 +145,36 @@ class SettingsPage(QWidget):
         self.language.currentIndexChanged.connect(self._language)
         form.addRow(L("Langue"), self.language)
 
+        # Icône de l'application (comme sur iPhone et Android)
+        _box, form = self._section("look", L("Icône de l'application"))
+        from PySide6.QtGui import QIcon
+        from .. import appicon
+        self.icons = QListWidget()
+        self.icons.setViewMode(QListWidget.ViewMode.IconMode)
+        self.icons.setIconSize(QSize(56, 56))
+        self.icons.setGridSize(QSize(104, 92))
+        self.icons.setMovement(QListWidget.Movement.Static)
+        self.icons.setResizeMode(QListWidget.ResizeMode.Adjust)
+        self.icons.setWordWrap(True)
+        self.icons.setFixedHeight(292)
+        self.icons.setStyleSheet("QListWidget { background: transparent; border: none; }"
+                                 "QListWidget::item:selected { background: rgba(127,127,127,0.18); border-radius: 12px; }")
+        for key, name, _ico, preview in appicon.options():
+            item = QListWidgetItem(QIcon(preview), name)
+            item.setData(Qt.ItemDataRole.UserRole, key)
+            self.icons.addItem(item)
+            if key == appicon.current():
+                item.setSelected(True)
+                self.icons.setCurrentItem(item)
+        self.icons.itemClicked.connect(self._pick_icon)
+        form.addRow(self.icons)
+        hint = QLabel(L("La fenêtre et la barre des tâches changent tout de suite ; le menu Démarrer et le Bureau suivent en quelques secondes."))
+        hint.setWordWrap(True)
+        hint.setObjectName("subtitle")
+        form.addRow(hint)
+
         # Lecture
-        _box, form = self._section(layout, L("Lecture"))
+        _box, form = self._section("playback", L("Lecture"))
         auto_subs = QCheckBox(L("Afficher les sous-titres trouvés à côté de la vidéo"))
         auto_subs.setChecked(QSettings().value("autoSubtitles", True, type=bool))
         auto_subs.toggled.connect(lambda on: QSettings().setValue("autoSubtitles", on))
@@ -164,7 +185,7 @@ class SettingsPage(QWidget):
         form.addRow("", learn)
 
         # Navigateur
-        _box, form = self._section(layout, L("Navigateur"))
+        _box, form = self._section("browser", L("Navigateur"))
         gpu = QCheckBox(L("Accélération graphique du navigateur"))
         gpu.setChecked(QSettings().value("browserGpu", True, type=bool))
         gpu.toggled.connect(self._gpu)
@@ -179,7 +200,7 @@ class SettingsPage(QWidget):
         form.addRow("", forget)
 
         # Données
-        _box, form = self._section(layout, L("Données"))
+        _box, form = self._section("files", L("Données"))
         backup = QPushButton(L("Sauvegarder la bibliothèque"))
         backup.clicked.connect(lambda: self.engine.call_async(
             "backup", lambda r: window.toast(L("Sauvegarde enregistrée.") if r.get("ok") else L("Sauvegarde impossible."))))
@@ -191,7 +212,6 @@ class SettingsPage(QWidget):
         logs.clicked.connect(self._logs)
         for button in (backup, restore, rescan, logs):
             form.addRow("", button)
-        layout.addStretch(1)
         self.engine.ready.connect(lambda _i: self._load_engine_settings())
         if self.engine.started:
             self._load_engine_settings()
@@ -204,13 +224,26 @@ class SettingsPage(QWidget):
     def set_update(self, info):
         self.update_button.setText(L("Cinevo {version} est disponible · voir", version=info.get("version")))
         self.update_button.show()
+        row = self.categories.count() - 1
+        self.categories.item(row).setText("● " + L("Mises à jour"))
 
     def _news(self):
         """Historique des nouveautés de Cinevo Windows, classées comme sur iPhone."""
         from ..updates import HistoryDialog
         HistoryDialog(self).exec()
 
-    def _section(self, layout, title):
+    def _toggle(self, key, label):
+        box = QCheckBox(label)
+        box.toggled.connect(lambda on, k=key: self._engine_setting(k, on))
+        self.toggles[key] = box
+        return box
+
+    def _category(self, row):
+        self.stack.setCurrentIndex(row)
+        QSettings().setValue("settingsCategory", row)
+
+    def _section(self, category, title):
+        layout = self.layouts[category]
         label = QLabel(title)
         label.setStyleSheet("font-size:17px; font-weight:700; margin-top:14px;")
         layout.addWidget(label)

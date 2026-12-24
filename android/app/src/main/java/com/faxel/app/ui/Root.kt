@@ -114,6 +114,7 @@ fun FaxelRoot() {
     var miniOffsetX by remember { mutableFloatStateOf(0f) }
     var miniOffsetY by remember { mutableFloatStateOf(0f) }
     val snackbar = remember { SnackbarHostState() }
+    val tabStates = androidx.compose.runtime.saveable.rememberSaveableStateHolder()
     val context = LocalContext.current
 
     // Image dans l'image : seule la vidéo s'affiche.
@@ -133,6 +134,7 @@ fun FaxelRoot() {
             "bibliotheque" -> Tab.Library
             "telecharger" -> Tab.Download
             "navigateur" -> Tab.Browser
+            "reglages" -> { SettingsNav.home(); Tab.Settings }
             else -> Tab.Home
         }
     }
@@ -179,17 +181,20 @@ fun FaxelRoot() {
                 BrowserScreen(onDownload = { tab = Tab.Download }, visible = tab == Tab.Browser && !searchOpen)
                 if (tab != Tab.Browser) {
                     Box(Modifier.fillMaxSize().background(Bg).blockTouches()) {
-                        when (tab) {
-                            Tab.Home -> HomeScreen(
-                                onNavigate = { tab = it },
-                                onSearch = { searchOpen = true },
-                                onCompression = { compressionOpen = true },
-                                onConvert = { conversionEntry = it },
-                            )
-                            Tab.Download -> DownloadScreen(onSearch = { searchOpen = true })
-                            Tab.Library -> LibraryScreen(onOpenAudio = { audioOpen = true })
-                            Tab.Settings -> SettingsScreen()
-                            Tab.Browser -> {}
+                        // Chaque onglet garde sa position de défilement et ses filtres quand on en change.
+                        tabStates.SaveableStateProvider(tab.name) {
+                            when (tab) {
+                                Tab.Home -> HomeScreen(
+                                    onNavigate = { tab = it },
+                                    onSearch = { searchOpen = true },
+                                    onCompression = { compressionOpen = true },
+                                    onConvert = { conversionEntry = it },
+                                )
+                                Tab.Download -> DownloadScreen(onSearch = { searchOpen = true })
+                                Tab.Library -> LibraryScreen(onOpenAudio = { audioOpen = true })
+                                Tab.Settings -> SettingsScreen(active = !audioOpen && !searchOpen && !compressionOpen)
+                                Tab.Browser -> {}
+                            }
                         }
                     }
                 }
@@ -204,7 +209,10 @@ fun FaxelRoot() {
                     Tab.entries.forEach { item ->
                         NavigationRailItem(
                             selected = tab == item,
-                            onClick = { tab = item; searchOpen = false },
+                            onClick = {
+                                if (item == Tab.Settings && tab == item && !searchOpen) SettingsNav.home()
+                                tab = item; searchOpen = false
+                            },
                             icon = { TabIcon(item) },
                             label = { Text(stringResource(item.label), fontSize = 12.sp) },
                             colors = NavigationRailItemDefaults.colors(indicatorColor = accent.copy(alpha = 0.25f)),
@@ -245,7 +253,11 @@ fun FaxelRoot() {
                                 DockIcon(Icons.Rounded.Home, tab == Tab.Home && !compressionOpen, stringResource(R.string.tab_home), Modifier.weight(1f)) { compressionOpen = false; tab = Tab.Home; searchOpen = false }
                                 DockIcon(Icons.Rounded.SmartDisplay, tab == Tab.Library && !compressionOpen, stringResource(R.string.tab_library), Modifier.weight(1f)) { compressionOpen = false; tab = Tab.Library; searchOpen = false }
                                 DockIcon(Icons.Rounded.Storefront, tab == Tab.Download && !compressionOpen, stringResource(R.string.tab_download), Modifier.weight(1f), Engine.activeJobs) { compressionOpen = false; tab = Tab.Download; searchOpen = false }
-                                DockIcon(Icons.Rounded.AccountCircle, tab == Tab.Settings && !compressionOpen, stringResource(R.string.tab_settings), Modifier.weight(1f), photo = Prefs.profilePhoto.value) { compressionOpen = false; tab = Tab.Settings; searchOpen = false }
+                                DockIcon(Icons.Rounded.AccountCircle, tab == Tab.Settings && !compressionOpen, stringResource(R.string.tab_settings), Modifier.weight(1f), photo = Prefs.profilePhoto.value) {
+                                    // Déjà dans les Réglages : on revient à la première page.
+                                    if (tab == Tab.Settings && !searchOpen && !compressionOpen) SettingsNav.home()
+                                    compressionOpen = false; tab = Tab.Settings; searchOpen = false
+                                }
                                 DockIcon(Icons.Rounded.Language, tab == Tab.Browser && !compressionOpen, stringResource(R.string.tab_browser), Modifier.weight(1f)) { compressionOpen = false; tab = Tab.Browser; searchOpen = false }
                             }
                         }

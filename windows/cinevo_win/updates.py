@@ -576,7 +576,7 @@ class WhatsNewDialog(QDialog):
 
 # Écran ouvert par le bouton « Essayer » d'une nouveauté.
 PLACES = {"accueil": "home", "bibliotheque": "library", "telecharger": "download", "navigateur": "browser",
-          "films": "films", "outils": "tools", "appareils": "devices"}
+          "films": "films", "outils": "tools", "appareils": "devices", "reglages": "settings_page"}
 
 
 class _Day(QFrame):

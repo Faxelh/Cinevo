@@ -924,4 +924,27 @@
     <string name="changelog_search">Neuigkeiten durchsuchen</string>
     <string name="changelog_all">Alle</string>
     <string name="changelog_open_all">Alle öffnen</string>
+    <string name="set_accounts">Konten und Anmeldungen</string>
+    <string name="set_back">Zurück</string>
+    <string name="set_browser_hint">Suchmaschine, verbundene Konten</string>
+    <string name="set_downloads_hint">Qualität, Typ, WLAN, Zeiten</string>
+    <string name="set_files">Bibliothek und Speicher</string>
+    <string name="set_files_hint">Cinevo-Ordner, Quellen, aktualisieren</string>
+    <string name="set_group_app">Die App</string>
+    <string name="set_group_daily">Alltag</string>
+    <string name="set_group_files">Deine Dateien</string>
+    <string name="set_group_personal">Anpassen</string>
+    <string name="set_help">Hilfe und Info</string>
+    <string name="set_help_hint">Neuigkeiten, Feedback, unsere Apps</string>
+    <string name="set_look">Aussehen und Sprache</string>
+    <string name="set_look_hint">Design, Farbe, Schrift, Symbol, Sprache</string>
+    <string name="set_more">Erweiterte Optionen</string>
+    <string name="set_playback">Wiedergabe</string>
+    <string name="set_playback_hint">Schwebendes Fenster, Klingelton, Player-Hintergrund</string>
+    <string name="set_player_look">Aussehen des Players</string>
+    <string name="set_search">Einstellung suchen</string>
+    <string name="set_subtitles">Untertitel</string>
+    <string name="set_subtitles_hint">Stil, automatische Anzeige</string>
+    <string name="set_text">Schrift und Textgröße</string>
+    <string name="set_when">Wann herunterladen</string>
 </resources>

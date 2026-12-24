@@ -1,12 +1,105 @@
 [
   {
-    "date": "2026-12-24T09:52:53Z",
+    "date": "2026-12-24T12:18:34Z",
     "titre": "Nouveautés du 24 décembre",
     "titre_en": "What's new on December 24",
     "titre_es": "Novedades del 24 de diciembre",
     "titre_de": "Neuigkeiten vom 24. Dezember",
     "titre_ru": "Что нового 24 декабря",
     "items": [
+      {
+        "plateforme": "tous",
+        "texte": "Réglages rangés par catégorie : une page courte, du plus utile au plus rare, puis des sous-pages. Fini la longue liste.",
+        "en": "Settings sorted by category: one short page, from most to least used, then sub-pages. No more long list.",
+        "es": "Ajustes ordenados por categoría: una página corta, de lo más útil a lo menos usado, y luego subpáginas. Se acabó la lista larga.",
+        "de": "Einstellungen nach Kategorien: eine kurze Seite, vom Wichtigsten zum Seltensten, dann Unterseiten. Keine lange Liste mehr.",
+        "ru": "Настройки по категориям: короткая страница от самого нужного к редкому, затем подстраницы. Длинного списка больше нет.",
+        "date": "2026-12-24T12:18:34Z",
+        "ouvrir": "reglages"
+      },
+      {
+        "plateforme": "ios",
+        "texte": "Rechercher un réglage : tapez « Wi-Fi » ou « police », Cinevo montre où il se trouve et ouvre la page.",
+        "en": "Search settings: type “Wi-Fi” or “font”, Cinevo shows where it is and opens the page.",
+        "es": "Buscar un ajuste: escribe « Wi-Fi » o « fuente » y Cinevo muestra dónde está y abre la página.",
+        "de": "Einstellung suchen: „WLAN“ oder „Schrift“ eintippen, Cinevo zeigt den Ort und öffnet die Seite.",
+        "ru": "Поиск настройки: введите «Wi-Fi» или «шрифт», Cinevo покажет, где это, и откроет страницу.",
+        "date": "2026-12-24T12:18:34Z",
+        "ouvrir": "reglages"
+      },
+      {
+        "plateforme": "android",
+        "texte": "Rechercher un réglage : tapez « Wi-Fi » ou « police », Cinevo montre où il se trouve et ouvre la page.",
+        "en": "Search settings: type “Wi-Fi” or “font”, Cinevo shows where it is and opens the page.",
+        "es": "Buscar un ajuste: escribe « Wi-Fi » o « fuente » y Cinevo muestra dónde está y abre la página.",
+        "de": "Einstellung suchen: „WLAN“ oder „Schrift“ eintippen, Cinevo zeigt den Ort und öffnet die Seite.",
+        "ru": "Поиск настройки: введите «Wi-Fi» или «шрифт», Cinevo покажет, где это, и откроет страницу.",
+        "date": "2026-12-24T12:18:34Z",
+        "ouvrir": "reglages"
+      },
+      {
+        "plateforme": "ios",
+        "texte": "Navigation plus rapide : votre photo de profil était relue en entier à chaque mouvement de la barre du bas et sur l'accueil. Elle est maintenant lue une seule fois.",
+        "en": "Faster navigation: your profile photo was fully re-read on every move of the bottom bar and on Home. It is now read only once.",
+        "es": "Navegación más rápida: tu foto de perfil se volvía a leer entera con cada movimiento de la barra inferior y en Inicio. Ahora se lee una sola vez.",
+        "de": "Schnellere Navigation: Dein Profilfoto wurde bei jeder Bewegung der unteren Leiste und auf der Startseite komplett neu gelesen. Jetzt nur noch einmal.",
+        "ru": "Навигация быстрее: фото профиля целиком перечитывалось при каждом движении нижней панели и на главной. Теперь оно читается один раз.",
+        "date": "2026-12-24T12:18:34Z"
+      },
+      {
+        "plateforme": "ios",
+        "texte": "Ouverture et listes plus rapides : un seul écran est préparé au lancement, et les listes ne sont plus retriées à chaque mouvement.",
+        "en": "Faster launch and lists: only one screen is prepared at launch, and lists are no longer re-sorted on every move.",
+        "es": "Apertura y listas más rápidas: al abrir solo se prepara una pantalla y las listas ya no se reordenan con cada movimiento.",
+        "de": "Schnellerer Start und Listen: Beim Start wird nur ein Bildschirm vorbereitet, und Listen werden nicht mehr bei jeder Bewegung neu sortiert.",
+        "ru": "Запуск и списки быстрее: при старте готовится только один экран, а списки больше не сортируются заново при каждом движении.",
+        "date": "2026-12-24T12:18:34Z"
+      },
+      {
+        "plateforme": "ios",
+        "texte": "Réglages corrigés : la dernière ligne de plusieurs pages était cachée sous la barre du bas.",
+        "en": "Settings fixed: the last row of several pages was hidden under the bottom bar.",
+        "es": "Ajustes corregidos: la última línea de varias páginas quedaba oculta bajo la barra inferior.",
+        "de": "Einstellungen behoben: Die letzte Zeile mehrerer Seiten war unter der unteren Leiste verdeckt.",
+        "ru": "Настройки исправлены: последняя строка на нескольких страницах скрывалась под нижней панелью.",
+        "date": "2026-12-24T12:18:34Z"
+      },
+      {
+        "plateforme": "android",
+        "texte": "Vidéos de la bibliothèque : grosse lenteur corrigée (chaque fichier était relu sur le téléphone pendant le tri), ainsi qu'un plantage possible.",
+        "en": "Library videos: major slowness fixed (every file was re-read from storage while sorting), along with a possible crash.",
+        "es": "Vídeos de la biblioteca: corregida una gran lentitud (cada archivo se releía en el teléfono al ordenar) y un posible cierre inesperado.",
+        "de": "Videos in der Bibliothek: starke Verzögerung behoben (jede Datei wurde beim Sortieren neu gelesen), ebenso ein möglicher Absturz.",
+        "ru": "Видео в библиотеке: исправлена сильная медлительность (каждый файл перечитывался при сортировке) и возможный сбой.",
+        "date": "2026-12-24T12:18:34Z"
+      },
+      {
+        "plateforme": "android",
+        "texte": "Chaque onglet garde sa position : en revenant à la Bibliothèque, vous retrouvez la liste là où vous l'aviez laissée.",
+        "en": "Each tab keeps its position: when you return to the Library, the list is where you left it.",
+        "es": "Cada pestaña guarda su posición: al volver a la Biblioteca, la lista está donde la dejaste.",
+        "de": "Jeder Tab behält seine Position: Zurück in der Bibliothek ist die Liste dort, wo du sie verlassen hast.",
+        "ru": "Каждая вкладка помнит своё место: вернувшись в Библиотеку, вы найдёте список там, где оставили.",
+        "date": "2026-12-24T12:18:34Z"
+      },
+      {
+        "plateforme": "ios",
+        "texte": "Grande bibliothèque : l'écran ne se fige plus un instant à chaque actualisation, et le moteur se repose quand rien ne se télécharge (moins de batterie et de chauffe).",
+        "en": "Large library: the screen no longer freezes for a moment on each refresh, and the engine rests when nothing is downloading (less battery and heat).",
+        "es": "Biblioteca grande: la pantalla ya no se congela un instante en cada actualización, y el motor descansa cuando no se descarga nada (menos batería y calor).",
+        "de": "Große Bibliothek: Der Bildschirm friert beim Aktualisieren nicht mehr kurz ein, und die Engine ruht, wenn nichts lädt (weniger Akku und Wärme).",
+        "ru": "Большая библиотека: экран больше не замирает при каждом обновлении, а движок отдыхает, когда ничего не скачивается (меньше расход батареи и нагрев).",
+        "date": "2026-12-24T12:18:34Z"
+      },
+      {
+        "plateforme": "android",
+        "texte": "Grande bibliothèque : l'écran ne se fige plus un instant à chaque actualisation, et le moteur se repose quand rien ne se télécharge (moins de batterie et de chauffe).",
+        "en": "Large library: the screen no longer freezes for a moment on each refresh, and the engine rests when nothing is downloading (less battery and heat).",
+        "es": "Biblioteca grande: la pantalla ya no se congela un instante en cada actualización, y el motor descansa cuando no se descarga nada (menos batería y calor).",
+        "de": "Große Bibliothek: Der Bildschirm friert beim Aktualisieren nicht mehr kurz ein, und die Engine ruht, wenn nichts lädt (weniger Akku und Wärme).",
+        "ru": "Большая библиотека: экран больше не замирает при каждом обновлении, а движок отдыхает, когда ничего не скачивается (меньше расход батареи и нагрев).",
+        "date": "2026-12-24T12:18:34Z"
+      },
       {
         "plateforme": "tous",
         "texte": "Anti-pub des reels : les publicités en image sont maintenant passées aussi, pas seulement les vidéos. Un petit message « Publicité ignorée » en tient le compte.",

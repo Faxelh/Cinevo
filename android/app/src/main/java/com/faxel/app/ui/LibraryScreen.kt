@@ -618,6 +618,38 @@ private fun LazyGridScope.series(all: List<Entry>, context: Context) {
  * Vidéos simples (sans épisodes de séries ni films), gardées tant que la bibliothèque et la liste
  * des films ne changent pas : la grille n'est plus recalculée à chaque défilement ou toucher.
  */
+/**
+ * Résultat gardé tant que ses entrées ne changent pas. Les listes sont comparées par identité :
+ * la bibliothèque en crée une nouvelle à chaque changement.
+ */
+private class Kept<T : Any> {
+    private var key: List<Any?>? = null
+    private var value: T? = null
+
+    fun get(vararg inputs: Any?, make: () -> T): T {
+        val previous = key
+        val same = previous != null && previous.size == inputs.size &&
+            inputs.indices.all { i -> if (inputs[i] is List<*>) previous[i] === inputs[i] else previous[i] == inputs[i] }
+        value?.let { if (same) return it }
+        return make().also { value = it; key = inputs.toList() }
+    }
+}
+
+private val sortedVideosKept = Kept<List<Entry>>()
+private val filmsKept = Kept<List<Entry>>()
+
+/**
+ * Tri de la grille. La date ou la taille de chaque fichier est lue une seule fois : avant, elle était relue sur
+ * le disque à chaque comparaison et à chaque redessin (lenteurs), et un fichier modifié pendant le tri faisait
+ * planter l'app (« Comparison method violates its general contract »).
+ */
+private fun sortVideos(videos: List<Entry>, sort: String): List<Entry> = when (sort) {
+    "title" -> videos.sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.title })
+    "size" -> videos.map { it to (it.filesize ?: File(it.path).length().toDouble()) }.sortedByDescending { it.second }.map { it.first }
+    "duration" -> videos.sortedByDescending { it.duration ?: 0.0 }
+    else -> videos.map { it to File(it.path).lastModified() }.sortedByDescending { it.second }.map { it.first }
+}
+
 private var plainKey: Triple<List<Entry>, Set<String>, Set<String>>? = null
 private var plainValue: List<Entry> = emptyList()
 
@@ -664,13 +696,9 @@ private fun LazyGridScope.videos(all: List<Entry>, context: Context) {
         }
         return
     }
-    val shown = (if (open != null) videos.filter { it.folderPath == open } else videos).sortedWith { a, b ->
-        when (model.videoSort) {
-            "title" -> a.title.compareTo(b.title, ignoreCase = true)
-            "size" -> (b.filesize ?: File(b.path).length().toDouble()).compareTo(a.filesize ?: File(a.path).length().toDouble())
-            "duration" -> (b.duration ?: 0.0).compareTo(a.duration ?: 0.0)
-            else -> File(b.path).lastModified().compareTo(File(a.path).lastModified())
-        }
+    val sort = model.videoSort
+    val shown = sortedVideosKept.get(videos, open, sort) {
+        sortVideos(if (open != null) videos.filter { it.folderPath == open } else videos, sort)
     }
     items(shown, key = { "v-" + it.path }) { entry -> VideoCard(entry, shown, context) }
 }
@@ -1046,8 +1074,10 @@ private fun isRecent(date: String): Boolean = runCatching {
 /** Onglet Films : Reprendre, À voir, Vus ; une grande ligne par film. */
 private fun LazyGridScope.films(all: List<Entry>, context: Context) {
     // Date de chaque fichier lue une seule fois (avant : à chaque comparaison du tri).
-    val films = com.faxel.app.data.FilmStore.films(all.filter { it.isVideo })
-        .map { it to File(it.path).lastModified() }.sortedByDescending { it.second }.map { it.first }
+    val films = filmsKept.get(all, com.faxel.app.data.FilmStore.added, com.faxel.app.data.FilmStore.removed) {
+        com.faxel.app.data.FilmStore.films(all.filter { it.isVideo })
+            .map { it to File(it.path).lastModified() }.sortedByDescending { it.second }.map { it.first }
+    }
     if (films.isEmpty()) {
         full { EmptyState(stringResourceSafe(R.string.no_films), stringResourceSafe(R.string.no_films_hint)) }
         return

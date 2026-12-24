@@ -43,6 +43,27 @@ let standardQualities = ["Meilleure", "2160p", "1440p", "1080p", "720p", "480p",
 /// État de l'app : bibliothèque (musique, vidéos, fichiers), lecture,
 /// téléchargements, Coffre, messages. Les données passent par le moteur Python.
 final class AppModel: ObservableObject {
+    /// Réponse « library » du moteur, déjà convertie.
+    private struct LibrarySnapshot {
+        let rev: Int
+        let entries: [Track]
+        let favorites: Set<String>
+        let favoriteItems: [Track]
+        let vault: [Track]
+        let playlists: [Playlist]
+
+        init?(_ result: [String: Any]) {
+            guard result["error"] == nil else { return nil }
+            func tracks(_ key: String) -> [Track] { (result[key] as? [[String: Any]] ?? []).map { Track($0) } }
+            rev = Int(jsonDouble(result["rev"]) ?? 0)
+            entries = tracks("entries")
+            favorites = Set((result["favorites"] as? [Any] ?? []).compactMap { jsonString($0) })
+            favoriteItems = tracks("favorite_items")
+            vault = tracks("vault")
+            playlists = (result["playlists"] as? [[String: Any]] ?? []).map { Playlist($0) }
+        }
+    }
+
     // Moteur
     @Published private(set) var engineReady = false
     @Published private(set) var engineError: String?
@@ -54,8 +75,11 @@ final class AppModel: ObservableObject {
         didSet {
             songs = tracks.filter { $0.isAudio && $0.exists }
             videos = tracks.filter { $0.isVideo && $0.exists }
+            tracksRevision += 1
         }
     }
+    /// Change à chaque mise à jour de `tracks` : clé des listes gardées en mémoire (voir `Memo`).
+    private(set) var tracksRevision = 0
     private(set) var songs: [Track] = []
     private(set) var videos: [Track] = []
     @Published private(set) var favorites: Set<String> = []
@@ -215,6 +239,8 @@ final class AppModel: ObservableObject {
     /// Rythme d'interrogation du moteur : rapide pendant un téléchargement, lent au repos
     /// (le moteur Python n'est plus réveillé deux fois par seconde pour rien : moins de batterie).
     private var pollInterval: TimeInterval = 0.5
+    /// Interrogations de suite sans rien en cours : au bout de 15 (30 s), le rythme passe à 6 s.
+    private var idlePolls = 0
 
     private func startPolling(every interval: TimeInterval = 0.5) {
         timer?.invalidate()
@@ -237,7 +263,8 @@ final class AppModel: ObservableObject {
                 self.jobStore.jobs = newJobs
             }
             let busy = newJobs.contains(where: { $0.active }) || self.pendingDownloadAdds > 0
-            let wanted: TimeInterval = busy ? 0.5 : 2.0
+            self.idlePolls = busy ? 0 : self.idlePolls + 1
+            let wanted: TimeInterval = busy ? 0.5 : (self.idlePolls > 15 ? 6.0 : 2.0)
             if wanted != self.pollInterval { self.startPolling(every: wanted) }
             if newJobs.contains(where: { $0.active }) {
                 self.backgroundWorkGraceUntil = nil
@@ -292,10 +319,12 @@ final class AppModel: ObservableObject {
 
     func refreshLibrary() {
         guard engineReady else { return }
-        engine.run("library") { [weak self] result in
-            guard let self = self, result["error"] == nil else { return }
-            self.libraryRev = Int(jsonDouble(result["rev"]) ?? 0)
-            let engineEntries = (result["entries"] as? [[String: Any]] ?? []).map { Track($0) }
+        // Les titres sont lus hors du fil principal (chacun vérifie que son fichier existe) :
+        // avec une grande bibliothèque, l'écran se figeait un instant à chaque actualisation.
+        engine.run("library", transform: LibrarySnapshot.init) { [weak self] library in
+            guard let self = self, let library = library else { return }
+            self.libraryRev = library.rev
+            let engineEntries = library.entries
             // Dossiers reliés (Réglages › Sources) : leurs fichiers rejoignent la bibliothèque.
             let known = Set(engineEntries.map { $0.path })
             let entries = engineEntries + LinkedFolders.shared.tracks.filter { !known.contains($0.path) }
@@ -307,14 +336,10 @@ final class AppModel: ObservableObject {
                 }
                 self.tracks = entries
             }
-            let favs = Set((result["favorites"] as? [Any] ?? []).compactMap { jsonString($0) })
-            if favs != self.favorites { self.favorites = favs }
-            let favItems = (result["favorite_items"] as? [[String: Any]] ?? []).map { Track($0) }
-            if favItems != self.favoriteTracks { self.favoriteTracks = favItems }
-            let vaultItems = (result["vault"] as? [[String: Any]] ?? []).map { Track($0) }
-            if vaultItems != self.vault { self.vault = vaultItems }
-            let lists = (result["playlists"] as? [[String: Any]] ?? []).map { Playlist($0) }
-            if lists != self.playlists { self.playlists = lists }
+            if library.favorites != self.favorites { self.favorites = library.favorites }
+            if library.favoriteItems != self.favoriteTracks { self.favoriteTracks = library.favoriteItems }
+            if library.vault != self.vault { self.vault = library.vault }
+            if library.playlists != self.playlists { self.playlists = library.playlists }
             if !self.libraryLoaded {
                 self.audio?.restore(from: self.tracks)
             }
@@ -1272,6 +1297,7 @@ final class AppModel: ObservableObject {
 
     private func reserveBackgroundDownload() {
         pendingDownloadAdds += 1
+        idlePolls = 0
         if pollInterval > 0.5 { startPolling(every: 0.5) }
         // L'import yt-dlp et la création des tâches ne sont pas atomiques :
         // un poll peut voir la file vide juste avant que le moteur ajoute le job.
@@ -1394,22 +1420,6 @@ final class AppModel: ObservableObject {
         }
     }
 
-    func storageText() -> String {
-        var used: Double = 0
-        let root = PythonEngine.documentsURL
-        if let walker = FileManager.default.enumerator(at: root, includingPropertiesForKeys: [.fileSizeKey]) {
-            for case let url as URL in walker {
-                let size = (try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0
-                used += Double(size)
-            }
-        }
-        var text = L("Fichiers de Cinevo : {used}", ["used": Fmt.size(used).isEmpty ? "0" : Fmt.size(used)])
-        if let values = try? root.resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey]),
-           let free = values.volumeAvailableCapacityForImportantUsage {
-            text += " · " + L("Libre : {free}", ["free": Fmt.size(Double(free))])
-        }
-        return text
-    }
 }
 
 func fileSize(_ path: String) -> Double {

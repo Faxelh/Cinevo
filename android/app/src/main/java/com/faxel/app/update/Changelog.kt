@@ -220,8 +220,8 @@ object Changelog {
 
 /** « Essayer » : l'écran demandé, ouvert par la racine de l'app. */
 object ChangeNavigator {
-    /** accueil, bibliotheque, telecharger ou navigateur. */
-    val places = setOf("accueil", "bibliotheque", "telecharger", "navigateur")
+    /** accueil, bibliotheque, telecharger, navigateur ou reglages. */
+    val places = setOf("accueil", "bibliotheque", "telecharger", "navigateur", "reglages")
     var request by mutableStateOf<String?>(null)
 }
 

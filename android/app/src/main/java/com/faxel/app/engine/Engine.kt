@@ -22,9 +22,10 @@ import com.faxel.app.data.str
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.delay
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
@@ -146,12 +147,23 @@ object Engine {
 
     // MARK: Imports
 
+    private val wake = Channel<Unit>(Channel.CONFLATED)
+
+    /** Vrai quand l'app est à l'écran (voir MainActivity). */
+    var foreground = true
+        set(value) {
+            field = value
+            if (value) wake.trySend(Unit)
+        }
+
     private fun pollLoop() {
         scope.launch {
+            var quiet = 0
             while (true) {
                 val result = call("poll")
                 if (!result.has("error")) {
-                    jobs = result.optJSONArray("jobs").objects().map { Job.from(it) }
+                    val list = withContext(Dispatchers.Default) { result.optJSONArray("jobs").objects().map { Job.from(it) } }
+                    if (list != jobs) jobs = list
                     val running = jobs.count { it.active }
                     if (running != activeJobs) activeJobs = running
                     val wasActive = active
@@ -161,7 +173,16 @@ object Engine {
                     if (active != wasActive) updateService()
                 }
                 applySchedule()
-                delay(if (active) 700 else 2500)
+                // Rien en cours : le moteur est réveillé de moins en moins souvent (batterie, chauffe) ;
+                // un nouveau téléchargement ou le retour dans l'app le réveille tout de suite.
+                quiet = if (active) 0 else quiet + 1
+                val pause = when {
+                    active -> 700L
+                    !foreground -> 20_000L
+                    quiet > 12 -> 6_000L
+                    else -> 2_500L
+                }
+                if (withTimeoutOrNull(pause) { wake.receive() } != null) quiet = 0
             }
         }
     }
@@ -265,6 +286,7 @@ object Engine {
 
     private fun nudge() {
         active = true
+        wake.trySend(Unit)
         updateService()
     }
 
@@ -303,6 +325,8 @@ object Engine {
 
     // MARK: Bibliothèque
 
+    private class Snapshot(val entries: List<Entry>, val favorites: Set<String>, val playlists: List<Playlist>, val vault: List<Entry>)
+
     fun refreshLibrary(force: Boolean = false) {
         scope.launch {
             val result = call("library")
@@ -313,14 +337,22 @@ object Engine {
             val linkedChanged = linkedBefore != com.faxel.app.data.LinkedFolders.entries
             if (!force && !linkedChanged && rev == libraryRev && entries.isNotEmpty()) return@launch
             libraryRev = rev
+            // Lu hors du fil de l'interface : avec une grande bibliothèque, l'écran se figeait à chaque actualisation.
+            val found = withContext(Dispatchers.Default) {
+                val favs = result.optJSONArray("favorites")
+                Snapshot(
+                    result.optJSONArray("entries").objects().map { Entry.from(it) }.filter { it.path.isNotBlank() },
+                    if (favs == null) emptySet() else (0 until favs.length()).map { favs.optString(it) }.toSet(),
+                    result.optJSONArray("playlists").objects().map { Playlist.from(it) },
+                    result.optJSONArray("vault").objects().map { Entry.from(it) },
+                )
+            }
             // Dossiers reliés (Réglages › Sources) : leurs fichiers rejoignent la bibliothèque.
-            entries = com.faxel.app.data.LinkedFolders.merge(
-                result.optJSONArray("entries").objects().map { Entry.from(it) }.filter { it.path.isNotBlank() },
-            )
-            val favs = result.optJSONArray("favorites")
-            favorites = if (favs == null) emptySet() else (0 until favs.length()).map { favs.optString(it) }.toSet()
-            playlists = result.optJSONArray("playlists").objects().map { Playlist.from(it) }
-            vault = result.optJSONArray("vault").objects().map { Entry.from(it) }
+            val merged = com.faxel.app.data.LinkedFolders.merge(found.entries)
+            if (merged != entries) entries = merged
+            favorites = found.favorites
+            playlists = found.playlists
+            vault = found.vault
         }
     }
 

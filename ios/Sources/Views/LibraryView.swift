@@ -430,6 +430,7 @@ struct PlaylistsListView: View {
 struct SongsView: View {
     @EnvironmentObject var model: AppModel
     @EnvironmentObject var player: AudioPlayer
+    @State private var memo = Memo<String, [Track]>()
     @State private var game: SongGame?
     @ObservedObject private var library = MediaLibrary.shared
     @AppStorage("songsSort") private var sort = "title"
@@ -463,7 +464,8 @@ struct SongsView: View {
     }
 
     var body: some View {
-        let list = songs
+        // Triée une fois : ni la lecture, ni la sélection, ni un message ne retrient toute la liste.
+        let list = memo.value(for: "\(model.tracksRevision)|\(library.revision)|\(sort)|\(query)") { songs }
         List {
             if list.isEmpty {
                 EmptyState(icon: "music.note", title: query.isEmpty ? L("Aucun morceau") : L("Aucun résultat"),
@@ -579,6 +581,10 @@ struct VideosView: View {
     @State private var deleting: Track?
     @StateObject private var selection = SelectionModel()
 
+    @ObservedObject private var filmStore = FilmStore.shared
+    @State private var allMemo = Memo<String, (all: [Track], folders: [VideoFolder])>()
+    @State private var listMemo = Memo<String, [Track]>()
+
     /// Les épisodes vont dans Séries et les films dans Films : ici, seulement les autres vidéos.
     private var allVideos: [Track] {
         let videos = FilmStore.shared.plainVideos(from: model.videos)
@@ -615,9 +621,14 @@ struct VideosView: View {
     }
 
     var body: some View {
-        let all = allVideos
-        let groups = folders(all)
-        let list = filtered(all)
+        let key = "\(model.tracksRevision)|\(library.revision)|\(sort)|\(seriesStore.overrides.hashValue)|\(filmStore.added.hashValue)|\(filmStore.removed.hashValue)"
+        let content = allMemo.value(for: key) {
+            let all = allVideos
+            return (all, folders(all))
+        }
+        let all = content.all
+        let groups = content.folders
+        let list = listMemo.value(for: "\(key)|\(folder)|\(query)") { filtered(all) }
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 if groups.count > 1 || !folder.isEmpty {
@@ -1109,6 +1120,7 @@ struct ArtistDetailView: View {
 
 struct DownloadsListView: View {
     @EnvironmentObject var model: AppModel
+    @State private var memo = Memo<String, [Track]>()
     @AppStorage("downloadsFilter") private var filter = "all"
     @AppStorage("downloadsSort") private var sort = "recent"
     @State private var picking: Track?
@@ -1135,7 +1147,7 @@ struct DownloadsListView: View {
     }
 
     var body: some View {
-        let list = shown
+        let list = memo.value(for: "\(model.tracksRevision)|\(filter)|\(sort)") { shown }
         List {
             Picker("", selection: $filter) {
                 Text(L("Tout")).tag("all")
@@ -1156,9 +1168,10 @@ struct DownloadsListView: View {
                            subtitle: L("Collez un lien dans l'onglet Télécharger."))
                     .listRowSeparator(.hidden)
             }
-            ForEach(downloadFolderPaths(list), id: \.self) { path in
+            let byFolder = Dictionary(grouping: list) { $0.fileURL.deletingLastPathComponent().path }
+            ForEach(folderPaths(Array(byFolder.keys)), id: \.self) { path in
                 Section {
-                    let folderItems = list.filter { $0.fileURL.deletingLastPathComponent().path == path }
+                    let folderItems = byFolder[path] ?? []
                     ForEach(Array(folderItems.enumerated()), id: \.element.id) { index, track in
                         TrackRow(track: track, onTap: { open(track, in: folderItems, at: index) }) {
                             TrackActions(track: track, picking: $picking, deleting: $deleting)
@@ -1223,9 +1236,8 @@ struct DownloadsListView: View {
         .quickLookPreview($previewURL, in: previewItems)
     }
 
-    private func downloadFolderPaths(_ tracks: [Track]) -> [String] {
-        Array(Set(tracks.map { $0.fileURL.deletingLastPathComponent().path }))
-            .sorted { URL(fileURLWithPath: $0).lastPathComponent.localizedStandardCompare(URL(fileURLWithPath: $1).lastPathComponent) == .orderedAscending }
+    private func folderPaths(_ paths: [String]) -> [String] {
+        paths.sorted { URL(fileURLWithPath: $0).lastPathComponent.localizedStandardCompare(URL(fileURLWithPath: $1).lastPathComponent) == .orderedAscending }
     }
 
     private func open(_ track: Track, in list: [Track], at index: Int) {

@@ -924,4 +924,27 @@
     <string name="changelog_search">Поиск по новинкам</string>
     <string name="changelog_all">Все</string>
     <string name="changelog_open_all">Открыть всё</string>
+    <string name="set_accounts">Аккаунты и входы</string>
+    <string name="set_back">Назад</string>
+    <string name="set_browser_hint">Поисковик, подключённые аккаунты</string>
+    <string name="set_downloads_hint">Качество, тип, Wi-Fi, расписание</string>
+    <string name="set_files">Библиотека и хранилище</string>
+    <string name="set_files_hint">Папка Cinevo, источники, обновление</string>
+    <string name="set_group_app">Приложение</string>
+    <string name="set_group_daily">Каждый день</string>
+    <string name="set_group_files">Ваши файлы</string>
+    <string name="set_group_personal">Настроить</string>
+    <string name="set_help">Помощь и о приложении</string>
+    <string name="set_help_hint">Новинки, отзывы, наши приложения</string>
+    <string name="set_look">Внешний вид и язык</string>
+    <string name="set_look_hint">Тема, цвет, шрифт, значок, язык</string>
+    <string name="set_more">Дополнительно</string>
+    <string name="set_playback">Воспроизведение</string>
+    <string name="set_playback_hint">Плавающее окно, рингтон, фон плеера</string>
+    <string name="set_player_look">Вид плеера</string>
+    <string name="set_search">Поиск настройки</string>
+    <string name="set_subtitles">Субтитры</string>
+    <string name="set_subtitles_hint">Стиль, автопоказ</string>
+    <string name="set_text">Шрифт и размер текста</string>
+    <string name="set_when">Когда скачивать</string>
 </resources>

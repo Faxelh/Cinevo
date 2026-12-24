@@ -1,5 +1,38 @@
 package com.faxel.app.ui
 
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.Help
+import androidx.compose.material.icons.rounded.Autorenew
+import androidx.compose.material.icons.rounded.Brush
+import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.CreateNewFolder
+import androidx.compose.material.icons.rounded.Download
+import androidx.compose.material.icons.rounded.Folder
+import androidx.compose.material.icons.rounded.FormatSize
+import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.Language
+import androidx.compose.material.icons.rounded.Palette
+import androidx.compose.material.icons.rounded.PlayCircle
+import androidx.compose.material.icons.rounded.Schedule
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.Subtitles
+import androidx.compose.material.icons.rounded.SystemUpdate
+import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.material.icons.rounded.VerifiedUser
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.launch
@@ -67,29 +100,410 @@ private val languages = listOf(
     "es" to R.string.lang_es, "de" to R.string.lang_de, "ru" to R.string.lang_ru,
 )
 
+/** Pages des Réglages, de la plus utile à la plus rare (même rangement que sur iPhone). */
+enum class SettingsPage(
+    val title: Int,
+    val icon: ImageVector,
+    val color: Color,
+    val parent: SettingsPage? = null,
+    val detail: Int? = null,
+) {
+    Profile(R.string.profile, Icons.Rounded.Person, Color(0xFF3B82F6)),
+    Downloads(R.string.downloads, Icons.Rounded.Download, Color(0xFF14B8A6), detail = R.string.set_downloads_hint),
+    DownloadsWhen(R.string.set_when, Icons.Rounded.Schedule, Color(0xFF6366F1), Downloads),
+    DownloadsMore(R.string.set_more, Icons.Rounded.Tune, Color(0xFF8E8E93), Downloads),
+    Playback(R.string.set_playback, Icons.Rounded.PlayCircle, Color(0xFFF97316), detail = R.string.set_playback_hint),
+    PlayerLook(R.string.set_player_look, Icons.Rounded.Palette, Color(0xFFA855F7), Playback),
+    PlayerAuto(R.string.st_auto_title, Icons.Rounded.Autorenew, Color(0xFF14B8A6), PlayerLook),
+    Subtitles(R.string.set_subtitles, Icons.Rounded.Subtitles, Color(0xFF6366F1), detail = R.string.set_subtitles_hint),
+    BrowserPage(R.string.tab_browser, Icons.Rounded.Language, Color(0xFF3B82F6), detail = R.string.set_browser_hint),
+    Accounts(R.string.set_accounts, Icons.Rounded.VerifiedUser, Color(0xFF22C55E), BrowserPage),
+    Look(R.string.set_look, Icons.Rounded.Brush, Color(0xFFA855F7), detail = R.string.set_look_hint),
+    TextLook(R.string.set_text, Icons.Rounded.FormatSize, Color(0xFFEC4899), Look),
+    HomeLook(R.string.tab_home, Icons.Rounded.Home, Color(0xFF3B82F6), Look),
+    Files(R.string.set_files, Icons.Rounded.Folder, Color(0xFF0D9488), detail = R.string.set_files_hint),
+    Sources(R.string.src_title, Icons.Rounded.CreateNewFolder, Color(0xFFF97316), Files),
+    Updates(R.string.upd_section, Icons.Rounded.SystemUpdate, Color(0xFF22C55E)),
+    Help(R.string.set_help, Icons.AutoMirrored.Rounded.Help, Color(0xFFF97316), detail = R.string.set_help_hint);
+
+    /** « Navigateur › Comptes et connexions ». */
+    @Composable
+    fun trail(): String {
+        val names = mutableListOf(stringResource(title))
+        var page = parent
+        while (page != null) {
+            names.add(0, stringResource(page.title))
+            page = page.parent
+        }
+        return names.joinToString(" › ")
+    }
+
+    companion object {
+        /** Page principale : quatre groupes, du plus utilisé au plus rare. */
+        val menu = listOf(
+            R.string.set_group_daily to listOf(Downloads, Playback, Subtitles, BrowserPage),
+            R.string.set_group_personal to listOf(Look),
+            R.string.set_group_files to listOf(Files),
+            R.string.set_group_app to listOf(Updates, Help),
+        )
+
+        /** Chaque réglage et la page où il se trouve (recherche). */
+        val searchable = listOf(
+            Profile to listOf(R.string.profile_name),
+            Downloads to listOf(R.string.default_type, R.string.default_quality, R.string.parallel, R.string.one_tap_share),
+            DownloadsWhen to listOf(R.string.sch_wifi, R.string.sch_charge, R.string.sch_night),
+            DownloadsMore to listOf(R.string.audio_language, R.string.allow_av1, R.string.skip_duplicates, R.string.clean_titles, R.string.auto_retry),
+            Playback to listOf(R.string.auto_pip, R.string.floating_bubble, R.string.rt_daily),
+            PlayerLook to listOf(
+                R.string.player_background, R.string.dim_player_background, R.string.player_cover, R.string.hide_cover,
+                R.string.visualizer, R.string.player_animations,
+            ),
+            Subtitles to listOf(R.string.auto_subtitles, R.string.subtitle_polish, R.string.ss_title),
+            BrowserPage to listOf(R.string.ask_download, R.string.search_engine),
+            Accounts to listOf(R.string.browser_cookies, R.string.accounts_title),
+            Look to listOf(R.string.theme_title, R.string.accent_color, R.string.language, R.string.settings_app_icon, R.string.appname_title),
+            TextLook to listOf(R.string.font_title, R.string.text_size),
+            HomeLook to listOf(R.string.home_title_size),
+            Files to listOf(R.string.storage_folder, R.string.rescan),
+            Updates to listOf(R.string.upd_check),
+            Help to listOf(R.string.changelog_title, R.string.rate_title, R.string.send_feedback, R.string.share_app, R.string.apps_title),
+        )
+    }
+}
+
+/** Page ouverte dans les Réglages : gardée quand le thème ou la langue change (l'écran est alors reconstruit). */
+object SettingsNav {
+    var pages by mutableStateOf(listOf<SettingsPage>())
+    fun open(page: SettingsPage) { pages = pages + page }
+    fun back() { pages = pages.dropLast(1) }
+    fun home() { pages = emptyList() }
+}
+
+/** `active` : faux quand un autre écran (lecteur, recherche) est ouvert par-dessus. */
 @Composable
-fun SettingsScreen() {
+fun SettingsScreen(active: Boolean = true) {
+    BackHandler(enabled = active && SettingsNav.pages.isNotEmpty()) { SettingsNav.back() }
+    val holder = rememberSaveableStateHolder()
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+        AnimatedContent(
+            SettingsNav.pages,
+            transitionSpec = {
+                val forward = targetState.size >= initialState.size
+                (slideInHorizontally(tween(220)) { if (forward) it / 4 else -it / 4 } + fadeIn(tween(180))) togetherWith
+                    (slideOutHorizontally(tween(220)) { if (forward) -it / 6 else it / 6 } + fadeOut(tween(140)))
+            },
+            label = "reglages",
+        ) { pages ->
+            val page = pages.lastOrNull()
+            // Chaque page garde sa position de défilement quand on y revient.
+            holder.SaveableStateProvider(pages.joinToString("/") { it.name }.ifEmpty { "accueil" }) {
+                LazyColumn(Modifier.fillMaxSize().widthIn(max = 720.dp), contentPadding = PaddingValues(bottom = 110.dp)) {
+                    if (page == null) settingsHome() else {
+                        item(key = "titre") { PageTitle(stringResource(page.title)) }
+                        item(key = "contenu") { PageContent(page) }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** Page principale : recherche, profil, puis les catégories. */
+private fun LazyListScope.settingsHome() {
+    item(key = "titre") { ScreenTitle(stringResource(R.string.tab_settings)) }
+    item(key = "tout") {
+        var search by rememberSaveable { mutableStateOf("") }
+        val query = search.trim()
+        Column {
+            OutlinedTextField(
+                search, { search = it }, singleLine = true, shape = CircleShape,
+                placeholder = { Text(stringResource(R.string.set_search)) },
+                leadingIcon = { Icon(Icons.Rounded.Search, null) },
+                trailingIcon = {
+                    if (search.isNotEmpty()) {
+                        Icon(Icons.Rounded.Close, stringResource(R.string.close), Modifier.clip(CircleShape).clickable { search = "" }.padding(8.dp))
+                    }
+                },
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
+            )
+            if (query.isEmpty()) {
+                SettingsCard { ProfileCard() }
+                SettingsPage.menu.forEach { (title, pages) ->
+                    Group(stringResource(title))
+                    SettingsCard { pages.forEach { PageRow(it) } }
+                }
+            } else {
+                SearchResults(query)
+            }
+        }
+    }
+}
+
+/** Chaque réglage trouvé mène à sa page, avec le chemin affiché. */
+@Composable
+private fun SearchResults(query: String) {
     val context = LocalContext.current
-    val lang = AppCompatDelegate.getApplicationLocales().toLanguageTags().substringBefore('-')
-    val engine = Engine.settings
-    var rescanned by remember { mutableStateOf<Int?>(null) }
-    var iconDialog by remember { mutableStateOf(false) }
-    val profilePicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+    val found = SettingsPage.searchable.flatMap { (page, titles) -> titles.map { it to page } }
+        .filter { (title, _) -> matches(context.getString(title), query) }
+    val pages = SettingsPage.entries.filter { page ->
+        matches(context.getString(page.title), query) || page.detail?.let { matches(context.getString(it), query) } == true
+    }
+    SettingsCard {
+        found.forEach { (title, page) -> PageRow(page, stringResource(title), page.trail()) }
+        pages.forEach { page -> PageRow(page, stringResource(page.title), page.trail()) }
+        if (found.isEmpty() && pages.isEmpty()) {
+            Text(stringResource(R.string.no_results), color = Muted, modifier = Modifier.padding(16.dp))
+        }
+    }
+}
+
+/** Sans tenir compte des accents ni des majuscules. */
+private fun matches(text: String, query: String): Boolean {
+    fun plain(value: String) = java.text.Normalizer.normalize(value, java.text.Normalizer.Form.NFD).filter { it.category != CharCategory.NON_SPACING_MARK }
+    return plain(text).contains(plain(query), ignoreCase = true)
+}
+
+@Composable
+private fun PageTitle(text: String) {
+    Row(
+        Modifier.fillMaxWidth().statusBarsPadding().padding(start = 4.dp, end = 16.dp, top = 8.dp, bottom = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(
+            Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.set_back), tint = Ink,
+            modifier = Modifier.clip(CircleShape).clickable { SettingsNav.back() }.padding(12.dp),
+        )
+        Text(text, color = Ink, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+    }
+}
+
+/** Groupe de lignes dans une carte arrondie. */
+@Composable
+private fun SettingsCard(content: @Composable () -> Unit) {
+    Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 5.dp).clip(RoundedCornerShape(18.dp)).background(Surface1)) { content() }
+}
+
+/** Ligne qui mène à une page. */
+@Composable
+private fun PageRow(page: SettingsPage, title: String = stringResource(page.title), detail: String? = page.detail?.let { stringResource(it) }) {
+    Row(
+        Modifier.fillMaxWidth().clickable { SettingsNav.open(page) }.padding(horizontal = 14.dp, vertical = 11.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(Modifier.size(34.dp).clip(RoundedCornerShape(9.dp)).background(page.color), contentAlignment = Alignment.Center) {
+            Icon(page.icon, null, tint = Color.White, modifier = Modifier.size(20.dp))
+        }
+        Spacer(Modifier.width(14.dp))
+        Column(Modifier.weight(1f)) {
+            Text(title, color = Ink, fontSize = 16.sp)
+            if (detail != null) Text(detail, color = Muted, fontSize = 12.5.sp, lineHeight = 16.sp)
+        }
+        if (page == SettingsPage.Updates) {
+            if (com.faxel.app.update.Updater.available != null) {
+                Spacer(Modifier.size(9.dp).clip(CircleShape).background(Color(0xFFE5484D)))
+                Spacer(Modifier.width(8.dp))
+            }
+            Text(com.faxel.app.update.Updater.currentVersion, color = Muted, fontSize = 14.sp)
+        }
+        Icon(Icons.Rounded.ChevronRight, null, tint = Muted, modifier = Modifier.size(22.dp))
+    }
+}
+
+/** Carte du profil : photo, nom et contenu de la bibliothèque. */
+@Composable
+private fun ProfileCard() {
+    Row(
+        Modifier.fillMaxWidth().clickable { SettingsNav.open(SettingsPage.Profile) }.padding(14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        ProfilePhoto(60.dp)
+        Spacer(Modifier.width(14.dp))
+        Column(Modifier.weight(1f)) {
+            Text(Prefs.profileName.value.ifBlank { "Faxel" }, color = Ink, fontSize = 19.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+            Text(profileStats(), color = Muted, fontSize = 12.sp)
+        }
+        Icon(Icons.Rounded.ChevronRight, null, tint = Muted, modifier = Modifier.size(22.dp))
+    }
+}
+
+@Composable
+private fun ProfilePhoto(size: androidx.compose.ui.unit.Dp) {
+    val photo = Prefs.profilePhoto.value
+    Box(Modifier.size(size).clip(CircleShape).background(Surface2), contentAlignment = Alignment.Center) {
+        if (photo.isNotBlank()) AsyncImage(photo, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+        else Icon(Icons.Rounded.Person, null, tint = Muted, modifier = Modifier.size(size * 0.56f))
+    }
+}
+
+/** Calculé une fois par changement de bibliothèque (et non à chaque affichage des Réglages). */
+@Composable
+private fun profileStats(): String {
+    val (count, duration, size) = remember(Engine.entries) {
+        val audio = Engine.entries.filter { it.isAudio && it.exists }
+        Triple(audio.size, audio.sumOf { it.duration ?: 0.0 }, audio.sumOf { it.filesize ?: 0.0 })
+    }
+    return stringResource(R.string.profile_stats, count, formatTime(duration), formatSize(size))
+}
+
+/** Contenu d'une page. */
+@Composable
+private fun PageContent(page: SettingsPage) {
+    Column {
+        when (page) {
+            SettingsPage.Profile -> ProfilePage()
+            SettingsPage.Downloads -> DownloadsPage()
+            SettingsPage.DownloadsWhen -> SettingsCard {
+                Toggle(stringResource(R.string.sch_wifi), "", Prefs.downloadWifiOnly.value) { Prefs.downloadWifiOnly.value = it }
+                Toggle(stringResource(R.string.sch_charge), "", Prefs.downloadChargeOnly.value) { Prefs.downloadChargeOnly.value = it }
+                Toggle(stringResource(R.string.sch_night), "", Prefs.downloadNightOnly.value) { Prefs.downloadNightOnly.value = it }
+            }
+            SettingsPage.DownloadsMore -> DownloadsMorePage()
+            SettingsPage.Playback -> PlaybackPage()
+            SettingsPage.PlayerLook -> PlayerLookPage()
+            // Changement automatique (manuel, à chaque morceau, toutes les 10 s, 30 s, 1 min, 5 min).
+            SettingsPage.PlayerAuto -> SettingsCard {
+                val intervals = autoIntervalLabels.map { (value, label) -> value to stringResource(label) }
+                ChoiceText(stringResource(R.string.st_auto_cover), intervals, Prefs.autoCover.value) { Prefs.autoCover.value = it }
+                ChoiceText(stringResource(R.string.st_auto_visualizer), intervals, Prefs.autoVisualizer.value) { Prefs.autoVisualizer.value = it }
+                ChoiceText(stringResource(R.string.st_auto_background), intervals, Prefs.autoBackground.value) { Prefs.autoBackground.value = it }
+            }
+            SettingsPage.Subtitles -> SettingsCard {
+                Toggle(stringResource(R.string.auto_subtitles), stringResource(R.string.auto_subtitles_hint), Prefs.autoSubtitles.value) { Prefs.autoSubtitles.value = it }
+                Toggle(stringResource(R.string.subtitle_polish), stringResource(R.string.subtitle_polish_hint), Prefs.subtitlePolish.value) { Prefs.subtitlePolish.value = it }
+                // Styles tout faits, police, fond, contour, position.
+                var styling by remember { mutableStateOf(false) }
+                Row2(stringResource(R.string.ss_title), "") { styling = true }
+                if (styling) SubtitleStyleDialog { styling = false }
+            }
+            SettingsPage.BrowserPage -> {
+                SettingsCard {
+                    Toggle(stringResource(R.string.ask_download), stringResource(R.string.ask_download_hint), Prefs.askDownload.value) { Prefs.askDownload.value = it }
+                    ChoiceText(
+                        stringResource(R.string.search_engine),
+                        listOf("google" to "Google", "duckduckgo" to "DuckDuckGo", "bing" to "Bing", "youtube" to "YouTube"),
+                        Prefs.searchEngine.value,
+                    ) { Prefs.searchEngine.value = it }
+                }
+                SettingsCard { PageRow(SettingsPage.Accounts) }
+            }
+            SettingsPage.Accounts -> SettingsCard {
+                Toggle(stringResource(R.string.browser_cookies), stringResource(R.string.browser_cookies_hint), Engine.settings.optBoolean("use_browser_cookies", false)) {
+                    Engine.setSetting("use_browser_cookies", it)
+                }
+                ConnectedAccountsRow()
+            }
+            SettingsPage.Look -> LookPage()
+            SettingsPage.TextLook -> TextPage()
+            SettingsPage.HomeLook -> SettingsCard {
+                // Taille du titre de l'accueil, comme sur iPhone.
+                SizeSlider(stringResource(R.string.home_title_size), Prefs.homeTitleSize.value, 10f..40f, 22f, { "${it.toInt()}" }) {
+                    Prefs.homeTitleSize.value = it.roundToInt().toFloat()
+                }
+            }
+            SettingsPage.Files -> FilesPage()
+            SettingsPage.Sources -> SettingsCard { LinkedFoldersSection() }
+            SettingsPage.Updates -> SettingsCard {
+                com.faxel.app.update.UpdateSettingsRow()
+                com.faxel.app.update.ChangelogRow()
+            }
+            SettingsPage.Help -> HelpPage()
+        }
+    }
+}
+
+@Composable
+private fun ProfilePage() {
+    val context = LocalContext.current
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         if (uri != null) {
             runCatching { context.contentResolver.takePersistableUriPermission(uri, android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION) }
             Prefs.profilePhoto.value = uri.toString()
         }
     }
-    val backgroundPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+    ProfileSection(onRemovePhoto = { Prefs.profilePhoto.value = "" }) {
+        picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+    }
+}
+
+@Composable
+private fun DownloadsPage() {
+    SettingsCard {
+        Choice(stringResource(R.string.default_type), listOf("video" to R.string.video, "audio" to R.string.audio), Prefs.defaultMedia.value) {
+            Prefs.defaultMedia.value = it
+            DownloadModel.media = it
+        }
+        val qualities = listOf(BEST, "4320p", "2160p", "1440p", "1080p", "720p", "480p", "360p")
+        ChoiceText(stringResource(R.string.default_quality), qualities.map { it to (if (it == BEST) stringResource(R.string.best) else it) }, Prefs.defaultQuality.value) {
+            Prefs.defaultQuality.value = it
+            DownloadModel.quality = it
+        }
+        val max = Engine.settings.optInt("max_parallel", 2)
+        ChoiceText(stringResource(R.string.parallel), (1..8).map { "$it" to "$it" }, "$max") { Engine.setSetting("max_parallel", it.toInt()) }
+        Toggle(stringResource(R.string.one_tap_share), stringResource(R.string.one_tap_share_hint), Prefs.oneTapShare.value) { Prefs.oneTapShare.value = it }
+    }
+    SettingsCard {
+        PageRow(SettingsPage.DownloadsWhen)
+        PageRow(SettingsPage.DownloadsMore)
+    }
+}
+
+@Composable
+private fun DownloadsMorePage() {
+    val engine = Engine.settings
+    SettingsCard {
+        // Langue du son quand le site en propose plusieurs (traductions Meta AI de Facebook…).
+        ChoiceText(
+            stringResource(R.string.audio_language),
+            listOf("original" to stringResource(R.string.audio_language_original)) +
+                listOf("fr", "en", "es", "pt", "de", "it", "ar").map { code ->
+                    code to java.util.Locale(code).getDisplayLanguage(java.util.Locale.getDefault()).replaceFirstChar { it.titlecase() }
+                },
+            engine.optString("audio_language", "original"),
+        ) { Engine.setSetting("audio_language", it) }
+        Toggle(stringResource(R.string.allow_av1), stringResource(R.string.allow_av1_hint), engine.optBoolean("allow_av1", false)) { Engine.setSetting("allow_av1", it) }
+    }
+    SettingsCard {
+        Toggle(stringResource(R.string.skip_duplicates), "", engine.optBoolean("skip_duplicates", true)) { Engine.setSetting("skip_duplicates", it) }
+        Toggle(stringResource(R.string.clean_titles), "", engine.optBoolean("clean_titles", true)) { Engine.setSetting("clean_titles", it) }
+        Toggle(stringResource(R.string.auto_retry), "", engine.optBoolean("auto_retry", true)) { Engine.setSetting("auto_retry", it) }
+    }
+}
+
+@Composable
+private fun PlaybackPage() {
+    val context = LocalContext.current
+    SettingsCard {
+        Toggle(stringResource(R.string.auto_pip), "", Prefs.autoPip.value) { Prefs.autoPip.value = it }
+        Toggle(stringResource(R.string.floating_bubble), stringResource(R.string.floating_bubble_hint), Prefs.floatingBubble.value) { on ->
+            Prefs.floatingBubble.value = on
+            if (on && !com.faxel.app.playback.FloatingBubble.allowed(context)) {
+                com.faxel.app.playback.FloatingBubble.askPermission(context)
+            }
+        }
+        // Sonnerie du jour : un favori différent chaque jour.
+        var daily by remember { mutableStateOf(DailyRingtone.enabled(context)) }
+        Toggle(stringResource(R.string.rt_daily), stringResource(R.string.rt_daily_hint), daily) { on ->
+            daily = on
+            DailyRingtone.setEnabled(context, on)
+            if (on && !RingtoneMaker.canSet(context)) RingtoneMaker.askPermission(context)
+        }
+    }
+    SettingsCard {
+        PageRow(SettingsPage.PlayerLook)
+        PageRow(SettingsPage.Subtitles)
+    }
+}
+
+@Composable
+private fun PlayerLookPage() {
+    val context = LocalContext.current
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         if (uri != null) {
             runCatching { context.contentResolver.takePersistableUriPermission(uri, android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION) }
             Prefs.playerBackgroundPhoto.value = uri.toString()
             Prefs.playerBackground.value = "photo"
         }
     }
-
-    if (iconDialog) AppIconDialog { iconDialog = false }
-
     // « Ma photo » alors qu'une photo existe déjà : la reprendre ou en choisir une autre.
     var askingPhoto by remember { mutableStateOf(false) }
     if (askingPhoto) {
@@ -105,273 +519,165 @@ fun SettingsScreen() {
             dismissButton = {
                 TextButton({
                     askingPhoto = false
-                    backgroundPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                    picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
                 }) { Text(stringResource(R.string.photo_change)) }
             },
         )
     }
+    SettingsCard {
+        ChoiceText(
+            stringResource(R.string.player_background),
+            listOf(
+                "artwork" to stringResource(R.string.player_background_artwork),
+                "photo" to stringResource(R.string.player_background_photo),
+                "gradient" to stringResource(R.string.player_background_gradient),
+                "black" to stringResource(R.string.player_background_black),
+            ), Prefs.playerBackground.value,
+        ) { value ->
+            if (value == "photo") {
+                if (Prefs.playerBackgroundPhoto.value.isNotBlank()) askingPhoto = true
+                else picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+            } else Prefs.playerBackground.value = value
+        }
+        Toggle(stringResource(R.string.dim_player_background), "", Prefs.dimPlayerBackground.value) { Prefs.dimPlayerBackground.value = it }
+    }
+    SettingsCard {
+        ChoiceText(
+            stringResource(R.string.player_cover),
+            listOf("cassette" to stringResource(R.string.cover_cassette), "vinyl" to stringResource(R.string.cover_vinyl), "square" to stringResource(R.string.cover_square)) +
+                extraCoverLabels.map { (id, label) -> id to stringResource(label) },
+            Prefs.playerCover.value,
+        ) { Prefs.playerCover.value = it }
+        Toggle(stringResource(R.string.hide_cover), stringResource(R.string.hide_cover_hint), Prefs.hideCover.value) { Prefs.hideCover.value = it }
+        ChoiceText(
+            stringResource(R.string.visualizer),
+            listOf("bars" to stringResource(R.string.visualizer_bars), "wave" to stringResource(R.string.visualizer_wave)) +
+                extraVisualizerLabels.map { (id, label) -> id to stringResource(label) } +
+                listOf("none" to stringResource(R.string.visualizer_none)),
+            Prefs.visualizerStyle.value,
+        ) { Prefs.visualizerStyle.value = it }
+        Toggle(stringResource(R.string.player_animations), "", Prefs.playerAnimations.value) { Prefs.playerAnimations.value = it }
+    }
+    SettingsCard { PageRow(SettingsPage.PlayerAuto) }
+}
 
-    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
-        LazyColumn(Modifier.fillMaxSize().widthIn(max = 720.dp), contentPadding = PaddingValues(bottom = 32.dp)) {
-            item { ScreenTitle(stringResource(R.string.tab_settings)) }
-            item { ThemeQuickPicker(Prefs.theme.value) { Prefs.theme.value = it } }
-
-            item { Group(stringResource(R.string.profile)) }
-            item { ProfileSection(onRemovePhoto = { Prefs.profilePhoto.value = "" }) {
-                profilePicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
-            } }
-
-            item { Group(stringResource(R.string.general)) }
-            item {
-                ChoiceText(
-                    stringResource(R.string.theme_title),
-                    listOf(
-                        "dark" to stringResource(R.string.theme_dark),
-                        "light" to stringResource(R.string.theme_light),
-                        "system" to stringResource(R.string.theme_system),
-                    ),
-                    Prefs.theme.value,
-                ) { Prefs.theme.value = it }
-            }
-            item {
-                ChoiceText(
-                    stringResource(R.string.font_title),
-                    listOf(
-                        "default" to stringResource(R.string.font_default),
-                        "condensed" to stringResource(R.string.font_condensed),
-                        "serif" to stringResource(R.string.font_serif),
-                        "mono" to stringResource(R.string.font_mono),
-                        "cursive" to stringResource(R.string.font_cursive),
-                        "light" to stringResource(R.string.font_light),
-                        "thin" to stringResource(R.string.font_thin),
-                        "medium" to stringResource(R.string.font_medium),
-                        "black" to stringResource(R.string.font_black),
-                        "condensed_light" to stringResource(R.string.font_condensed_light),
-                        "condensed_medium" to stringResource(R.string.font_condensed_medium),
-                        "smallcaps" to stringResource(R.string.font_smallcaps),
-                        "casual" to stringResource(R.string.font_casual),
-                        "serif_mono" to stringResource(R.string.font_serif_mono),
-                    ),
-                    Prefs.appFont.value,
-                ) { Prefs.appFont.value = it }
-            }
-            item {
-                SizeSlider(stringResource(R.string.text_size), Prefs.textScale.value, 0.85f..1.25f, 1f, { "${(it * 100).toInt()} %" }) {
-                    Prefs.textScale.value = (it * 20).roundToInt() / 20f
-                }
-            }
-            item {
-                Choice(stringResource(R.string.language), languages, lang) { tag ->
-                    AppCompatDelegate.setApplicationLocales(
-                        if (tag.isEmpty()) LocaleListCompat.getEmptyLocaleList() else LocaleListCompat.forLanguageTags(tag),
-                    )
-                    Engine.setLanguage(tag)
-                }
-            }
-            item {
-                Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
-                    Text(stringResource(R.string.accent_color), color = Ink, fontSize = 16.sp)
-                    Spacer(Modifier.size(10.dp))
-                    LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        items(Prefs.accents) { hex ->
-                            val selected = Prefs.accent.value.equals(hex, true)
-                            Box(
-                                Modifier.size(36.dp).clip(CircleShape).background(colorFromHex(hex))
-                                    .border(if (selected) 3.dp else 0.dp, Ink, CircleShape)
-                                    .clickable { Prefs.accent.value = hex },
-                            )
-                        }
-                    }
-                }
-            }
-
-            item { Group(stringResource(R.string.player_appearance)) }
-            item { Toggle(stringResource(R.string.player_animations), "", Prefs.playerAnimations.value) { Prefs.playerAnimations.value = it } }
-
-            item { Group(stringResource(R.string.downloads)) }
-            item {
-                Choice(stringResource(R.string.default_type), listOf("video" to R.string.video, "audio" to R.string.audio), Prefs.defaultMedia.value) {
-                    Prefs.defaultMedia.value = it
-                    DownloadModel.media = it
-                }
-            }
-            item {
-                val qualities = listOf(BEST, "4320p", "2160p", "1440p", "1080p", "720p", "480p", "360p")
-                ChoiceText(stringResource(R.string.default_quality), qualities.map { it to (if (it == BEST) stringResource(R.string.best) else it) }, Prefs.defaultQuality.value) {
-                    Prefs.defaultQuality.value = it
-                    DownloadModel.quality = it
-                }
-            }
-            item {
-                val max = engine.optInt("max_parallel", 2)
-                ChoiceText(stringResource(R.string.parallel), (1..8).map { "$it" to "$it" }, "$max") { Engine.setSetting("max_parallel", it.toInt()) }
-            }
-            item { Toggle(stringResource(R.string.one_tap_share), stringResource(R.string.one_tap_share_hint), Prefs.oneTapShare.value) { Prefs.oneTapShare.value = it } }
-            item { Toggle(stringResource(R.string.clean_titles), "", engine.optBoolean("clean_titles", true)) { Engine.setSetting("clean_titles", it) } }
-            item {
-                // Langue du son quand le site en propose plusieurs (traductions Meta AI de Facebook…).
-                ChoiceText(
-                    stringResource(R.string.audio_language),
-                    listOf("original" to stringResource(R.string.audio_language_original)) +
-                        listOf("fr", "en", "es", "pt", "de", "it", "ar").map { code ->
-                            code to java.util.Locale(code).getDisplayLanguage(java.util.Locale.getDefault()).replaceFirstChar { it.titlecase() }
-                        },
-                    engine.optString("audio_language", "original"),
-                ) { Engine.setSetting("audio_language", it) }
-            }
-            item { Toggle(stringResource(R.string.skip_duplicates), "", engine.optBoolean("skip_duplicates", true)) { Engine.setSetting("skip_duplicates", it) } }
-            item { Toggle(stringResource(R.string.auto_retry), "", engine.optBoolean("auto_retry", true)) { Engine.setSetting("auto_retry", it) } }
-            item { Toggle(stringResource(R.string.allow_av1), stringResource(R.string.allow_av1_hint), engine.optBoolean("allow_av1", false)) { Engine.setSetting("allow_av1", it) } }
-
-            item { Group(stringResource(R.string.tab_browser)) }
-            item { Toggle(stringResource(R.string.ask_download), stringResource(R.string.ask_download_hint), Prefs.askDownload.value) { Prefs.askDownload.value = it } }
-            item { Toggle(stringResource(R.string.sch_wifi), "", Prefs.downloadWifiOnly.value) { Prefs.downloadWifiOnly.value = it } }
-            item { Toggle(stringResource(R.string.sch_charge), "", Prefs.downloadChargeOnly.value) { Prefs.downloadChargeOnly.value = it } }
-            item { Toggle(stringResource(R.string.sch_night), "", Prefs.downloadNightOnly.value) { Prefs.downloadNightOnly.value = it } }
-            item { Toggle(stringResource(R.string.browser_cookies), stringResource(R.string.browser_cookies_hint), engine.optBoolean("use_browser_cookies", false)) { Engine.setSetting("use_browser_cookies", it) } }
-            item { ConnectedAccountsRow() }
-            item {
-                ChoiceText(
-                    stringResource(R.string.search_engine),
-                    listOf("google" to "Google", "duckduckgo" to "DuckDuckGo", "bing" to "Bing", "youtube" to "YouTube"),
-                    Prefs.searchEngine.value,
-                ) { Prefs.searchEngine.value = it }
-            }
-
-            item { Group(stringResource(R.string.player)) }
-            item {
-                Toggle(stringResource(R.string.floating_bubble), stringResource(R.string.floating_bubble_hint), Prefs.floatingBubble.value) { on ->
-                    Prefs.floatingBubble.value = on
-                    if (on && !com.faxel.app.playback.FloatingBubble.allowed(context)) {
-                        com.faxel.app.playback.FloatingBubble.askPermission(context)
-                    }
-                }
-            }
-            item {
-                // Sonnerie du jour : un favori différent chaque jour.
-                var daily by remember { mutableStateOf(DailyRingtone.enabled(context)) }
-                Toggle(stringResource(R.string.rt_daily), stringResource(R.string.rt_daily_hint), daily) { on ->
-                    daily = on
-                    DailyRingtone.setEnabled(context, on)
-                    if (on && !RingtoneMaker.canSet(context)) RingtoneMaker.askPermission(context)
-                }
-            }
-            item {
-                ChoiceText(
-                    stringResource(R.string.player_background),
-                    listOf(
-                        "artwork" to stringResource(R.string.player_background_artwork),
-                        "photo" to stringResource(R.string.player_background_photo),
-                        "gradient" to stringResource(R.string.player_background_gradient),
-                        "black" to stringResource(R.string.player_background_black),
-                    ), Prefs.playerBackground.value,
-                ) { value ->
-                    if (value == "photo") {
-                        if (Prefs.playerBackgroundPhoto.value.isNotBlank()) askingPhoto = true
-                        else backgroundPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
-                    } else Prefs.playerBackground.value = value
-                }
-            }
-            item { Toggle(stringResource(R.string.hide_cover), stringResource(R.string.hide_cover_hint), Prefs.hideCover.value) { Prefs.hideCover.value = it } }
-            item {
-                ChoiceText(
-                    stringResource(R.string.player_cover),
-                    listOf("cassette" to stringResource(R.string.cover_cassette), "vinyl" to stringResource(R.string.cover_vinyl), "square" to stringResource(R.string.cover_square)) +
-                        extraCoverLabels.map { (id, label) -> id to stringResource(label) },
-                    Prefs.playerCover.value,
-                ) { Prefs.playerCover.value = it }
-            }
-            item {
-                ChoiceText(
-                    stringResource(R.string.visualizer),
-                    listOf("bars" to stringResource(R.string.visualizer_bars), "wave" to stringResource(R.string.visualizer_wave)) +
-                        extraVisualizerLabels.map { (id, label) -> id to stringResource(label) } +
-                        listOf("none" to stringResource(R.string.visualizer_none)),
-                    Prefs.visualizerStyle.value,
-                ) { Prefs.visualizerStyle.value = it }
-            }
-            // Changement automatique (manuel, à chaque morceau, toutes les 10 s, 30 s, 1 min, 5 min).
-            item {
-                val intervals = autoIntervalLabels.map { (value, label) -> value to stringResource(label) }
-                Column {
-                    Text(stringResource(R.string.st_auto_title), color = Muted, fontSize = 13.sp, modifier = Modifier.padding(start = 16.dp, top = 8.dp))
-                    ChoiceText(stringResource(R.string.st_auto_cover), intervals, Prefs.autoCover.value) { Prefs.autoCover.value = it }
-                    ChoiceText(stringResource(R.string.st_auto_visualizer), intervals, Prefs.autoVisualizer.value) { Prefs.autoVisualizer.value = it }
-                    ChoiceText(stringResource(R.string.st_auto_background), intervals, Prefs.autoBackground.value) { Prefs.autoBackground.value = it }
-                }
-            }
-            item { Toggle(stringResource(R.string.dim_player_background), "", Prefs.dimPlayerBackground.value) { Prefs.dimPlayerBackground.value = it } }
-            item { Toggle(stringResource(R.string.auto_subtitles), stringResource(R.string.auto_subtitles_hint), Prefs.autoSubtitles.value) { Prefs.autoSubtitles.value = it } }
-            item {
-                // Style des sous-titres : styles tout faits, police, fond, contour, position.
-                var open by remember { mutableStateOf(false) }
-                Row(Modifier.fillMaxWidth().clickable { open = true }.padding(horizontal = 20.dp, vertical = 14.dp),
-                    verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text(stringResource(R.string.ss_title), color = Ink, fontSize = 15.sp)
-                        Text(stringResource(R.string.ss_hint), color = Muted, fontSize = 13.sp)
-                    }
-                    Text("›", color = Muted, fontSize = 20.sp)
-                }
-                if (open) SubtitleStyleDialog { open = false }
-            }
-            item { Toggle(stringResource(R.string.subtitle_polish), stringResource(R.string.subtitle_polish_hint), Prefs.subtitlePolish.value) { Prefs.subtitlePolish.value = it } }
-            item { Toggle(stringResource(R.string.auto_pip), "", Prefs.autoPip.value) { Prefs.autoPip.value = it } }
-
-            item { Group(stringResource(R.string.storage)) }
-            item {
-                val full = Storage.hasFullAccess(context)
-                Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
-                    Text(stringResource(R.string.storage_folder), color = Ink, fontSize = 16.sp)
-                    Text(Engine.root?.absolutePath ?: "—", color = Muted, fontSize = 13.sp)
-                    if (!full) {
-                        Text(
-                            stringResource(R.string.storage_allow), color = accent, fontWeight = FontWeight.SemiBold,
-                            modifier = Modifier.padding(top = 8.dp).clickable {
-                                Storage.accessIntent(context)?.let { runCatching { context.startActivity(it) } }
-                            },
-                        )
-                    } else if (!Storage.isPublic) {
-                        Text(stringResource(R.string.storage_restart), color = accent, fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp))
-                    }
-                }
-            }
-            item { LinkedFoldersSection() }
-            item {
-                Row2(stringResource(R.string.rescan), rescanned?.let { stringResource(R.string.n_added, it) } ?: "") {
-                    Engine.rescan { rescanned = it }
-                }
-            }
-
-            // Même ordre que sur iPhone : partager, avis, nouveautés, icône, nom, mises à jour, à propos.
-            item { Group(stringResource(R.string.about)) }
-            item { Row2(stringResource(R.string.share_app), "") { shareApp(context, context.getString(R.string.share_app_text)) } }
-            item { Row2(stringResource(R.string.send_feedback), "") { sendFeedback(context, "Cinevo") } }
-            item {
-                var rating by remember { mutableStateOf(false) }
-                Row2(stringResource(R.string.rate_title), "") { rating = true }
-                if (rating) RateAppDialog { rating = false }
-            }
-            item {
-                var apps by remember { mutableStateOf(false) }
-                Row2(stringResource(R.string.apps_title), "Music") { apps = true }
-                if (apps) OtherAppDialog { apps = false }
-            }
-            item { com.faxel.app.update.ChangelogRow() }
-            item { Row2(stringResource(R.string.settings_app_icon), "") { iconDialog = true } }
-            item { com.faxel.app.update.AppNameRow() }
-            item { com.faxel.app.update.UpdateSettingsRow() }
-            item {
-                Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
-                    Text(com.faxel.app.update.AppName.get(androidx.compose.ui.platform.LocalContext.current) + " " + com.faxel.app.update.Updater.currentVersion, color = Ink, fontSize = 16.sp)
-                    Text(stringResource(R.string.by_author), color = Muted, fontSize = 13.sp)
-                    Text("Python ${Engine.python} · yt-dlp ${Engine.ytdlp}", color = Muted, fontSize = 13.sp)
-                    Text(
-                        stringResource(R.string.js_engine) + " : " + stringResource(if (Engine.javascript) R.string.yes else R.string.no),
-                        color = Muted, fontSize = 13.sp,
+@Composable
+private fun LookPage() {
+    val lang = AppCompatDelegate.getApplicationLocales().toLanguageTags().substringBefore('-')
+    var iconDialog by remember { mutableStateOf(false) }
+    if (iconDialog) AppIconDialog { iconDialog = false }
+    SettingsCard {
+        ThemeQuickPicker(Prefs.theme.value) { Prefs.theme.value = it }
+        Column(Modifier.padding(horizontal = 16.dp, vertical = 10.dp)) {
+            Text(stringResource(R.string.accent_color), color = Ink, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+            Spacer(Modifier.size(10.dp))
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                items(Prefs.accents) { hex ->
+                    val selected = Prefs.accent.value.equals(hex, true)
+                    Box(
+                        Modifier.size(36.dp).clip(CircleShape).background(colorFromHex(hex))
+                            .border(if (selected) 3.dp else 0.dp, if (selected) Ink else Color.Transparent, CircleShape)
+                            .clickable { Prefs.accent.value = hex },
                     )
                 }
             }
+        }
+    }
+    SettingsCard {
+        PageRow(SettingsPage.TextLook)
+        PageRow(SettingsPage.HomeLook)
+        Row2(stringResource(R.string.settings_app_icon), "") { iconDialog = true }
+        com.faxel.app.update.AppNameRow()
+    }
+    SettingsCard {
+        Choice(stringResource(R.string.language), languages, lang) { tag ->
+            AppCompatDelegate.setApplicationLocales(
+                if (tag.isEmpty()) LocaleListCompat.getEmptyLocaleList() else LocaleListCompat.forLanguageTags(tag),
+            )
+            Engine.setLanguage(tag)
+        }
+    }
+}
+
+@Composable
+private fun TextPage() {
+    SettingsCard {
+        ChoiceText(
+            stringResource(R.string.font_title),
+            listOf(
+                "default" to stringResource(R.string.font_default),
+                "condensed" to stringResource(R.string.font_condensed),
+                "serif" to stringResource(R.string.font_serif),
+                "mono" to stringResource(R.string.font_mono),
+                "cursive" to stringResource(R.string.font_cursive),
+                "light" to stringResource(R.string.font_light),
+                "thin" to stringResource(R.string.font_thin),
+                "medium" to stringResource(R.string.font_medium),
+                "black" to stringResource(R.string.font_black),
+                "condensed_light" to stringResource(R.string.font_condensed_light),
+                "condensed_medium" to stringResource(R.string.font_condensed_medium),
+                "smallcaps" to stringResource(R.string.font_smallcaps),
+                "casual" to stringResource(R.string.font_casual),
+                "serif_mono" to stringResource(R.string.font_serif_mono),
+            ),
+            Prefs.appFont.value,
+        ) { Prefs.appFont.value = it }
+        SizeSlider(stringResource(R.string.text_size), Prefs.textScale.value, 0.85f..1.25f, 1f, { "${(it * 100).toInt()} %" }) {
+            Prefs.textScale.value = (it * 20).roundToInt() / 20f
+        }
+    }
+}
+
+@Composable
+private fun FilesPage() {
+    val context = LocalContext.current
+    var rescanned by remember { mutableStateOf<Int?>(null) }
+    SettingsCard {
+        val full = Storage.hasFullAccess(context)
+        Column(Modifier.padding(horizontal = 16.dp, vertical = 10.dp)) {
+            Text(stringResource(R.string.storage_folder), color = Ink, fontSize = 16.sp)
+            Text(Engine.root?.absolutePath ?: "—", color = Muted, fontSize = 13.sp)
+            if (!full) {
+                Text(
+                    stringResource(R.string.storage_allow), color = accent, fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.padding(top = 8.dp).clickable {
+                        Storage.accessIntent(context)?.let { runCatching { context.startActivity(it) } }
+                    },
+                )
+            } else if (!Storage.isPublic) {
+                Text(stringResource(R.string.storage_restart), color = accent, fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp))
+            }
+        }
+        Row2(stringResource(R.string.rescan), rescanned?.let { stringResource(R.string.n_added, it) } ?: "") {
+            Engine.rescan { rescanned = it }
+        }
+    }
+    SettingsCard { PageRow(SettingsPage.Sources) }
+}
+
+@Composable
+private fun HelpPage() {
+    val context = LocalContext.current
+    var rating by remember { mutableStateOf(false) }
+    var apps by remember { mutableStateOf(false) }
+    if (rating) RateAppDialog { rating = false }
+    if (apps) OtherAppDialog { apps = false }
+    SettingsCard { com.faxel.app.update.ChangelogRow() }
+    SettingsCard {
+        Row2(stringResource(R.string.rate_title), "") { rating = true }
+        Row2(stringResource(R.string.send_feedback), "") { sendFeedback(context, "Cinevo") }
+        Row2(stringResource(R.string.share_app), "") { shareApp(context, context.getString(R.string.share_app_text)) }
+        Row2(stringResource(R.string.apps_title), "") { apps = true }
+    }
+    SettingsCard {
+        Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
+            Text(com.faxel.app.update.AppName.get(context) + " " + com.faxel.app.update.Updater.currentVersion, color = Ink, fontSize = 16.sp)
+            Text(stringResource(R.string.by_author), color = Muted, fontSize = 13.sp)
+            Text("Python ${Engine.python} · yt-dlp ${Engine.ytdlp}", color = Muted, fontSize = 13.sp)
+            Text(
+                stringResource(R.string.js_engine) + " : " + stringResource(if (Engine.javascript) R.string.yes else R.string.no),
+                color = Muted, fontSize = 13.sp,
+            )
         }
     }
 }
@@ -379,11 +685,6 @@ fun SettingsScreen() {
 @Composable
 private fun ProfileSection(onRemovePhoto: () -> Unit, onChoosePhoto: () -> Unit) {
     val photo = Prefs.profilePhoto.value
-    // Calculé une fois par changement de bibliothèque (et non à chaque affichage des Réglages).
-    val (count, duration, size) = remember(Engine.entries) {
-        val audio = Engine.entries.filter { it.isAudio && it.exists }
-        Triple(audio.size, audio.sumOf { it.duration ?: 0.0 }, audio.sumOf { it.filesize ?: 0.0 })
-    }
     Column(
         Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)
             .clip(RoundedCornerShape(18.dp)).background(Surface1),
@@ -401,7 +702,7 @@ private fun ProfileSection(onRemovePhoto: () -> Unit, onChoosePhoto: () -> Unit)
             Spacer(Modifier.size(14.dp))
             Column(Modifier.weight(1f)) {
                 Text(Prefs.profileName.value, color = Ink, fontSize = 18.sp, fontWeight = FontWeight.Bold)
-                Text(stringResource(R.string.profile_stats, count, formatTime(duration), formatSize(size)), color = Muted, fontSize = 12.sp)
+                Text(profileStats(), color = Muted, fontSize = 12.sp)
             }
         }
         OutlinedTextField(
@@ -411,25 +712,6 @@ private fun ProfileSection(onRemovePhoto: () -> Unit, onChoosePhoto: () -> Unit)
             label = { Text(stringResource(R.string.profile_name)) },
             modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 4.dp),
         )
-        // Taille du titre de l'accueil, comme sur iPhone.
-        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp)) {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.home_title_size), color = Ink, fontSize = 15.sp, modifier = Modifier.weight(1f))
-                Text("${Prefs.homeTitleSize.value.toInt()}", color = Muted, fontSize = 15.sp)
-            }
-            Slider(
-                value = Prefs.homeTitleSize.value,
-                onValueChange = { Prefs.homeTitleSize.value = it },
-                valueRange = 10f..40f,
-                steps = 29,
-            )
-            if (Prefs.homeTitleSize.value != 22f) {
-                Text(
-                    stringResource(R.string.home_title_size_reset), color = accent, fontSize = 14.sp,
-                    modifier = Modifier.clickable { Prefs.homeTitleSize.value = 22f }.padding(vertical = 8.dp),
-                )
-            }
-        }
         if (photo.isNotBlank()) {
             Text(
                 stringResource(R.string.profile_remove_photo), color = Color(0xFFFF596C), fontSize = 14.sp,
@@ -458,8 +740,11 @@ private fun Row2(title: String, value: String, onClick: () -> Unit) {
 @Composable
 private fun Toggle(title: String, hint: String, value: Boolean, onChange: (Boolean) -> Unit) {
     Row(Modifier.fillMaxWidth().clickable { onChange(!value) }.padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(title, color = Ink, fontSize = 16.sp, modifier = Modifier.weight(1f))
-        Spacer(Modifier.width(8.dp))
+        Column(Modifier.weight(1f)) {
+            Text(title, color = Ink, fontSize = 16.sp)
+            if (hint.isNotBlank()) Text(hint, color = Muted, fontSize = 12.5.sp, lineHeight = 16.sp)
+        }
+        Spacer(Modifier.width(10.dp))
         Switch(value, onChange)
     }
 }

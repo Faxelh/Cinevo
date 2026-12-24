@@ -10,7 +10,6 @@ struct FaxelApp: App {
     @AppStorage("theme") private var theme = "system"
     @AppStorage("language") private var language = "system"
     @AppStorage("faxelAccentHex") private var accentHex = Color.defaultAccentHex
-    @AppStorage("faxelProfilePhotoPath") private var profilePhotoPath = ""
     @Environment(\.scenePhase) private var scenePhase
 
     init() {
@@ -102,13 +101,13 @@ struct RootView: View {
     let browser: BrowserModel
     @ObservedObject var counts: JobCounts
     @ObservedObject private var selecting = SelectionState.shared
+    @State private var readyTabs: Set<AppTab> = []
     @State private var showQueue = false
     @State private var showCompression = false
     @State private var miniPlayerOffset: CGSize = .zero
     @State private var miniPlayerDragOrigin: CGSize = .zero
     @State private var scrubIndex: Int? = nil
     @State private var dragX: CGFloat? = nil
-    @AppStorage("faxelProfilePhotoPath") private var profilePhotoPath = ""
     @AppStorage("faxelMiniCollapsed") private var miniCollapsed = false
 
     /// Place laissée sous le contenu de chaque écran : un peu d'air au-dessus de la barre flottante,
@@ -224,21 +223,44 @@ struct RootView: View {
                 case .accueil: model.tab = .home
                 case .bibliotheque: model.tab = .library
                 case .telecharger: model.tab = .download
+                case .reglages:
+                    SettingsNavigator.shared.path = []
+                    model.tab = .settings
                 case .navigateur: break
                 }
             }
         }
     }
 
+    /// L'onglet affiché (le Navigateur s'ouvre par-dessus l'accueil).
+    private var shownTab: AppTab { model.tab == .browser ? .home : model.tab }
+
+    /// Un onglet n'est construit que lorsqu'on en a besoin : l'app s'ouvre avec un seul écran à préparer.
+    @ViewBuilder
+    private func page<Content: View>(_ tab: AppTab, @ViewBuilder content: () -> Content) -> some View {
+        if shownTab == tab || readyTabs.contains(tab) {
+            content().opacity(shownTab == tab ? 1 : 0).allowsHitTesting(shownTab == tab)
+        }
+    }
+
     private var mainTabs: some View {
         ZStack {
-            HomeView().opacity(model.tab == .home || model.tab == .browser ? 1 : 0)
-                .allowsHitTesting(model.tab == .home || model.tab == .browser)
-            LibraryView().opacity(model.tab == .library ? 1 : 0).allowsHitTesting(model.tab == .library)
-            DownloadView().opacity(model.tab == .download ? 1 : 0).allowsHitTesting(model.tab == .download)
-            SettingsView().opacity(model.tab == .settings ? 1 : 0).allowsHitTesting(model.tab == .settings)
+            page(.home) { HomeView() }
+            page(.library) { LibraryView() }
+            page(.download) { DownloadView() }
+            page(.settings) { SettingsView() }
         }
         .animation(.easeInOut(duration: 0.18), value: model.tab)
+        .onChange(of: model.tab) { tab in readyTabs.insert(tab == .browser ? .home : tab) }
+        .task {
+            // Les autres se préparent un par un une fois l'app affichée : le premier toucher reste instantané.
+            readyTabs.insert(shownTab)
+            for tab in [AppTab.home, .library, .download, .settings] where !readyTabs.contains(tab) {
+                try? await Task.sleep(nanoseconds: 900_000_000)
+                if Task.isCancelled { return }
+                readyTabs.insert(tab)
+            }
+        }
         // L'espace sous le contenu est appliqué écran par écran (.dockClearance()), pas ici.
         .onAppear { storedBottomSpace = Double(bottomSpace) }
         .onChange(of: bottomSpace) { storedBottomSpace = Double($0) }
@@ -260,7 +282,11 @@ struct RootView: View {
             DockEntry(id: 0, icon: "house.fill", label: L("Accueil"), selected: model.tab == .home && idle) { model.tab = .home },
             DockEntry(id: 1, icon: "play.rectangle.fill", label: L("Bibliothèque"), selected: model.tab == .library && idle) { model.tab = .library },
             DockEntry(id: 2, icon: "storefront.fill", label: L("Télécharger"), selected: model.tab == .download && idle, badge: activeCount) { model.tab = .download },
-            DockEntry(id: 3, icon: nil, label: L("Réglages"), selected: model.tab == .settings && idle) { model.tab = .settings },
+            DockEntry(id: 3, icon: nil, label: L("Réglages"), selected: model.tab == .settings && idle) {
+                // Déjà dans les Réglages : on revient à la première page.
+                if model.tab == .settings && idle { SettingsNavigator.shared.path = [] }
+                model.tab = .settings
+            },
             DockEntry(id: 4, icon: "globe", label: L("Navigateur"), selected: model.showBrowser && !showQueue && !showCompression) {
                 withAnimation(.spring(response: 0.42, dampingFraction: 0.9)) { model.showBrowser = true }
             }
@@ -361,8 +387,8 @@ struct RootView: View {
                 if let icon = entry.icon {
                     Image(systemName: icon).font(.system(size: 19, weight: .medium))
                 } else {
-                    profileAvatar
-                        .frame(width: 22, height: 22).clipShape(Circle())
+                    // Lue une fois et réduite : la photo n'est plus décodée à chaque redessin de la barre.
+                    ProfilePhoto(size: 22, placeholder: "Logo")
                         .overlay(Circle().stroke(tinted ? Color.brand : Color.primary.opacity(0.35), lineWidth: 1.5))
                 }
             }
@@ -388,15 +414,6 @@ struct RootView: View {
         .accessibilityLabel(entry.label)
         .accessibilityAddTraits(entry.selected ? [.isButton, .isSelected] : .isButton)
         .accessibilityAction { entry.action() }
-    }
-
-    @ViewBuilder
-    private var profileAvatar: some View {
-        if let image = storedPhoto(profilePhotoPath) {
-            Image(uiImage: image).resizable().scaledToFill()
-        } else {
-            Image("Logo").resizable().scaledToFill()
-        }
     }
 }
 

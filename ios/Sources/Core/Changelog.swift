@@ -149,7 +149,7 @@ enum Changelog {
 
 /// Écran de l'app ouvert par le bouton « Essayer » d'une nouveauté.
 enum ChangeDestination: String {
-    case accueil, bibliotheque, telecharger, navigateur
+    case accueil, bibliotheque, telecharger, navigateur, reglages
 
     static let opened = Notification.Name("cinevoOpenDestination")
 

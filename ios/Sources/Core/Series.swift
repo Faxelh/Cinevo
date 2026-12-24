@@ -28,7 +28,7 @@ final class SeriesStore: ObservableObject {
     static let shared = SeriesStore()
 
     /// Réglage manuel d'une vidéo. `series == ""` : la vidéo n'appartient à aucune série.
-    struct Override: Codable, Equatable {
+    struct Override: Codable, Hashable {
         var series: String?
         var season: Int?
         var episode: Int?

@@ -108,4 +108,26 @@ final class PythonEngine {
             }
         }
     }
+
+    /// Pareil, mais la réponse est préparée par `transform` hors du fil principal (grandes listes).
+    func run<Value>(_ op: String, _ args: [String: Any] = [:], transform: @escaping ([String: Any]) -> Value,
+                    completion: @escaping (Value) -> Void) {
+        queue.async {
+            let value = transform(self.call(op, args))
+            DispatchQueue.main.async { completion(value) }
+        }
+    }
+}
+
+/// Résultat gardé tant que ses entrées (`key`) ne changent pas : les listes ne sont plus
+/// retriées à chaque redessin de l'écran. À garder dans un `@State`.
+final class Memo<Key: Equatable, Value> {
+    private var stored: (key: Key, value: Value)?
+
+    func value(for key: Key, _ make: () -> Value) -> Value {
+        if let stored, stored.key == key { return stored.value }
+        let value = make()
+        stored = (key, value)
+        return value
+    }
 }

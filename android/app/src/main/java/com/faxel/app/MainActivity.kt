@@ -59,11 +59,13 @@ class MainActivity : AppCompatActivity() {
     override fun onStart() {
         super.onStart()
         visible = true
+        Engine.foreground = true
     }
 
     override fun onStop() {
         super.onStop()
         visible = false
+        Engine.foreground = false
         VideoState.savePosition()
         // On quitte Cinevo pendant qu'un son joue : la bulle flottante prend le relais.
         if (com.faxel.app.playback.AudioConnection.isPlaying && !isChangingConfigurations) {

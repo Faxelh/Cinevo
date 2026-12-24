@@ -435,11 +435,7 @@ struct UpdatesView: View {
                 }
             }
             Section {
-                NavigationLink {
-                    ChangelogView()
-                } label: {
-                    Label(L("Historique des nouveautés"), systemImage: "clock.arrow.circlepath")
-                }
+                SettingsLink(page: .changelog)
             }
             Section {
                 Button { updater.openInSideStore() } label: {

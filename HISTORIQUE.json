@@ -1,5 +1,23 @@
 [
   {
+    "date": "2026-12-24T12:18:34Z",
+    "titre": "Réglages par catégorie ; fluidité iPhone et Android",
+    "items": [
+      {
+        "plateforme": "ios",
+        "texte": "SettingsPages.swift : pages typées (SettingsPage), recherche, SettingsEffects. Memo pour les listes triées, bibliothèque décodée hors du fil principal, onglets construits à la demande, moteur interrogé toutes les 6 s au repos."
+      },
+      {
+        "plateforme": "android",
+        "texte": "SettingsScreen.kt : pages (SettingsPage, SettingsNav). Tri des vidéos sans lecture de fichiers dans le comparateur, bibliothèque décodée hors du fil de l'interface, onglets avec SaveableStateHolder, moteur interrogé toutes les 6 s au repos et 20 s en arrière-plan."
+      },
+      {
+        "plateforme": "windows",
+        "texte": "Réglages : catégories à gauche."
+      }
+    ]
+  },
+  {
     "date": "2026-12-24T09:52:53Z",
     "titre": "Reels : pubs en image ignorées ; historique en accordéons",
     "items": [

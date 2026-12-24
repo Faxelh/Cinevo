@@ -924,4 +924,27 @@
     <string name="changelog_search">Buscar en las novedades</string>
     <string name="changelog_all">Todo</string>
     <string name="changelog_open_all">Abrir todo</string>
+    <string name="set_accounts">Cuentas y sesiones</string>
+    <string name="set_back">Atrás</string>
+    <string name="set_browser_hint">Buscador, cuentas conectadas</string>
+    <string name="set_downloads_hint">Calidad, tipo, Wi-Fi, horarios</string>
+    <string name="set_files">Biblioteca y almacenamiento</string>
+    <string name="set_files_hint">Carpeta de Cinevo, fuentes, actualizar</string>
+    <string name="set_group_app">La aplicación</string>
+    <string name="set_group_daily">Uso diario</string>
+    <string name="set_group_files">Tus archivos</string>
+    <string name="set_group_personal">Personalizar</string>
+    <string name="set_help">Ayuda e información</string>
+    <string name="set_help_hint">Novedades, opiniones, nuestras apps</string>
+    <string name="set_look">Apariencia e idioma</string>
+    <string name="set_look_hint">Tema, color, fuente, icono, idioma</string>
+    <string name="set_more">Opciones avanzadas</string>
+    <string name="set_playback">Reproducción</string>
+    <string name="set_playback_hint">Ventana flotante, tono, fondo del reproductor</string>
+    <string name="set_player_look">Apariencia del reproductor</string>
+    <string name="set_search">Buscar un ajuste</string>
+    <string name="set_subtitles">Subtítulos</string>
+    <string name="set_subtitles_hint">Estilo, visualización automática</string>
+    <string name="set_text">Fuente y tamaño del texto</string>
+    <string name="set_when">Cuándo descargar</string>
 </resources>
