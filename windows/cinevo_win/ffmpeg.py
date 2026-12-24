@@ -107,6 +107,39 @@ def samples(path, start=0.0, seconds=None, rate=16000):
     return np.frombuffer(result.stdout, dtype=np.float32)
 
 
+_GPU = None
+GPU_ENCODERS = (("h264_nvenc", "NVIDIA"), ("h264_qsv", "Intel"), ("h264_amf", "AMD"))
+
+
+def gpu_encoder():
+    """(encodeur, marque) de la carte graphique s'il marche vraiment (un essai court), sinon None. Lent la 1re fois."""
+    global _GPU
+    if _GPU is None:
+        _GPU = ()
+        for name, brand in GPU_ENCODERS:
+            try:
+                test = run(["-v", "error", "-f", "lavfi", "-i", "color=size=640x360:rate=30:duration=0.3",
+                            "-pix_fmt", "yuv420p", "-c:v", name, "-f", "null", "-"], timeout=20)
+                if test.returncode == 0:
+                    _GPU = (name, brand)
+                    break
+            except Exception:  # noqa: BLE001
+                continue
+    return _GPU or None
+
+
+def video_codec(crf, preset="medium", gpu=None):
+    """Options d'encodage H.264, sur le processeur ou la carte graphique, à qualité comparable."""
+    if gpu == "h264_nvenc":
+        return ["-c:v", gpu, "-preset", "p5", "-rc", "vbr", "-cq", str(crf + 3), "-b:v", "0", "-pix_fmt", "yuv420p"]
+    if gpu == "h264_qsv":
+        return ["-c:v", gpu, "-preset", "medium", "-global_quality", str(crf + 2), "-pix_fmt", "nv12"]
+    if gpu == "h264_amf":
+        return ["-c:v", gpu, "-quality", "balanced", "-rc", "cqp", "-qp_i", str(crf), "-qp_p", str(crf + 2),
+                "-pix_fmt", "yuv420p"]
+    return ["-c:v", "libx264", "-preset", preset, "-crf", str(crf), "-pix_fmt", "yuv420p"]
+
+
 class Job(QObject):
     """Un travail FFmpeg suivi (progression 0…1), annulable."""
     progress = Signal(float)
@@ -161,6 +194,11 @@ class Job(QObject):
             self.finished.emit(False, "Annulé")
             return
         ok = code == 0 and os.path.exists(self.output)
+        if not ok and os.path.exists(self.output):
+            try:
+                os.remove(self.output)       # pas de copie à moitié faite dans le dossier
+            except OSError:
+                pass
         self.finished.emit(ok, self.output if ok else "".join(errors[-6:]).strip() or f"FFmpeg {code}")
 
 

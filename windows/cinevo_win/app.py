@@ -168,6 +168,10 @@ class MainWindow(QMainWindow):
         self.sidebar.setVisible(visible)
         self.audio.setVisible(visible and bool(self.audio_engine.queue))
 
+    def open_site(self, url):
+        self.browser.load(url)
+        self.show_page(next(i for i, page in enumerate(self.pages) if page[2] is self.browser))
+
     def open_download(self, url, start=False):
         self.show_page(1)
         self.download.set_link(url)

@@ -1,12 +1,48 @@
 [
   {
-    "date": "2026-12-24T05:18:02Z",
+    "date": "2026-12-24T05:35:34Z",
     "titre": "Nouveautés du 24 décembre",
     "titre_en": "What's new on December 24",
     "titre_es": "Novedades del 24 de diciembre",
     "titre_de": "Neuigkeiten vom 24. Dezember",
     "titre_ru": "Что нового 24 декабря",
     "items": [
+      {
+        "plateforme": "windows",
+        "texte": "Télécharger, nouvelle présentation : collez un lien, Cinevo montre la vidéo avec ses vraies qualités (4K, 1080p, 720p…, son seul) et vous touchez celle que vous voulez. Vos sites s'ouvrent d'un clic juste en dessous.",
+        "en": "Download, new look: paste a link and Cinevo shows the video with its real qualities (4K, 1080p, 720p…, audio only); click the one you want. Your sites open with one click just below.",
+        "es": "Descargar, nuevo diseño: pega un enlace y Cinevo muestra el vídeo con sus calidades reales (4K, 1080p, 720p…, solo sonido); elige la que quieras. Tus sitios se abren con un clic justo debajo.",
+        "de": "Herunterladen im neuen Design: Link einfügen, Cinevo zeigt das Video mit den echten Qualitäten (4K, 1080p, 720p…, nur Ton) – einfach anklicken. Deine Seiten öffnen sich mit einem Klick darunter.",
+        "ru": "«Скачать» в новом виде: вставьте ссылку, и Cinevo покажет видео с реальными качествами (4K, 1080p, 720p…, только звук) — выберите нужное. Ваши сайты открываются одним кликом ниже.",
+        "date": "2026-12-24T05:35:34Z"
+      },
+      {
+        "plateforme": "windows",
+        "texte": "Playlists : cochez les vidéos à prendre, filtrez la liste (par exemple « saison 2 »), puis téléchargez toute la sélection. La file d'attente se trie en cours, terminés et échecs.",
+        "en": "Playlists: tick the videos you want, filter the list (for example \"season 2\"), then download the whole selection. The queue sorts into in progress, finished and failed.",
+        "es": "Listas: marca los vídeos que quieras, filtra la lista (por ejemplo «temporada 2») y descarga toda la selección. La cola se ordena en curso, terminados y errores.",
+        "de": "Playlists: gewünschte Videos anhaken, Liste filtern (z. B. „Staffel 2“) und die ganze Auswahl herunterladen. Die Warteschlange trennt laufend, fertig und fehlgeschlagen.",
+        "ru": "Плейлисты: отметьте нужные видео, отфильтруйте список (например, «сезон 2») и скачайте всё выбранное. Очередь делится на текущие, завершённые и ошибки.",
+        "date": "2026-12-24T05:35:34Z"
+      },
+      {
+        "plateforme": "windows",
+        "texte": "Outils, nouvelle présentation : déposez une vidéo, voyez son aperçu, suivez le pourcentage et le temps restant, puis la taille gagnée (avant → après) avec un bouton pour lire la copie.",
+        "en": "Tools, new look: drop a video, see its preview, follow the percentage and time left, then the size saved (before → after) with a button to play the copy.",
+        "es": "Herramientas, nuevo diseño: suelta un vídeo, mira su vista previa, sigue el porcentaje y el tiempo restante, y luego el tamaño ahorrado (antes → después) con un botón para reproducir la copia.",
+        "de": "Werkzeuge im neuen Design: Video ablegen, Vorschau sehen, Prozent und Restzeit verfolgen, danach die gesparte Größe (vorher → nachher) mit Taste zum Abspielen der Kopie.",
+        "ru": "Инструменты в новом виде: перетащите видео, увидите предпросмотр, процент и оставшееся время, а затем сэкономленный размер (до → после) и кнопку для просмотра копии.",
+        "date": "2026-12-24T05:35:34Z"
+      },
+      {
+        "plateforme": "windows",
+        "texte": "Outils plus rapides : la carte graphique (NVIDIA, Intel ou AMD) est utilisée quand elle est disponible, avec retour automatique au processeur si elle refuse une vidéo.",
+        "en": "Faster tools: the graphics card (NVIDIA, Intel or AMD) is used when available, falling back to the processor automatically if it refuses a video.",
+        "es": "Herramientas más rápidas: se usa la tarjeta gráfica (NVIDIA, Intel o AMD) cuando está disponible, y se vuelve al procesador automáticamente si rechaza un vídeo.",
+        "de": "Schnellere Werkzeuge: Die Grafikkarte (NVIDIA, Intel oder AMD) wird genutzt, wenn vorhanden; lehnt sie ein Video ab, übernimmt automatisch der Prozessor.",
+        "ru": "Инструменты быстрее: используется видеокарта (NVIDIA, Intel или AMD), если она есть, а если она не принимает видео — автоматически процессор.",
+        "date": "2026-12-24T05:35:34Z"
+      },
       {
         "plateforme": "windows",
         "texte": "Navigateur : un vrai bouton de téléchargement direct sur la vidéo (Facebook, YouTube, TikTok, Instagram…). Un clic et ça télécharge, sans quitter la page, avec le pourcentage sur le bouton ; clic droit ou ▾ pour choisir la qualité ou le son seul.",

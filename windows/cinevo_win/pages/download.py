@@ -1,14 +1,44 @@
 """Télécharger : coller un lien, choisir vidéo ou son et la qualité, suivre la file d'attente.
 Recherche en ligne : trouver une vidéo ou un morceau et le télécharger d'un clic."""
 
-from PySide6.QtCore import QSettings, Qt
-from PySide6.QtGui import QGuiApplication
+import re
+
+from PySide6.QtCore import QRect, QSettings, QSize, Qt
+from PySide6.QtGui import QColor, QFont, QGuiApplication, QIcon, QPainter, QPixmap
 from PySide6.QtWidgets import (QComboBox, QFrame, QHBoxLayout, QLabel, QLineEdit, QListWidget,
                                QListWidgetItem, QPlainTextEdit, QProgressBar, QPushButton, QTabWidget,
                                QVBoxLayout, QWidget)
 
 from ..i18n import L
-from ..util import clock, icon_button, placeholder, rounded
+from ..util import FlowLayout, clock, icon_button, placeholder, rounded
+from .analysis import AnalysisCard
+
+LINK = re.compile(r"https?://[^\s<>\"']+")
+SITES = [("YouTube", "https://m.youtube.com", "#E11D2E"), ("Facebook", "https://www.facebook.com", "#1877F2"),
+         ("TikTok", "https://www.tiktok.com", "#0F9BA8"), ("Instagram", "https://www.instagram.com", "#D6336C"),
+         ("X", "https://x.com", "#3F4654"), ("Threads", "https://www.threads.com", "#6B7280"),
+         ("Vimeo", "https://vimeo.com", "#0E9AC4"), ("Dailymotion", "https://www.dailymotion.com", "#4B5BD7"),
+         ("Pinterest", "https://www.pinterest.com", "#C8102E"), ("SoundCloud", "https://soundcloud.com", "#EA580C"),
+         ("Twitch", "https://www.twitch.tv", "#7C3AED"), ("Reddit", "https://www.reddit.com", "#E8590C")]
+
+
+def _badge(name, color):
+    """Pastille de couleur avec l'initiale du site."""
+    pixmap = QPixmap(48, 48)
+    pixmap.fill(Qt.GlobalColor.transparent)
+    painter = QPainter(pixmap)
+    painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+    painter.setPen(Qt.PenStyle.NoPen)
+    painter.setBrush(QColor(color))
+    painter.drawRoundedRect(0, 0, 48, 48, 14, 14)
+    font = QFont("Segoe UI")
+    font.setPixelSize(27)
+    font.setBold(True)
+    painter.setFont(font)
+    painter.setPen(QColor("white"))
+    painter.drawText(QRect(0, 0, 48, 48), Qt.AlignmentFlag.AlignCenter, name[0])
+    painter.end()
+    return QIcon(pixmap)
 
 QUALITIES = ["Meilleure", "4320p", "2160p", "1440p", "1080p", "720p", "480p", "360p"]
 
@@ -90,7 +120,7 @@ class DownloadPage(QWidget):
         self.engine = window.engine
         self.setObjectName("page")
         self.rows = {}
-        self.analysis = None
+        self._request = 0
         layout = QVBoxLayout(self)
         layout.setContentsMargins(28, 22, 28, 16)
         title = QLabel(L("Télécharger"))
@@ -106,54 +136,74 @@ class DownloadPage(QWidget):
 
     # -- lien -------------------------------------------------------------
 
-    def _choices(self):
-        row = QHBoxLayout()
-        self.media = QComboBox()
-        self.media.addItem(L("Vidéo"), "video")
-        self.media.addItem(L("Son"), "audio")
-        self.media.setCurrentIndex(1 if QSettings().value("defaultMedia", "video") == "audio" else 0)
-        self.quality = QComboBox()
-        for value in QUALITIES:
-            self.quality.addItem(quality_label(value), value)
-        saved = QSettings().value("defaultQuality", "1080p")
-        self.quality.setCurrentIndex(max(0, QUALITIES.index(saved) if saved in QUALITIES else 4))
-        self.media.currentIndexChanged.connect(lambda _i: self.quality.setEnabled(self.media.currentData() == "video"))
-        row.addWidget(QLabel(L("Type")))
-        row.addWidget(self.media)
-        row.addWidget(QLabel(L("Qualité")))
-        row.addWidget(self.quality)
-        row.addStretch(1)
-        return row
-
     def _link_tab(self):
         page = QWidget()
         layout = QVBoxLayout(page)
         layout.setContentsMargins(0, 14, 0, 0)
+        layout.setSpacing(12)
+
+        hero = QFrame()
+        hero.setObjectName("hero")
+        box = QVBoxLayout(hero)
+        box.setContentsMargins(20, 18, 20, 18)
+        box.setSpacing(12)
         row = QHBoxLayout()
+        row.setSpacing(10)
         self.link = QLineEdit()
         self.link.setPlaceholderText(L("Collez un lien (YouTube, TikTok, Facebook, Instagram, X…)"))
-        self.link.returnPressed.connect(self.start_download)
+        self.link.setClearButtonEnabled(True)
+        self.link.returnPressed.connect(self.analyze)
         paste = QPushButton(L("Coller"))
+        paste.setMinimumHeight(44)
         paste.clicked.connect(self._paste)
-        analyze = QPushButton(L("Analyser"))
-        analyze.clicked.connect(self.analyze)
-        go = QPushButton(L("Télécharger"))
-        go.setObjectName("primary")
-        go.clicked.connect(self.start_download)
+        self.go = QPushButton(L("Analyser"))
+        self.go.setObjectName("primary")
+        self.go.setMinimumHeight(44)
+        self.go.clicked.connect(self.analyze)
         row.addWidget(self.link, 1)
         row.addWidget(paste)
-        row.addWidget(analyze)
-        row.addWidget(go)
-        layout.addLayout(row)
-        layout.addLayout(self._choices())
+        row.addWidget(self.go)
+        box.addLayout(row)
+        sites = QWidget()
+        flow = FlowLayout(sites, 8)
+        for name, url, color in SITES:
+            button = QPushButton(name)
+            button.setObjectName("site")
+            button.setIcon(_badge(name, color))
+            button.setIconSize(QSize(24, 24))
+            button.setCursor(Qt.CursorShape.PointingHandCursor)
+            button.setToolTip(L("Ouvrir {name} dans le Navigateur", name=name))
+            button.clicked.connect(lambda _c=False, u=url: self.window_.open_site(u))
+            flow.addWidget(button)
+        box.addWidget(sites)
         self.info = QLabel("")
         self.info.setObjectName("subtitle")
         self.info.setWordWrap(True)
-        layout.addWidget(self.info)
+        self.info.hide()
+        box.addWidget(self.info)
+        layout.addWidget(hero)
+
+        self.card = AnalysisCard(self.window_)
+        self.card.hide()
+        self.card.closed.connect(self._close_card)
+        self.card.playlist.connect(lambda url: self.analyze(url=url, playlist=True))
+        layout.addWidget(self.card, 3)
+
         header = QHBoxLayout()
         queue_title = QLabel(L("File d'attente"))
-        queue_title.setStyleSheet("font-size:17px; font-weight:700;")
+        queue_title.setObjectName("section")
         header.addWidget(queue_title)
+        header.addSpacing(10)
+        self.filter = "all"
+        self.filters = {}
+        for key, label in (("all", L("Tout")), ("active", L("En cours")), ("done", L("Terminés")), ("failed", L("Échecs"))):
+            button = QPushButton(label)
+            button.setObjectName("chip")
+            button.setCheckable(True)
+            button.setChecked(key == "all")
+            button.clicked.connect(lambda _c=False, k=key: self._set_filter(k))
+            self.filters[key] = (button, label)
+            header.addWidget(button)
         header.addStretch(1)
         for text, action in ((L("Tout mettre en pause"), "pause_all"), (L("Tout reprendre"), "resume_all"),
                              (L("Effacer les terminés"), "clear_finished")):
@@ -163,51 +213,102 @@ class DownloadPage(QWidget):
         layout.addLayout(header)
         self.queue = QListWidget()
         self.queue.setSpacing(4)
-        self.empty = QLabel(L("Aucun téléchargement pour le moment. Collez un lien ci-dessus."))
+        self.queue.setMinimumHeight(110)
+        self.empty = QLabel()
         self.empty.setObjectName("subtitle")
         self.empty.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        layout.addWidget(self.empty)
-        layout.addWidget(self.queue, 1)
+        layout.addWidget(self.empty, 2)
+        layout.addWidget(self.queue, 2)
+        self._paint_queue()
         return page
 
     def _paste(self):
         text = QGuiApplication.clipboard().text().strip()
         if text:
             self.link.setText(text)
+            self.analyze()
 
     def set_link(self, url):
         self.link.setText(url)
 
-    def analyze(self):
-        url = self.link.text().strip()
-        if not url:
+    def _say(self, text):
+        self.info.setText(text)
+        self.info.setVisible(bool(text))
+
+    def _close_card(self):
+        self._request += 1
+        self.card.hide()
+        self.link.clear()
+        self._say("")
+
+    def analyze(self, _checked=False, url=None, playlist=False):
+        text = url or self.link.text().strip()
+        if not text:
             return
-        self.info.setText(L("Analyse du lien…"))
+        links = LINK.findall(text)
+        if len(links) > 1:
+            # Plusieurs liens collés d'un coup : ils partent tous, comme dans « Plusieurs liens ».
+            self.start_download()
+            return
+        url = links[0] if links else text
+        self._request += 1
+        request = self._request
+        self.card.hide()
+        self.go.setEnabled(False)
+        self._say(L("Analyse du lien…"))
 
         def done(result):
+            if request != self._request:
+                return          # un autre lien a été demandé entre-temps
+            self.go.setEnabled(True)
             info = result.get("info")
             if not info:
-                self.info.setText(result.get("error_message") or result.get("error") or L("Analyse impossible."))
+                self._say(result.get("error_message") or result.get("error") or L("Analyse impossible."))
                 return
-            self.analysis = info
-            parts = [info.get("title") or "", info.get("platform_name") or ""]
-            if info.get("duration"):
-                parts.append(clock(info["duration"]))
-            if info.get("entries"):
-                parts.append(L("{count} éléments", count=len(info["entries"])))
-            self.info.setText("  ·  ".join(p for p in parts if p))
-        self.engine.call_async("analyze", done, url=url)
+            self._say("")
+            self.card.show_info(info)
+            self.card.show()
+        self.engine.call_async("analyze", done, url=url, playlist=playlist)
 
     def start_download(self):
+        """Tout de suite, avec les réglages par défaut."""
         text = self.link.text().strip()
         if not text:
             return
-        media = self.media.currentData()
-        quality = self.quality.currentData() if media == "video" else None
+        media = QSettings().value("defaultMedia", "video")
+        quality = QSettings().value("defaultQuality", "1080p") if media == "video" else None
         self.engine.download_text(text, media, quality)
-        self.link.clear()
-        self.info.setText("")
+        self._close_card()
         self.window_.toast(L("Ajouté à la file d'attente."))
+
+    # -- file d'attente ---------------------------------------------------
+
+    @staticmethod
+    def _group(status):
+        if status in ("done", "skipped"):
+            return "done"
+        return "failed" if status in ("failed", "cancelled") else "active"
+
+    def _set_filter(self, key):
+        self.filter = key
+        self._paint_queue()
+
+    def _paint_queue(self):
+        counts = {"all": len(self.rows), "active": 0, "done": 0, "failed": 0}
+        shown = 0
+        for item, row in self.rows.values():
+            group = self._group(row.status)
+            counts[group] += 1
+            visible = self.filter in ("all", group)
+            item.setHidden(not visible)
+            shown += visible
+        for key, (button, label) in self.filters.items():
+            button.setText(f"{label}  {counts[key]}" if counts[key] else label)
+            button.setChecked(key == self.filter)
+        self.empty.setText(L("Rien dans cette catégorie.") if self.rows
+                           else L("Aucun téléchargement pour le moment. Collez un lien ci-dessus."))
+        self.empty.setVisible(not shown)
+        self.queue.setVisible(bool(shown))
 
     def show_jobs(self, jobs):
         seen = set()
@@ -219,7 +320,7 @@ class DownloadPage(QWidget):
                 continue
             row = JobRow(self, job)
             item = QListWidgetItem()
-            item.setSizeHint(row.sizeHint())
+            item.setSizeHint(row.sizeHint() + QSize(0, 12))      # la marge de la liste ne rogne plus la vignette
             self.queue.insertItem(0, item)
             self.queue.setItemWidget(item, row)
             self.rows[ident] = (item, row)
@@ -227,7 +328,7 @@ class DownloadPage(QWidget):
             if ident not in seen:
                 item, _row = self.rows.pop(ident)
                 self.queue.takeItem(self.queue.row(item))
-        self.empty.setVisible(not self.rows)
+        self._paint_queue()
 
     # -- recherche --------------------------------------------------------
 

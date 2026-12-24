@@ -2,15 +2,18 @@
 incruster des sous-titres. Le fichier d'origine n'est jamais modifié : une copie est créée à côté."""
 
 import os
+import threading
+import time
 
-from PySide6.QtCore import QPoint, QRect, QSettings, Qt
+from PySide6.QtCore import QRect, QSettings, Qt, Signal
 from PySide6.QtGui import QColor, QPainter, QPen, QPixmap
-from PySide6.QtWidgets import (QComboBox, QDoubleSpinBox, QFileDialog, QFrame, QGridLayout, QHBoxLayout, QLabel,
-                               QProgressBar, QPushButton, QStackedWidget, QVBoxLayout, QWidget)
+from PySide6.QtWidgets import (QCheckBox, QComboBox, QDoubleSpinBox, QFileDialog, QFrame, QGridLayout, QHBoxLayout, QLabel,
+                               QProgressBar, QPushButton, QSizePolicy, QStackedWidget, QVBoxLayout, QWidget)
 
-from .. import ffmpeg
+from .. import ffmpeg, theme
 from ..i18n import L
 from ..util import clock, size
+from .library import reveal
 
 
 class _ZonePicker(QLabel):
@@ -74,6 +77,49 @@ class _ZonePicker(QLabel):
         return (x, y, w, h) if w > 4 and h > 4 else None
 
 
+class _Drop(QFrame):
+    """Zone où déposer (ou cliquer pour choisir) la vidéo."""
+    dropped = Signal(str)
+    clicked = Signal()
+    KINDS = (".mp4", ".mov", ".m4v", ".mkv", ".webm", ".avi", ".m4a", ".mp3", ".wav", ".flac")
+
+    def __init__(self):
+        super().__init__()
+        self.setObjectName("drop")
+        self.setAcceptDrops(True)
+        self.setCursor(Qt.CursorShape.PointingHandCursor)
+
+    def _file(self, event):
+        for url in event.mimeData().urls():
+            if url.toLocalFile().lower().endswith(self.KINDS):
+                return url.toLocalFile()
+        return None
+
+    def _over(self, on):
+        self.setProperty("over", "true" if on else "false")
+        self.style().unpolish(self)
+        self.style().polish(self)
+
+    def dragEnterEvent(self, event):
+        if self.isEnabled() and self._file(event):
+            event.acceptProposedAction()
+            self._over(True)
+
+    def dragLeaveEvent(self, _event):
+        self._over(False)
+
+    def dropEvent(self, event):
+        self._over(False)
+        path = self._file(event)
+        if path:
+            event.acceptProposedAction()
+            self.dropped.emit(path)
+
+    def mouseReleaseEvent(self, event):
+        if event.button() == Qt.MouseButton.LeftButton and self.rect().contains(event.position().toPoint()):
+            self.clicked.emit()
+
+
 class _ToolCard(QPushButton):
     """Carte d'outil : pastille colorée avec son icône, nom et explication."""
 
@@ -114,8 +160,11 @@ class ToolsPage(QWidget):
         self.source = None
         self.info = {}
         self.job = None
+        self._gpu_asked = False
+        self.tool = "compress"
         layout = QVBoxLayout(self)
         layout.setContentsMargins(28, 22, 28, 16)
+        layout.setSpacing(14)
         title = QLabel(L("Outils"))
         title.setObjectName("title")
         layout.addWidget(title)
@@ -139,14 +188,35 @@ class ToolsPage(QWidget):
             self.tool_buttons[key] = card
         layout.addLayout(grid)
 
-        source_row = QHBoxLayout()
-        self.source_label = QLabel(L("Aucune vidéo choisie"))
-        self.source_label.setObjectName("subtitle")
-        pick = QPushButton(L("Choisir un fichier…"))
-        pick.clicked.connect(self.pick)
-        source_row.addWidget(self.source_label, 1)
-        source_row.addWidget(pick)
-        layout.addLayout(source_row)
+        # Le fichier : zone de dépôt, puis aperçu une fois choisi.
+        self.drop = _Drop()
+        self.drop.dropped.connect(self.set_source)
+        self.drop.clicked.connect(self.pick)
+        drop = QHBoxLayout(self.drop)
+        drop.setContentsMargins(16, 14, 16, 14)
+        drop.setSpacing(18)
+        self.preview = QLabel()
+        self.preview.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.preview.setFixedSize(192, 108)
+        drop.addWidget(self.preview)
+        names = QVBoxLayout()
+        names.addStretch(1)
+        self.source_label = QLabel(L("Déposez une vidéo ici"))
+        self.source_label.setObjectName("section")
+        self.source_label.setTextFormat(Qt.TextFormat.PlainText)
+        self.source_label.setWordWrap(True)
+        self.source_detail = QLabel(L("ou cliquez pour la choisir. L'original n'est jamais modifié."))
+        self.source_detail.setObjectName("subtitle")
+        names.addWidget(self.source_label)
+        names.addWidget(self.source_detail)
+        names.addStretch(1)
+        drop.addLayout(names, 1)
+        for label in (self.preview, self.source_label, self.source_detail):
+            label.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
+        self.pick_button = QPushButton(L("Choisir un fichier…"))
+        self.pick_button.clicked.connect(self.pick)
+        drop.addWidget(self.pick_button)
+        layout.addWidget(self.drop)
 
         self.options = QStackedWidget()
         self.options.addWidget(self._compress_options())
@@ -154,26 +224,88 @@ class ToolsPage(QWidget):
         self.options.addWidget(self._audio_options())
         self.options.addWidget(self._watermark_options())
         self.options.addWidget(self._burn_options())
-        layout.addWidget(self.options, 1)
+        layout.addWidget(self.options)
 
-        run_row = QHBoxLayout()
+        self.gpu = None
+        self.gpu_box = QCheckBox()
+        self.gpu_box.setChecked(QSettings().value("toolsGpu", True, type=bool))
+        self.gpu_box.toggled.connect(lambda on: QSettings().setValue("toolsGpu", on))
+        self.gpu_box.hide()
+        layout.addWidget(self.gpu_box)
+
+        # Déroulement et résultat
+        self.run_card = QFrame()
+        self.run_card.setObjectName("card")
+        run_box = QVBoxLayout(self.run_card)
+        run_box.setContentsMargins(18, 14, 18, 14)
+        run_box.setSpacing(10)
+        top = QHBoxLayout()
+        self.status = QLabel("")
+        self.status.setTextFormat(Qt.TextFormat.PlainText)
+        self.status.setWordWrap(True)
+        self.status.setStyleSheet("font-weight:600;")
+        self.percent = QLabel("")
+        self.percent.setObjectName("section")
+        top.addWidget(self.status, 1)
+        top.addWidget(self.percent)
+        run_box.addLayout(top)
         self.progress = QProgressBar()
         self.progress.setRange(0, 1000)
         self.progress.setTextVisible(False)
-        self.status = QLabel("")
-        self.status.setObjectName("subtitle")
+        self.progress.setFixedHeight(8)
+        run_box.addWidget(self.progress)
+        bottom = QHBoxLayout()
+        self.result = QLabel("")
+        self.result.setObjectName("subtitle")
+        self.play_button = QPushButton(L("Lire"))
+        self.play_button.clicked.connect(lambda: self.window_.play_path(self.output))
+        self.folder_button = QPushButton(L("Afficher dans l'Explorateur"))
+        self.folder_button.clicked.connect(lambda: reveal(self.output))
+        bottom.addWidget(self.result, 1)
+        bottom.addWidget(self.play_button)
+        bottom.addWidget(self.folder_button)
+        run_box.addLayout(bottom)
+        self.run_card.hide()
+        layout.addWidget(self.run_card)
+        layout.addStretch(1)
+
+        run_row = QHBoxLayout()
         self.run_button = QPushButton(L("Créer la copie"))
         self.run_button.setObjectName("primary")
+        self.run_button.setMinimumHeight(42)
+        self.run_button.setEnabled(False)
         self.run_button.clicked.connect(self.run)
         self.cancel_button = QPushButton(L("Annuler"))
+        self.cancel_button.setMinimumHeight(42)
         self.cancel_button.clicked.connect(lambda: self.job and self.job.cancel())
         self.cancel_button.hide()
-        run_row.addWidget(self.status, 1)
-        run_row.addWidget(self.progress, 1)
+        run_row.addStretch(1)
         run_row.addWidget(self.cancel_button)
         run_row.addWidget(self.run_button)
         layout.addLayout(run_row)
+        self.output = None
+        self.preview.setPixmap(self._placeholder())
+        self.gpu_found.connect(self._gpu_ready)
         self.choose("compress")
+
+    gpu_found = Signal(object)
+
+    def showEvent(self, event):
+        super().showEvent(event)
+        if not self._gpu_asked and ffmpeg.available():
+            self._gpu_asked = True
+            threading.Thread(target=lambda: self.gpu_found.emit(ffmpeg.gpu_encoder()), daemon=True).start()
+
+    def _gpu_ready(self, found):
+        if found:
+            self.gpu, brand = found
+            self.gpu_box.setText(L("Utiliser la carte graphique {brand} (bien plus rapide)", brand=brand))
+            self.gpu_box.setVisible(self.tool != "audio")
+
+    @staticmethod
+    def _placeholder():
+        from ..util import placeholder, rounded
+        return rounded(placeholder(192, 108), 192, 108, 12)
 
     # -- options ------------------------------------------------------------
 
@@ -186,15 +318,32 @@ class ToolsPage(QWidget):
 
     def _compress_options(self):
         box, layout = self._box()
-        self.compress_level = QComboBox()
-        for label, crf, height in ((L("Légère (qualité presque identique)"), 23, None), (L("Moyenne"), 27, 1080),
-                                   (L("Forte (pour envoyer)"), 31, 720)):
-            self.compress_level.addItem(label, (crf, height))
-        self.compress_level.setCurrentIndex(1)
-        layout.addWidget(QLabel(L("Niveau")))
-        layout.addWidget(self.compress_level)
-        layout.addStretch(1)
+        head = QLabel(L("Niveau"))
+        head.setObjectName("section")
+        layout.addWidget(head)
+        row = QHBoxLayout()
+        row.setSpacing(10)
+        self.levels = []
+        for name, hint, crf, height in ((L("Légère"), L("Qualité presque identique, taille d'origine"), 23, None),
+                                        (L("Moyenne"), L("Bon équilibre, 1080p au plus"), 27, 1080),
+                                        (L("Forte"), L("Pour envoyer, 720p au plus"), 31, 720)):
+            button = QPushButton(f"{name}\n{hint}")
+            button.setCheckable(True)
+            button.setMinimumHeight(62)
+            button.setObjectName("level")
+            button.setStyleSheet("QPushButton#level { text-align:left; padding:10px 16px; border-radius:12px; }"
+                                 f"QPushButton#level:checked {{ border:2px solid {theme.accent()}; }}")
+            button.clicked.connect(lambda _c=False, i=len(self.levels): self._set_level(i))
+            row.addWidget(button, 1)
+            self.levels.append((button, crf, height))
+        layout.addLayout(row)
+        self._set_level(1)
         return box
+
+    def _set_level(self, index):
+        self.level = index
+        for i, (button, _crf, _height) in enumerate(self.levels):
+            button.setChecked(i == index)
 
     def _clip_options(self):
         box, layout = self._box()
@@ -264,6 +413,14 @@ class ToolsPage(QWidget):
             button.setChecked(name == key)
         self.options.setCurrentIndex([t[0] for t in self.tools].index(key))
         self.run_button.setText(L("Extraire le son") if key == "audio" else L("Créer la copie"))
+        self.gpu_box.setVisible(bool(self.gpu) and key != "audio")
+        # Le filigrane se trace sur l'image : il lui faut de la place ; les autres réglages restent compacts.
+        for i in range(self.options.count()):
+            self.options.widget(i).setVisible(i == self.options.currentIndex())
+        self.options.setMinimumHeight(320 if key == "watermark" else 0)
+        self.options.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Expanding if key == "watermark"
+                                   else QSizePolicy.Policy.Maximum)
+        self.options.setMaximumHeight(16777215 if key == "watermark" else self.options.currentWidget().sizeHint().height())
 
     def open_with(self, path, key="compress"):
         self.set_source(path)
@@ -277,15 +434,25 @@ class ToolsPage(QWidget):
             self.set_source(path)
 
     def set_source(self, path):
+        if self.job:
+            self.window_.toast(L("Attendez la fin du travail en cours, ou annulez-le."))
+            return
         self.source = path
         self.info = ffmpeg.probe(path) if ffmpeg.available() else {}
         duration = self.info.get("duration") or 0
-        details = [os.path.basename(path), clock(duration)]
+        details = [clock(duration)]
+        if self.info.get("width"):
+            details.append(f"{self.info['width']} × {self.info['height']}")
         try:
             details.append(size(os.path.getsize(path)))
         except OSError:
             pass
-        self.source_label.setText("  ·  ".join(details))
+        self.source_label.setText(os.path.basename(path))
+        self.source_detail.setText("  ·  ".join(details))
+        self.pick_button.setText(L("Changer…"))
+        self.run_card.hide()
+        self.run_button.setEnabled(True)
+        self.preview.setPixmap(self._placeholder())
         self.clip_end.setValue(duration)
         self.clip_hint.setText(L("Durée de la vidéo : {time}", time=clock(duration)))
         from .. import subtitles
@@ -296,6 +463,9 @@ class ToolsPage(QWidget):
             from ..engine import cache_dir
             thumb = ffmpeg.thumbnail(path, os.path.join(cache_dir(), "outils"), width=960)
             self.zone.set_image(QPixmap(thumb) if thumb else None)
+            if thumb:
+                from ..util import rounded
+                self.preview.setPixmap(rounded(QPixmap(thumb), 192, 108, 12))
 
     def _pick_subtitles(self):
         path, _ = QFileDialog.getOpenFileName(self, L("Sous-titres"), os.path.dirname(self.source or ""), "Sous-titres (*.srt *.vtt)")
@@ -303,18 +473,21 @@ class ToolsPage(QWidget):
             self.burn_path = path
             self.burn_file.setText(os.path.basename(path))
 
-    def run(self):
+    def run(self, _checked=False, gpu="auto"):
         if not self.source:
             self.window_.toast(L("Choisissez d'abord un fichier."))
             return
         if self.job:
             return
+        if gpu == "auto":
+            gpu = self.gpu if self.gpu_box.isChecked() else None
+        self.used_gpu = gpu if self.tool != "audio" else None
         base, ext = os.path.splitext(self.source)
         duration = self.info.get("duration") or 1
         if self.tool == "compress":
-            crf, height = self.compress_level.currentData()
+            _button, crf, height = self.levels[self.level]
             vf = ["-vf", f"scale=-2:'min({height},ih)'"] if height else []
-            args = ["-i", self.source, *vf, "-c:v", "libx264", "-preset", "medium", "-crf", str(crf),
+            args = ["-i", self.source, *vf, *ffmpeg.video_codec(crf, gpu=gpu),
                     "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart"]
             output = ffmpeg.unique(base + " (compressée).mp4")
         elif self.tool == "clip":
@@ -322,8 +495,8 @@ class ToolsPage(QWidget):
             if end <= start:
                 self.window_.toast(L("La fin doit être après le début."))
                 return
-            args = ["-ss", f"{start:.2f}", "-i", self.source, "-t", f"{end - start:.2f}", "-c:v", "libx264",
-                    "-preset", "veryfast", "-crf", "20", "-c:a", "aac", "-movflags", "+faststart"]
+            args = ["-ss", f"{start:.2f}", "-i", self.source, "-t", f"{end - start:.2f}",
+                    *ffmpeg.video_codec(20, "veryfast", gpu), "-c:a", "aac", "-movflags", "+faststart"]
             duration = end - start
             output = ffmpeg.unique(base + f" (extrait {clock(start).replace(':', 'h')}).mp4")
         elif self.tool == "audio":
@@ -337,8 +510,8 @@ class ToolsPage(QWidget):
                 self.window_.toast(L("Tracez d'abord le rectangle du filigrane sur l'image."))
                 return
             x, y, w, h = zone
-            args = ["-i", self.source, "-vf", f"delogo=x={x}:y={y}:w={w}:h={h}", "-c:v", "libx264", "-preset", "medium",
-                    "-crf", "20", "-c:a", "copy", "-movflags", "+faststart"]
+            args = ["-i", self.source, "-vf", f"delogo=x={x}:y={y}:w={w}:h={h}", *ffmpeg.video_codec(20, gpu=gpu),
+                    "-c:a", "copy", "-movflags", "+faststart"]
             output = ffmpeg.unique(base + " (sans filigrane).mp4")
         else:
             if not self.burn_path:
@@ -346,26 +519,74 @@ class ToolsPage(QWidget):
                 return
             escaped = self.burn_path.replace("\\", "/").replace(":", "\\:").replace("'", "\\'")
             style = f"FontName=Segoe UI,FontSize={self.burn_size.currentData()},Outline=2,Shadow=1,MarginV=28"
-            args = ["-i", self.source, "-vf", f"subtitles='{escaped}':force_style='{style}'", "-c:v", "libx264",
-                    "-preset", "medium", "-crf", "20", "-c:a", "copy", "-movflags", "+faststart"]
+            args = ["-i", self.source, "-vf", f"subtitles='{escaped}':force_style='{style}'",
+                    *ffmpeg.video_codec(20, gpu=gpu), "-c:a", "copy", "-movflags", "+faststart"]
             output = ffmpeg.unique(base + " (sous-titres incrustés).mp4")
         self.job = ffmpeg.Job(args, duration, output)
-        self.job.progress.connect(lambda value: self.progress.setValue(int(value * 1000)))
+        self.job.progress.connect(self._progress)
         self.job.finished.connect(self._done)
+        self.started = time.monotonic()
         self.progress.setValue(0)
-        self.status.setText(L("En cours…"))
-        self.run_button.setEnabled(False)
+        self.percent.setText("0 %")
+        self.result.setText("")
+        self.status.setText(L("En cours : {name}", name=os.path.basename(self.source)))
+        for button in (self.play_button, self.folder_button, self.run_button):
+            button.hide()
+        self.drop.setEnabled(False)
+        self.options.setEnabled(False)
+        for button in self.tool_buttons.values():
+            button.setEnabled(False)
+        self.run_card.show()
         self.cancel_button.show()
         self.job.start()
 
+    def _progress(self, value):
+        self.progress.setValue(int(value * 1000))
+        self.percent.setText(f"{int(value * 100)} %")
+        elapsed = time.monotonic() - self.started
+        if value > 0.01 and elapsed > 2:
+            self.result.setText(L("encore {time}", time=clock(elapsed * (1 - value) / value)))
+
     def _done(self, ok, detail):
+        cancelled = bool(self.job and self.job.cancelled)
         self.job = None
-        self.run_button.setEnabled(True)
+        if not ok and not cancelled and self.used_gpu:
+            # La carte graphique refuse cette vidéo : on recommence sur le processeur, sans rien demander.
+            self.run(gpu=None)
+            return
+        self.drop.setEnabled(True)
+        self.options.setEnabled(True)
+        for button in self.tool_buttons.values():
+            button.setEnabled(True)
+        self.run_button.show()
         self.cancel_button.hide()
-        if ok:
-            self.progress.setValue(1000)
-            self.status.setText(L("Terminé : {name}", name=os.path.basename(detail)))
-            self.window_.toast(L("Copie créée : {name}", name=os.path.basename(detail)))
-            self.window_.engine.refresh_library(force=True)
-        else:
-            self.status.setText(L("Échec : {error}", error=detail[:200]))
+        if cancelled:
+            self.run_card.hide()
+            return
+        if not ok:
+            self.percent.setText("")
+            self.result.setText("")
+            self.status.setText(L("Échec : {error}", error=detail[:300]))
+            return
+        self.output = detail
+        self.progress.setValue(1000)
+        self.percent.setText("100 %")
+        self.status.setText(L("Terminé : {name}", name=os.path.basename(detail)))
+        self.result.setText(self._gain(detail))
+        self.play_button.show()
+        self.folder_button.show()
+        self.window_.toast(L("Copie créée : {name}", name=os.path.basename(detail)))
+        self.window_.engine.refresh_library(force=True)
+
+    def _gain(self, output):
+        """« 2,6 Go → 310 Mo (−88 %) »."""
+        try:
+            before, after = os.path.getsize(self.source), os.path.getsize(output)
+        except OSError:
+            return ""
+        text = f"{size(before)} → {size(after)}"
+        if self.tool != "compress" or not before:
+            return size(after)
+        if after >= before:
+            return text + "  ·  " + L("la vidéo était déjà bien compressée")
+        return text + f"  (−{round((1 - after / before) * 100)} %)"

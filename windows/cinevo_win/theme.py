@@ -1,7 +1,7 @@
 """Thème clair / sombre / système et couleur d'accent, comme sur iPhone."""
 
-from PySide6.QtCore import QSettings, Qt
-from PySide6.QtGui import QColor, QFont, QGuiApplication, QPalette
+from PySide6.QtCore import QPointF, QSettings, Qt
+from PySide6.QtGui import QColor, QFont, QGuiApplication, QPainter, QPalette, QPen, QPixmap
 
 ACCENTS = ["#14B8A6", "#3B82F6", "#8B5CF6", "#EC4899", "#F97316", "#22C55E", "#EF4444", "#EAB308"]
 
@@ -62,8 +62,32 @@ def colors():
     }
 
 
+def _arrow(name, color, up=False, tick=False):
+    """Petite flèche (ou coche) dessinée : Qt n'en montre pas quand un style est appliqué."""
+    import os
+    from .engine import cache_dir
+    path = os.path.join(cache_dir(), f"{name}-{color.lstrip('#')}.png")
+    if not os.path.exists(path):
+        os.makedirs(cache_dir(), exist_ok=True)
+        pixmap = QPixmap(40, 40)
+        pixmap.fill(Qt.GlobalColor.transparent)
+        painter = QPainter(pixmap)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        painter.setPen(QPen(QColor(color), 5, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap, Qt.PenJoinStyle.RoundJoin))
+        top, tip = (26, 14) if up else (14, 26)
+        painter.drawPolyline([QPointF(9, 21), QPointF(17, 29), QPointF(31, 12)] if tick
+                             else [QPointF(8, top), QPointF(20, tip), QPointF(32, top)])
+        painter.end()
+        pixmap.save(path)
+    return path.replace("\\", "/")
+
+
 def apply(app):
     c = colors()
+    down, up = _arrow("bas", c["muted"]), _arrow("haut", c["muted"], up=True)
+    tick = _arrow("coche", "#FFFFFF", tick=True)
+    tint = QColor(c["accent"])
+    soft = f"rgba({tint.red()},{tint.green()},{tint.blue()},0.16)"
     palette = QPalette()
     palette.setColor(QPalette.ColorRole.Window, QColor(c["bg"]))
     palette.setColor(QPalette.ColorRole.WindowText, QColor(c["text"]))
@@ -84,15 +108,19 @@ def apply(app):
         #sidebar {{ background: {c['surface']}; border-right: 1px solid {c['border']}; }}
         #navButton {{ text-align: left; padding: 10px 14px; border: none; border-radius: 10px; background: transparent; }}
         #navButton:hover {{ background: {c['surface2']}; }}
-        #navButton:checked {{ background: {c['surface2']}; color: {c['accent']}; font-weight: 600; }}
+        #navButton:checked {{ background: {soft}; color: {c['accent']}; font-weight: 600; }}
         #title {{ font-size: 26px; font-weight: 700; }}
         #subtitle {{ color: {c['muted']}; }}
         #card {{ background: {c['surface']}; border: 1px solid {c['border']}; border-radius: 14px; }}
         QLineEdit, QComboBox, QSpinBox, QPlainTextEdit {{ background: {c['surface']}; border: 1px solid {c['border']};
             border-radius: 9px; padding: 7px 10px; selection-background-color: {c['accent']}; }}
-        QComboBox::drop-down {{ border: none; width: 26px; }}
+        QComboBox::drop-down {{ border: none; width: 32px; }}
+        QComboBox::down-arrow {{ image: url("{down}"); width: 14px; height: 14px; }}
+        QDoubleSpinBox {{ background: {c['surface']}; border: 1px solid {c['border']}; border-radius: 9px; padding: 7px 10px; }}
         QComboBox QAbstractItemView {{ background: {c['surface']}; border: 1px solid {c['border']}; selection-background-color: {c['surface2']}; selection-color: {c['text']}; }}
-        QSpinBox::up-button, QSpinBox::down-button {{ border: none; width: 18px; }}
+        QAbstractSpinBox::up-button, QAbstractSpinBox::down-button {{ border: none; width: 26px; background: transparent; }}
+        QAbstractSpinBox::up-arrow {{ image: url("{up}"); width: 11px; height: 11px; }}
+        QAbstractSpinBox::down-arrow {{ image: url("{down}"); width: 11px; height: 11px; }}
         QLineEdit:focus, QComboBox:focus, QPlainTextEdit:focus {{ border: 1px solid {c['accent']}; }}
         QPushButton {{ background: {c['surface2']}; border: 1px solid {c['border']}; border-radius: 9px; padding: 7px 14px; }}
         QPushButton:hover {{ border: 1px solid {c['accent']}; }}
@@ -101,6 +129,18 @@ def apply(app):
             color: white; border: none; border-radius: 12px; padding: 9px 10px; font-weight: 600; text-align: left; }}
         QPushButton#updatePill:hover {{ background: {c['accent']}; }}
         QPushButton#primary {{ background: {c['accent']}; color: white; border: none; font-weight: 600; }}
+        QPushButton#primary:hover {{ border: 2px solid {c['text']}; }}
+        QPushButton#primary:disabled {{ background: {c['surface2']}; color: {c['muted']}; }}
+        QPushButton#chip {{ border-radius: 17px; padding: 8px 16px; font-weight: 600; }}
+        QPushButton#chip:checked {{ background: {c['accent']}; border: 1px solid {c['accent']}; color: white; }}
+        QPushButton#site {{ background: {c['surface']}; border-radius: 12px; padding: 7px 14px 7px 8px; font-weight: 600; }}
+        QPushButton#site:hover {{ background: {c['surface2']}; }}
+        #hero {{ border-radius: 18px; border: 1px solid {c['border']};
+            background: qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 {soft}, stop:0.6 {c['surface']}, stop:1 {c['surface']}); }}
+        #hero QLineEdit {{ font-size: 16px; padding: 12px 14px; border-radius: 12px; background: {c['bg']}; }}
+        #drop {{ background: {c['surface']}; border: 2px dashed {c['border']}; border-radius: 16px; }}
+        #drop[over="true"] {{ border: 2px dashed {c['accent']}; background: {soft}; }}
+        #section {{ font-size: 17px; font-weight: 700; }}
         QPushButton#danger {{ background: transparent; color: {c['danger']}; }}
         QToolButton {{ background: transparent; border: none; border-radius: 8px; padding: 6px; }}
         QToolButton:hover {{ background: {c['surface2']}; }}
@@ -121,6 +161,9 @@ def apply(app):
         QMenu {{ background: {c['surface']}; border: 1px solid {c['border']}; border-radius: 10px; padding: 6px; }}
         QMenu::item {{ padding: 7px 22px; border-radius: 6px; }}
         QMenu::item:selected {{ background: {c['surface2']}; }}
-        QCheckBox::indicator {{ width: 18px; height: 18px; }}
+        QCheckBox::indicator, QListWidget::indicator {{ width: 18px; height: 18px; border-radius: 6px;
+            border: 1px solid {c['muted']}; background: {c['surface']}; }}
+        QCheckBox::indicator:checked, QListWidget::indicator:checked {{ border: 1px solid {c['accent']};
+            background: {c['accent']}; image: url("{tick}"); }}
         #toast {{ background: {c['surface2']}; border: 1px solid {c['border']}; border-radius: 12px; padding: 10px 16px; }}
     """)

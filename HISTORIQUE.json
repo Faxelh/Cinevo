@@ -1,5 +1,27 @@
 [
   {
+    "date": "2026-12-24T05:35:34Z",
+    "titre": "Windows : Télécharger et Outils repensés",
+    "items": [
+      {
+        "plateforme": "windows",
+        "texte": "Télécharger, nouvelle présentation : collez un lien, Cinevo montre la vidéo avec ses vraies qualités (4K, 1080p, 720p…, son seul) et vous touchez celle que vous voulez. Vos sites s'ouvrent d'un clic juste en dessous."
+      },
+      {
+        "plateforme": "windows",
+        "texte": "Playlists : cochez les vidéos à prendre, filtrez la liste (par exemple « saison 2 »), puis téléchargez toute la sélection. La file d'attente se trie en cours, terminés et échecs."
+      },
+      {
+        "plateforme": "windows",
+        "texte": "Outils, nouvelle présentation : déposez une vidéo, voyez son aperçu, suivez le pourcentage et le temps restant, puis la taille gagnée (avant → après) avec un bouton pour lire la copie."
+      },
+      {
+        "plateforme": "windows",
+        "texte": "Outils plus rapides : la carte graphique (NVIDIA, Intel ou AMD) est utilisée quand elle est disponible, avec retour automatique au processeur si elle refuse une vidéo."
+      }
+    ]
+  },
+  {
     "date": "2026-12-24T05:18:02Z",
     "titre": "Windows : téléchargement direct, Cinevo Connect, comptes connectés, sécurité",
     "items": [
