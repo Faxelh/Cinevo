@@ -1,5 +1,25 @@
 [
   {
+    "date": "2026-12-24T09:17:12Z",
+    "titre": "iPhone : téléchargements autorisés en navigation privée",
+    "items": [
+      {
+        "plateforme": "ios",
+        "texte": "Un lien envoyé depuis un onglet privé est analysé et téléchargé avec les connexions de cet onglet (gardées en mémoire, engine/private_session.py), jamais avec le compte habituel. Oubliées en quittant le mode privé ; les téléchargements déjà lancés gardent les leurs."
+      }
+    ]
+  },
+  {
+    "date": "2026-12-24T08:01:49Z",
+    "titre": "Windows : Films libres limités au domaine public",
+    "items": [
+      {
+        "plateforme": "windows",
+        "texte": "Films libres : seulement les titres d'avant 1931, ou d'avant 1964 signalés du domaine public (États-Unis). Les films récents et pour adultes déposés par des particuliers sur Internet Archive ne sont plus listés."
+      }
+    ]
+  },
+  {
     "date": "2026-12-24T07:29:47Z",
     "titre": "Windows : navigateur à onglets, Films libres, nouvel accueil",
     "items": [

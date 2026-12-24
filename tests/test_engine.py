@@ -135,6 +135,47 @@ class ManagerTest(unittest.TestCase):
         events = [k for k, _i, _p in self.manager.poll_events()]
         self.assertIn("finished", events)
 
+    def _cookies_seen(self, url):
+        """Ce que yt-dlp reçoit comme connexions pour ce lien."""
+        seen = []
+        real = downloader._new_ydl
+
+        def spy(options):
+            source = options.get("cookiefile")
+            seen.append(source.getvalue() if hasattr(source, "getvalue") else source)
+            return real(options)
+        with mock.patch.object(downloader, "_new_ydl", spy):
+            job_id = self.manager.add(url)
+            self.assertTrue(wait(lambda: self.status(job_id) == "done"))
+        self.assertTrue(seen)
+        return set(seen)
+
+    def test_private_tab_uses_its_own_session(self):
+        from faxel.core import config
+        from faxel.engine import private_session
+        account = os.path.join(config.DATA_DIR, "cookies.txt")
+        with open(account, "w", encoding="utf-8") as handle:
+            handle.write("compte habituel")
+        self.addCleanup(private_session.forget)
+        # Onglet normal : le compte connecté ; onglet privé : ses connexions à lui, même vides.
+        self.assertEqual(self._cookies_seen("https://test.invalid/dash/n1"), {account})
+        private_session.remember("https://test.invalid/dash/p1", "session privée")
+        self.assertEqual(self._cookies_seen("https://test.invalid/dash/p1"), {"session privée"})
+        private_session.remember("https://test.invalid/dash/p2", "")
+        self.assertEqual(self._cookies_seen("https://test.invalid/dash/p2"), {None})
+        # Rien d'écrit sur l'appareil.
+        for folder, _dirs, files in os.walk(self.cfg.root):
+            for name in files:
+                with open(os.path.join(folder, name), "rb") as handle:
+                    self.assertNotIn("session privée".encode(), handle.read(), name)
+        # Mode privé quitté : le même lien, ouvert normalement, reprend le compte connecté.
+        private_session.forget()
+        self.assertIsNone(private_session.lookup("https://test.invalid/dash/p1"))
+
+    def test_saved_private_link_never_falls_back_to_the_account(self):
+        self.manager.add_many([{"url": "https://test.invalid/dash/r1", "private": True}])
+        self.assertEqual([job.private_cookies for job in self.manager._jobs.values()], [""])
+
     def test_duplicate_skipped_then_forced(self):
         first = self.manager.add("https://test.invalid/dash/dup")
         self.assertTrue(wait(lambda: self.status(first) == "done"))

@@ -10,6 +10,7 @@ Différences avec la version Windows :
 
 import copy
 import hashlib
+import io
 import logging
 import os
 import shutil
@@ -19,7 +20,7 @@ import urllib.parse
 import urllib.request
 
 from faxel.core import config, errors, formats, mp4mux, naming, platforms, tiktok_photo
-from faxel.engine import jsc
+from faxel.engine import jsc, private_session
 
 log = logging.getLogger("faxel.engine")
 
@@ -86,7 +87,9 @@ def base_options(logger, settings=None):
     }
     options.update(jsc.ytdlp_options())
     if settings.get("use_browser_cookies"):
-        cookies = cookie_file()
+        private = private_session.current()
+        # Onglet privé : ses connexions à lui, lues en mémoire (yt-dlp accepte un texte à la place d'un fichier).
+        cookies = cookie_file() if private is None else (io.StringIO(private) if private else None)
         if cookies:
             options["cookiefile"] = cookies
     return options

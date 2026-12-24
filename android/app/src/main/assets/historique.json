@@ -1,12 +1,21 @@
 [
   {
-    "date": "2026-12-24T07:29:47Z",
+    "date": "2026-12-24T09:17:12Z",
     "titre": "Nouveautés du 24 décembre",
     "titre_en": "What's new on December 24",
     "titre_es": "Novedades del 24 de diciembre",
     "titre_de": "Neuigkeiten vom 24. Dezember",
     "titre_ru": "Что нового 24 декабря",
     "items": [
+      {
+        "plateforme": "ios",
+        "texte": "Navigation privée : téléchargez aussi depuis un onglet privé. Cinevo utilise la connexion de cet onglet, pas celle de votre compte habituel, et l'oublie ensuite.",
+        "en": "Private browsing: you can also download from a private tab. Cinevo uses that tab's sign-in, not your usual account, and forgets it afterwards.",
+        "es": "Navegación privada: también puedes descargar desde una pestaña privada. Cinevo usa la sesión de esa pestaña, no la de tu cuenta habitual, y luego la olvida.",
+        "de": "Privates Surfen: Du kannst auch aus einem privaten Tab herunterladen. Cinevo nutzt die Anmeldung dieses Tabs, nicht dein übliches Konto, und vergisst sie danach.",
+        "ru": "Приватный просмотр: скачивать можно и из приватной вкладки. Cinevo использует вход из этой вкладки, а не ваш обычный аккаунт, и затем забывает его.",
+        "date": "2026-12-24T09:17:12Z"
+      },
       {
         "plateforme": "windows",
         "texte": "Navigateur : les éclairs blancs pendant le défilement sont corrigés. Cinevo reprend la couleur de la page et ne redessine plus ses boutons par-dessus sans raison.",
@@ -126,11 +135,11 @@
       },
       {
         "plateforme": "ios",
-        "texte": "Sécurité : seules les connexions des sites de vidéos et du site affiché servent aux téléchargements, et celles d'un onglet privé ne sont plus jamais écrites sur l'iPhone.",
-        "en": "Security: only sign-ins for video sites and the current site are used for downloads, and those from a private tab are never written to the iPhone.",
-        "es": "Seguridad: solo se usan para las descargas las sesiones de sitios de vídeo y del sitio mostrado, y las de una pestaña privada nunca se escriben en el iPhone.",
-        "de": "Sicherheit: Für Downloads werden nur Anmeldungen von Videoseiten und der aktuellen Seite genutzt; die aus privaten Tabs werden nie auf dem iPhone gespeichert.",
-        "ru": "Безопасность: для загрузок используются только входы на видеосайты и текущий сайт, а входы из приватной вкладки никогда не записываются на iPhone.",
+        "texte": "Sécurité : les connexions de vos autres sites (banque, achats…) ne sont plus données au téléchargement. Aucun compte connecté n'est obligatoire.",
+        "en": "Security: sign-ins from your other sites (banking, shopping…) are no longer passed to downloads. No connected account is required.",
+        "es": "Seguridad: las sesiones de tus otros sitios (banco, compras…) ya no se pasan a las descargas. No hace falta ninguna cuenta conectada.",
+        "de": "Sicherheit: Anmeldungen deiner anderen Seiten (Bank, Shopping…) werden nicht mehr an Downloads weitergegeben. Ein verbundenes Konto ist nicht nötig.",
+        "ru": "Безопасность: данные входа на другие сайты (банк, покупки…) больше не передаются загрузкам. Подключённый аккаунт не обязателен.",
         "date": "2026-12-24T05:18:02Z"
       },
       {

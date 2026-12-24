@@ -24,7 +24,7 @@ import time
 import uuid
 
 from faxel.core import config, errors, platforms
-from faxel.engine import downloader
+from faxel.engine import downloader, private_session
 
 log = logging.getLogger("faxel.manager")
 
@@ -116,6 +116,8 @@ class Job:
         self.stop_event = threading.Event()
         self.stop_reason = None  # "pause" | "cancel"
         self.not_before = 0.0
+        # Connexions de l'onglet privé d'où vient le lien (None : lien normal). En mémoire seulement.
+        self.private_cookies = private_session.lookup(url)
 
     def to_dict(self):
         return {
@@ -210,6 +212,8 @@ class DownloadManager:
                     ids.append(existing_id)
                     continue
                 job = Job(url, media_type, item.get("quality"), item.get("title"), item.get("platform"), force)
+                if item.get("private") and job.private_cookies is None:
+                    job.private_cookies = ""        # file reprise après un redémarrage : pas le compte habituel
                 fixed = item.get("fixed_title")
                 if isinstance(fixed, str) and fixed.strip():
                     # Nom imposé (ex. « Artiste - Titre » après la reconnaissance d'un morceau).
@@ -340,7 +344,7 @@ class DownloadManager:
             return
         pending = [
             {"url": job.url, "media_type": job.media_type, "quality": job.quality, "title": job.title,
-             "platform": job.platform, "force": job.force}
+             "platform": job.platform, "force": job.force, "private": job.private_cookies is not None}
             for job in self._jobs.values() if job.status in ACTIVE or job.status == "paused"
         ]
         try:
@@ -458,7 +462,8 @@ class DownloadManager:
         result = None
         failure = None
         try:
-            result = downloader.download(job.task(), emit, stop, self.history)
+            with private_session.using(job.private_cookies):
+                result = downloader.download(job.task(), emit, stop, self.history)
         except BaseException as error:  # noqa: BLE001 — tout doit être rapporté, rien ne doit tuer le fil
             failure = error
             if not isinstance(error, (downloader.Stop, Exception)):

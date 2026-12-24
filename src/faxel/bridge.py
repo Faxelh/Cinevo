@@ -182,13 +182,18 @@ def op_import_text(args):
 
 def op_analyze(args):
     from faxel.core import platforms
-    from faxel.engine import downloader
+    from faxel.engine import downloader, private_session
     url = args.get("url") or ""
+    private = private_session.lookup(url)
     try:
-        info = downloader.analyze(url, whole_playlist=bool(args.get("playlist")))
+        with private_session.using(private):
+            info = downloader.analyze(url, whole_playlist=bool(args.get("playlist")))
     except Exception as error:  # noqa: BLE001 — message clair pour l'écran
         message, category = downloader.explain(error, platforms.detect_platform(url))
         return {"error_message": message, "category": category}
+    if private is not None:     # l'adresse définitive (ou les vidéos de la playlist) vient aussi de l'onglet privé
+        for found in [info.get("url"), *(entry.get("url") for entry in info.get("entries") or [])]:
+            private_session.remember(found, private)
     info["platform_name"] = platforms.platform_name(info.get("platform"))
     return {"info": info}
 
@@ -532,6 +537,16 @@ def op_forget_cookies(args):
         os.remove(os.path.join(config.DATA_DIR, "cookies.txt"))
     except OSError:
         pass
+    return {"ok": True}
+
+
+def op_private_cookies(args):
+    """Lien envoyé depuis un onglet privé, avec les connexions de cet onglet ; `forget` à la sortie du mode privé."""
+    from faxel.engine import private_session
+    if args.get("forget"):
+        private_session.forget()
+    for url in args.get("urls") or []:
+        private_session.remember(url, args.get("text"))
     return {"ok": True}
 
 

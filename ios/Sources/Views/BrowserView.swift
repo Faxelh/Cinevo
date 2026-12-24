@@ -971,6 +971,8 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
     func setPrivateMode(_ on: Bool) {
         guard privateMode != on else { return }
         privateMode = on
+        // Les connexions de l'ancienne session privée sont oubliées (les téléchargements lancés gardent les leurs).
+        PythonEngine.shared.run("private_cookies", ["forget": true])
         let addresses = tabs.map { $0.webView.url?.absoluteString ?? "" }
         for tab in tabs { tab.webView.stopLoading() }
         tabs = []
@@ -1191,12 +1193,18 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
         DispatchQueue.main.asyncAfter(deadline: .now() + 2, execute: work)
     }
 
-    func exportCookies() {
+    /// Donne les connexions de l'onglet au moteur, puis appelle `completion` (toujours, sur le fil principal).
+    /// Onglet normal : cookies.txt. Onglet privé : seulement pour `links`, gardées en mémoire, jamais écrites.
+    func exportCookies(for links: [String] = [], completion: (() -> Void)? = nil) {
         let enabled = UserDefaults.standard.object(forKey: "useCookies") as? Bool ?? true
-        // Onglet privé : ses connexions ne sont jamais écrites sur l'iPhone.
-        guard enabled, webView.configuration.websiteDataStore.isPersistent else { return }
+        let store = webView.configuration.websiteDataStore
+        let isPrivate = !store.isPersistent
+        guard enabled, !(isPrivate && links.isEmpty) else {
+            completion?()
+            return
+        }
         let host = webView.url?.host?.lowercased() ?? ""
-        webView.configuration.websiteDataStore.httpCookieStore.getAllCookies { cookies in
+        store.httpCookieStore.getAllCookies { cookies in
             var lines = ["# Netscape HTTP Cookie File", "# Exporté par Cinevo", ""]
             for cookie in cookies where WebAccount.shareable(cookie.domain, page: host) {
                 let domain = cookie.domain
@@ -1208,9 +1216,14 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
                 lines.append([domain, flag, cookie.path, secure, String(expiry), name, value].joined(separator: "\t"))
             }
             let text = lines.joined(separator: "\n") + "\n"
+            if isPrivate {
+                PythonEngine.shared.run("private_cookies", ["urls": links, "text": text]) { _ in completion?() }
+                return
+            }
             let target = PythonEngine.dataURL.appendingPathComponent("cookies.txt")
-            DispatchQueue.global(qos: .utility).async {
+            DispatchQueue.global(qos: .userInitiated).async {
                 try? text.write(to: target, atomically: true, encoding: .utf8)
+                DispatchQueue.main.async { completion?() }
             }
         }
     }
@@ -1795,16 +1808,18 @@ struct BrowserView: View {
                            .warn)
                 return
             }
-            browser.exportCookies()
-            if queueNow {
-                let media = UserDefaults.standard.string(forKey: "defaultMedia") ?? "video"
-                let quality = UserDefaults.standard.string(forKey: "defaultQuality") ?? "Meilleure"
-                let clean = title.replacingOccurrences(of: " - YouTube", with: "")
-                model.quickDownload([["url": link, "title": clean]], media: media,
-                                    quality: media == "audio" ? "Meilleure" : quality)
-                return
+            // Les connexions d'abord (compte connecté ou onglet privé), l'analyse ou la file ensuite.
+            browser.exportCookies(for: [link]) {
+                if queueNow {
+                    let media = UserDefaults.standard.string(forKey: "defaultMedia") ?? "video"
+                    let quality = UserDefaults.standard.string(forKey: "defaultQuality") ?? "Meilleure"
+                    let clean = title.replacingOccurrences(of: " - YouTube", with: "")
+                    model.quickDownload([["url": link, "title": clean]], media: media,
+                                        quality: media == "audio" ? "Meilleure" : quality)
+                    return
+                }
+                quick = QuickLink(url: link, title: title)
             }
-            quick = QuickLink(url: link, title: title)
         }
     }
 }
