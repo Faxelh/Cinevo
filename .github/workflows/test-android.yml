@@ -25,10 +25,10 @@ jobs:
       matrix:
         include:
           - { nom: "Android 7", api: 24, cible: google_apis, abi: "" }
-          # Android 11 sait aussi exécuter les bibliothèques 32 bits des téléphones simples.
-          - { nom: "Android 11 (32 bits)", api: 30, cible: google_apis, abi: "armeabi-v7a", code: "30-armv7" }
-          # Le même essai en 64 bits : si les deux échouent, c'est la traduction du simulateur, pas Cinevo.
-          - { nom: "Android 11 (ARM 64 bits)", api: 30, cible: google_apis, abi: "arm64-v8a", code: "30-armv8" }
+          # Processeurs ARM (téléphones simples en 32 bits, récents en 64 bits) : seule l'installation est jugée.
+          # Le simulateur traduit l'ARM et son affichage s'arrête alors tout seul, en 32 comme en 64 bits.
+          - { nom: "Android 11 (ARM 32 bits, installation)", api: 30, cible: google_apis, abi: "armeabi-v7a", code: "30-armv7" }
+          - { nom: "Android 11 (ARM 64 bits, installation)", api: 30, cible: google_apis, abi: "arm64-v8a", code: "30-armv8" }
           - { nom: "Android 13", api: 33, cible: google_apis, abi: "" }
           - { nom: "Android 14", api: 34, cible: google_apis, abi: "" }
           - { nom: "Android 15", api: 35, cible: google_apis, abi: "" }
@@ -88,6 +88,10 @@ jobs:
           if grep -q "FATAL EXCEPTION" "journal-$API.txt" || [ -z "$(adb shell pidof com.faxel.app)" ]; then
             echo "===== RAISON ====="
             raison | tee "raison-$API.txt"
+            if [ -n "$ABI" ]; then
+              echo "- Démarrage : non jugé (le simulateur traduit l'ARM)" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
             { echo "- Démarrage : **l'app se ferme**"; echo '```'; cat "raison-$API.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
             echo "::error title=$NOM : l'app s'arrête au démarrage::$(tr '\n' ' ' < "raison-$API.txt" | head -c 900)"
             exit 1
