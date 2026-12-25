@@ -66,7 +66,7 @@ jobs:
           raison() {
             {
               grep -A12 "FATAL EXCEPTION" "journal-$API.txt" | head -14
-              grep -E "Fatal signal|Abort message|signal [0-9]+ \(SIG|DEBUG +: +#[0-9]+ |backtrace|dlopen failed|UnsatisfiedLinkError|com.faxel.app.*has died|Force finishing.*com.faxel.app" "journal-$API.txt" | head -40
+              grep -E "Fatal signal|Abort message|signal [0-9]+ \(SIG|DEBUG +: +#[0-9]+ |backtrace|dlopen failed|UnsatisfiedLinkError|com.faxel.app.*has died|Force finishing.*com.faxel.app|Killing [0-9]+:com.faxel.app|Force stopping com.faxel.app" "journal-$API.txt" | head -40
             } | sed -E 's/^[0-9-]+ [0-9:.]+ +[0-9]+ +[0-9]+ //' | cut -c1-220
           }
           OPTION=""; [ -n "$ABI" ] && OPTION="--abi $ABI"
@@ -93,15 +93,20 @@ jobs:
           if [ -z "$ABI" ] && [ -n "$(adb shell pidof com.faxel.app)" ]; then
             # Reconnaissance de morceaux, de bout en bout, dans l'app elle-même.
             adb shell am start -n com.faxel.app/.MainActivity --ez cinevo.essai true > /dev/null 2>&1
-            RECO=""
-            for attente in $(seq 1 30); do
+            # Puis filigrane et compression, sur une vidéo fabriquée.
+            RECO=""; VIDEO=""
+            for attente in $(seq 1 75); do
               sleep 4
-              RECO=$(adb logcat -d -s CinevoEssai:I | grep -o "reconnaissance : .*" | tail -1)
-              [ -n "$RECO" ] && break
+              JOURNAL=$(adb logcat -d -s CinevoEssai:I)
+              RECO=$(echo "$JOURNAL" | grep -o "reconnaissance : .*" | tail -1)
+              VIDEO=$(echo "$JOURNAL" | grep -o "video : .*" | tail -1)
+              [ -n "$VIDEO" ] && break
+              [ -z "$(adb shell pidof com.faxel.app)" ] && break
             done
-            echo "- ${RECO:-reconnaissance : pas de réponse}" >> "$GITHUB_STEP_SUMMARY"
-            if [ "$RECO" = "reconnaissance : ok" ]; then echo "::notice title=$NOM::$RECO"
-            else echo "::warning title=$NOM::${RECO:-reconnaissance : pas de réponse}"; fi
+            for ligne in "${RECO:-reconnaissance : pas de réponse}" "${VIDEO:-video : pas de réponse}"; do
+              echo "- $ligne" >> "$GITHUB_STEP_SUMMARY"
+              if [ "${ligne##* : }" = "ok" ]; then echo "::notice title=$NOM::$ligne"; else echo "::warning title=$NOM::${ligne:0:600}"; fi
+            done
           fi
           adb logcat -d > "journal-$API.txt"
           if grep -q "FATAL EXCEPTION" "journal-$API.txt" || [ -z "$(adb shell pidof com.faxel.app)" ]; then

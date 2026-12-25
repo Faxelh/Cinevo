@@ -291,7 +291,7 @@ jobs:
           fi
           APP=$(find build/sim/Build/Products -maxdepth 2 -name "Faxel.app" | head -1)
           xcrun simctl install "$UDID" "$APP"
-          SIMCTL_CHILD_FAXEL_SELFTEST=1 perl -e 'alarm shift; exec @ARGV' 300 \
+          SIMCTL_CHILD_FAXEL_SELFTEST=1 perl -e 'alarm shift; exec @ARGV' 420 \
             xcrun simctl launch --console-pty "$UDID" com.faxel.player > ../selftest.log 2>&1 || true
           tail -n 60 ../selftest.log
           RESULT=$(grep -a "FAXEL-SELFTEST-RESULT" ../selftest.log | tail -1 || true)
