@@ -66,7 +66,7 @@ jobs:
           raison() {
             {
               grep -A12 "FATAL EXCEPTION" "journal-$API.txt" | head -14
-              grep -E "Fatal signal|Abort message|signal [0-9]+ \(SIG|DEBUG +: +#[0-9]+ |backtrace|dlopen failed|UnsatisfiedLinkError|has died|Force finishing" "journal-$API.txt" | head -40
+              grep -E "Fatal signal|Abort message|signal [0-9]+ \(SIG|DEBUG +: +#[0-9]+ |backtrace|dlopen failed|UnsatisfiedLinkError|com.faxel.app.*has died|Force finishing.*com.faxel.app" "journal-$API.txt" | head -40
             } | sed -E 's/^[0-9-]+ [0-9:.]+ +[0-9]+ +[0-9]+ //' | cut -c1-220
           }
           OPTION=""; [ -n "$ABI" ] && OPTION="--abi $ABI"
@@ -81,9 +81,28 @@ jobs:
           echo "- Installation : réussie" >> "$GITHUB_STEP_SUMMARY"
           adb shell pm grant com.faxel.app android.permission.POST_NOTIFICATIONS > /dev/null 2>&1
           adb logcat -c
-          adb shell monkey -p com.faxel.app -c android.intent.category.LAUNCHER 1 > /dev/null 2>&1
-          sleep 40
+          # Le simulateur est parfois encore occupé (services Google qui redémarrent) : on ouvre l'app jusqu'à trois fois.
+          for essai in 1 2 3; do
+            adb shell am start -W -n com.faxel.app/.MainActivity 2>&1 | tail -3
+            sleep 12
+            [ -n "$(adb shell pidof com.faxel.app)" ] && break
+            grep -q "FATAL EXCEPTION" <(adb logcat -d) && break
+          done
+          sleep 28
           adb exec-out screencap -p > "ecran-$API.png"
+          if [ -z "$ABI" ] && [ -n "$(adb shell pidof com.faxel.app)" ]; then
+            # Reconnaissance de morceaux, de bout en bout, dans l'app elle-même.
+            adb shell am start -n com.faxel.app/.MainActivity --ez cinevo.essai true > /dev/null 2>&1
+            RECO=""
+            for attente in $(seq 1 30); do
+              sleep 4
+              RECO=$(adb logcat -d -s CinevoEssai:I | grep -o "reconnaissance : .*" | tail -1)
+              [ -n "$RECO" ] && break
+            done
+            echo "- ${RECO:-reconnaissance : pas de réponse}" >> "$GITHUB_STEP_SUMMARY"
+            if [ "$RECO" = "reconnaissance : ok" ]; then echo "::notice title=$NOM::$RECO"
+            else echo "::warning title=$NOM::${RECO:-reconnaissance : pas de réponse}"; fi
+          fi
           adb logcat -d > "journal-$API.txt"
           if grep -q "FATAL EXCEPTION" "journal-$API.txt" || [ -z "$(adb shell pidof com.faxel.app)" ]; then
             echo "===== RAISON ====="
