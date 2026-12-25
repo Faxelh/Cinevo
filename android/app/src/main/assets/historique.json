@@ -1,12 +1,21 @@
 [
   {
-    "date": "2026-12-25T16:52:59Z",
+    "date": "2026-12-25T17:08:12Z",
     "titre": "Nouveautés du 25 décembre",
     "titre_en": "What's new on December 25",
     "titre_es": "Novedades del 25 de diciembre",
     "titre_de": "Neu am 25. Dezember",
     "titre_ru": "Новое 25 декабря",
     "items": [
+      {
+        "plateforme": "android",
+        "texte": "Stabilité : Cinevo ne se ferme plus tout seul quand les services Google du téléphone se mettent à jour.",
+        "en": "Stability: Cinevo no longer closes by itself when the phone's Google services update.",
+        "es": "Estabilidad: Cinevo ya no se cierra solo cuando se actualizan los servicios de Google del teléfono.",
+        "de": "Stabilität: Cinevo schließt sich nicht mehr von selbst, wenn sich die Google-Dienste des Telefons aktualisieren.",
+        "ru": "Стабильность: Cinevo больше не закрывается сам, когда на телефоне обновляются службы Google.",
+        "date": "2026-12-25T17:08:12Z"
+      },
       {
         "plateforme": "tous",
         "texte": "Le moteur de téléchargement se met à jour tout seul, chaque jour, sans réinstaller Cinevo. Chaque nouvelle version est d'abord essayée, puis vérifiée par son empreinte ; si elle ne s'ouvre pas, l'ancienne revient. À voir dans Réglages › Mises à jour.",
