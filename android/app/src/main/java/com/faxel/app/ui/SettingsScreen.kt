@@ -399,6 +399,10 @@ private fun PageContent(page: SettingsPage) {
                 SizeSlider(stringResource(R.string.home_title_size), Prefs.homeTitleSize.value, 10f..40f, 22f, { "${it.toInt()}" }) {
                     Prefs.homeTitleSize.value = it.roundToInt().toFloat()
                 }
+                val context = LocalContext.current
+                Toggle(stringResource(R.string.season_setting), stringResource(R.string.season_setting_hint), SeasonCenter.enabled) {
+                    SeasonCenter.change(context, it)
+                }
             }
             SettingsPage.Files -> FilesPage()
             SettingsPage.Sources -> SettingsCard { LinkedFoldersSection() }

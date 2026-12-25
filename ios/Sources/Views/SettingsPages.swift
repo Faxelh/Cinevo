@@ -784,6 +784,7 @@ private struct TextSettings: View {
 }
 
 private struct HomeSettings: View {
+    @AppStorage(Season.switchKey) private var seasonWishes = true
     @AppStorage("homeTitleSize") private var homeTitleSize = 30.0
 
     var body: some View {
@@ -806,6 +807,11 @@ private struct HomeSettings: View {
                 }
             }
             Section { SettingsLink(page: .shortcuts) }
+            Section {
+                Toggle(L("Vœux des fêtes"), isOn: $seasonWishes)
+            } footer: {
+                Text(L("Un message à Noël et au Nouvel An, une seule fois."))
+            }
         }
     }
 }

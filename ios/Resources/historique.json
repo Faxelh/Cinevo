@@ -1,5 +1,42 @@
 [
   {
+    "date": "2026-12-25T10:01:15Z",
+    "titre": "Nouveautés du 25 décembre",
+    "titre_en": "What's new on December 25",
+    "titre_es": "Novedades del 25 de diciembre",
+    "titre_de": "Neu am 25. Dezember",
+    "titre_ru": "Новое 25 декабря",
+    "items": [
+      {
+        "plateforme": "tous",
+        "texte": "Joyeux Noël ! Un message de vœux s'affiche à Noël, au réveillon et au Nouvel An, avec de la neige ou des confettis. Il revient chaque année et se désactive dans les Réglages.",
+        "en": "Merry Christmas! A greeting appears at Christmas, New Year's Eve and New Year, with snow or confetti. It comes back every year and can be turned off in Settings.",
+        "es": "¡Feliz Navidad! Aparece una felicitación en Navidad, Nochevieja y Año Nuevo, con nieve o confeti. Vuelve cada año y se desactiva en Ajustes.",
+        "de": "Frohe Weihnachten! Zu Weihnachten, Silvester und Neujahr erscheint ein Gruß mit Schnee oder Konfetti. Er kommt jedes Jahr wieder und lässt sich in den Einstellungen abschalten.",
+        "ru": "С Рождеством! На Рождество, 31 декабря и Новый год появляется поздравление со снегом или конфетти. Оно возвращается каждый год и отключается в настройках.",
+        "date": "2026-12-25T10:01:15Z"
+      },
+      {
+        "plateforme": "tous",
+        "texte": "Nos applications : Cinevo, Fremote, Music et Nyx Downloader au même endroit, avec leur icône, leur version et un bouton pour les ouvrir ou les installer.",
+        "en": "Our apps: Cinevo, Fremote, Music and Nyx Downloader in one place, with their icon, version and a button to open or install them.",
+        "es": "Nuestras aplicaciones: Cinevo, Fremote, Music y Nyx Downloader en un mismo lugar, con su icono, su versión y un botón para abrirlas o instalarlas.",
+        "de": "Unsere Apps: Cinevo, Fremote, Music und Nyx Downloader an einem Ort, mit Symbol, Version und einer Schaltfläche zum Öffnen oder Installieren.",
+        "ru": "Наши приложения: Cinevo, Fremote, Music и Nyx Downloader в одном месте, со значком, версией и кнопкой для открытия или установки.",
+        "date": "2026-12-25T10:01:15Z"
+      },
+      {
+        "plateforme": "android",
+        "texte": "Téléphones simples (processeur ARMv7) : la création de sous-titres ne ferme plus l'app.",
+        "en": "Basic phones (ARMv7 processor): creating subtitles no longer closes the app.",
+        "es": "Teléfonos sencillos (procesador ARMv7): crear subtítulos ya no cierra la app.",
+        "de": "Einfache Handys (ARMv7-Prozessor): Das Erstellen von Untertiteln schließt die App nicht mehr.",
+        "ru": "Простые телефоны (процессор ARMv7): создание субтитров больше не закрывает приложение.",
+        "date": "2026-12-25T10:01:15Z"
+      }
+    ]
+  },
+  {
     "date": "2026-12-24T22:48:09Z",
     "titre": "Nouveautés du 24 décembre",
     "titre_en": "What's new on December 24",

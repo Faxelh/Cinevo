@@ -40,7 +40,8 @@ class SettingsPage(QWidget):
         self.layouts = {}
         for key, glyph, label in (("downloads", "\uE896", L("Téléchargements")), ("playback", "\uE768", L("Lecture")),
                                   ("browser", "\uE774", L("Navigateur")), ("look", "\uE790", L("Apparence et langue")),
-                                  ("files", "\uE8B7", L("Bibliothèque et stockage")), ("updates", "\uE72C", L("Mises à jour"))):
+                                  ("files", "\uE8B7", L("Bibliothèque et stockage")), ("updates", "\uE72C", L("Mises à jour")),
+                                  ("apps", "\uE71D", L("Nos applications"))):
             item = QListWidgetItem(glyph_icon(glyph), label)
             item.setSizeHint(QSize(0, 44))
             self.categories.addItem(item)
@@ -79,6 +80,10 @@ class SettingsPage(QWidget):
         news = QPushButton(L("Nouveautés"))
         news.clicked.connect(self._news)
         form.addRow("", news)
+
+        # Nos applications
+        from ..catalog import AppsPanel
+        self.layouts["apps"].addWidget(AppsPanel(window.version))
 
         # Téléchargements
         _box, form = self._section("downloads", L("Téléchargements"))
@@ -129,6 +134,10 @@ class SettingsPage(QWidget):
         self.theme_choice.setCurrentIndex(max(0, self.theme_choice.findData(theme.mode())))
         self.theme_choice.currentIndexChanged.connect(self._theme)
         form.addRow(L("Thème"), self.theme_choice)
+        wishes = QCheckBox(L("Vœux des fêtes"))
+        wishes.setToolTip(L("Un message à Noël et au Nouvel An, une seule fois."))
+        wishes.setChecked(QSettings().value("seasonWishes", True, type=bool))
+        wishes.toggled.connect(self._wishes)
         accents = QHBoxLayout()
         for color in theme.ACCENTS:
             swatch = QPushButton("")
@@ -138,6 +147,7 @@ class SettingsPage(QWidget):
             accents.addWidget(swatch)
         accents.addStretch(1)
         form.addRow(L("Couleur"), accents)
+        form.addRow("", wishes)
         self.language = QComboBox()
         for code, name in i18n.LANGUAGES:
             self.language.addItem(name, code)
@@ -237,6 +247,10 @@ class SettingsPage(QWidget):
         box.toggled.connect(lambda on, k=key: self._engine_setting(k, on))
         self.toggles[key] = box
         return box
+
+    def _wishes(self, on):
+        QSettings().setValue("seasonWishes", on)
+        self.window_.home.refresh()
 
     def _category(self, row):
         self.stack.setCurrentIndex(row)

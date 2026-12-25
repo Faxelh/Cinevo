@@ -163,6 +163,7 @@ struct RootView: View {
                     }
             }
         }
+        .seasonWishes(busy: model.videoSession != nil || model.appLocked || model.showBrowser)
         .overlay {
             if model.appLocked {
                 LockView()

@@ -1,5 +1,15 @@
 [
   {
+    "date": "2026-12-25T10:01:15Z",
+    "titre": "Vœux des fêtes et Nos applications",
+    "items": [
+      {
+        "plateforme": "tous",
+        "texte": "Season (vœux), CatalogApp (Nos applications), SoundTags protégé sur ARMv7."
+      }
+    ]
+  },
+  {
     "date": "2026-12-24T22:48:09Z",
     "titre": "Reels v5 : décision à l'arrivée, garde contre l'écran noir, barre sous la page",
     "items": [

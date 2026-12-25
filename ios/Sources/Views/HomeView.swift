@@ -45,6 +45,7 @@ struct HomeView: View {
     @AppStorage("homeShortcuts") private var shortcutsRaw = HomeShortcut.defaultRaw
 
     private var greeting: String {
+        if let season = Season.current { return season.hello + "," }
         let hour = Calendar.current.component(.hour, from: Date())
         if hour < 5 || hour >= 18 { return L("Bonsoir,") }
         if hour >= 12 { return L("Bon après-midi,") }
@@ -155,6 +156,7 @@ struct HomeView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 28) {
                     welcomeHeader
+                    SeasonBanner()
                     if let error = model.engineError {
                         EngineErrorCard(message: error)
                             .padding(.horizontal, 16)

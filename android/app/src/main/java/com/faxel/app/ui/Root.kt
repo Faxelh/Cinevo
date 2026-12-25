@@ -319,6 +319,7 @@ fun FaxelRoot() {
 
     StorageAccessDialog()
     com.faxel.app.update.UpdateCheck()
+    SeasonWishes(busy = VideoState.open || audioOpen)
 }
 
 @Composable

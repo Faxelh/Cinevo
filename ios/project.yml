@@ -42,7 +42,7 @@ targets:
         CFBundleURLTypes:
           - CFBundleURLName: "com.faxel.player"
             CFBundleURLSchemes: [faxel]
-        LSApplicationQueriesSchemes: [shareddocuments]
+        LSApplicationQueriesSchemes: [shareddocuments, faxel, faxelmusic]
         NSFaceIDUsageDescription: "Cinevo utilise Face ID pour protéger votre Coffre de fichiers privés."
         NSLocalNetworkUsageDescription: "Cinevo reçoit les fichiers envoyés depuis votre ordinateur par Wi-Fi (Transfert Wi-Fi)."
         NSPhotoLibraryAddUsageDescription: "Cinevo ajoute les vidéos et photos téléchargées à votre app Photos."

@@ -35,6 +35,7 @@
     <!-- Savoir si FRemote est installé (bouton « Ouvrir FRemote »). -->
     <queries>
         <package android:name="com.faxel.fremote" />
+        <package android:name="com.faxel.music" />
     </queries>
 
     <application

@@ -93,6 +93,7 @@ fun HomeScreen(onNavigate: (Tab) -> Unit, onSearch: () -> Unit, onCompression: (
             if (matching.isEmpty()) null else Triple(path, name, matching)
         }
     }
+    val season = SeasonCenter.current(LocalContext.current)
     LazyColumn(
         Modifier.fillMaxSize(),
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 24.dp),
@@ -113,7 +114,7 @@ fun HomeScreen(onNavigate: (Tab) -> Unit, onSearch: () -> Unit, onCompression: (
                         hour >= 12 -> R.string.home_greeting_afternoon
                         else -> R.string.home_greeting_morning
                     }
-                    val greeting = stringResource(greetingRes).trimEnd(',', ' ')
+                    val greeting = stringResource(season?.hello ?: greetingRes).trimEnd(',', ' ')
                     val displayName = Prefs.profileName.value.trim()
                     val size = Prefs.homeTitleSize.value
                     Text(
@@ -138,6 +139,7 @@ fun HomeScreen(onNavigate: (Tab) -> Unit, onSearch: () -> Unit, onCompression: (
                 }
             }
         }
+        if (season != null && SeasonCenter.hidden != season.key) item { SeasonBanner(season) }
         // Des tuiles colorées plutôt qu'une liste grise : deux par ligne.
         item {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {

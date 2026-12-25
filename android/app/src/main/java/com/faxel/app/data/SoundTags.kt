@@ -1,5 +1,6 @@
 package com.faxel.app.data
 
+import android.os.Build
 import android.content.Context
 import android.media.MediaCodec
 import android.media.MediaExtractor
@@ -100,6 +101,16 @@ object SoundTags {
 
     private class Event(val key: String, val start: Long, var end: Long, var score: Float)
 
+    /** La bibliothèque des sons est compilée pour ARMv8 : sur un téléphone ARMv7, l'appeler fermerait l'app. */
+    private val supported: Boolean by lazy {
+        Build.SUPPORTED_64_BIT_ABIS.isNotEmpty() || runCatching {
+            File("/proc/cpuinfo").readLines().any { line ->
+                line.startsWith("CPU architecture") &&
+                    (line.substringAfter(':').trim().takeWhile { it.isDigit() }.toIntOrNull() ?: 0) >= 8
+            }
+        }.getOrDefault(false)
+    }
+
     private fun modelFile(context: Context) = File(context.filesDir, "yamnet.tflite")
 
     /** Télécharge le modèle des sons s'il manque (4 Mo). Faux si impossible. */
@@ -119,7 +130,7 @@ object SoundTags {
 
     /** Ajoute les sons au .srt (sur place). Hors du fil principal. Sans effet si quelque chose manque. */
     fun annotate(context: Context, srt: File, video: File, language: String, cancelled: () -> Boolean) {
-        if (!ensureModel(context)) return
+        if (!supported || !ensureModel(context)) return
         val events = runCatching { detect(context, video, cancelled) }.getOrNull() ?: return
         if (events.isEmpty() || cancelled()) return
         val names = labels[language] ?: labels.getValue("en")

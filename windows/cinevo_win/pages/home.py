@@ -9,6 +9,7 @@ from PySide6.QtWidgets import (QFrame, QGridLayout, QHBoxLayout, QLabel, QLineEd
 
 from .. import i18n
 from ..i18n import L
+from ..season import SeasonBanner, SeasonWishes, current as current_season
 from ..util import clock, glyph_icon, is_audio, placeholder, rounded, size
 
 CARD = QSize(232, 131)
@@ -159,6 +160,8 @@ class HomePage(QWidget):
         row.addWidget(go)
         box.addLayout(row)
         layout.addWidget(hero)
+        self.season = SeasonBanner(lambda season: SeasonWishes(window.centralWidget(), season))
+        layout.addWidget(self.season)
 
         shortcuts = QGridLayout()
         shortcuts.setSpacing(12)
@@ -223,7 +226,9 @@ class HomePage(QWidget):
         self._stale = False
         now = datetime.datetime.now()
         self.date.setText(QLocale(i18n.code()).toString(now.date(), "dddd d MMMM").upper())
-        self.hello.setText(L("Bonjour") if 5 <= now.hour < 18 else L("Bonsoir"))
+        season = current_season()
+        self.hello.setText(season.hello if season else L("Bonjour") if 5 <= now.hour < 18 else L("Bonsoir"))
+        self.season.refresh()
         entries = [e for e in (self.engine.library or {}).get("entries") or [] if e.get("exists")]
         sounds = sum(1 for e in entries if is_audio(e))
         total = sum(float(e.get("filesize") or 0) for e in entries)

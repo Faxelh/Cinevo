@@ -9,6 +9,7 @@ SRC = os.path.abspath(os.path.join(HERE, "..", "src"))
 datas = [
     ("cinevo_win/i18n/*.json", "cinevo_win/i18n"),
     ("cinevo_win/reel.js", "cinevo_win"),
+    ("cinevo_win/apps/*.png", "cinevo_win/apps"),
     ("cinevo.ico", "."),
     ("cinevo.png", "."),
     ("icons/*", "icons"),

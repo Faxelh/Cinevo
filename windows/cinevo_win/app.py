@@ -155,7 +155,8 @@ class MainWindow(QMainWindow):
         self.engine.start()
         self.restoreGeometry(QSettings().value("geometry", b""))
         QTimer.singleShot(1500, self._whats_new)
-        from . import appicon
+        from . import appicon, season
+        QTimer.singleShot(2600, lambda: season.offer(self))
         QTimer.singleShot(800, lambda: appicon.startup(self, self.build))
         if QSettings().value("autoUpdate", True, type=bool):
             QTimer.singleShot(4000, lambda: self.check_updates(manual=False))
