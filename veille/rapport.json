@@ -1,0 +1,309 @@
+{
+ "date": "2026-12-25T16:59:35Z",
+ "tests_moteur": true,
+ "erreurs": [],
+ "actions": [
+  "moteur publié : yt-dlp 2026.12.12, yt-dlp-ejs 0.9.0, certifi 2026.11.20, requests 2.34.2, urllib3 2.8.1, idna 3.22"
+ ],
+ "moteur": {
+  "yt-dlp": "2026.12.12",
+  "yt-dlp-ejs": "0.9.0",
+  "certifi": "2026.11.20",
+  "requests": "2.34.2",
+  "urllib3": "2.8.1",
+  "idna": "3.22"
+ },
+ "composants": [
+  {
+   "app": "Cinevo",
+   "systeme": "Android",
+   "source": "Maven",
+   "nom": "androidx.activity:activity-compose",
+   "installe": "1.9.2",
+   "dernier": "1.13.1"
+  },
+  {
+   "app": "Cinevo",
+   "systeme": "Android",
+   "source": "Maven",
+   "nom": "androidx.appcompat:appcompat",
+   "installe": "1.7.0",
+   "dernier": "1.8.0"
+  },
+  {
+   "app": "Cinevo",
+   "systeme": "Android",
+   "source": "Maven",
+   "nom": "androidx.core:core-ktx",
+   "installe": "1.13.1",
+   "dernier": "1.20.0"
+  },
+  {
+   "app": "Cinevo",
+   "systeme": "Android",
+   "source": "Maven",
+   "nom": "androidx.lifecycle:lifecycle-runtime-ktx",
+   "installe": "2.8.6",
+   "dernier": "2.11.1"
+  },
+  {
+   "app": "Cinevo",
+   "systeme": "Android",
+   "source": "Maven",
+   "nom": "androidx.media3:media3-exoplayer",
+   "installe": "1.4.1",
+   "dernier": "1.11.2"
+  },
+  {
+   "app": "Cinevo",
+   "systeme": "Android",
+   "source": "Maven",
+   "nom": "androidx.media3:media3-session",
+   "installe": "1.4.1",
+   "dernier": "1.11.2"
+  },
+  {
+   "app": "Cinevo",
+   "systeme": "Android",
+   "source": "Maven",
+   "nom": "androidx.media3:media3-ui",
+   "installe": "1.4.1",
+   "dernier": "1.11.2"
+  },
+  {
+   "app": "Cinevo",
+   "systeme": "Android",
+   "source": "Maven",
+   "nom": "androidx.media3:media3-transformer",
+   "installe": "1.4.1",
+   "dernier": "1.11.2"
+  },
+  {
+   "app": "Cinevo",
+   "systeme": "Android",
+   "source": "Maven",
+   "nom": "androidx.media3:media3-effect",
+   "installe": "1.4.1",
+   "dernier": "1.11.2"
+  },
+  {
+   "app": "Cinevo",
+   "systeme": "Android",
+   "source": "Maven",
+   "nom": "androidx.javascriptengine:javascriptengine",
+   "installe": "1.0.0",
+   "dernier": "1.1.1"
+  },
+  {
+   "app": "Cinevo",
+   "systeme": "Android",
+   "source": "Maven",
+   "nom": "io.coil-kt:coil-compose",
+   "installe": "2.7.0",
+   "dernier": "2.7.0"
+  },
+  {
+   "app": "Cinevo",
+   "systeme": "Android",
+   "source": "Maven",
+   "nom": "io.coil-kt:coil-video",
+   "installe": "2.7.0",
+   "dernier": "2.7.0"
+  },
+  {
+   "app": "Cinevo",
+   "systeme": "Android",
+   "source": "Maven",
+   "nom": "org.jetbrains.kotlinx:kotlinx-coroutines-android",
+   "installe": "1.8.1",
+   "dernier": "1.11.0"
+  },
+  {
+   "app": "Cinevo",
+   "systeme": "Android",
+   "source": "Maven",
+   "nom": "com.google.mlkit:translate",
+   "installe": "17.0.3",
+   "dernier": "17.0.3"
+  },
+  {
+   "app": "Cinevo",
+   "systeme": "Android",
+   "source": "Maven",
+   "nom": "com.alphacephei:vosk-android",
+   "installe": "0.3.47",
+   "dernier": "0.3.75"
+  },
+  {
+   "app": "Cinevo",
+   "systeme": "Android",
+   "source": "Maven",
+   "nom": "net.java.dev.jna:jna",
+   "installe": "5.13.0",
+   "dernier": "5.19.1"
+  },
+  {
+   "app": "Cinevo",
+   "systeme": "Android",
+   "source": "Maven",
+   "nom": "com.google.mediapipe:tasks-audio",
+   "installe": "0.10.14",
+   "dernier": "1.5.0"
+  },
+  {
+   "app": "Music",
+   "systeme": "Android",
+   "source": "Maven",
+   "nom": "androidx.activity:activity-compose",
+   "installe": "1.9.2",
+   "dernier": "1.13.1"
+  },
+  {
+   "app": "Music",
+   "systeme": "Android",
+   "source": "Maven",
+   "nom": "androidx.appcompat:appcompat",
+   "installe": "1.7.0",
+   "dernier": "1.8.0"
+  },
+  {
+   "app": "Music",
+   "systeme": "Android",
+   "source": "Maven",
+   "nom": "androidx.core:core-ktx",
+   "installe": "1.13.1",
+   "dernier": "1.20.0"
+  },
+  {
+   "app": "Music",
+   "systeme": "Android",
+   "source": "Maven",
+   "nom": "androidx.lifecycle:lifecycle-runtime-ktx",
+   "installe": "2.8.6",
+   "dernier": "2.11.1"
+  },
+  {
+   "app": "Music",
+   "systeme": "Android",
+   "source": "Maven",
+   "nom": "androidx.lifecycle:lifecycle-runtime-compose",
+   "installe": "2.8.6",
+   "dernier": "2.11.1"
+  },
+  {
+   "app": "Music",
+   "systeme": "Android",
+   "source": "Maven",
+   "nom": "androidx.media3:media3-exoplayer",
+   "installe": "1.4.1",
+   "dernier": "1.11.2"
+  },
+  {
+   "app": "Music",
+   "systeme": "Android",
+   "source": "Maven",
+   "nom": "androidx.media3:media3-session",
+   "installe": "1.4.1",
+   "dernier": "1.11.2"
+  },
+  {
+   "app": "Music",
+   "systeme": "Android",
+   "source": "Maven",
+   "nom": "androidx.media3:media3-transformer",
+   "installe": "1.4.1",
+   "dernier": "1.11.2"
+  },
+  {
+   "app": "Music",
+   "systeme": "Android",
+   "source": "Maven",
+   "nom": "io.coil-kt:coil-compose",
+   "installe": "2.7.0",
+   "dernier": "2.7.0"
+  },
+  {
+   "app": "Music",
+   "systeme": "Android",
+   "source": "Maven",
+   "nom": "org.jetbrains.kotlinx:kotlinx-coroutines-android",
+   "installe": "1.8.1",
+   "dernier": "1.11.0"
+  },
+  {
+   "app": "Cinevo",
+   "systeme": "tous",
+   "source": "PyPI",
+   "nom": "yt-dlp",
+   "installe": "2026.12.12",
+   "dernier": "2026.12.12"
+  },
+  {
+   "app": "Cinevo",
+   "systeme": "tous",
+   "source": "PyPI",
+   "nom": "yt-dlp-ejs",
+   "installe": "0.9.0",
+   "dernier": "0.9.0"
+  },
+  {
+   "app": "Cinevo",
+   "systeme": "tous",
+   "source": "PyPI",
+   "nom": "certifi",
+   "installe": "2026.11.20",
+   "dernier": "2026.11.20"
+  },
+  {
+   "app": "Cinevo",
+   "systeme": "tous",
+   "source": "PyPI",
+   "nom": "requests",
+   "installe": "2.34.2",
+   "dernier": "2.34.2"
+  },
+  {
+   "app": "Cinevo",
+   "systeme": "tous",
+   "source": "PyPI",
+   "nom": "urllib3",
+   "installe": "2.8.1",
+   "dernier": "2.8.1"
+  },
+  {
+   "app": "Cinevo",
+   "systeme": "tous",
+   "source": "PyPI",
+   "nom": "idna",
+   "installe": "3.22",
+   "dernier": "3.22"
+  },
+  {
+   "app": "Cinevo",
+   "systeme": "Windows",
+   "source": "PyPI",
+   "nom": "pyside6",
+   "installe": "6.12.1",
+   "dernier": "6.12.1"
+  }
+ ],
+ "failles": [],
+ "python_iphone": "3.13-b20",
+ "compilations": {
+  "ios": {
+   "derniere": "success",
+   "numero": 202,
+   "reussie": "2026-12-25T16:03:48Z"
+  },
+  "android": {
+   "derniere": "success",
+   "numero": 197,
+   "reussie": "2026-12-25T16:03:49Z"
+  },
+  "windows": {
+   "derniere": "success",
+   "numero": 24,
+   "reussie": "2026-12-25T16:03:50Z"
+  }
+ }
+}
