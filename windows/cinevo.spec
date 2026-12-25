@@ -1,7 +1,7 @@
 # Construction de Cinevo pour Windows (PyInstaller) : python -m PyInstaller cinevo.spec
 import os
 
-from PyInstaller.utils.hooks import collect_data_files, collect_submodules
+from PyInstaller.utils.hooks import collect_data_files, collect_submodules, copy_metadata
 
 HERE = os.path.abspath(".")
 SRC = os.path.abspath(os.path.join(HERE, "..", "src"))
@@ -14,10 +14,14 @@ datas = [
     ("cinevo.png", "."),
     ("icons/*", "icons"),
     ("../ios/Resources/historique.json", "."),
+    ("../ios/Resources/voeux.json", "."),
 ]
 if os.path.exists("version.json"):
     datas.append(("version.json", "."))
 datas += collect_data_files("yt_dlp_ejs")
+# Versions livrées : le moteur qui se met à jour tout seul les compare à celles qu'il reçoit.
+for package in ("yt-dlp", "yt-dlp-ejs", "certifi", "requests", "urllib3", "idna"):
+    datas += copy_metadata(package)
 binaries = []
 for tool in ("deno.exe", "ffmpeg.exe"):
     if os.path.exists(os.path.join("bin", tool)):

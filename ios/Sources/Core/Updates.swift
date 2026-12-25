@@ -434,6 +434,7 @@ struct UpdatesView: View {
                         .foregroundColor(updater.failed ? .orange : .green)
                 }
             }
+            EngineUpdateSection()
             Section {
                 SettingsLink(page: .changelog)
             }
@@ -457,5 +458,67 @@ struct UpdatesView: View {
         .sheet(item: $card) { v in
             UpdateCard(version: v).presentationDragIndicator(.visible)
         }
+    }
+}
+
+/// Le moteur de téléchargement se met à jour tout seul, chaque jour, sans réinstaller l'app.
+private struct EngineUpdateSection: View {
+    @AppStorage("engineAuto") private var auto = true
+    @State private var version = "—"
+    @State private var waiting: String?
+    @State private var state = ""
+    @State private var checking = false
+
+    var body: some View {
+        Section {
+            HStack {
+                Text(L("Version"))
+                Spacer()
+                Text("yt-dlp " + version).foregroundColor(.secondary).monospacedDigit()
+            }
+            Toggle(L("Se met à jour tout seul, chaque jour"), isOn: $auto)
+                .onChange(of: auto) { on in
+                    PythonEngine.shared.run("settings", ["values": ["engine_auto": on]])
+                }
+            Button {
+                checking = true
+                PythonEngine.shared.run("engine_update", ["check": true], slow: true) { result in
+                    checking = false
+                    show(result)
+                    if waiting == nil && state.isEmpty { state = "ok" }
+                }
+            } label: {
+                HStack {
+                    Text(L("Vérifier le moteur maintenant"))
+                    Spacer()
+                    if checking { ProgressView() }
+                }
+            }
+            .disabled(checking)
+            if let waiting {
+                Label(L("La version {version} est prête : elle servira à la prochaine ouverture.", ["version": waiting]),
+                      systemImage: "checkmark.seal.fill").foregroundColor(.green)
+            } else if state == "ok" {
+                Label(L("Le moteur est à jour."), systemImage: "checkmark.circle").foregroundColor(.green)
+            } else if state == "erreur" {
+                Label(L("Vérification impossible. Vérifiez la connexion."), systemImage: "wifi.exclamationmark").foregroundColor(.orange)
+            }
+        } header: {
+            Text(L("Moteur de téléchargement"))
+        } footer: {
+            Text(L("Le moteur reçoit les corrections des sites et de sécurité sans réinstaller {app}. Environ 4 Mo, seulement quand il y a du nouveau.",
+                   ["app": FaxelApps.me]))
+        }
+        .onAppear {
+            PythonEngine.shared.run("info") { info in
+                version = jsonString(info["ytdlp"]) ?? "—"
+                show(info["engine"] as? [String: Any] ?? [:])
+            }
+        }
+    }
+
+    private func show(_ result: [String: Any]) {
+        waiting = jsonString(result["waiting"])
+        state = jsonString(result["message"]) ?? ""
     }
 }

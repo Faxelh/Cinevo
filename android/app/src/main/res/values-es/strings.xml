@@ -960,14 +960,12 @@
     <string name="season_reveillon">Feliz Nochevieja</string>
     <string name="season_nouvelan">Feliz año nuevo</string>
     <string name="season_nouvelan_year">Feliz año nuevo %1$s</string>
-    <string name="season_noel_text">Que esta fiesta le traiga alegría, paz y buenos momentos con sus seres queridos.</string>
-    <string name="season_reveillon_text">Gracias por pasar este año con %1$s. Disfrute de la noche y nos vemos en %2$s.</string>
     <string name="season_nouvelan_text">Salud, alegría y éxito para usted y los suyos. Gracias por formar parte de la aventura %1$s.</string>
     <string name="season_sign">Faxel, creador de %1$s</string>
     <string name="season_thanks">¡Gracias!</string>
     <string name="season_share">Compartir mis deseos</string>
     <string name="season_setting">Felicitaciones de fiestas</string>
-    <string name="season_setting_hint">Un mensaje en Navidad y Año Nuevo, una sola vez.</string>
+    <string name="season_setting_hint">Del 24 de diciembre al 10 de enero: un mensaje nuevo cada 5 minutos.</string>
     <string name="apps_this">Esta aplicación</string>
     <string name="apps_installed">Instalada</string>
     <string name="apps_version">Versión %1$s</string>
@@ -1141,4 +1139,20 @@
     <string name="ms_hours">%1$d h %2$d min</string>
     <string name="ms_more">Mostrar más</string>
     <string name="fb_shot_ok">Captura añadida</string>
+    <string name="v_previous_video">Vídeo anterior</string>
+    <string name="v_next_video">Vídeo siguiente</string>
+    <string name="v_back_10">Retroceder 10 s</string>
+    <string name="v_forward_10">Avanzar 10 s</string>
+    <string name="v_play_pause">Reproducir / pausar</string>
+    <string name="v_last_video">Es el último vídeo de la lista.</string>
+    <string name="v_first_video">Es el primer vídeo: vuelta al principio.</string>
+    <string name="season_fetes">Felices fiestas</string>
+    <string name="season_another">Otro mensaje</string>
+    <string name="eng_title">Motor de descarga</string>
+    <string name="eng_auto">Se actualiza solo, cada día</string>
+    <string name="eng_hint">El motor recibe correcciones de los sitios y de seguridad sin reinstalar %1$s. Unos 4 MB, solo cuando hay novedades.</string>
+    <string name="eng_check">Comprobar el motor ahora</string>
+    <string name="eng_waiting">La versión %1$s está lista: se usará la próxima vez que abra la app.</string>
+    <string name="eng_ok">El motor está actualizado.</string>
+    <string name="eng_error">No se pudo comprobar. Verifique la conexión.</string>
 </resources>

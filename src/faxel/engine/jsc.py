@@ -132,6 +132,14 @@ def install(runner=None):
         return _installed
 
 
+def reset():
+    """yt-dlp a été rechargé (mise à jour écartée) : il faudra brancher JavaScriptCore de nouveau."""
+    global _installed, _RUNTIME_REGISTERED
+    with _lock:
+        _installed = None
+        _RUNTIME_REGISTERED = False
+
+
 def _register(runner):
     from yt_dlp.extractor.youtube.jsc._builtin.ejs import EJSBaseJCP
     from yt_dlp.extractor.youtube.jsc.provider import (

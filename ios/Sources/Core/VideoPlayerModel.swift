@@ -569,6 +569,14 @@ final class VideoPlayerModel: NSObject, ObservableObject, AVPictureInPictureCont
         load()
     }
 
+    /// Bouton « vidéo précédente » du lecteur : toujours la vidéo d'avant, à l'endroit où elle s'était arrêtée.
+    func goBack() {
+        guard hasPrevious else { return }
+        savePosition()
+        index -= 1
+        load()
+    }
+
     private func finished() {
         guard !waitingForNext else { return }
         if repeatOne {

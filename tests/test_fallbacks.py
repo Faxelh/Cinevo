@@ -109,7 +109,8 @@ class FallbackTest(unittest.TestCase):
             def process_info(self, info):
                 for hook in hooks:
                     hook({"status": "downloading", "downloaded_bytes": 10, "total_bytes": 100})
-                with mock.patch.object(downloader.time, "monotonic", return_value=10_000.0):
+                later = downloader.time.monotonic() + 10_000   # et non 10 000 tout court : une machine allumée depuis 3 h échouait
+                with mock.patch.object(downloader.time, "monotonic", return_value=later):
                     for hook in hooks:
                         hook({"status": "downloading", "downloaded_bytes": 10, "total_bytes": 100})
 

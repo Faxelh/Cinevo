@@ -960,14 +960,12 @@
     <string name="season_reveillon">Happy New Year\'s Eve</string>
     <string name="season_nouvelan">Happy New Year</string>
     <string name="season_nouvelan_year">Happy New Year %1$s</string>
-    <string name="season_noel_text">May this holiday bring you joy, peace and lovely moments with those you love.</string>
-    <string name="season_reveillon_text">Thank you for spending this year with %1$s. Enjoy the evening, and see you in %2$s.</string>
     <string name="season_nouvelan_text">Health, joy and success to you and your loved ones. Thank you for being part of the %1$s adventure.</string>
     <string name="season_sign">Faxel, creator of %1$s</string>
     <string name="season_thanks">Thank you!</string>
     <string name="season_share">Share my wishes</string>
     <string name="season_setting">Holiday wishes</string>
-    <string name="season_setting_hint">A message at Christmas and New Year, only once.</string>
+    <string name="season_setting_hint">From 24 December to 10 January: a new message every 5 minutes.</string>
     <string name="apps_this">This app</string>
     <string name="apps_installed">Installed</string>
     <string name="apps_version">Version %1$s</string>
@@ -1141,4 +1139,20 @@
     <string name="ms_hours">%1$d h %2$d min</string>
     <string name="ms_more">Show more</string>
     <string name="fb_shot_ok">Screenshot added</string>
+    <string name="v_previous_video">Previous video</string>
+    <string name="v_next_video">Next video</string>
+    <string name="v_back_10">Back 10 s</string>
+    <string name="v_forward_10">Forward 10 s</string>
+    <string name="v_play_pause">Play / pause</string>
+    <string name="v_last_video">This is the last video in the list.</string>
+    <string name="v_first_video">This is the first video: back to the start.</string>
+    <string name="season_fetes">Happy holidays</string>
+    <string name="season_another">Another message</string>
+    <string name="eng_title">Download engine</string>
+    <string name="eng_auto">Updates itself every day</string>
+    <string name="eng_hint">The engine gets site and security fixes without reinstalling %1$s. About 4 MB, only when there is something new.</string>
+    <string name="eng_check">Check the engine now</string>
+    <string name="eng_waiting">Version %1$s is ready: it will be used next time you open the app.</string>
+    <string name="eng_ok">The engine is up to date.</string>
+    <string name="eng_error">Couldn\'t check. Check your connection.</string>
 </resources>

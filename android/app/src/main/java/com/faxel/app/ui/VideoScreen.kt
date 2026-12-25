@@ -1,7 +1,6 @@
 package com.faxel.app.ui
 
 import android.app.Activity
-import com.faxel.app.data.str
 import android.content.ContentValues
 import android.content.Context
 import android.content.pm.ActivityInfo
@@ -19,9 +18,13 @@ import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.annotation.OptIn
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -29,21 +32,21 @@ import androidx.compose.foundation.gestures.calculatePan
 import androidx.compose.foundation.gestures.calculateZoom
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.border
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -53,83 +56,88 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.RecordVoiceOver
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.AspectRatio
 import androidx.compose.material.icons.rounded.Audiotrack
+import androidx.compose.material.icons.rounded.Bedtime
+import androidx.compose.material.icons.rounded.Bookmarks
 import androidx.compose.material.icons.rounded.BrightnessMedium
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.ClosedCaption
+import androidx.compose.material.icons.rounded.ContentCut
 import androidx.compose.material.icons.rounded.FastForward
+import androidx.compose.material.icons.rounded.FormatListBulleted
 import androidx.compose.material.icons.rounded.Forward10
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.LockOpen
-import androidx.compose.material.icons.rounded.MoreVert
-import androidx.compose.material.icons.rounded.ContentCut
-import androidx.compose.material.icons.rounded.PhotoCamera
 import androidx.compose.material.icons.rounded.ManageSearch
-import androidx.compose.material.icons.rounded.Bookmarks
-import androidx.compose.material.icons.rounded.Timer
-import androidx.compose.material.icons.rounded.Bedtime
-import androidx.compose.material.icons.rounded.Speed
-import androidx.compose.material.icons.rounded.FormatListBulleted
+import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.Pause
+import androidx.compose.material.icons.rounded.PhotoCamera
 import androidx.compose.material.icons.rounded.PictureInPictureAlt
 import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.RecordVoiceOver
 import androidx.compose.material.icons.rounded.Replay10
 import androidx.compose.material.icons.rounded.ScreenRotation
 import androidx.compose.material.icons.rounded.SkipNext
+import androidx.compose.material.icons.rounded.SkipPrevious
+import androidx.compose.material.icons.rounded.Speed
+import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material.icons.rounded.VolumeOff
 import androidx.compose.material.icons.rounded.VolumeUp
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.rememberCoroutineScope
-import com.faxel.app.playback.SceneScan
-import com.faxel.app.playback.FramePreview
-import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.PopupProperties
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.compose.ui.window.PopupProperties
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
@@ -138,25 +146,25 @@ import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.material3.ExperimentalMaterial3Api
 import com.faxel.app.MainActivity
 import com.faxel.app.R
+import com.faxel.app.data.IntroFinder
 import com.faxel.app.data.Prefs
+import com.faxel.app.data.RecapFinder
 import com.faxel.app.data.SeriesStore
 import com.faxel.app.data.SubtitleFormat
-import com.faxel.app.data.Subtitles
 import com.faxel.app.data.SubtitleTranslator
+import com.faxel.app.data.Subtitles
+import com.faxel.app.data.str
+import com.faxel.app.playback.FramePreview
+import com.faxel.app.playback.SceneScan
 import com.faxel.app.playback.VideoState
-import com.faxel.app.data.IntroFinder
-import com.faxel.app.data.RecapFinder
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
-import kotlinx.coroutines.delay
 import java.io.File
 import kotlin.math.abs
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 private val SPEEDS = listOf(0.5f, 0.75f, 1f, 1.25f, 1.5f, 1.75f, 2f, 2.5f)
 
@@ -479,7 +487,7 @@ fun VideoScreen(onClose: () -> Unit) {
     // Les commandes se cachent seules pendant la lecture.
     LaunchedEffect(controls, VideoState.isPlaying, touchTick, menu, dragging) {
         if (controls && VideoState.isPlaying && menu == null && dragging == null) {
-            delay(3500)
+            delay(4000)
             controls = false
         }
     }
@@ -887,8 +895,9 @@ fun VideoScreen(onClose: () -> Unit) {
         notice?.let {
             Text(
                 it, color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 14.sp,
-                modifier = Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 70.dp)
-                    .clip(RoundedCornerShape(50)).background(Color.Black.copy(alpha = 0.7f)).padding(horizontal = 14.dp, vertical = 8.dp),
+                maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center,
+                modifier = Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 70.dp, start = 24.dp, end = 24.dp)
+                    .clip(RoundedCornerShape(17.dp)).background(Color.Black.copy(alpha = 0.7f)).padding(horizontal = 14.dp, vertical = 8.dp),
             )
         }
 
@@ -1021,21 +1030,40 @@ fun VideoScreen(onClose: () -> Unit) {
                 }
 
                 // Centre : commandes de lecture, inspirées du lecteur de streaming fourni.
+                // De grandes cases côte à côte, sans vide entre elles : un doigt posé un peu à côté de l'icône
+                // touche quand même le bouton, au lieu de cacher les commandes.
+                val several = VideoState.files.size > 1
+                val lastText = stringResource(R.string.v_last_video)
+                val firstText = stringResource(R.string.v_first_video)
+                val placeText = stringResource(R.string.index_of)
+                fun tellVideo() {
+                    val file = VideoState.files.getOrNull(VideoState.player?.currentMediaItemIndex ?: VideoState.index) ?: return
+                    val number = VideoState.files.indexOf(file) + 1
+                    notice = placeText.format(number, VideoState.files.size) + " · " + file.nameWithoutExtension
+                }
                 Row(
-                    Modifier.align(Alignment.Center),
-                    horizontalArrangement = Arrangement.spacedBy(30.dp),
+                    Modifier.align(Alignment.Center).widthIn(max = 560.dp).fillMaxWidth().padding(horizontal = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    RoundButton(Icons.Rounded.Replay10, 52) { VideoState.seekBy(-10_000); show() }
-                    Box(
-                        Modifier.size(76.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.18f))
-                            .clickable { VideoState.toggle(); show() },
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Icon(if (VideoState.isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, null,
-                            tint = Color.White, modifier = Modifier.size(46.dp))
+                    if (several) PlayerKey(Icons.Rounded.SkipPrevious, 56, stringResource(R.string.v_previous_video), dimmed = VideoState.index == 0) {
+                        if (VideoState.goBack()) tellVideo() else notice = firstText
+                        show()
                     }
-                    RoundButton(Icons.Rounded.Forward10, 52) { VideoState.seekBy(10_000); show() }
+                    PlayerKey(Icons.Rounded.Replay10, 58, stringResource(R.string.v_back_10)) { VideoState.seekBy(-10_000); show() }
+                    PlayerKey(if (VideoState.isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, 78, stringResource(R.string.v_play_pause)) {
+                        VideoState.toggle()
+                        show()
+                    }
+                    PlayerKey(Icons.Rounded.Forward10, 58, stringResource(R.string.v_forward_10)) { VideoState.seekBy(10_000); show() }
+                    if (several) PlayerKey(Icons.Rounded.SkipNext, 56, stringResource(R.string.v_next_video), dimmed = !VideoState.hasNext) {
+                        if (VideoState.hasNext) {
+                            VideoState.next()
+                            tellVideo()
+                        } else {
+                            notice = lastText
+                        }
+                        show()
+                    }
                 }
 
                 // Bas : barre de progression et outils
@@ -1222,12 +1250,29 @@ private fun VerticalHud(value: Float, icon: ImageVector, modifier: Modifier, max
     }
 }
 
+/** Bouton du centre du lecteur : toute sa case répond ; il s'enfonce et vibre dès que le doigt se pose. */
 @Composable
-private fun RoundButton(icon: ImageVector, size: Int, onClick: () -> Unit) {
+private fun RowScope.PlayerKey(icon: ImageVector, circle: Int, label: String, dimmed: Boolean = false, onClick: () -> Unit) {
+    val view = LocalView.current
+    val touches = remember { MutableInteractionSource() }
+    val pressed by touches.collectIsPressedAsState()
+    val scale by animateFloatAsState(if (pressed) 0.86f else 1f, tween(110), label = "touche")
+    LaunchedEffect(pressed) {
+        if (pressed) view.performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP)
+    }
     Box(
-        Modifier.size(size.dp).clip(CircleShape).background(Color.Black.copy(alpha = 0.25f)).clickable(onClick = onClick),
+        Modifier.weight(1f).height(100.dp)
+            .clickable(interactionSource = touches, indication = null, role = Role.Button, onClickLabel = label, onClick = onClick),
         contentAlignment = Alignment.Center,
-    ) { Icon(icon, null, tint = Color.White, modifier = Modifier.size((size * 0.6f).dp)) }
+    ) {
+        Box(
+            Modifier.size(circle.dp).graphicsLayer { scaleX = scale; scaleY = scale }
+                .clip(CircleShape).background(Color.White.copy(alpha = if (pressed) 0.38f else 0.15f)),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(icon, label, tint = Color.White.copy(alpha = if (dimmed) 0.4f else 1f), modifier = Modifier.size((circle * 0.6f).dp))
+        }
+    }
 }
 
 @Composable
@@ -1250,7 +1295,7 @@ private fun EpisodeAction(icon: ImageVector, label: String, enabled: Boolean = t
     Row(
         Modifier.clip(RoundedCornerShape(8.dp))
             .clickable(enabled = enabled, onClick = onClick)
-            .padding(horizontal = 8.dp, vertical = 7.dp),
+            .padding(horizontal = 12.dp, vertical = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(7.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

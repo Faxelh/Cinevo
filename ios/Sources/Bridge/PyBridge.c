@@ -70,7 +70,7 @@ static char *exception_text(void) {
     return out ? out : copy_text("erreur Python inconnue");
 }
 
-char *ada_python_start(const char *home, const char *paths) {
+char *ada_python_start(const char *home, const char *paths, const char *cache) {
     if (started) {
         return NULL;
     }
@@ -87,7 +87,9 @@ char *ada_python_start(const char *home, const char *paths) {
     PyConfig config;
     PyConfig_InitIsolatedConfig(&config);
     config.buffered_stdio = 0;
-    config.write_bytecode = 0;
+    // Le dossier de l'app est en lecture seule : sans dossier à part, Python recompilait tout le moteur
+    // (plus de 300 fichiers) à chaque ouverture, d'où un démarrage lent et un téléphone qui chauffe.
+    config.write_bytecode = cache != NULL;
     config.install_signal_handlers = 1;
     config.module_search_paths_set = 1;
 
@@ -100,6 +102,14 @@ char *ada_python_start(const char *home, const char *paths) {
     if (PyStatus_Exception(status)) {
         PyConfig_Clear(&config);
         return status_text(status, "Nom du programme");
+    }
+
+    if (cache != NULL) {
+        status = PyConfig_SetBytesString(&config, &config.pycache_prefix, cache);
+        if (PyStatus_Exception(status)) {
+            PyConfig_Clear(&config);
+            return status_text(status, "Dossier des fichiers compilés");
+        }
     }
 
     char *list = copy_text(paths);

@@ -960,14 +960,12 @@
     <string name="season_reveillon">С наступающим</string>
     <string name="season_nouvelan">С Новым годом</string>
     <string name="season_nouvelan_year">С Новым %1$s годом</string>
-    <string name="season_noel_text">Пусть этот праздник принесёт вам радость, мир и тёплые минуты с близкими.</string>
-    <string name="season_reveillon_text">Спасибо, что провели этот год с %1$s. Приятного вечера и до встречи в %2$s году.</string>
     <string name="season_nouvelan_text">Здоровья, радости и успехов вам и вашим близким. Спасибо, что вы с %1$s.</string>
     <string name="season_sign">Faxel, создатель %1$s</string>
     <string name="season_thanks">Спасибо!</string>
     <string name="season_share">Поделиться поздравлением</string>
     <string name="season_setting">Праздничные поздравления</string>
-    <string name="season_setting_hint">Сообщение на Рождество и Новый год, только один раз.</string>
+    <string name="season_setting_hint">С 24 декабря по 10 января: новое сообщение каждые 5 минут.</string>
     <string name="apps_this">Это приложение</string>
     <string name="apps_installed">Установлено</string>
     <string name="apps_version">Версия %1$s</string>
@@ -1141,4 +1139,20 @@
     <string name="ms_hours">%1$d ч %2$d мин</string>
     <string name="ms_more">Показать ещё</string>
     <string name="fb_shot_ok">Снимок добавлен</string>
+    <string name="v_previous_video">Предыдущее видео</string>
+    <string name="v_next_video">Следующее видео</string>
+    <string name="v_back_10">Назад на 10 с</string>
+    <string name="v_forward_10">Вперёд на 10 с</string>
+    <string name="v_play_pause">Воспроизведение / пауза</string>
+    <string name="v_last_video">Это последнее видео в списке.</string>
+    <string name="v_first_video">Это первое видео: возврат к началу.</string>
+    <string name="season_fetes">С наступающим</string>
+    <string name="season_another">Другое сообщение</string>
+    <string name="eng_title">Движок загрузки</string>
+    <string name="eng_auto">Обновляется сам, каждый день</string>
+    <string name="eng_hint">Движок получает исправления сайтов и безопасности без переустановки %1$s. Около 4 МБ, только когда есть обновление.</string>
+    <string name="eng_check">Проверить движок сейчас</string>
+    <string name="eng_waiting">Версия %1$s готова: она включится при следующем открытии.</string>
+    <string name="eng_ok">Движок обновлён.</string>
+    <string name="eng_error">Не удалось проверить. Проверьте подключение.</string>
 </resources>

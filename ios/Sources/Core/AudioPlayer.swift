@@ -233,7 +233,7 @@ final class AudioPlayer: NSObject, ObservableObject {
               AVAudioSession.RouteChangeReason(rawValue: raw) == .oldDeviceUnavailable else { return }
         DispatchQueue.main.async {
             AudioLog.add("Écouteurs débranchés")
-            if self.isPlaying { self.pause() }
+            if self.isPlaying { self.pause(release: true) }
         }
     }
 
@@ -272,7 +272,7 @@ final class AudioPlayer: NSObject, ObservableObject {
                 isPlaying = false
                 needsRestart = true
                 stopClock()
-                updateNowPlaying()
+                settle(release: false)
                 saveState()
                 return
             }
@@ -293,7 +293,7 @@ final class AudioPlayer: NSObject, ObservableObject {
                 recoveryFailures = 0
                 isPlaying = false
                 stopClock()
-                updateNowPlaying()
+                settle(release: false)
                 saveState()
             }
         }
@@ -408,7 +408,7 @@ final class AudioPlayer: NSObject, ObservableObject {
     }
 
     func toggle() {
-        if isPlaying && engine.isRunning { pause() } else { resume() }
+        if isPlaying && engine.isRunning { pause(release: true) } else { resume() }
     }
 
     /// La musique démarre : une vidéo restée ouverte (en pause, en arrière-plan) ne doit plus
@@ -433,6 +433,7 @@ final class AudioPlayer: NSObject, ObservableObject {
         AudioLog.add("Lecture demandée · t=\(Int(pausedTime))s · moteur=\(engine.isRunning) · relance=\(needsRestart) · app=\(appStateName())")
         guard activateSession() else {
             // iOS refuse parfois la première demande (app réveillée par l'écran verrouillé) : on réessaie.
+            stayAwake(3)
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { [weak self] in
                 guard let self = self, !self.isPlaying, self.activateSession() else { return }
                 self.startPlayback()
@@ -494,7 +495,14 @@ final class AudioPlayer: NSObject, ObservableObject {
         }
     }
 
-    func pause() {
+    /// `release` : pause demandée par la personne (bouton de l'app, écran verrouillé, Centre de contrôle,
+    /// écouteurs). Le son est alors rendu à iOS ; pas quand une vidéo ou un jeu prend la suite dans l'app.
+    func pause(release: Bool = false) {
+        guard isPlaying || engine.isRunning else {
+            // Déjà en pause : on redit l'état à iOS, au cas où le Centre de contrôle montrerait autre chose.
+            updateNowPlaying()
+            return
+        }
         pausedTime = position()
         AudioLog.add("Pause · t=\(Int(pausedTime))s")
         currentTime = pausedTime
@@ -503,14 +511,40 @@ final class AudioPlayer: NSObject, ObservableObject {
         updateNowPlaying()
         saveState()
         if UIApplication.shared.applicationState == .active && engine.isRunning {
-            fade(to: 0, duration: 0.2) { [weak self] in
-                guard let self = self, !self.isPlaying else { return }
-                self.node.pause()
-            }
+            fade(to: 0, duration: 0.2) { [weak self] in self?.settle(release: release) }
         } else {
+            stayAwake(2)
             cancelFade()
-            node.pause()
+            settle(release: release)
         }
+    }
+
+    /// Plus rien ne joue : le moteur s'arrête pour de bon. Tant qu'il tournait à vide, iOS croyait que la
+    /// musique jouait encore : le Centre de contrôle affichait « pause », et le bouton n'y répondait plus.
+    private func settle(release: Bool) {
+        guard !isPlaying else { return }
+        node.pause()
+        engine.pause()
+        engine.mainMixerNode.outputVolume = 1
+        if spectrumWanted { spectrum = Array(repeating: 0, count: AudioPlayer.bandCount) }
+        let session = AVAudioSession.sharedInstance()
+        if release, VideoPlayerModel.active == nil, session.category == .playback {
+            do { try session.setActive(false) } catch { AudioLog.add("Son non rendu à iOS : \((error as NSError).code)") }
+        }
+        updateNowPlaying()
+    }
+
+    /// Quelques secondes pour finir (pause, reprise) quand l'app est en arrière-plan : sinon iOS la fige au milieu.
+    private func stayAwake(_ seconds: Double) {
+        guard UIApplication.shared.applicationState != .active else { return }
+        var task = UIBackgroundTaskIdentifier.invalid
+        let end = {
+            guard task != .invalid else { return }
+            UIApplication.shared.endBackgroundTask(task)
+            task = .invalid
+        }
+        task = UIApplication.shared.beginBackgroundTask(withName: "Cinevo audio") { end() }
+        DispatchQueue.main.asyncAfter(deadline: .now() + seconds) { end() }
     }
 
     private func cancelFade() {
@@ -622,6 +656,7 @@ final class AudioPlayer: NSObject, ObservableObject {
         currentTime = 0
         duration = 0
         stopClock()
+        engine.pause()
         MPNowPlayingInfoCenter.default().nowPlayingInfo = nil
         saveState()
     }
@@ -795,7 +830,7 @@ final class AudioPlayer: NSObject, ObservableObject {
             schedule(from: 0)
             pausedTime = 0
             currentTime = 0
-            updateNowPlaying()
+            settle(release: true)
             saveState()
         }
     }
@@ -961,7 +996,7 @@ final class AudioPlayer: NSObject, ObservableObject {
         let end = Date().addingTimeInterval(Double(minutes) * 60)
         sleepEnd = end
         sleepTimer = Timer.scheduledTimer(withTimeInterval: Double(minutes) * 60, repeats: false) { [weak self] _ in
-            self?.pause()
+            self?.pause(release: true)
             self?.sleepEnd = nil
             self?.onMessage?(L("Minuteur de sommeil : lecture mise en pause."))
         }
@@ -976,7 +1011,7 @@ final class AudioPlayer: NSObject, ObservableObject {
             return .success
         }
         center.pauseCommand.addTarget { [weak self] _ in
-            if let video = VideoPlayerModel.active, video.player.currentItem != nil { video.pause() } else { self?.pause() }
+            if let video = VideoPlayerModel.active, video.player.currentItem != nil { video.pause() } else { self?.pause(release: true) }
             return .success
         }
         center.togglePlayPauseCommand.addTarget { [weak self] _ in

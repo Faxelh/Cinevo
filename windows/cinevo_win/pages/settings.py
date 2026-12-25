@@ -61,6 +61,7 @@ class SettingsPage(QWidget):
         self.categories.currentRowChanged.connect(self._category)
         self.categories.setCurrentRow(min(self.categories.count() - 1, max(0, QSettings().value("settingsCategory", 0, type=int))))
 
+        self.toggles = {}
         # Mises à jour
         updates, form = self._section("updates", L("Mises à jour"))
         from ..updates import local_time, window_build_date
@@ -79,6 +80,16 @@ class SettingsPage(QWidget):
         auto.setChecked(QSettings().value("autoUpdate", True, type=bool))
         auto.toggled.connect(lambda on: QSettings().setValue("autoUpdate", on))
         form.addRow("", auto)
+        # Le moteur de téléchargement se met à jour tout seul, chaque jour, sans réinstaller l'app.
+        engine_auto = self._toggle("engine_auto", L("Le moteur de téléchargement se met à jour tout seul, chaque jour"))
+        engine_auto.setToolTip(L("Le moteur reçoit les corrections des sites et de sécurité sans réinstaller {app}. Environ 4 Mo, seulement quand il y a du nouveau.", app="Cinevo"))
+        self.engine_check = QPushButton(L("Vérifier le moteur maintenant"))
+        self.engine_check.clicked.connect(self._check_engine)
+        self.engine_state = QLabel("")
+        self.engine_state.setWordWrap(True)
+        form.addRow("", engine_auto)
+        form.addRow("", self.engine_check)
+        form.addRow("", self.engine_state)
         news = QPushButton(L("Nouveautés"))
         news.clicked.connect(self._news)
         form.addRow("", news)
@@ -114,7 +125,6 @@ class SettingsPage(QWidget):
         self.parallel.setRange(1, 8)
         self.parallel.valueChanged.connect(lambda v: self._engine_setting("max_parallel", v))
         form.addRow(L("Téléchargements simultanés"), self.parallel)
-        self.toggles = {}
         for key, label in (("skip_duplicates", L("Ignorer les doublons")), ("clean_titles", L("Nettoyer les titres")),
                            ("auto_retry", L("Réessayer automatiquement")),
                            ("allow_av1", L("Autoriser AV1 (YouTube en 4K et 8K)"))):
@@ -137,7 +147,7 @@ class SettingsPage(QWidget):
         self.theme_choice.currentIndexChanged.connect(self._theme)
         form.addRow(L("Thème"), self.theme_choice)
         wishes = QCheckBox(L("Vœux des fêtes"))
-        wishes.setToolTip(L("Un message à Noël et au Nouvel An, une seule fois."))
+        wishes.setToolTip(L("Du 24 décembre au 10 janvier : un nouveau message toutes les 5 minutes."))
         wishes.setChecked(QSettings().value("seasonWishes", True, type=bool))
         wishes.toggled.connect(self._wishes)
         accents = QHBoxLayout()
@@ -250,6 +260,21 @@ class SettingsPage(QWidget):
         box.toggled.connect(lambda on, k=key: self._engine_setting(k, on))
         self.toggles[key] = box
         return box
+
+    def _check_engine(self):
+        self.engine_check.setEnabled(False)
+        self.engine_state.setText("…")
+
+        def done(state):
+            self.engine_check.setEnabled(True)
+            if state.get("waiting"):
+                text = L("La version {version} est prête : elle servira à la prochaine ouverture.", version=state["waiting"])
+            elif state.get("message") == "erreur" or state.get("error"):
+                text = L("Vérification impossible. Vérifiez la connexion.")
+            else:
+                text = L("Le moteur est à jour.")
+            self.engine_state.setText(text)
+        self.engine.call_async("engine_update", done, check=True)
 
     def _wishes(self, on):
         QSettings().setValue("seasonWishes", on)

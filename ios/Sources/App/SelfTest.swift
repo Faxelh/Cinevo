@@ -19,6 +19,10 @@ enum SelfTest {
             if let error = search["error"] { report["search_error"] = error }
             report["library"] = (engine.call("library")["entries"] as? [Any])?.count ?? -1
             ok = ok && search["error"] == nil
+            // Un paquet reçu passe-t-il devant celui de l'app ? (« réseau » ne dit rien de l'app)
+            let rehearsal = jsonString(engine.call("engine_rehearse")["result"]) ?? "pas de réponse"
+            report["engine_update"] = rehearsal
+            ok = ok && (rehearsal == "ok" || rehearsal.hasPrefix("réseau"))
         }
         let recognition = recognitionCheck()
         report["recognition"] = recognition

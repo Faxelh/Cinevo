@@ -960,14 +960,12 @@
     <string name="season_reveillon">Guten Rutsch</string>
     <string name="season_nouvelan">Frohes neues Jahr</string>
     <string name="season_nouvelan_year">Frohes neues Jahr %1$s</string>
-    <string name="season_noel_text">Möge dieses Fest Ihnen Freude, Frieden und schöne Momente mit Ihren Lieben bringen.</string>
-    <string name="season_reveillon_text">Danke, dass Sie dieses Jahr mit %1$s verbracht haben. Genießen Sie den Abend, bis gleich in %2$s.</string>
     <string name="season_nouvelan_text">Gesundheit, Freude und Erfolg für Sie und Ihre Lieben. Danke, dass Sie Teil des Abenteuers %1$s sind.</string>
     <string name="season_sign">Faxel, Entwickler von %1$s</string>
     <string name="season_thanks">Danke!</string>
     <string name="season_share">Meine Wünsche teilen</string>
     <string name="season_setting">Festtagsgrüße</string>
-    <string name="season_setting_hint">Eine Nachricht zu Weihnachten und Neujahr, nur einmal.</string>
+    <string name="season_setting_hint">Vom 24. Dezember bis 10. Januar: alle 5 Minuten eine neue Nachricht.</string>
     <string name="apps_this">Diese App</string>
     <string name="apps_installed">Installiert</string>
     <string name="apps_version">Version %1$s</string>
@@ -1141,4 +1139,20 @@
     <string name="ms_hours">%1$d Std. %2$d Min.</string>
     <string name="ms_more">Mehr anzeigen</string>
     <string name="fb_shot_ok">Screenshot hinzugefügt</string>
+    <string name="v_previous_video">Vorheriges Video</string>
+    <string name="v_next_video">Nächstes Video</string>
+    <string name="v_back_10">10 s zurück</string>
+    <string name="v_forward_10">10 s vor</string>
+    <string name="v_play_pause">Wiedergabe / Pause</string>
+    <string name="v_last_video">Das ist das letzte Video der Liste.</string>
+    <string name="v_first_video">Das ist das erste Video: zurück zum Anfang.</string>
+    <string name="season_fetes">Frohe Festtage</string>
+    <string name="season_another">Andere Nachricht</string>
+    <string name="eng_title">Download-Engine</string>
+    <string name="eng_auto">Aktualisiert sich täglich selbst</string>
+    <string name="eng_hint">Die Engine erhält Korrekturen für Websites und Sicherheit, ohne %1$s neu zu installieren. Etwa 4 MB, nur wenn es Neues gibt.</string>
+    <string name="eng_check">Engine jetzt prüfen</string>
+    <string name="eng_waiting">Version %1$s ist bereit und wird beim nächsten Öffnen verwendet.</string>
+    <string name="eng_ok">Die Engine ist aktuell.</string>
+    <string name="eng_error">Prüfung nicht möglich. Verbindung prüfen.</string>
 </resources>

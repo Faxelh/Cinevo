@@ -1,0 +1,547 @@
+{
+ "fr": {
+  "debut": {
+   "noel": [
+    "Joyeux Noël à vous et à toute votre famille.",
+    "C'est Noël : prenez le temps de vous retrouver.",
+    "Un Noël tout en douceur pour vous et les vôtres.",
+    "Que la magie de Noël s'installe chez vous.",
+    "Noël est là, avec ses lumières et ses rires.",
+    "Un très beau Noël, où que vous soyez.",
+    "Ce Noël est aussi le vôtre : savourez-le.",
+    "Du fond du cœur, joyeux Noël."
+   ],
+   "fetes": [
+    "Très belles fêtes de fin d'année.",
+    "Les fêtes continuent : profitez de chaque instant.",
+    "Entre Noël et le Nouvel An, soufflez un peu.",
+    "Encore quelques jours de fête à partager.",
+    "{year} arrive doucement : finissez l'année en beauté.",
+    "De belles journées de fête pour vous et les vôtres.",
+    "L'année se termine : gardez-en le meilleur.",
+    "Joyeuses fêtes, d'ici jusqu'à {year}."
+   ],
+   "reveillon": [
+    "Joyeux réveillon à vous et à vos proches.",
+    "Plus que quelques heures avant {year}.",
+    "C'est la dernière soirée de l'année : qu'elle soit belle.",
+    "Ce soir, on tourne la page ensemble.",
+    "Très bon réveillon, où que vous le fêtiez.",
+    "{year} frappe à la porte : ouvrez-lui en grand.",
+    "Que cette dernière soirée soit pleine de rires.",
+    "Un grand merci pour cette année passée ensemble."
+   ],
+   "nouvelAn": [
+    "Bonne et heureuse année {year}.",
+    "Bienvenue en {year}.",
+    "Meilleurs vœux pour {year}, à vous et aux vôtres.",
+    "{year} commence : qu'elle vous ressemble.",
+    "Une année toute neuve s'ouvre devant vous.",
+    "Très bonne année {year} à toute votre famille.",
+    "Premiers jours de {year}, premiers bonheurs.",
+    "Que {year} soit votre plus belle année."
+   ]
+  },
+  "propre": {
+   "noel": [
+    "Que votre table soit pleine et vos cœurs légers.",
+    "Que les absents soient proches de vous en pensée.",
+    "Que les enfants gardent longtemps ces étoiles dans les yeux.",
+    "Que le plus beau cadeau soit d'être ensemble.",
+    "Que la paix de cette fête vous accompagne longtemps."
+   ],
+   "fetes": [
+    "Que ces journées vous laissent de beaux souvenirs.",
+    "Que le repos vous fasse vraiment du bien.",
+    "Que chaque visite soit une joie.",
+    "Que vous trouviez le temps de tout ce qui compte.",
+    "Que les derniers jours de l'année soient les plus doux."
+   ],
+   "reveillon": [
+    "Que minuit vous trouve entouré de ceux que vous aimez.",
+    "Que les soucis de l'année restent derrière vous.",
+    "Que la fête soit belle et le retour prudent.",
+    "Que les douze coups de minuit exaucent un vœu.",
+    "Que l'année finisse mieux qu'elle n'a commencé."
+   ],
+   "nouvelAn": [
+    "Que vos projets deviennent des réussites.",
+    "Que chaque mois vous apporte une bonne nouvelle.",
+    "Que vos résolutions tiennent plus longtemps que janvier.",
+    "Que cette année vous ouvre de nouvelles portes.",
+    "Que les douze mois à venir vous donnent raison d'espérer."
+   ]
+  },
+  "souhait": [
+   "Que la santé ne vous quitte pas.",
+   "Que la joie entre chez vous et y reste.",
+   "Que la paix règne dans votre maison.",
+   "Que vos rêves avancent d'un grand pas.",
+   "Que le travail paie et que l'effort soit reconnu.",
+   "Que l'amitié vous entoure à chaque étape.",
+   "Que l'amour éclaire vos journées.",
+   "Que la chance vous sourie souvent.",
+   "Que le courage vous porte dans les moments difficiles.",
+   "Que vos proches soient heureux et en bonne santé.",
+   "Que les bonnes surprises soient nombreuses.",
+   "Que la musique accompagne vos meilleurs moments.",
+   "Que les rires soient plus forts que les soucis.",
+   "Que la prospérité trouve le chemin de votre porte.",
+   "Que chaque matin vous donne envie de sourire.",
+   "Que ceux qui vous manquent vous reviennent vite.",
+   "Que la confiance grandisse en vous et autour de vous.",
+   "Que la fatigue s'en aille et que l'énergie revienne.",
+   "Que vos voyages soient sûrs et vos retours joyeux.",
+   "Que la générosité vous soit rendue au centuple."
+  ],
+  "fin": [
+   "Merci d'être là, avec {app}.",
+   "Prenez soin de vous et de ceux que vous aimez.",
+   "Toute l'amitié de Faxel, créateur de {app}.",
+   "Partagez ce message avec quelqu'un qui compte.",
+   "Et si vous appeliez un proche aujourd'hui ?",
+   "Un bon film, une bonne chanson, et la fête continue.",
+   "Votre confiance est le plus beau des cadeaux.",
+   "Avec toute notre reconnaissance.",
+   "À très vite dans {app}.",
+   "Un sourire de plus, et la journée est réussie.",
+   "Que du bonheur pour vous."
+  ]
+ },
+ "en": {
+  "debut": {
+   "noel": [
+    "Merry Christmas to you and all your family.",
+    "It's Christmas: take time to be together.",
+    "A gentle Christmas to you and yours.",
+    "May the magic of Christmas settle in your home.",
+    "Christmas is here, with its lights and laughter.",
+    "A beautiful Christmas to you, wherever you are.",
+    "This Christmas is yours too: enjoy it.",
+    "From the bottom of our hearts, merry Christmas."
+   ],
+   "fetes": [
+    "Happy holidays to you and yours.",
+    "The holidays go on: enjoy every moment.",
+    "Between Christmas and New Year, take a breather.",
+    "A few more festive days to share.",
+    "{year} is coming softly: finish the year in style.",
+    "Lovely festive days to you and your loved ones.",
+    "The year is ending: keep the best of it.",
+    "Happy holidays, all the way to {year}."
+   ],
+   "reveillon": [
+    "Happy New Year's Eve to you and your loved ones.",
+    "Only a few hours left before {year}.",
+    "It's the last evening of the year: make it a beautiful one.",
+    "Tonight, we turn the page together.",
+    "A wonderful New Year's Eve, wherever you celebrate.",
+    "{year} is knocking at the door: open it wide.",
+    "May this last evening be full of laughter.",
+    "A big thank you for this year spent together."
+   ],
+   "nouvelAn": [
+    "Happy New Year {year}.",
+    "Welcome to {year}.",
+    "Best wishes for {year} to you and yours.",
+    "{year} begins: may it look like you.",
+    "A brand-new year opens before you.",
+    "A very happy {year} to all your family.",
+    "First days of {year}, first joys.",
+    "May {year} be your best year yet."
+   ]
+  },
+  "propre": {
+   "noel": [
+    "May your table be full and your hearts light.",
+    "May those who are far away be close in your thoughts.",
+    "May the children keep those stars in their eyes.",
+    "May the best gift be simply being together.",
+    "May the peace of this day stay with you."
+   ],
+   "fetes": [
+    "May these days leave you with lovely memories.",
+    "May the rest truly do you good.",
+    "May every visit be a joy.",
+    "May you find time for everything that matters.",
+    "May the last days of the year be the sweetest."
+   ],
+   "reveillon": [
+    "May midnight find you among those you love.",
+    "May this year's worries stay behind you.",
+    "May the party be lovely and the way home safe.",
+    "May the stroke of midnight grant you a wish.",
+    "May the year end better than it began."
+   ],
+   "nouvelAn": [
+    "May your plans turn into successes.",
+    "May every month bring you good news.",
+    "May your resolutions last longer than January.",
+    "May this year open new doors for you.",
+    "May the next twelve months give you reasons to hope."
+   ]
+  },
+  "souhait": [
+   "May good health never leave you.",
+   "May joy come into your home and stay.",
+   "May peace reign in your house.",
+   "May your dreams take a big step forward.",
+   "May your work pay off and your efforts be recognised.",
+   "May friendship surround you at every step.",
+   "May love light up your days.",
+   "May luck smile on you often.",
+   "May courage carry you through hard moments.",
+   "May your loved ones be happy and healthy.",
+   "May good surprises be many.",
+   "May music go with your best moments.",
+   "May laughter be louder than worries.",
+   "May prosperity find its way to your door.",
+   "May every morning give you a reason to smile.",
+   "May those you miss come back to you soon.",
+   "May confidence grow in you and around you.",
+   "May tiredness fade and energy return.",
+   "May your journeys be safe and your returns happy.",
+   "May your generosity come back a hundredfold."
+  ],
+  "fin": [
+   "Thank you for being here with {app}.",
+   "Take care of yourself and those you love.",
+   "Warm regards from Faxel, creator of {app}.",
+   "Share this message with someone who matters.",
+   "How about calling a loved one today?",
+   "A good film, a good song, and the party goes on.",
+   "Your trust is the finest gift.",
+   "With all our gratitude.",
+   "See you soon in {app}.",
+   "One more smile, and the day is a good one.",
+   "Nothing but happiness for you."
+  ]
+ },
+ "es": {
+  "debut": {
+   "noel": [
+    "Feliz Navidad para usted y toda su familia.",
+    "Es Navidad: tómese tiempo para reunirse.",
+    "Una Navidad llena de ternura para usted y los suyos.",
+    "Que la magia de la Navidad se instale en su casa.",
+    "Ha llegado la Navidad, con sus luces y sus risas.",
+    "Una hermosa Navidad, esté donde esté.",
+    "Esta Navidad también es suya: disfrútela.",
+    "De todo corazón, feliz Navidad."
+   ],
+   "fetes": [
+    "Muy felices fiestas de fin de año.",
+    "Las fiestas continúan: disfrute de cada instante.",
+    "Entre Navidad y Año Nuevo, tómese un respiro.",
+    "Quedan algunos días de fiesta para compartir.",
+    "{year} llega poco a poco: termine el año a lo grande.",
+    "Hermosos días de fiesta para usted y los suyos.",
+    "El año se acaba: quédese con lo mejor.",
+    "Felices fiestas, de aquí a {year}."
+   ],
+   "reveillon": [
+    "Feliz Nochevieja para usted y sus seres queridos.",
+    "Solo faltan unas horas para {year}.",
+    "Es la última noche del año: que sea hermosa.",
+    "Esta noche pasamos la página juntos.",
+    "Muy feliz Nochevieja, la celebre donde la celebre.",
+    "{year} llama a la puerta: ábrale de par en par.",
+    "Que esta última noche esté llena de risas.",
+    "Muchas gracias por este año compartido."
+   ],
+   "nouvelAn": [
+    "Feliz y próspero año {year}.",
+    "Bienvenido sea {year}.",
+    "Los mejores deseos para {year}, para usted y los suyos.",
+    "Empieza {year}: que se parezca a usted.",
+    "Un año completamente nuevo se abre ante usted.",
+    "Muy feliz {year} a toda su familia.",
+    "Primeros días de {year}, primeras alegrías.",
+    "Que {year} sea su mejor año."
+   ]
+  },
+  "propre": {
+   "noel": [
+    "Que su mesa esté llena y su corazón ligero.",
+    "Que los ausentes estén cerca en el pensamiento.",
+    "Que los niños conserven esas estrellas en los ojos.",
+    "Que el mejor regalo sea estar juntos.",
+    "Que la paz de esta fiesta le acompañe mucho tiempo."
+   ],
+   "fetes": [
+    "Que estos días le dejen bonitos recuerdos.",
+    "Que el descanso le siente realmente bien.",
+    "Que cada visita sea una alegría.",
+    "Que encuentre tiempo para todo lo que importa.",
+    "Que los últimos días del año sean los más dulces."
+   ],
+   "reveillon": [
+    "Que la medianoche le encuentre entre quienes ama.",
+    "Que las preocupaciones del año queden atrás.",
+    "Que la fiesta sea hermosa y el regreso seguro.",
+    "Que las doce campanadas cumplan un deseo.",
+    "Que el año termine mejor de lo que empezó."
+   ],
+   "nouvelAn": [
+    "Que sus proyectos se conviertan en éxitos.",
+    "Que cada mes le traiga una buena noticia.",
+    "Que sus propósitos duren más que enero.",
+    "Que este año le abra nuevas puertas.",
+    "Que los próximos doce meses le den motivos de esperanza."
+   ]
+  },
+  "souhait": [
+   "Que la salud no le abandone.",
+   "Que la alegría entre en su casa y se quede.",
+   "Que la paz reine en su hogar.",
+   "Que sus sueños den un gran paso adelante.",
+   "Que el trabajo dé fruto y el esfuerzo sea reconocido.",
+   "Que la amistad le rodee en cada etapa.",
+   "Que el amor ilumine sus días.",
+   "Que la suerte le sonría a menudo.",
+   "Que el valor le sostenga en los momentos difíciles.",
+   "Que los suyos sean felices y tengan buena salud.",
+   "Que las buenas sorpresas sean muchas.",
+   "Que la música acompañe sus mejores momentos.",
+   "Que las risas suenen más fuerte que las preocupaciones.",
+   "Que la prosperidad encuentre el camino de su puerta.",
+   "Que cada mañana le dé ganas de sonreír.",
+   "Que quienes echa de menos vuelvan pronto.",
+   "Que la confianza crezca en usted y a su alrededor.",
+   "Que el cansancio se vaya y vuelva la energía.",
+   "Que sus viajes sean seguros y sus regresos alegres.",
+   "Que su generosidad le sea devuelta con creces."
+  ],
+  "fin": [
+   "Gracias por estar aquí, con {app}.",
+   "Cuídese y cuide a quienes ama.",
+   "Un saludo afectuoso de Faxel, creador de {app}.",
+   "Comparta este mensaje con alguien importante.",
+   "¿Y si llamara hoy a un ser querido?",
+   "Una buena película, una buena canción, y la fiesta sigue.",
+   "Su confianza es el mejor regalo.",
+   "Con toda nuestra gratitud.",
+   "Hasta muy pronto en {app}.",
+   "Una sonrisa más, y el día está ganado.",
+   "Mucha felicidad para usted."
+  ]
+ },
+ "de": {
+  "debut": {
+   "noel": [
+    "Frohe Weihnachten Ihnen und Ihrer ganzen Familie.",
+    "Es ist Weihnachten: Nehmen Sie sich Zeit füreinander.",
+    "Ein besinnliches Weihnachtsfest für Sie und Ihre Lieben.",
+    "Möge der Zauber der Weihnacht bei Ihnen einziehen.",
+    "Weihnachten ist da, mit Lichtern und Lachen.",
+    "Ein wunderschönes Weihnachtsfest, wo immer Sie sind.",
+    "Dieses Weihnachten gehört auch Ihnen: Genießen Sie es.",
+    "Von ganzem Herzen frohe Weihnachten."
+   ],
+   "fetes": [
+    "Schöne Festtage zum Jahresende.",
+    "Die Festtage gehen weiter: Genießen Sie jeden Augenblick.",
+    "Zwischen Weihnachten und Neujahr dürfen Sie durchatmen.",
+    "Noch ein paar Festtage zum Teilen.",
+    "{year} kommt leise näher: Beenden Sie das Jahr mit Schwung.",
+    "Schöne Feiertage für Sie und Ihre Lieben.",
+    "Das Jahr geht zu Ende: Behalten Sie das Beste davon.",
+    "Frohe Festtage, von heute bis {year}."
+   ],
+   "reveillon": [
+    "Einen schönen Silvesterabend Ihnen und Ihren Lieben.",
+    "Nur noch wenige Stunden bis {year}.",
+    "Es ist der letzte Abend des Jahres: Möge er schön werden.",
+    "Heute Abend schlagen wir gemeinsam die Seite um.",
+    "Ein frohes Silvester, wo immer Sie feiern.",
+    "{year} klopft an die Tür: Öffnen Sie sie weit.",
+    "Möge dieser letzte Abend voller Lachen sein.",
+    "Vielen Dank für dieses gemeinsame Jahr."
+   ],
+   "nouvelAn": [
+    "Ein gutes und glückliches Jahr {year}.",
+    "Willkommen im Jahr {year}.",
+    "Die besten Wünsche für {year}, Ihnen und Ihren Lieben.",
+    "{year} beginnt: Möge es ganz Ihr Jahr werden.",
+    "Ein ganz neues Jahr liegt vor Ihnen.",
+    "Ein frohes Jahr {year} Ihrer ganzen Familie.",
+    "Erste Tage von {year}, erste Freuden.",
+    "Möge {year} Ihr schönstes Jahr werden."
+   ]
+  },
+  "propre": {
+   "noel": [
+    "Möge Ihr Tisch reich gedeckt und Ihr Herz leicht sein.",
+    "Mögen die Abwesenden Ihnen in Gedanken nahe sein.",
+    "Mögen die Kinder dieses Leuchten in den Augen behalten.",
+    "Möge das schönste Geschenk das Zusammensein sein.",
+    "Möge der Frieden dieses Festes Sie lange begleiten."
+   ],
+   "fetes": [
+    "Mögen diese Tage schöne Erinnerungen hinterlassen.",
+    "Möge die Ruhe Ihnen wirklich guttun.",
+    "Möge jeder Besuch eine Freude sein.",
+    "Mögen Sie Zeit für alles finden, was zählt.",
+    "Mögen die letzten Tage des Jahres die schönsten sein."
+   ],
+   "reveillon": [
+    "Möge Mitternacht Sie bei Ihren Lieben finden.",
+    "Mögen die Sorgen des Jahres hinter Ihnen bleiben.",
+    "Möge das Fest schön und der Heimweg sicher sein.",
+    "Mögen die zwölf Glockenschläge einen Wunsch erfüllen.",
+    "Möge das Jahr besser enden, als es begonnen hat."
+   ],
+   "nouvelAn": [
+    "Mögen Ihre Pläne zu Erfolgen werden.",
+    "Möge jeder Monat eine gute Nachricht bringen.",
+    "Mögen Ihre Vorsätze länger halten als der Januar.",
+    "Möge dieses Jahr Ihnen neue Türen öffnen.",
+    "Mögen die nächsten zwölf Monate Grund zur Hoffnung geben."
+   ]
+  },
+  "souhait": [
+   "Möge die Gesundheit Sie nie verlassen.",
+   "Möge die Freude bei Ihnen einziehen und bleiben.",
+   "Möge Frieden in Ihrem Haus herrschen.",
+   "Mögen Ihre Träume einen großen Schritt vorankommen.",
+   "Möge sich die Arbeit lohnen und die Mühe gesehen werden.",
+   "Möge Freundschaft Sie bei jedem Schritt umgeben.",
+   "Möge die Liebe Ihre Tage erhellen.",
+   "Möge Ihnen das Glück oft lächeln.",
+   "Möge der Mut Sie durch schwere Stunden tragen.",
+   "Mögen Ihre Lieben glücklich und gesund sein.",
+   "Mögen die guten Überraschungen zahlreich sein.",
+   "Möge Musik Ihre schönsten Momente begleiten.",
+   "Möge das Lachen lauter sein als die Sorgen.",
+   "Möge der Wohlstand den Weg zu Ihrer Tür finden.",
+   "Möge jeder Morgen Sie zum Lächeln bringen.",
+   "Mögen die, die Ihnen fehlen, bald zurückkommen.",
+   "Möge das Vertrauen in Ihnen und um Sie herum wachsen.",
+   "Möge die Müdigkeit gehen und die Kraft zurückkehren.",
+   "Mögen Ihre Reisen sicher und Ihre Rückkehr fröhlich sein.",
+   "Möge Ihre Großzügigkeit hundertfach zurückkommen."
+  ],
+  "fin": [
+   "Danke, dass Sie mit {app} dabei sind.",
+   "Passen Sie gut auf sich und Ihre Lieben auf.",
+   "Herzliche Grüße von Faxel, dem Entwickler von {app}.",
+   "Teilen Sie diese Nachricht mit einem wichtigen Menschen.",
+   "Wie wäre es heute mit einem Anruf bei Ihren Lieben?",
+   "Ein guter Film, ein gutes Lied, und das Fest geht weiter.",
+   "Ihr Vertrauen ist das schönste Geschenk.",
+   "In tiefer Dankbarkeit.",
+   "Bis bald in {app}.",
+   "Noch ein Lächeln, und der Tag ist gelungen.",
+   "Alles Glück der Welt für Sie."
+  ]
+ },
+ "ru": {
+  "debut": {
+   "noel": [
+    "С Рождеством вас и всю вашу семью.",
+    "Рождество наступило: найдите время побыть вместе.",
+    "Тёплого Рождества вам и вашим близким.",
+    "Пусть волшебство Рождества поселится в вашем доме.",
+    "Рождество пришло со своими огнями и смехом.",
+    "Прекрасного Рождества, где бы вы ни были.",
+    "Это Рождество и ваше тоже: наслаждайтесь им.",
+    "От всего сердца поздравляем с Рождеством."
+   ],
+   "fetes": [
+    "С наступающими праздниками.",
+    "Праздники продолжаются: радуйтесь каждому мгновению.",
+    "Перед Новым годом сделайте небольшую передышку.",
+    "Впереди ещё несколько праздничных дней.",
+    "{year} год уже близко: завершите этот год красиво.",
+    "Светлых праздничных дней вам и вашим близким.",
+    "Год подходит к концу: сохраните из него лучшее.",
+    "Весёлых праздников и счастливой встречи {year} года."
+   ],
+   "reveillon": [
+    "Счастливого новогоднего вечера вам и вашим близким.",
+    "До {year} года осталось всего несколько часов.",
+    "Это последний вечер года: пусть он будет прекрасным.",
+    "Сегодня вечером мы вместе перевернём страницу.",
+    "Весёлой новогодней ночи, где бы вы её ни встречали.",
+    "{year} год стучится в дверь: откройте её пошире.",
+    "Пусть этот последний вечер будет полон смеха.",
+    "Большое спасибо за этот год, проведённый вместе."
+   ],
+   "nouvelAn": [
+    "С Новым {year} годом.",
+    "Добро пожаловать в {year} год.",
+    "Наилучшие пожелания в {year} году вам и вашим близким.",
+    "Начинается {year} год: пусть он будет по-настоящему вашим.",
+    "Перед вами открывается совершенно новый год.",
+    "Счастливого {year} года всей вашей семье.",
+    "Первые дни {year} года, первые радости.",
+    "Пусть {year} год станет вашим лучшим годом."
+   ]
+  },
+  "propre": {
+   "noel": [
+    "Пусть стол будет полным, а на сердце будет легко.",
+    "Пусть те, кто далеко, будут рядом в мыслях.",
+    "Пусть у детей долго сияют глаза.",
+    "Пусть лучшим подарком будет возможность быть вместе.",
+    "Пусть мир этого праздника надолго останется с вами."
+   ],
+   "fetes": [
+    "Пусть эти дни оставят вам добрые воспоминания.",
+    "Пусть отдых пойдёт вам на пользу.",
+    "Пусть каждая встреча приносит радость.",
+    "Пусть найдётся время для всего, что важно.",
+    "Пусть последние дни года будут самыми тёплыми."
+   ],
+   "reveillon": [
+    "Пусть полночь застанет вас рядом с любимыми.",
+    "Пусть заботы этого года останутся позади.",
+    "Пусть праздник будет весёлым, а дорога домой безопасной.",
+    "Пусть бой курантов исполнит ваше желание.",
+    "Пусть год закончится лучше, чем начался."
+   ],
+   "nouvelAn": [
+    "Пусть ваши планы станут успехами.",
+    "Пусть каждый месяц приносит хорошую новость.",
+    "Пусть ваши обещания себе проживут дольше января.",
+    "Пусть этот год откроет перед вами новые двери.",
+    "Пусть следующие двенадцать месяцев дарят надежду."
+   ]
+  },
+  "souhait": [
+   "Пусть здоровье никогда вас не покидает.",
+   "Пусть радость войдёт в ваш дом и останется.",
+   "Пусть в вашем доме царит мир.",
+   "Пусть ваши мечты сделают большой шаг вперёд.",
+   "Пусть труд приносит плоды, а старания замечают.",
+   "Пусть дружба окружает вас на каждом шагу.",
+   "Пусть любовь освещает ваши дни.",
+   "Пусть удача чаще вам улыбается.",
+   "Пусть смелость поддержит вас в трудные минуты.",
+   "Пусть ваши близкие будут счастливы и здоровы.",
+   "Пусть приятных сюрпризов будет много.",
+   "Пусть музыка сопровождает ваши лучшие моменты.",
+   "Пусть смех звучит громче забот.",
+   "Пусть достаток найдёт дорогу к вашему дому.",
+   "Пусть каждое утро начинается с улыбки.",
+   "Пусть те, по кому вы скучаете, скорее вернутся.",
+   "Пусть уверенность растёт в вас и вокруг вас.",
+   "Пусть усталость уйдёт, а силы вернутся.",
+   "Пусть дороги будут безопасными, а возвращения радостными.",
+   "Пусть ваша щедрость вернётся сторицей."
+  ],
+  "fin": [
+   "Спасибо, что вы с {app}.",
+   "Берегите себя и тех, кого любите.",
+   "С теплом, Faxel, создатель {app}.",
+   "Поделитесь этим сообщением с дорогим человеком.",
+   "Может быть, позвонить сегодня близким?",
+   "Хороший фильм, хорошая песня, и праздник продолжается.",
+   "Ваше доверие для нас лучший подарок.",
+   "С искренней благодарностью.",
+   "До скорой встречи в {app}.",
+   "Ещё одна улыбка, и день удался.",
+   "Огромного вам счастья."
+  ]
+ }
+}

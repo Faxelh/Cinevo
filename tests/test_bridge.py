@@ -211,3 +211,16 @@ class RescanStableTest(unittest.TestCase):
         """Plus de 1000 fichiers : avant, les plus anciens sortaient puis revenaient à chaque ouverture."""
         names = ["son %04d.mp3" % i for i in range(1020)]
         self.assertEqual(self.run_library(names), (1020, 0, 0, 1020))
+
+
+def test_audio_language_reaches_the_engine(tmp_path):
+    """Le réglage « Langue du son » était ignoré par le pont : la voix d'origine revenait toujours."""
+    from faxel import bridge
+    from faxel.core import config
+    assert "audio_language" in bridge.ENGINE_KEYS and "engine_auto" in bridge.ENGINE_KEYS
+    settings = config.Settings(str(tmp_path / "reglages.json"))
+    settings.update(audio_language="fr", engine_auto=False)
+    again = config.Settings(str(tmp_path / "reglages.json"))
+    assert again.get("audio_language") == "fr" and again.get("engine_auto") is False
+    again.update(audio_language="n'importe quoi")
+    assert again.get("audio_language") == "original"

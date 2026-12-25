@@ -852,7 +852,7 @@ private struct HomeSettings: View {
             Section {
                 Toggle(L("Vœux des fêtes"), isOn: $seasonWishes)
             } footer: {
-                Text(L("Un message à Noël et au Nouvel An, une seule fois."))
+                Text(L("Du 24 décembre au 10 janvier : un nouveau message toutes les 5 minutes."))
             }
         }
     }

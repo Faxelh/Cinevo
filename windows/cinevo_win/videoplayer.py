@@ -290,13 +290,13 @@ class VideoPlayer(QWidget):
         self.center = QWidget(host)
         self.center.setStyleSheet("background:transparent;")
         center = QHBoxLayout(self.center)
-        center.setSpacing(28)
-        self.prev_button = _glyph_button("prev", L("Vidéo précédente"), 22, 56)
-        self.back10 = _glyph_button("\uED3C", L("Reculer de 10 s"), 26, 64)
+        center.setSpacing(16)
+        self.prev_button = _glyph_button("prev", L("Vidéo précédente"), 24, 72)
+        self.back10 = _glyph_button("\uED3C", L("Reculer de 10 s"), 26, 72)
         self.play_button = _glyph_button("pause", L("Lecture / pause"), 34, 84)
         self.play_button.setStyleSheet(self.play_button.styleSheet().replace("rgba(255,255,255,0.0)", "rgba(0,0,0,0.45)"))
-        self.fwd10 = _glyph_button("\uED3D", L("Avancer de 10 s"), 26, 64)
-        self.next_button = _glyph_button("next", L("Vidéo suivante"), 22, 56)
+        self.fwd10 = _glyph_button("\uED3D", L("Avancer de 10 s"), 26, 72)
+        self.next_button = _glyph_button("next", L("Vidéo suivante"), 24, 72)
         for button in (self.prev_button, self.back10, self.play_button, self.fwd10, self.next_button):
             center.addWidget(button)
         self.prev_button.clicked.connect(self.previous)
@@ -457,8 +457,9 @@ class VideoPlayer(QWidget):
             self.subtitle_line.setText(L("Saison {s} · Épisode {e}", s=info[1], e=info[2]))
         else:
             self.subtitle_line.setText(L("{index} sur {count}", index=index + 1, count=len(self.files)) if len(self.files) > 1 else "")
-        self.prev_button.setEnabled(index > 0)
-        self.next_button.setEnabled(index < len(self.files) - 1)
+        # Jamais désactivés : un bouton qui ne répond pas laisse croire que le clic n'est pas passé.
+        self.prev_button.setVisible(len(self.files) > 1)
+        self.next_button.setVisible(len(self.files) > 1)
         self.second_cues = []
         found = [] if online else subtitles.find(path)
         self.subtitle_path = found[0] if found and QSettings().value("autoSubtitles", True, type=bool) else None
@@ -558,12 +559,24 @@ class VideoPlayer(QWidget):
     def next(self):
         if self.index < len(self.files) - 1:
             self.play_index(self.index + 1)
+            self._tell_video()
+        else:
+            self._flash(L("C'est la dernière vidéo de la liste."))
+        self.show_controls()
 
     def previous(self):
-        if self.player.position() > 5000 or self.index == 0:
-            self.player.setPosition(0)
-        else:
+        """Toujours la vidéo d'avant, là où elle s'était arrêtée ; la première revient au début."""
+        if self.index > 0:
             self.play_index(self.index - 1)
+            self._tell_video()
+        else:
+            self.player.setPosition(0)
+            self._flash(L("C'est la première vidéo : retour au début."))
+        self.show_controls()
+
+    def _tell_video(self):
+        place = L("{index} sur {count}", index=self.index + 1, count=len(self.files))
+        self._flash(f"{place} · {self.title.text()}")
 
     def close_player(self):
         self.close_mini(resume=False)

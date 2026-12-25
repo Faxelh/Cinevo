@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Vœux des fêtes : trouvés avec la date de l'iPhone, sans réseau, et de retour chaque année.
 struct Season: Equatable {
-    enum Kind: String { case noel, reveillon, nouvelAn }
+    enum Kind: String { case noel, fetes, reveillon, nouvelAn }
 
     let kind: Kind
     let year: Int
@@ -16,9 +16,12 @@ struct Season: Equatable {
         let parts = Calendar(identifier: .gregorian).dateComponents([.year, .month, .day], from: date)
         guard let year = parts.year, let month = parts.month, let day = parts.day else { return nil }
         if month == 12 && day == 31 { return Season(kind: .reveillon, year: year + 1) }
-        if month == 1 && day <= 5 { return Season(kind: .nouvelAn, year: year) }
-        if russian { return month == 1 && (6...8).contains(day) ? Season(kind: .noel, year: year) : nil }
-        return month == 12 && (24...26).contains(day) ? Season(kind: .noel, year: year) : nil
+        if month == 1 && day <= 10 {
+            return russian && (6...8).contains(day) ? Season(kind: .noel, year: year) : Season(kind: .nouvelAn, year: year)
+        }
+        guard month == 12 && day >= 24 else { return nil }
+        // Du 27 au 30 : les fêtes continuent, on souhaite déjà l'année suivante.
+        return !russian && day <= 26 ? Season(kind: .noel, year: year) : Season(kind: .fetes, year: year + 1)
     }
 
     static var current: Season? {
@@ -30,6 +33,7 @@ struct Season: Equatable {
     var hello: String {
         switch kind {
         case .noel: return L("Joyeux Noël")
+        case .fetes: return L("Joyeuses fêtes")
         case .reveillon: return L("Joyeux réveillon")
         case .nouvelAn: return L("Bonne année")
         }
@@ -39,16 +43,17 @@ struct Season: Equatable {
         kind == .nouvelAn ? L("Bonne année {year}", ["year": String(year)]) : hello
     }
 
-    var message: String {
-        let words = ["app": FaxelApps.me, "year": String(year)]
-        switch kind {
-        case .noel:
-            return L("Que cette fête vous apporte de la joie, de la paix et de beaux moments avec ceux que vous aimez.")
-        case .reveillon:
-            return L("Merci d'avoir passé cette année avec {app}. Profitez de la soirée, et à tout de suite en {year}.", words)
-        case .nouvelAn:
-            return L("Santé, joie et réussite, pour vous et pour vos proches. Merci de faire partie de l'aventure {app}.", words)
-        }
+    /// Le message du moment : assemblé tout seul à partir du livre de vœux, un nouveau toutes les 5 minutes.
+    func message(_ slot: Int) -> String {
+        Wishes.text(self, slot: slot)
+            ?? L("Santé, joie et réussite, pour vous et pour vos proches. Merci de faire partie de l'aventure {app}.",
+                 ["app": FaxelApps.me])
+    }
+
+    /// Avec le nom choisi dans « Mon espace », s'il y en a un.
+    var titleWithName: String {
+        let name = (UserDefaults.standard.string(forKey: "faxelProfileName") ?? "Faxel").trimmingCharacters(in: .whitespaces)
+        return name.isEmpty ? title : title + ", " + name
     }
 
     var signature: String { L("Faxel, créateur de {app}", ["app": FaxelApps.me]) }
@@ -56,20 +61,87 @@ struct Season: Equatable {
     var icon: String {
         switch kind {
         case .noel: return "gift.fill"
+        case .fetes: return "snowflake"
         case .reveillon: return "moon.stars.fill"
         case .nouvelAn: return "sparkles"
         }
     }
 
     var colors: [Color] {
-        kind == .noel
+        kind == .noel || kind == .fetes
             ? [Color(red: 0.05, green: 0.36, blue: 0.24), Color(red: 0.72, green: 0.13, blue: 0.18)]
             : [Color(red: 0.16, green: 0.13, blue: 0.42), Color(red: 0.55, green: 0.20, blue: 0.78)]
     }
 }
 
+/// Le livre de vœux (voeux.json, le même sur iPhone, Android et Windows) : une accroche, un souhait et une fin.
+/// Les trois listes ont 8, 25 et 11 phrases : 2 200 messages différents avant qu'un seul ne revienne.
+enum Wishes {
+    static let period: TimeInterval = 300
+
+    private struct Book: Decodable {
+        let debut: [String: [String]]
+        let propre: [String: [String]]
+        let souhait: [String]
+        let fin: [String]
+    }
+
+    private static var open: (code: String, book: Book)?
+
+    static func slot(_ date: Date = Date()) -> Int { Int(date.timeIntervalSince1970 / period) }
+
+    static func start(of slot: Int) -> Date { Date(timeIntervalSince1970: Double(slot) * period) }
+
+    static func text(_ season: Season, slot: Int) -> String? {
+        guard let book = book(), let first = book.debut[season.kind.rawValue], !first.isEmpty, !book.fin.isEmpty else { return nil }
+        let middle = (book.propre[season.kind.rawValue] ?? []) + book.souhait
+        guard !middle.isEmpty else { return nil }
+        return [first[slot % first.count], middle[slot % middle.count], book.fin[slot % book.fin.count]].joined(separator: " ")
+            .replacingOccurrences(of: "{year}", with: String(season.year))
+            .replacingOccurrences(of: "{app}", with: FaxelApps.me)
+    }
+
+    /// Lu une seule fois, et seulement pendant les fêtes.
+    private static func book() -> Book? {
+        let code = Lang.code
+        if let open, open.code == code { return open.book }
+        guard let url = Bundle.main.url(forResource: "voeux", withExtension: "json"), let data = try? Data(contentsOf: url),
+              let all = try? JSONDecoder().decode([String: Book].self, from: data), let book = all[code] ?? all["en"] else { return nil }
+        open = (code, book)
+        return book
+    }
+}
+
 final class SeasonCenter: ObservableObject {
     static let shared = SeasonCenter()
+
+    /// Messages passés à la main (« Un autre message »).
+    @Published private(set) var turned = 0
+    /// Le bandeau qui passe quelques secondes quand la carte de l'accueil n'est pas à l'écran.
+    @Published private(set) var passing: Season?
+    var cardVisible = false
+
+    func slot(_ date: Date = Date()) -> Int { Wishes.slot(date) + turned }
+
+    func another() { withAnimation(.easeInOut(duration: 0.25)) { turned += 1 } }
+
+    /// Toutes les 5 minutes, tant que l'app est ouverte : un nouveau message passe, sans rien bloquer.
+    @MainActor
+    func pass() async {
+        while !Task.isCancelled {
+            let next = Wishes.start(of: Wishes.slot() + 1).timeIntervalSinceNow
+            try? await Task.sleep(nanoseconds: UInt64(max(1, next) * 1_000_000_000))
+            guard !Task.isCancelled, let season = Season.current, hidden != season.key, shown == nil, !cardVisible else { continue }
+            withAnimation(.spring(response: 0.45, dampingFraction: 0.85)) { passing = season }
+            try? await Task.sleep(nanoseconds: 9_000_000_000)
+            stopPassing()
+        }
+    }
+
+    func stopPassing() {
+        guard passing != nil else { return }
+        withAnimation(.easeOut(duration: 0.3)) { passing = nil }
+    }
 
     @Published private(set) var shown: Season?
     @Published private(set) var hidden = UserDefaults.standard.string(forKey: "seasonHidden") ?? ""
@@ -82,6 +154,7 @@ final class SeasonCenter: ObservableObject {
     }
 
     func show(_ season: Season) {
+        passing = nil
         withAnimation(.spring(response: 0.45, dampingFraction: 0.82)) { shown = season }
     }
 
@@ -146,13 +219,18 @@ private struct SeasonParticles: View {
 /// Les vœux en plein écran, au premier passage ou en touchant la carte de l'accueil.
 private struct SeasonCard: View {
     let season: Season
+    @ObservedObject private var center = SeasonCenter.shared
+    /// Le message ne change pas sous les yeux de qui le lit : seulement avec « Un autre message ».
+    @State private var opened = Date()
+
+    private var message: String { season.message(center.slot(opened)) }
 
     var body: some View {
         ZStack {
             Color.black.opacity(0.55)
                 .ignoresSafeArea()
                 .onTapGesture { SeasonCenter.shared.close() }
-            SeasonParticles(snow: season.kind == .noel)
+            SeasonParticles(snow: season.kind == .noel || season.kind == .fetes)
                 .ignoresSafeArea()
             VStack(spacing: 14) {
                 Image(systemName: season.icon)
@@ -160,14 +238,24 @@ private struct SeasonCard: View {
                     .foregroundColor(.white)
                     .frame(width: 84, height: 84)
                     .background(Circle().fill(Color.white.opacity(0.16)))
-                Text(season.title)
+                Text(season.titleWithName)
                     .font(.system(size: 30, weight: .heavy, design: .rounded))
                     .multilineTextAlignment(.center)
                     .minimumScaleFactor(0.6)
-                Text(season.message)
+                Text(message)
                     .font(.ui(size: 16))
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
+                    .id(message)
+                    .transition(.opacity)
+                Button { center.another() } label: {
+                    Label(L("Un autre message"), systemImage: "arrow.triangle.2.circlepath")
+                        .font(.ui(size: 14, weight: .semibold))
+                        .padding(.horizontal, 14)
+                        .frame(height: 36)
+                        .background(Capsule().fill(Color.white.opacity(0.18)))
+                        .contentShape(Capsule())
+                }
                 Text(season.signature)
                     .font(.ui(size: 13, weight: .semibold))
                     .opacity(0.8)
@@ -180,7 +268,7 @@ private struct SeasonCard: View {
                         .background(Capsule().fill(Color.white))
                 }
                 .padding(.top, 6)
-                ShareLink(item: season.title + " !\n" + season.message) {
+                ShareLink(item: season.title + " !\n" + message) {
                     Label(L("Partager mes vœux"), systemImage: "square.and.arrow.up")
                         .font(.ui(size: 15, weight: .semibold))
                         .frame(height: 36)
@@ -216,8 +304,15 @@ struct SeasonBanner: View {
                             .frame(width: 46, height: 46)
                             .background(Circle().fill(Color.white.opacity(0.18)))
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(season.title).font(.ui(size: 17, weight: .bold)).lineLimit(1).minimumScaleFactor(0.7)
-                            Text(season.message).font(.ui(size: 13)).opacity(0.9).lineLimit(2).multilineTextAlignment(.leading)
+                            Text(season.titleWithName).font(.ui(size: 17, weight: .bold)).lineLimit(1).minimumScaleFactor(0.7)
+                            // Un nouveau message toutes les 5 minutes, seulement quand la carte est à l'écran.
+                            TimelineView(.periodic(from: Wishes.start(of: Wishes.slot()), by: Wishes.period)) { moment in
+                                let text = season.message(center.slot(moment.date))
+                                Text(text).font(.ui(size: 13)).opacity(0.9).lineLimit(3).multilineTextAlignment(.leading)
+                                    .id(text)
+                                    .transition(.opacity)
+                                    .animation(.easeInOut(duration: 0.4), value: text)
+                            }
                         }
                         Spacer(minLength: 0)
                     }
@@ -238,7 +333,45 @@ struct SeasonBanner: View {
                     .fill(LinearGradient(colors: season.colors, startPoint: .topLeading, endPoint: .bottomTrailing))
             )
             .padding(.horizontal, 16)
+            .onAppear { center.cardVisible = true }
+            .onDisappear { center.cardVisible = false }
         }
+    }
+}
+
+/// Le message qui passe en haut de l'écran : le toucher ouvre les vœux, le glisser vers le haut le range.
+private struct SeasonPassing: View {
+    let season: Season
+    @ObservedObject private var center = SeasonCenter.shared
+    @State private var date = Date()
+
+    var body: some View {
+        Button { center.show(season) } label: {
+            HStack(spacing: 10) {
+                Image(systemName: season.icon).font(.system(size: 17, weight: .semibold))
+                Text(season.message(center.slot(date)))
+                    .font(.ui(size: 13, weight: .medium))
+                    .lineLimit(3)
+                    .multilineTextAlignment(.leading)
+                Spacer(minLength: 0)
+            }
+            .foregroundColor(.white)
+            .padding(.horizontal, 14)
+            .padding(.vertical, 11)
+            .background(
+                RoundedRectangle(cornerRadius: 20, style: .continuous)
+                    .fill(LinearGradient(colors: season.colors, startPoint: .topLeading, endPoint: .bottomTrailing))
+            )
+            .shadow(color: .black.opacity(0.35), radius: 12, y: 5)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .frame(maxWidth: 520)
+        .padding(.horizontal, 14)
+        .padding(.top, 6)
+        .simultaneousGesture(DragGesture(minimumDistance: 12).onEnded { move in
+            if move.translation.height < -8 { center.stopPassing() }
+        })
     }
 }
 
@@ -255,10 +388,17 @@ private struct SeasonWishes: ViewModifier {
                     SeasonCard(season: season).transition(.opacity)
                 }
             }
+            .overlay(alignment: .top) {
+                if let season = center.passing, center.shown == nil, !busy {
+                    SeasonPassing(season: season).transition(.move(edge: .top).combined(with: .opacity))
+                }
+            }
             .task(id: scenePhase == .active && !busy) {
-                guard scenePhase == .active && !busy else { return }
+                guard scenePhase == .active && !busy else { return center.stopPassing() }
                 try? await Task.sleep(nanoseconds: 1_600_000_000)
-                if !Task.isCancelled { center.offer() }
+                guard !Task.isCancelled else { return }
+                center.offer()
+                await center.pass()
             }
     }
 }

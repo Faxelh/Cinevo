@@ -10,6 +10,7 @@ Les dossiers sont fixés au démarrage par l'application (init) :
 
 import json
 import os
+import re
 import tempfile
 import threading
 
@@ -33,6 +34,7 @@ DEFAULTS = {
     "skip_duplicates": True,
     "clean_titles": True,
     "save_to_photos": True,       # vidéos et photos ajoutées à l'app Photos
+    "engine_auto": True,          # le moteur de téléchargement se met à jour tout seul
     "use_browser_cookies": True,  # réutiliser les connexions faites dans l'onglet Navigateur
     "auto_retry": True,
     "allow_av1": False,
@@ -139,13 +141,17 @@ def validate_settings(values):
     except (TypeError, ValueError):
         parallel = DEFAULTS["max_parallel"]
     clean["max_parallel"] = max(1, min(MAX_PARALLEL_LIMIT, parallel))
-    for key in ("skip_duplicates", "clean_titles", "save_to_photos", "use_browser_cookies",
+    for key in ("engine_auto", "skip_duplicates", "clean_titles", "save_to_photos", "use_browser_cookies",
                 "auto_retry", "keep_awake", "app_lock", "allow_av1"):
         clean[key] = _as_bool(values.get(key, DEFAULTS[key]), DEFAULTS[key])
     media = values.get("default_media")
     clean["default_media"] = media if media in ("video", "audio") else DEFAULTS["default_media"]
     quality = values.get("default_quality")
     clean["default_quality"] = quality if isinstance(quality, str) and quality else DEFAULTS["default_quality"]
+    # Langue du son : « original » ou un code court (« fr », « en », « pt-BR »…).
+    language = values.get("audio_language")
+    if isinstance(language, str) and re.fullmatch(r"original|[a-z]{2,3}(-[A-Za-z0-9]{2,8})?", language):
+        clean["audio_language"] = language
     home = values.get("home_page")
     clean["home_page"] = home if isinstance(home, str) and home.startswith("http") else DEFAULTS["home_page"]
     for key, allowed in (("theme_mode", THEME_MODES), ("language", LANGUAGES), ("library_filter", LIBRARY_FILTERS)):

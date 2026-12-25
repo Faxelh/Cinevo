@@ -71,13 +71,15 @@ def _setup_logging(folder):
 
 
 def op_init(args):
-    from faxel.core import config, i18n, storage
-    from faxel.engine.manager import DownloadManager
+    from faxel.core import config, engine_update, i18n, storage
 
     if S.manager is not None:
         return {"ok": True, "already": True}
     config.init(args["documents"], args["data"], args["cache"])
     _setup_logging(os.path.join(args["data"], "logs"))
+    # Avant tout import de yt-dlp : la version reçue depuis la dernière ouverture, s'il y en a une.
+    engine_update.activate(args["data"])
+    from faxel.engine.manager import DownloadManager
     i18n.init(args.get("language") or "fr")
     S.settings = config.get_settings()
     S.history = storage.get_history()
@@ -90,6 +92,7 @@ def op_init(args):
     if S.manager.saved_queue():
         S.manager.resume_saved_queue()
     added = _rescan()
+    engine_update.check_later(lambda: S.settings.get("engine_auto"))
     log.info("Moteur Cinevo prêt (%d fichier(s) ajouté(s) depuis Fichiers)", added)
     return dict(op_info({}), ok=True)
 
@@ -107,7 +110,21 @@ def op_info(args):
         info["javascript"] = bool(jsc.available())
     except Exception:
         info["javascript"] = False
+    from faxel.core import engine_update
+    info["engine"] = engine_update.status()
     return info
+
+
+def op_engine_rehearse(args):
+    """Essais automatiques seulement : la mise à jour du moteur marcherait-elle sur ce système ?"""
+    from faxel.core import config, engine_update
+    return {"result": engine_update.rehearse(config.CACHE_DIR)}
+
+
+def op_engine_update(args):
+    """État du moteur ; avec {"check": true}, cherche une nouvelle version tout de suite."""
+    from faxel.core import engine_update
+    return engine_update.check(force=True) if args.get("check") else engine_update.status()
 
 
 def op_shutdown(args):
@@ -420,7 +437,8 @@ def op_clear_history(args):
 # Réglages du moteur, sauvegarde, migration
 # ----------------------------------------------------------------------
 
-ENGINE_KEYS = ("max_parallel", "skip_duplicates", "clean_titles", "auto_retry", "use_browser_cookies", "allow_av1")
+ENGINE_KEYS = ("engine_auto", "max_parallel", "skip_duplicates", "clean_titles", "auto_retry", "use_browser_cookies", "allow_av1",
+               "audio_language")
 
 
 def op_settings(args):

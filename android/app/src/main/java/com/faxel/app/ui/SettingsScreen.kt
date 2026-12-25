@@ -68,6 +68,7 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -94,6 +95,7 @@ import com.faxel.app.R
 import com.faxel.app.data.Prefs
 import com.faxel.app.engine.Engine
 import com.faxel.app.engine.Storage
+import org.json.JSONObject
 
 private val languages = listOf(
     "" to R.string.lang_system, "fr" to R.string.lang_fr, "en" to R.string.lang_en,
@@ -424,11 +426,51 @@ private fun PageContent(page: SettingsPage) {
             }
             SettingsPage.Files -> FilesPage()
             SettingsPage.Sources -> SettingsCard { LinkedFoldersSection() }
-            SettingsPage.Updates -> SettingsCard {
-                com.faxel.app.update.UpdateSettingsRow()
-                com.faxel.app.update.ChangelogRow()
+            SettingsPage.Updates -> {
+                SettingsCard {
+                    com.faxel.app.update.UpdateSettingsRow()
+                    com.faxel.app.update.ChangelogRow()
+                }
+                EngineUpdateCard()
             }
             SettingsPage.Help -> HelpPage()
+        }
+    }
+}
+
+/** Le moteur de téléchargement se met à jour tout seul, chaque jour, sans réinstaller l'app. */
+@Composable
+private fun EngineUpdateCard() {
+    var checking by remember { mutableStateOf(false) }
+    var state by remember { mutableStateOf<JSONObject?>(null) }
+    LaunchedEffect(Unit) { state = Engine.call("engine_update") }
+    SettingsCard {
+        Text(
+            stringResource(R.string.eng_title) + " · yt-dlp " + Engine.ytdlp, color = Muted, fontSize = 13.sp,
+            fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp),
+        )
+        Toggle(stringResource(R.string.eng_auto), stringResource(R.string.eng_hint, FaxelApps.ME), Engine.settings.optBoolean("engine_auto", true)) {
+            Engine.setSetting("engine_auto", it)
+        }
+        val waiting = state?.optString("waiting").orEmpty().takeIf { it.isNotEmpty() && it != "null" }
+        val line = when {
+            checking -> "…"
+            waiting != null -> stringResource(R.string.eng_waiting, waiting)
+            state?.optString("message") == "ok" -> stringResource(R.string.eng_ok)
+            state?.optString("message") == "erreur" -> stringResource(R.string.eng_error)
+            else -> ""
+        }
+        Column(
+            Modifier.fillMaxWidth().clickable(enabled = !checking) {
+                checking = true
+                Engine.fire("engine_update", JSONObject().put("check", true)) {
+                    state = it
+                    checking = false
+                }
+            }.padding(horizontal = 16.dp, vertical = 12.dp),
+        ) {
+            Text(stringResource(R.string.eng_check), color = accent, fontSize = 16.sp)
+            if (line.isNotEmpty()) Text(line, color = Muted, fontSize = 13.sp)
         }
     }
 }

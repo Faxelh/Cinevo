@@ -1,12 +1,93 @@
 [
   {
-    "date": "2026-12-25T16:01:20Z",
+    "date": "2026-12-25T16:52:59Z",
     "titre": "Nouveautés du 25 décembre",
     "titre_en": "What's new on December 25",
     "titre_es": "Novedades del 25 de diciembre",
     "titre_de": "Neu am 25. Dezember",
     "titre_ru": "Новое 25 декабря",
     "items": [
+      {
+        "plateforme": "tous",
+        "texte": "Le moteur de téléchargement se met à jour tout seul, chaque jour, sans réinstaller Cinevo. Chaque nouvelle version est d'abord essayée, puis vérifiée par son empreinte ; si elle ne s'ouvre pas, l'ancienne revient. À voir dans Réglages › Mises à jour.",
+        "en": "The download engine updates itself every day, without reinstalling Cinevo. Each new version is tested first, then checked by its fingerprint; if it doesn't open, the old one comes back. See Settings › Updates.",
+        "es": "El motor de descarga se actualiza solo, cada día, sin reinstalar Cinevo. Cada versión nueva se prueba antes y se verifica con su huella; si no se abre, vuelve la anterior. En Ajustes › Actualizaciones.",
+        "de": "Die Download-Engine aktualisiert sich täglich selbst, ohne Cinevo neu zu installieren. Jede neue Version wird zuerst getestet und per Fingerabdruck geprüft; startet sie nicht, kommt die alte zurück. Unter Einstellungen › Updates.",
+        "ru": "Движок загрузки обновляется сам, каждый день, без переустановки Cinevo. Каждая новая версия сначала проверяется тестами и по отпечатку; если она не запускается, возвращается прежняя. Смотрите «Настройки › Обновления».",
+        "date": "2026-12-25T16:52:59Z"
+      },
+      {
+        "plateforme": "ios",
+        "texte": "Centre de contrôle et écran verrouillé corrigés : le bouton lecture/pause montre enfin le vrai état et répond à chaque appui. En pause, Cinevo faisait encore tourner le son à vide, ce qui usait aussi la batterie.",
+        "en": "Control Center and Lock Screen fixed: the play/pause button finally shows the real state and responds to every tap. When paused, Cinevo kept the sound running empty, which also drained the battery.",
+        "es": "Centro de control y pantalla bloqueada corregidos: el botón reproducir/pausa muestra por fin el estado real y responde a cada toque. En pausa, Cinevo seguía con el sonido en marcha en vacío, lo que también gastaba batería.",
+        "de": "Kontrollzentrum und Sperrbildschirm behoben: Die Taste Wiedergabe/Pause zeigt endlich den echten Zustand und reagiert auf jeden Druck. In der Pause lief der Ton leer weiter, was auch den Akku belastete.",
+        "ru": "Исправлены Пункт управления и экран блокировки: кнопка воспроизведения и паузы наконец показывает настоящее состояние и отвечает на каждое нажатие. На паузе звук продолжал работать вхолостую и тратил заряд.",
+        "date": "2026-12-25T16:52:59Z"
+      },
+      {
+        "plateforme": "ios",
+        "texte": "Démarrage plus rapide : le moteur demande environ 5 fois moins de calcul à chaque ouverture, donc moins de chauffe. Il était recompilé en entier à chaque fois.",
+        "en": "Faster start: the engine needs about 5 times less computing at each opening, so less heat. It used to be recompiled entirely every time.",
+        "es": "Inicio más rápido: el motor necesita unas 5 veces menos cálculo en cada apertura, así que calienta menos. Antes se recompilaba entero cada vez.",
+        "de": "Schnellerer Start: Die Engine braucht bei jedem Öffnen etwa 5-mal weniger Rechenarbeit, also weniger Wärme. Bisher wurde sie jedes Mal komplett neu übersetzt.",
+        "ru": "Быстрый запуск: движку нужно примерно в 5 раз меньше вычислений при каждом открытии, поэтому телефон меньше греется. Раньше он каждый раз полностью пересобирался.",
+        "date": "2026-12-25T16:52:59Z"
+      },
+      {
+        "plateforme": "tous",
+        "texte": "Lecteur vidéo : boutons précédent, suivant et ±10 s bien plus grands. Un doigt posé à côté de l'icône compte, le bouton s'enfonce, et Cinevo dit toujours quelle vidéo arrive. « Précédent » va directement à la vidéo d'avant.",
+        "en": "Video player: much larger previous, next and ±10 s buttons. A finger next to the icon counts, the button presses in, and Cinevo always says which video is coming. “Previous” goes straight to the video before.",
+        "es": "Reproductor de vídeo: botones anterior, siguiente y ±10 s mucho más grandes. Un dedo al lado del icono cuenta, el botón se hunde y Cinevo siempre dice qué vídeo llega. «Anterior» va directamente al vídeo de antes.",
+        "de": "Videoplayer: viel größere Tasten für Zurück, Weiter und ±10 s. Auch ein Finger neben dem Symbol zählt, die Taste gibt nach, und Cinevo sagt immer, welches Video kommt. „Zurück“ springt direkt zum vorherigen Video.",
+        "ru": "Видеоплеер: кнопки «назад», «вперёд» и ±10 с стали намного больше. Палец рядом со значком тоже засчитывается, кнопка нажимается, и Cinevo всегда сообщает, какое видео будет. «Назад» сразу ведёт к предыдущему видео.",
+        "date": "2026-12-25T16:52:59Z"
+      },
+      {
+        "plateforme": "android",
+        "texte": "Les boutons précédent et suivant arrivent au centre du lecteur vidéo.",
+        "en": "The previous and next buttons are now in the centre of the video player.",
+        "es": "Los botones anterior y siguiente llegan al centro del reproductor de vídeo.",
+        "de": "Die Tasten Zurück und Weiter sind jetzt in der Mitte des Videoplayers.",
+        "ru": "Кнопки «назад» и «вперёд» теперь в центре видеоплеера.",
+        "date": "2026-12-25T16:52:59Z"
+      },
+      {
+        "plateforme": "tous",
+        "texte": "Vœux des fêtes : un nouveau message toutes les 5 minutes, assemblé tout seul dans votre langue, jusqu'au 10 janvier. Plus de 2 000 messages différents par fête, et un bouton « Un autre message ».",
+        "en": "Holiday wishes: a new message every 5 minutes, put together by itself in your language, until 10 January. Over 2,000 different messages per holiday, and an “Another message” button.",
+        "es": "Felicitaciones: un mensaje nuevo cada 5 minutos, creado solo en su idioma, hasta el 10 de enero. Más de 2000 mensajes distintos por fiesta y un botón «Otro mensaje».",
+        "de": "Festtagsgrüße: alle 5 Minuten eine neue Nachricht, automatisch in Ihrer Sprache zusammengestellt, bis zum 10. Januar. Über 2.000 verschiedene Nachrichten pro Fest und eine Taste „Andere Nachricht“.",
+        "ru": "Праздничные поздравления: каждые 5 минут новое сообщение на вашем языке, до 10 января. Более 2000 разных сообщений для каждого праздника и кнопка «Другое сообщение».",
+        "date": "2026-12-25T16:52:59Z"
+      },
+      {
+        "plateforme": "android",
+        "texte": "Sécurité : le moteur Python passe à la version 3.11.17, avec deux ans de corrections.",
+        "en": "Security: the Python engine moves to version 3.11.17, with two years of fixes.",
+        "es": "Seguridad: el motor Python pasa a la versión 3.11.17, con dos años de correcciones.",
+        "de": "Sicherheit: Die Python-Engine wechselt auf Version 3.11.17 mit Korrekturen aus zwei Jahren.",
+        "ru": "Безопасность: движок Python обновлён до версии 3.11.17 с исправлениями за два года.",
+        "date": "2026-12-25T16:52:59Z"
+      },
+      {
+        "plateforme": "windows",
+        "texte": "Sécurité : Cinevo passe à Python 3.13, qui reçoit encore toutes les corrections.",
+        "en": "Security: Cinevo moves to Python 3.13, which still receives all fixes.",
+        "es": "Seguridad: Cinevo pasa a Python 3.13, que sigue recibiendo todas las correcciones.",
+        "de": "Sicherheit: Cinevo wechselt auf Python 3.13, das weiterhin alle Korrekturen erhält.",
+        "ru": "Безопасность: Cinevo переходит на Python 3.13, который продолжает получать все исправления.",
+        "date": "2026-12-25T16:52:59Z"
+      },
+      {
+        "plateforme": "tous",
+        "texte": "Le réglage « Langue du son » fonctionne enfin : il n'arrivait jamais jusqu'au téléchargement.",
+        "en": "The “Audio language” setting finally works: it never reached the download.",
+        "es": "El ajuste «Idioma del audio» por fin funciona: nunca llegaba a la descarga.",
+        "de": "Die Einstellung „Audiosprache“ funktioniert endlich: Sie kam nie beim Download an.",
+        "ru": "Настройка «Язык звука» наконец работает: раньше она не доходила до загрузки.",
+        "date": "2026-12-25T16:52:59Z"
+      },
       {
         "plateforme": "tous",
         "texte": "Filigrane : Cinevo trouve le logo tout seul, apprend sa forme et le retire en retrouvant les vraies couleurs dessous. Fini la tache floue. Un logo qui change de coin est suivi image par image.",

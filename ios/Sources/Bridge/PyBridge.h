@@ -6,10 +6,11 @@
 #define ADA_PYBRIDGE_H
 
 // Démarre Python. `home` : dossier « python » de l'app ; `paths` : chemins
-// de recherche des modules, séparés par des retours à la ligne.
+// de recherche des modules, séparés par des retours à la ligne ; `cache` :
+// dossier où garder les fichiers Python déjà compilés (ou NULL).
 // Renvoie NULL si tout va bien, sinon un message d'erreur (à libérer avec
 // ada_python_free).
-char *ada_python_start(const char *home, const char *paths);
+char *ada_python_start(const char *home, const char *paths, const char *cache);
 
 // Appelle faxel.bridge.dispatch(op, json). Renvoie toujours une chaîne
 // JSON (à libérer avec ada_python_free). Utilisable depuis n'importe quel fil.

@@ -27,6 +27,18 @@ final class PythonEngine {
         FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0].appendingPathComponent("Faxel")
     }
 
+    /// Fichiers Python déjà compilés, gardés d'une ouverture à l'autre. Un dossier par version de l'app :
+    /// ceux des versions d'avant sont effacés.
+    private static func compiledFolder() -> String {
+        let build = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "0"
+        let name = "python-" + build
+        let old = (try? FileManager.default.contentsOfDirectory(atPath: cacheURL.path)) ?? []
+        for folder in old where folder.hasPrefix("python-") && folder != name {
+            try? FileManager.default.removeItem(at: cacheURL.appendingPathComponent(folder))
+        }
+        return cacheURL.appendingPathComponent(name, isDirectory: true).path
+    }
+
     /// Démarre Python puis le moteur. À appeler hors du fil principal.
     @discardableResult
     func start(language: String) -> [String: Any] {
@@ -52,7 +64,7 @@ final class PythonEngine {
             try? FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
         }
 
-        if let error = ada_python_start(home, paths) {
+        if let error = ada_python_start(home, paths, PythonEngine.compiledFolder()) {
             let message = String(cString: error)
             ada_python_free(error)
             startError = message

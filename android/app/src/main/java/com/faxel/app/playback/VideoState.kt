@@ -504,7 +504,29 @@ object VideoState {
 
     fun next() {
         val exo = player ?: return
-        if (exo.hasNextMediaItem()) exo.seekToNextMediaItem()
+        if (!exo.hasNextMediaItem()) return
+        savePosition()
+        exo.seekToNextMediaItem()
+        wake(exo)
+    }
+
+    /** Bouton « vidéo précédente » du lecteur : toujours la vidéo d'avant. Faux s'il n'y en a pas (retour au début). */
+    fun goBack(): Boolean {
+        val exo = player ?: return false
+        if (!exo.hasPreviousMediaItem()) {
+            exo.seekTo(0)
+            return false
+        }
+        savePosition()
+        exo.seekToPreviousMediaItem()
+        wake(exo)
+        return true
+    }
+
+    /** Après une vidéo illisible, le lecteur est à l'arrêt : il est relancé, sinon le bouton semblait mort. */
+    private fun wake(exo: ExoPlayer) {
+        if (exo.playbackState == Player.STATE_IDLE) exo.prepare()
+        exo.play()
     }
 
     fun playEpisode(target: Int) {

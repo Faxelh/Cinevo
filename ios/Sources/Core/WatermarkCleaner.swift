@@ -39,11 +39,10 @@ final class WatermarkLook: @unchecked Sendable {
         duration = asset.duration.seconds.isFinite ? asset.duration.seconds : 0
         var frames: [[UInt8]] = []
         var size = (0, 0), small = (0, 0)
-        VideoReading.frames(asset, track, spans: WatermarkFinder.spans(duration), rate: Self.rate) { pixels in
+        VideoReading.frames(asset, track, spans: WatermarkFinder.spans(duration), rate: Self.rate) { (pixels: FramePixels) -> Bool in
             if frames.isEmpty {
                 size = (pixels.width, pixels.height)
-                let w = pixels.width <= pixels.height ? 240 : 384
-                small = (w, max(2, Int((Double(w) * Double(pixels.height) / Double(pixels.width) / 2).rounded()) * 2))
+                small = WatermarkLook.smallSize(pixels.width, pixels.height)
             }
             frames.append(pixels.small(small.0, small.1))
             return go()
@@ -52,6 +51,14 @@ final class WatermarkLook: @unchecked Sendable {
         width = size.0
         height = size.1
         finder = WatermarkFinder(frames: frames, width: small.0, height: small.1, fps: Float(Self.rate))
+    }
+
+    /// Taille de travail : 240 points de large en portrait, 384 en paysage, hauteur paire.
+    private static func smallSize(_ width: Int, _ height: Int) -> (Int, Int) {
+        let w: Int = width <= height ? 240 : 384
+        let scaled: Double = Double(w) * Double(height) / Double(width)
+        let half: Int = Int((scaled / 2).rounded())
+        return (w, max(2, half * 2))
     }
 
     /// Les logos trouvés tout seuls.

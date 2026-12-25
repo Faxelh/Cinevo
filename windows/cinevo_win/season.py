@@ -1,10 +1,15 @@
 """Vœux des fêtes : trouvés avec la date du PC, sans réseau, et de retour chaque année.
 
-Une carte sur l'accueil pendant la fête, et les vœux en grand une seule fois
-(neige à Noël, confettis au Nouvel An, arrêtés au bout de quelques secondes)."""
+Une carte sur l'accueil pendant la fête, et les vœux en grand au premier passage
+(neige à Noël, confettis au Nouvel An, arrêtés au bout de quelques secondes).
+Le message est assemblé tout seul à partir du livre de vœux, un nouveau toutes les 5 minutes."""
 
 import datetime
+import json
 import math
+import os
+import sys
+import time
 
 from PySide6.QtCore import QElapsedTimer, QPointF, QRectF, QSettings, Qt, QTimer
 from PySide6.QtGui import QColor, QLinearGradient, QPainter
@@ -14,43 +19,76 @@ from . import i18n
 from .i18n import L
 
 APP = "Cinevo"
+PERIOD = 300
+_book = {}
+_turned = 0
+
+
+def slot():
+    return int(time.time() // PERIOD) + _turned
+
+
+def another():
+    """« Un autre message »."""
+    global _turned
+    _turned += 1
+
+
+def _load_book():
+    """voeux.json, le même que sur iPhone et Android ; lu une seule fois, pendant les fêtes."""
+    if not _book:
+        base = getattr(sys, "_MEIPASS", "")
+        here = os.path.dirname(os.path.abspath(__file__))
+        for path in (os.path.join(base, "voeux.json"), os.path.join(here, "..", "..", "ios", "Resources", "voeux.json")):
+            if os.path.isfile(path):
+                with open(path, encoding="utf-8") as file:
+                    _book.update(json.load(file))
+                break
+    return _book.get(i18n.code()) or _book.get("en")
 
 
 class Season:
     def __init__(self, kind, year):
         self.kind, self.year = kind, year
         self.key = f"{kind}-{year}"
-        self.snow = kind == "noel"
+        self.snow = kind in ("noel", "fetes")
         self.colors = ("#0D5C3D", "#B8212E") if self.snow else ("#29216B", "#8C33C7")
         self.symbol = "❄" if self.snow else "✦"
 
     @property
     def hello(self):
-        return {"noel": L("Joyeux Noël"), "reveillon": L("Joyeux réveillon"), "nouvelAn": L("Bonne année")}[self.kind]
+        return {"noel": L("Joyeux Noël"), "fetes": L("Joyeuses fêtes"), "reveillon": L("Joyeux réveillon"), "nouvelAn": L("Bonne année")}[self.kind]
 
     @property
     def title(self):
         return L("Bonne année {year}", year=self.year) if self.kind == "nouvelAn" else self.hello
 
     @property
-    def message(self):
-        if self.kind == "noel":
-            return L("Que cette fête vous apporte de la joie, de la paix et de beaux moments avec ceux que vous aimez.")
-        if self.kind == "reveillon":
-            return L("Merci d'avoir passé cette année avec {app}. Profitez de la soirée, et à tout de suite en {year}.",
-                     app=APP, year=self.year)
-        return L("Santé, joie et réussite, pour vous et pour vos proches. Merci de faire partie de l'aventure {app}.", app=APP)
+    def title_with_name(self):
+        name = str(QSettings().value("profile/name", "Faxel") or "").strip()
+        return f"{self.title}, {name}" if name else self.title
+
+    def message(self, number=None):
+        """Une accroche, un souhait et une fin : 2 200 messages différents avant qu'un seul ne revienne."""
+        number = slot() if number is None else number
+        book = _load_book()
+        if not book:
+            return L("Santé, joie et réussite, pour vous et pour vos proches. Merci de faire partie de l'aventure {app}.", app=APP)
+        first, middle, last = book["debut"][self.kind], book["propre"][self.kind] + book["souhait"], book["fin"]
+        text = " ".join((first[number % len(first)], middle[number % len(middle)], last[number % len(last)]))
+        return text.replace("{year}", str(self.year)).replace("{app}", APP)
 
 
 def season_on(day, russian=False):
     """La fête du jour, s'il y en a une. En russe, Noël est le 7 janvier."""
     if day.month == 12 and day.day == 31:
         return Season("reveillon", day.year + 1)
-    if day.month == 1 and day.day <= 5:
-        return Season("nouvelAn", day.year)
-    if russian:
-        return Season("noel", day.year) if day.month == 1 and 6 <= day.day <= 8 else None
-    return Season("noel", day.year) if day.month == 12 and 24 <= day.day <= 26 else None
+    if day.month == 1 and day.day <= 10:
+        return Season("noel" if russian and 6 <= day.day <= 8 else "nouvelAn", day.year)
+    if day.month != 12 or day.day < 24:
+        return None
+    # Du 27 au 30 : les fêtes continuent, on souhaite déjà l'année suivante.
+    return Season("noel", day.year) if not russian and day.day <= 26 else Season("fetes", day.year + 1)
 
 
 def current():
@@ -101,7 +139,30 @@ class SeasonBanner(QWidget):
         self.box.setContentsMargins(0, 0, 0, 0)
         self.card = None
         self.key = None
+        self.text = None
+        # Un nouveau message toutes les 5 minutes, seulement quand la carte est à l'écran.
+        self.turn = QTimer(self)
+        self.turn.setSingleShot(True)
+        self.turn.timeout.connect(self._turn)
         self.hide()
+
+    def showEvent(self, event):
+        super().showEvent(event)
+        self._turn()
+
+    def hideEvent(self, event):
+        super().hideEvent(event)
+        self.turn.stop()
+
+    def _turn(self):
+        season = current()
+        if season is None or self.key != season.key:
+            if self.key is not None:
+                self.refresh()
+        elif self.text:
+            self.text.setText(season.message())
+        if self.isVisible():
+            self.turn.start(int((PERIOD - time.time() % PERIOD) * 1000) + 300)
 
     def refresh(self):
         season = current()
@@ -121,8 +182,9 @@ class SeasonBanner(QWidget):
         row.addWidget(_label(season.symbol, "font-size:28px;"))
         texts = QVBoxLayout()
         texts.setSpacing(2)
-        texts.addWidget(_label(season.title, "font-size:18px; font-weight:700;"))
-        texts.addWidget(_label(season.message, "font-size:13px;", wrap=True))
+        texts.addWidget(_label(season.title_with_name, "font-size:18px; font-weight:700;"))
+        self.text = _label(season.message(), "font-size:13px;", wrap=True)
+        texts.addWidget(self.text)
         row.addLayout(texts, 1)
         close = QPushButton("✕")
         close.setFixedSize(34, 34)
@@ -156,12 +218,19 @@ class SeasonWishes(QWidget):
         box.setContentsMargins(30, 26, 30, 24)
         box.setSpacing(12)
         box.addWidget(_label(season.symbol, "font-size:44px;", center=True))
-        for text, style in ((season.title, "font-size:27px; font-weight:800;"), (season.message, "font-size:15px;")):
-            label = _label(text, style, wrap=True, center=True)
+        self.words = _label(season.message(), "font-size:15px;", wrap=True, center=True)
+        for label in (_label(season.title_with_name, "font-size:27px; font-weight:800;", wrap=True, center=True), self.words):
             label.setFixedWidth(340)
-            label.ensurePolished()
-            label.setMinimumHeight(label.heightForWidth(340) + 4)  # sinon Qt coupe la première et la dernière ligne
             box.addWidget(label, 0, Qt.AlignmentFlag.AlignHCenter)
+            self._height(label)
+        self.other = QPushButton("⟳  " + L("Un autre message"))
+        self.other.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.other.setFixedHeight(34)
+        self.other.setStyleSheet("QPushButton { background:rgba(255,255,255,46); color:white; border:none; border-radius:17px;"
+                                 " padding:0 16px; font-size:13px; font-weight:600; }"
+                                 "QPushButton:hover { background:rgba(255,255,255,80); }")
+        self.other.clicked.connect(self._another)
+        box.addWidget(self.other, 0, Qt.AlignmentFlag.AlignHCenter)
         box.addWidget(_label(L("Faxel, créateur de {app}", app=APP), "font-size:12px; font-weight:600;", center=True))
         self.button = QPushButton(L("Merci !"))
         self.button.setFixedHeight(44)
@@ -173,7 +242,7 @@ class SeasonWishes(QWidget):
         copy = QPushButton(L("Copier mes vœux"))
         copy.setStyleSheet("QPushButton { background:transparent; color:white; border:none; font-weight:600; }")
         copy.setCursor(Qt.CursorShape.PointingHandCursor)
-        copy.clicked.connect(lambda: (QApplication.clipboard().setText(season.title + " !\n" + season.message),
+        copy.clicked.connect(lambda: (QApplication.clipboard().setText(season.title + " !\n" + self.words.text()),
                                       copy.setText(L("Copié"))))
         box.addWidget(copy)
         parent.installEventFilter(self)
@@ -185,6 +254,18 @@ class SeasonWishes(QWidget):
         self.timer.setInterval(33)
         self.timer.timeout.connect(self._tick)
         self.timer.start()
+
+    @staticmethod
+    def _height(label):
+        label.ensurePolished()
+        label.setMinimumHeight(label.heightForWidth(340) + 4)  # sinon Qt coupe la première et la dernière ligne
+
+    def _another(self):
+        another()
+        self.words.setText(self.season.message())
+        self.words.setMinimumHeight(0)
+        self._height(self.words)
+        self._fit()
 
     def _tick(self):
         self.time = self.clock.elapsed() / 1000

@@ -1,5 +1,35 @@
 [
   {
+    "date": "2026-12-25T16:52:59Z",
+    "titre": "Moteur qui se met à jour, Centre de contrôle, vœux, boutons vidéo",
+    "items": [
+      {
+        "plateforme": "tous",
+        "texte": "core/engine_update.py : moteur.json (publié par veille.yml après les tests) → paquets PyPI vérifiés (SHA-256, hôte, Python pur) → essai au démarrage, retour en arrière, versions retirées. _Finder en tête de sys.meta_path (PyInstaller, Chaquopy, iOS). Répétition : op engine_rehearse, dans les essais des trois systèmes."
+      },
+      {
+        "plateforme": "tous",
+        "texte": "scripts/veille.py et .github/workflows/veille.yml : chaque jour à 04:23, moteur, failles (osv.dev), recompilation iPhone (Python-Apple-support) et Windows (PySide6). Compte rendu dans veille/rapport.json. À la livraison suivante, reprendre d'abord les points ajoutés en ligne à historique.json."
+      },
+      {
+        "plateforme": "ios",
+        "texte": "AudioPlayer : settle() arrête l'AVAudioEngine en pause et rend la session (setActive(false)) pour une pause demandée par la personne. PyBridge : pycache_prefix dans Caches/python-<build>."
+      },
+      {
+        "plateforme": "android",
+        "texte": "Chaquopy 17.2.0 (Python 3.11.17). Windows : Python 3.13."
+      },
+      {
+        "plateforme": "tous",
+        "texte": "voeux.json partagé : 8 accroches, 25 souhaits, 11 fins, tailles premières entre elles, donc 2 200 messages avant répétition."
+      },
+      {
+        "plateforme": "tous",
+        "texte": "ENGINE_KEYS et validate_settings oubliaient audio_language."
+      }
+    ]
+  },
+  {
     "date": "2026-12-25T16:01:20Z",
     "titre": "Filigrane et compression refaits, Mon espace",
     "items": [

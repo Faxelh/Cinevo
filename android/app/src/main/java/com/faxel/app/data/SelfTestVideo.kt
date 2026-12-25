@@ -143,11 +143,13 @@ internal object SelfTestVideo {
             retriever.setDataSource(file.absolutePath)
             for (k in listOf(8, 20, 32, 48, 60, 72)) {
                 val image = retriever.getFrameAtTime(k * 1_000_000L / RATE + 20_000, MediaMetadataRetriever.OPTION_CLOSEST) ?: continue
-                val (left, top) = corner(k)
+                // Les vieux Android renvoient souvent une autre image que celle demandée : on reconnaît laquelle au décor.
+                val real = (0 until COUNT).minByOrNull { j -> gap(image, j) } ?: k
+                val (left, top) = corner(real)
                 for (y in 0 until 24) for (x in 0 until 72) {
                     if (!isLogo(x, y)) continue
                     val pixel = image.getPixel(left + x, top + y)
-                    val c = back(left + x, top + y, k)
+                    val c = back(left + x, top + y, real)
                     sum += (abs((pixel shr 16 and 255) - c[0]) + abs((pixel shr 8 and 255) - c[1]) + abs((pixel and 255) - c[2])) / 3
                     points++
                 }
@@ -156,5 +158,16 @@ internal object SelfTestVideo {
             retriever.release()
         }
         return if (points == 0) 999.0 else sum / points
+    }
+
+    /** Différence avec l'image `k`, loin des deux coins du logo. */
+    private fun gap(image: android.graphics.Bitmap, k: Int): Float {
+        var sum = 0f
+        for (y in 120 until 230 step 11) for (x in 4 until WIDTH step 13) {
+            val pixel = image.getPixel(x, y)
+            val c = back(x, y, k)
+            sum += abs((pixel shr 16 and 255) - c[0]) + abs((pixel shr 8 and 255) - c[1]) + abs((pixel and 255) - c[2])
+        }
+        return sum
     }
 }

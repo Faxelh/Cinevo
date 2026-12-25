@@ -113,6 +113,8 @@ struct VideoPlayerView: View {
 
     @State private var controlsVisible = true
     @State private var hideWork: DispatchWorkItem?
+    /// Les commandes viennent de s'effacer toutes seules : un doigt déjà parti vers un bouton le touche encore.
+    @State private var keysLinger = false
     @State private var scrubbing = false
     @State private var scrubValue: Double = 0
     @State private var touchLocked = false
@@ -263,8 +265,9 @@ struct VideoPlayerView: View {
 
                 if touchLocked {
                     lockedOverlay
-                } else if controlsVisible {
+                } else if controlsVisible || keysLinger {
                     controls(landscape: landscape)
+                        .opacity(controlsVisible ? 1 : 0.02)
                         .transition(.opacity)
                 }
 
@@ -273,9 +276,12 @@ struct VideoPlayerView: View {
                         Text(text)
                             .font(.ui(size: 14, weight: .semibold))
                             .foregroundColor(.white)
+                            .lineLimit(2)
+                            .multilineTextAlignment(.center)
                             .padding(.horizontal, 14)
                             .padding(.vertical, 8)
-                            .background(Capsule().fill(Color.black.opacity(0.7)))
+                            .background(RoundedRectangle(cornerRadius: 17, style: .continuous).fill(Color.black.opacity(0.7)))
+                            .padding(.horizontal, 24)
                             .padding(.top, landscape ? 60 : 110)
                         Spacer()
                     }
@@ -622,11 +628,13 @@ struct VideoPlayerView: View {
         guard playerPanel == nil else { return }
         let work = DispatchWorkItem {
             if video.isPlaying && !scrubbing && playerPanel == nil {
+                keysLinger = true
                 withAnimation(.easeOut(duration: 0.3)) { controlsVisible = false }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { keysLinger = false }
             }
         }
         hideWork = work
-        DispatchQueue.main.asyncAfter(deadline: .now() + 3.5, execute: work)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 4, execute: work)
     }
 
     /// Écoute un extrait pour trouver la langue parlée, puis règle le choix tout seul.
@@ -2211,55 +2219,65 @@ struct VideoPlayerView: View {
         .simultaneousGesture(TapGesture().onEnded { hideWork?.cancel() })
     }
 
+    /// Cinq grandes cases côte à côte, sans vide entre elles : un doigt posé un peu à côté de l'icône
+    /// touche quand même le bouton, au lieu de cacher les commandes.
     private func centerButtons(landscape: Bool) -> some View {
-        HStack(spacing: landscape ? 54 : 30) {
+        HStack(spacing: 0) {
             if video.items.count > 1 {
-                Button {
-                    video.previous()
-                    scheduleHide()
-                } label: {
-                    Image(systemName: "backward.end.fill")
-                        .font(.ui(size: 24))
+                playerKey("backward.end.fill", size: 25, circle: 58, label: L("Vidéo précédente"), dimmed: !video.hasPrevious) {
+                    changeVideo(forward: false)
                 }
-                .opacity(video.hasPrevious || video.currentTime > 5 ? 1 : 0.4)
             }
-            Button {
+            playerKey("gobackward.10", size: 29, circle: 62, label: L("Reculer de 10 s")) {
                 video.skip(by: -10)
                 flashSeek(false)
-                scheduleHide()
-            } label: {
-                Image(systemName: "gobackward.10")
-                    .font(.ui(size: 30, weight: .medium))
             }
-            Button {
+            playerKey(video.isPlaying ? "pause.fill" : "play.fill", size: 42, circle: 80, label: L("Lecture / pause")) {
                 video.toggle()
-            } label: {
-                Image(systemName: video.isPlaying ? "pause.fill" : "play.fill")
-                    .font(.ui(size: 44))
-                    .frame(width: 76, height: 76)
-                    .background(Circle().fill(Color.white.opacity(0.16)))
             }
-            Button {
+            playerKey("goforward.10", size: 29, circle: 62, label: L("Avancer de 10 s")) {
                 video.skip(by: 10)
                 flashSeek(true)
-                scheduleHide()
-            } label: {
-                Image(systemName: "goforward.10")
-                    .font(.ui(size: 30, weight: .medium))
             }
             if video.items.count > 1 {
-                Button {
-                    video.next()
-                    scheduleHide()
-                } label: {
-                    Image(systemName: "forward.end.fill")
-                        .font(.ui(size: 24))
+                playerKey("forward.end.fill", size: 25, circle: 58, label: L("Vidéo suivante"), dimmed: !video.hasNext) {
+                    changeVideo(forward: true)
                 }
-                .disabled(!video.hasNext)
-                .opacity(video.hasNext ? 1 : 0.4)
             }
         }
         .foregroundColor(.white)
+        .frame(maxWidth: landscape ? 600 : 420)
+    }
+
+    private func playerKey(_ icon: String, size: CGFloat, circle: CGFloat, label: String, dimmed: Bool = false,
+                           action: @escaping () -> Void) -> some View {
+        Button {
+            action()
+            showControls(autoHide: video.isPlaying)
+        } label: {
+            Image(systemName: icon)
+                .font(.ui(size: size, weight: .semibold))
+                .opacity(dimmed ? 0.4 : 1)
+        }
+        .buttonStyle(PlayerKeyStyle(circle: circle))
+        .accessibilityLabel(label)
+    }
+
+    /// Change de vidéo et le dit toujours : jamais un appui sans réponse.
+    private func changeVideo(forward: Bool) {
+        if forward {
+            guard video.hasNext else { return showNotice(L("C'est la dernière vidéo de la liste.")) }
+            video.next()
+        } else {
+            guard video.hasPrevious else {
+                video.seek(to: 0)
+                return showNotice(L("C'est la première vidéo : retour au début."))
+            }
+            video.goBack()
+        }
+        guard let track = video.current else { return }
+        showNotice(L("{index} sur {count}", ["index": "\(video.index + 1)", "count": "\(video.items.count)"])
+            + " · " + library.title(track))
     }
 
     private var bottomBar: some View {
@@ -2534,5 +2552,24 @@ private struct PauseAfterCueToggle: View {
             Label(L("Pause après chaque réplique"), systemImage: "text.bubble")
         }
         .tint(.brand)
+    }
+}
+
+/// Bouton du centre du lecteur : toute sa case répond ; il s'enfonce et vibre dès que le doigt se pose.
+private struct PlayerKeyStyle: ButtonStyle {
+    let circle: CGFloat
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .frame(width: circle, height: circle)
+            .background(Circle().fill(Color.white.opacity(configuration.isPressed ? 0.38 : 0.13)))
+            .scaleEffect(configuration.isPressed ? 0.86 : 1)
+            .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
+            .frame(maxWidth: .infinity)
+            .frame(height: 112)
+            .contentShape(Rectangle())
+            .onChange(of: configuration.isPressed) { pressed in
+                if pressed { UIImpactFeedbackGenerator(style: .light).impactOccurred() }
+            }
     }
 }

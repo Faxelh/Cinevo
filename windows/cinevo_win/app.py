@@ -376,7 +376,14 @@ def self_test(report):
             json.dump(outcome, handle, ensure_ascii=False)
         engine.shutdown()
         app.quit()
-    engine.ready.connect(finish)
+
+    def rehearse(result):
+        """Le moteur reçu passe-t-il devant celui de l'app construite ? (« réseau » ne dit rien de l'app)"""
+        def done(answer):
+            state = str(answer.get("result") or answer.get("error"))
+            finish(dict(result, moteur=state, **({} if state == "ok" or state.startswith("réseau") else {"error": state})))
+        engine.call_async("engine_rehearse", done)
+    engine.ready.connect(rehearse)
     engine.failed.connect(lambda error: finish({"error": error}))
     QTimer.singleShot(90_000, lambda: finish({"error": "délai dépassé"}))
     engine.start()

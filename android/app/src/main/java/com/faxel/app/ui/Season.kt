@@ -3,6 +3,12 @@ package com.faxel.app.ui
 import android.content.Context
 import android.content.Intent
 import android.provider.Settings.Global
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -16,6 +22,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
@@ -23,19 +30,23 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.AcUnit
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.CardGiftcard
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.NightsStay
+import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -50,6 +61,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -58,15 +70,22 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import com.faxel.app.R
-import kotlinx.coroutines.delay
+import com.faxel.app.data.Prefs
 import java.util.Calendar
 import java.util.GregorianCalendar
 import kotlin.math.sin
+import kotlinx.coroutines.delay
+import org.json.JSONObject
 
 /** Vœux des fêtes : trouvés avec la date du téléphone, sans réseau, et de retour chaque année. */
 data class Season(val kind: Kind, val year: Int) {
-    enum class Kind { Noel, Reveillon, NouvelAn }
+    /** `code` : le nom de la fête dans le livre de vœux (voeux.json). */
+    enum class Kind(val code: String) { Noel("noel"), Fetes("fetes"), Reveillon("reveillon"), NouvelAn("nouvelAn") }
+
+    val snow: Boolean get() = kind == Kind.Noel || kind == Kind.Fetes
 
     val key: String get() = kind.name + "-" + year
 
@@ -74,6 +93,7 @@ data class Season(val kind: Kind, val year: Int) {
     val hello: Int
         get() = when (kind) {
             Kind.Noel -> R.string.season_noel
+            Kind.Fetes -> R.string.season_fetes
             Kind.Reveillon -> R.string.season_reveillon
             Kind.NouvelAn -> R.string.season_nouvelan
         }
@@ -81,21 +101,26 @@ data class Season(val kind: Kind, val year: Int) {
     val icon: ImageVector
         get() = when (kind) {
             Kind.Noel -> Icons.Rounded.CardGiftcard
+            Kind.Fetes -> Icons.Rounded.AcUnit
             Kind.Reveillon -> Icons.Rounded.NightsStay
             Kind.NouvelAn -> Icons.Rounded.AutoAwesome
         }
 
     val colors: List<Color>
-        get() = if (kind == Kind.Noel) listOf(Color(0xFF0D5C3D), Color(0xFFB8212E)) else listOf(Color(0xFF29216B), Color(0xFF8C33C7))
+        get() = if (snow) listOf(Color(0xFF0D5C3D), Color(0xFFB8212E)) else listOf(Color(0xFF29216B), Color(0xFF8C33C7))
 
     fun title(context: Context): String =
         if (kind == Kind.NouvelAn) context.getString(R.string.season_nouvelan_year, year.toString()) else context.getString(hello)
 
-    fun message(context: Context): String = when (kind) {
-        Kind.Noel -> context.getString(R.string.season_noel_text)
-        Kind.Reveillon -> context.getString(R.string.season_reveillon_text, FaxelApps.ME, year.toString())
-        Kind.NouvelAn -> context.getString(R.string.season_nouvelan_text, FaxelApps.ME)
+    /** Avec le nom choisi dans « Mon espace », s'il y en a un. */
+    fun titleWithName(context: Context): String {
+        val name = Prefs.profileName.value.trim()
+        return if (name.isEmpty()) title(context) else title(context) + ", " + name
     }
+
+    /** Le message du moment : assemblé tout seul à partir du livre de vœux, un nouveau toutes les 5 minutes. */
+    fun message(context: Context, slot: Int): String =
+        Wishes.text(context, this, slot) ?: context.getString(R.string.season_nouvelan_text, FaxelApps.ME)
 
     companion object {
         /** La fête du jour, s'il y en a une. En russe, Noël est le 7 janvier. */
@@ -105,16 +130,77 @@ data class Season(val kind: Kind, val year: Int) {
             val day = date.get(Calendar.DAY_OF_MONTH)
             return when {
                 month == Calendar.DECEMBER && day == 31 -> Season(Kind.Reveillon, year + 1)
-                month == Calendar.JANUARY && day <= 5 -> Season(Kind.NouvelAn, year)
-                russian -> if (month == Calendar.JANUARY && day in 6..8) Season(Kind.Noel, year) else null
-                month == Calendar.DECEMBER && day in 24..26 -> Season(Kind.Noel, year)
-                else -> null
+                month == Calendar.JANUARY && day <= 10 -> Season(if (russian && day in 6..8) Kind.Noel else Kind.NouvelAn, year)
+                month != Calendar.DECEMBER || day < 24 -> null
+                // Du 27 au 30 : les fêtes continuent, on souhaite déjà l'année suivante.
+                !russian && day <= 26 -> Season(Kind.Noel, year)
+                else -> Season(Kind.Fetes, year + 1)
             }
         }
     }
 }
 
+/**
+ * Le livre de vœux (voeux.json, le même sur iPhone, Android et Windows) : une accroche, un souhait et une fin.
+ * Les trois listes ont 8, 25 et 11 phrases : 2 200 messages différents avant qu'un seul ne revienne.
+ */
+object Wishes {
+    const val PERIOD = 300_000L
+
+    private var opened: Pair<String, JSONObject>? = null
+
+    fun slot(now: Long = System.currentTimeMillis()): Int = (now / PERIOD).toInt()
+
+    fun text(context: Context, season: Season, slot: Int): String? = runCatching {
+        val book = book(context)
+        val first = book.getJSONObject("debut").getJSONArray(season.kind.code)
+        val own = book.getJSONObject("propre").getJSONArray(season.kind.code)
+        val all = book.getJSONArray("souhait")
+        val last = book.getJSONArray("fin")
+        val middle = slot % (own.length() + all.length())
+        listOf(
+            first.getString(slot % first.length()),
+            if (middle < own.length()) own.getString(middle) else all.getString(middle - own.length()),
+            last.getString(slot % last.length()),
+        ).joinToString(" ").replace("{year}", season.year.toString()).replace("{app}", FaxelApps.ME)
+    }.getOrNull()
+
+    /** Lu une seule fois, et seulement pendant les fêtes. */
+    private fun book(context: Context): JSONObject {
+        val language = context.resources.configuration.locales[0].language
+        opened?.let { if (it.first == language) return it.second }
+        val all = JSONObject(context.assets.open("voeux.json").use { it.readBytes().toString(Charsets.UTF_8) })
+        val book = all.optJSONObject(language) ?: all.getJSONObject("en")
+        opened = language to book
+        return book
+    }
+}
+
 object SeasonCenter {
+    /** Messages passés à la main (« Un autre message »). */
+    var turned by mutableIntStateOf(0)
+        private set
+    /** Le bandeau qui passe quelques secondes quand la carte de l'accueil n'est pas à l'écran. */
+    var passing by mutableStateOf<Season?>(null)
+        private set
+    var cardVisible = false
+
+    fun another() { turned++ }
+
+    fun stopPassing() { passing = null }
+
+    /** Toutes les 5 minutes, tant que l'app est ouverte : un nouveau message passe, sans rien bloquer. */
+    suspend fun pass(context: Context) {
+        while (true) {
+            delay((Wishes.PERIOD - System.currentTimeMillis() % Wishes.PERIOD).coerceAtLeast(1_000))
+            val season = current(context) ?: continue
+            if (hidden == season.key || shown != null || cardVisible) continue
+            passing = season
+            delay(9_000)
+            passing = null
+        }
+    }
+
     var enabled by mutableStateOf(false)
         private set
     var hidden by mutableStateOf("")
@@ -145,7 +231,10 @@ object SeasonCenter {
         shown = season
     }
 
-    fun show(season: Season) { shown = season }
+    fun show(season: Season) {
+        passing = null
+        shown = season
+    }
 
     fun close() { shown = null }
 
@@ -200,9 +289,12 @@ private fun SeasonParticles(snow: Boolean, modifier: Modifier) {
 @Composable
 private fun SeasonCard(season: Season) {
     val context = LocalContext.current
+    // Le message ne change pas sous les yeux de qui le lit : seulement avec « Un autre message ».
+    val opened = remember { Wishes.slot() }
+    val message = season.message(context, opened + SeasonCenter.turned)
     Dialog(onDismissRequest = { SeasonCenter.close() }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            SeasonParticles(season.kind == Season.Kind.Noel, Modifier.fillMaxSize())
+            SeasonParticles(season.snow, Modifier.fillMaxSize())
             Column(
                 Modifier.padding(24.dp).widthIn(max = 360.dp).clip(RoundedCornerShape(28.dp))
                     .background(Brush.linearGradient(season.colors)).verticalScroll(rememberScrollState()).padding(24.dp),
@@ -212,8 +304,18 @@ private fun SeasonCard(season: Season) {
                 Box(Modifier.size(84.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.16f)), contentAlignment = Alignment.Center) {
                     Icon(season.icon, null, tint = Color.White, modifier = Modifier.size(42.dp))
                 }
-                Text(season.title(context), color = Color.White, fontSize = 28.sp, lineHeight = 34.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)
-                Text(season.message(context), color = Color.White, fontSize = 16.sp, lineHeight = 23.sp, textAlign = TextAlign.Center)
+                Text(season.titleWithName(context), color = Color.White, fontSize = 28.sp, lineHeight = 34.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)
+                Crossfade(message, label = "voeux") { text ->
+                    Text(text, color = Color.White, fontSize = 16.sp, lineHeight = 23.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+                }
+                TextButton(
+                    onClick = { SeasonCenter.another() },
+                    colors = ButtonDefaults.textButtonColors(containerColor = Color.White.copy(alpha = 0.18f), contentColor = Color.White),
+                ) {
+                    Icon(Icons.Rounded.Refresh, null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text(stringResource(R.string.season_another), fontWeight = FontWeight.SemiBold)
+                }
                 Text(
                     stringResource(R.string.season_sign, FaxelApps.ME),
                     color = Color.White.copy(alpha = 0.8f), fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
@@ -225,7 +327,7 @@ private fun SeasonCard(season: Season) {
                 ) { Text(stringResource(R.string.season_thanks), fontWeight = FontWeight.Bold, fontSize = 16.sp) }
                 TextButton(onClick = {
                     val send = Intent(Intent.ACTION_SEND).setType("text/plain")
-                        .putExtra(Intent.EXTRA_TEXT, season.title(context) + " !\n" + season.message(context))
+                        .putExtra(Intent.EXTRA_TEXT, season.title(context) + " !\n" + message)
                     runCatching { context.startActivity(Intent.createChooser(send, null)) }
                 }) { Text(stringResource(R.string.season_share), color = Color.White, fontWeight = FontWeight.SemiBold) }
             }
@@ -237,6 +339,18 @@ private fun SeasonCard(season: Season) {
 @Composable
 fun SeasonBanner(season: Season, modifier: Modifier = Modifier) {
     val context = LocalContext.current
+    var slot by remember { mutableIntStateOf(Wishes.slot()) }
+    // Un nouveau message toutes les 5 minutes, seulement quand la carte est à l'écran.
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay((Wishes.PERIOD - System.currentTimeMillis() % Wishes.PERIOD).coerceAtLeast(1_000))
+            slot = Wishes.slot()
+        }
+    }
+    DisposableEffect(Unit) {
+        SeasonCenter.cardVisible = true
+        onDispose { SeasonCenter.cardVisible = false }
+    }
     Row(
         modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(Brush.linearGradient(season.colors))
             .clickable { SeasonCenter.show(season) }.padding(start = 14.dp, end = 6.dp, top = 12.dp, bottom = 12.dp),
@@ -247,8 +361,10 @@ fun SeasonBanner(season: Season, modifier: Modifier = Modifier) {
         }
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
-            Text(season.title(context), color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(season.message(context), color = Color.White.copy(alpha = 0.9f), fontSize = 13.sp, lineHeight = 17.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(season.titleWithName(context), color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Crossfade(season.message(context, slot + SeasonCenter.turned), label = "voeux") { text ->
+                Text(text, color = Color.White.copy(alpha = 0.9f), fontSize = 13.sp, lineHeight = 17.sp, maxLines = 3, overflow = TextOverflow.Ellipsis)
+            }
         }
         Box(
             Modifier.size(40.dp).clip(CircleShape).clickable { SeasonCenter.hide(context, season) },
@@ -261,14 +377,54 @@ fun SeasonBanner(season: Season, modifier: Modifier = Modifier) {
 @Composable
 fun SeasonWishes(busy: Boolean) {
     val context = LocalContext.current
+    val scope = LocalLifecycleOwner.current
     LaunchedEffect(busy) {
         SeasonCenter.load(context)
-        while (!busy) {
+        SeasonCenter.stopPassing()
+        if (busy) return@LaunchedEffect
+        // Seulement quand l'app est à l'écran : rien ne tourne en arrière-plan.
+        scope.lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
             delay(1_600)
             SeasonCenter.offer(context)
-            // Minuit peut passer pendant que l'app est ouverte.
-            delay(300_000)
+            try {
+                SeasonCenter.pass(context)
+            } finally {
+                SeasonCenter.stopPassing()
+            }
         }
     }
     SeasonCenter.shown?.let { SeasonCard(it) }
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+        val season = SeasonCenter.passing
+        var last by remember { mutableStateOf(season) }
+        if (season != null) last = season
+        AnimatedVisibility(
+            season != null && !busy,
+            enter = slideInVertically { -it } + fadeIn(),
+            exit = slideOutVertically { -it } + fadeOut(),
+        ) { last?.let { SeasonPassing(it) } }
+    }
+}
+
+/** Le message qui passe en haut de l'écran : le toucher ouvre les vœux, la croix le range. */
+@Composable
+private fun SeasonPassing(season: Season) {
+    val context = LocalContext.current
+    val slot = remember { Wishes.slot() }
+    Row(
+        Modifier.statusBarsPadding().padding(horizontal = 14.dp, vertical = 6.dp).widthIn(max = 520.dp).fillMaxWidth()
+            .clip(RoundedCornerShape(20.dp)).background(Brush.linearGradient(season.colors))
+            .clickable { SeasonCenter.show(season) }.padding(start = 14.dp, end = 4.dp, top = 6.dp, bottom = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(season.icon, null, tint = Color.White, modifier = Modifier.size(20.dp))
+        Spacer(Modifier.width(10.dp))
+        Text(
+            season.message(context, slot + SeasonCenter.turned), color = Color.White, fontSize = 13.sp, lineHeight = 17.sp,
+            maxLines = 3, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
+        )
+        Box(Modifier.size(40.dp).clip(CircleShape).clickable { SeasonCenter.stopPassing() }, contentAlignment = Alignment.Center) {
+            Icon(Icons.Rounded.Close, stringResource(R.string.close), tint = Color.White, modifier = Modifier.size(16.dp))
+        }
+    }
 }

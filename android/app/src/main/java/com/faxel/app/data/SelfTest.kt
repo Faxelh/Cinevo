@@ -3,9 +3,11 @@ package com.faxel.app.data
 import android.content.Context
 import android.os.Build
 import android.util.Log
+import com.faxel.app.engine.Engine
 import java.io.File
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
+import kotlinx.coroutines.runBlocking
 
 /**
  * Vérification lancée par GitHub dans un simulateur Android (jamais sur un vrai téléphone) : des morceaux fabriqués
@@ -18,9 +20,22 @@ object SelfTest {
         if (!simulator) return
         val app = context.applicationContext
         Thread {
+            Log.i("CinevoEssai", "moteur : " + runCatching { engine() }.getOrElse { "erreur : $it" })
             Log.i("CinevoEssai", "reconnaissance : " + runCatching { recognition(app) }.getOrElse { "erreur : $it" })
             Log.i("CinevoEssai", "video : " + runCatching { SelfTestVideo.run(app) }.getOrElse { "erreur : $it" })
         }.start()
+    }
+
+    /** Python démarre-t-il, et sait-il se servir d'un paquet reçu à la place de celui de l'app ? */
+    private fun engine(): String {
+        var waited = 0
+        while (!Engine.ready && Engine.startError == null && waited < 90) {
+            Thread.sleep(1_000)
+            waited++
+        }
+        if (!Engine.ready) return Engine.startError ?: "pas démarré"
+        val result = runBlocking { Engine.call("engine_rehearse") }
+        return result.optString("result", result.optString("error")) + " · Python ${Engine.python} · yt-dlp ${Engine.ytdlp} · prêt en $waited s"
     }
 
     private fun recognition(context: Context): String {
