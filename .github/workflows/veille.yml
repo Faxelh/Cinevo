@@ -1,0 +1,112 @@
+# Veille de chaque jour, à 04:23 (heure d'Abidjan) : sécurité et mises à jour, sans ordinateur.
+#
+#  1. Essaie les dernières versions du moteur de téléchargement avec tous les tests de Cinevo.
+#     S'ils passent, moteur.json est publié : les apps prennent la nouvelle version toutes seules.
+#  2. Cherche les failles connues des composants de Cinevo et de Music (base publique osv.dev).
+#  3. Recompile l'app iPhone si un nouveau Python est sorti, et l'app Windows pour un nouveau Qt/Chromium.
+#
+# Compte rendu : veille/rapport.json, et le résumé de chaque exécution.
+name: Cinevo – Veille
+
+on:
+  schedule:
+    - cron: "23 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: cinevo-veille
+  cancel-in-progress: false
+
+jobs:
+  veille:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Dernières versions du moteur, essayées avec les tests de Cinevo
+        id: essai
+        shell: bash
+        run: |
+          set -uo pipefail
+          python -m pip install -q --upgrade pip
+          # iPhone et Windows : Python 3.13. Android : Python 3.11. Le moteur doit marcher partout.
+          python -m pip install -q "yt-dlp[default]" requests urllib3 idna certifi pytest || exit 1
+          python scripts/veille.py versions
+          RESULTAT=ok
+          python -m pytest tests -q || RESULTAT=echec
+          python - <<'PY' || RESULTAT=echec
+          import sys
+          sys.path.insert(0, "src")
+          import yt_dlp
+          from faxel.engine import downloader, jsc, manager  # noqa: F401
+          assert jsc.install(lambda script: ""), "JavaScriptCore ne se branche plus dans yt-dlp"
+          assert "js_runtimes" in jsc.ytdlp_options(), "yt-dlp ne propose plus de moteur JavaScript"
+          names = {e.IE_NAME.lower() for e in yt_dlp.extractor.gen_extractor_classes()}
+          assert len(names) > 1000, len(names)
+          for site in ("youtube", "tiktok", "facebook", "instagram", "twitter", "dailymotion", "vimeo"):
+              assert site in names, site
+          print(len(names), "sites")
+          PY
+          echo "resultat=$RESULTAT" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          update-environment: false
+        id: py311
+
+      - name: Le même moteur avec Python 3.11 (Android)
+        id: essai311
+        shell: bash
+        run: |
+          set -uo pipefail
+          "${{ steps.py311.outputs.python-path }}" -m venv /tmp/p311
+          python -m pip freeze | grep -iE "^(yt-dlp|yt-dlp-ejs|requests|urllib3|idna|certifi|charset-normalizer)==" > /tmp/moteur.txt
+          cat /tmp/moteur.txt
+          RESULTAT=ok
+          /tmp/p311/bin/python -m pip install -q --no-deps -r /tmp/moteur.txt || RESULTAT=echec
+          /tmp/p311/bin/python -m pip install -q pytest || RESULTAT=echec
+          /tmp/p311/bin/python -m pytest tests -q || RESULTAT=echec
+          echo "resultat=$RESULTAT" >> "$GITHUB_OUTPUT"
+
+      - name: Failles, compte rendu, et ce qu'il faut recompiler
+        id: publier
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TESTS: ${{ steps.essai.outputs.resultat == 'ok' && steps.essai311.outputs.resultat == 'ok' && 'ok' || 'echec' }}
+        run: python scripts/veille.py publier
+
+      - name: Enregistrer
+        shell: bash
+        run: |
+          set -e
+          git config user.name "faxel-bot"
+          git config user.email "faxel-bot@users.noreply.github.com"
+          git add veille ios/Resources/historique.json android/app/src/main/assets/historique.json
+          if [ -f moteur.json ]; then git add moteur.json; fi
+          git diff --cached --quiet || git commit -q -m "Veille du $(date -u +%d/%m/%Y)"
+          for essai in 1 2 3; do
+            git push && exit 0
+            git pull --rebase
+          done
+          exit 1
+
+      - name: Recompiler ce qui doit l'être
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          set -e
+          if [ "${{ steps.publier.outputs.ios }}" = "oui" ]; then gh workflow run faxel.yml --ref main; fi
+          if [ "${{ steps.publier.outputs.windows }}" = "oui" ]; then gh workflow run cinevo-windows.yml --ref main; fi

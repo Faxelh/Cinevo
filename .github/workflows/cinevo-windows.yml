@@ -29,7 +29,7 @@ jobs:
 
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: "3.13"
 
       - name: Vérifier que le code de Cinevo Windows est là
         shell: bash
@@ -50,7 +50,7 @@ jobs:
       - name: Paquets (Qt, yt-dlp, PyInstaller)
         run: |
           python -m pip install --upgrade pip
-          python -m pip install "pyside6>=6.8" "yt-dlp>=2026.12.6" yt-dlp-ejs requests numpy pyinstaller pytest
+          python -m pip install "pyside6>=6.8" "yt-dlp>=2026.12.12" yt-dlp-ejs requests numpy pyinstaller pytest
 
       - name: Tests du moteur
         continue-on-error: true

@@ -91,21 +91,22 @@ jobs:
           sleep 28
           adb exec-out screencap -p > "ecran-$API.png"
           if [ -z "$ABI" ] && [ -n "$(adb shell pidof com.faxel.app)" ]; then
-            # Reconnaissance de morceaux, de bout en bout, dans l'app elle-même.
+            # Le moteur Python et sa mise à jour, puis la reconnaissance de morceaux, de bout en bout, dans l'app elle-même.
             adb shell am start -n com.faxel.app/.MainActivity --ez cinevo.essai true > /dev/null 2>&1
             # Puis filigrane et compression, sur une vidéo fabriquée.
-            RECO=""; VIDEO=""
+            MOTEUR=""; RECO=""; VIDEO=""
             for attente in $(seq 1 75); do
               sleep 4
               JOURNAL=$(adb logcat -d -s CinevoEssai:I)
+              MOTEUR=$(echo "$JOURNAL" | grep -o "moteur : .*" | tail -1)
               RECO=$(echo "$JOURNAL" | grep -o "reconnaissance : .*" | tail -1)
               VIDEO=$(echo "$JOURNAL" | grep -o "video : .*" | tail -1)
               [ -n "$VIDEO" ] && break
               [ -z "$(adb shell pidof com.faxel.app)" ] && break
             done
-            for ligne in "${RECO:-reconnaissance : pas de réponse}" "${VIDEO:-video : pas de réponse}"; do
+            for ligne in "${MOTEUR:-moteur : pas de réponse}" "${RECO:-reconnaissance : pas de réponse}" "${VIDEO:-video : pas de réponse}"; do
               echo "- $ligne" >> "$GITHUB_STEP_SUMMARY"
-              if [ "${ligne##* : }" = "ok" ]; then echo "::notice title=$NOM::$ligne"; else echo "::warning title=$NOM::${ligne:0:600}"; fi
+              case "$ligne" in *" : ok"*) echo "::notice title=$NOM::$ligne" ;; *) echo "::warning title=$NOM::${ligne:0:600}" ;; esac
             done
           fi
           adb logcat -d > "journal-$API.txt"
