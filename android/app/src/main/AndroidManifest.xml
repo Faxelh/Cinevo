@@ -134,6 +134,18 @@
                 android:value="true" />
         </service>
 
+        <!-- Emojis : Android a les siens. Sans cela, l'app empruntait une police aux services Google au démarrage,
+             et Android la fermait avec eux chaque fois qu'ils se mettaient à jour. -->
+        <provider
+            android:name="androidx.startup.InitializationProvider"
+            android:authorities="${applicationId}.androidx-startup"
+            android:exported="false"
+            tools:node="merge">
+            <meta-data
+                android:name="androidx.emoji2.text.EmojiCompatInitializer"
+                tools:node="remove" />
+        </provider>
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.files"
