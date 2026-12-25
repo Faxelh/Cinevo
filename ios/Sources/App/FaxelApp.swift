@@ -61,8 +61,21 @@ struct FaxelApp: App {
                 .onChange(of: language) { _ in
                     model.setEngineLanguage()
                 }
+                .task(id: model.tracksRevision) {
+                    // Bibliothèque de reconnaissance : remplie peu à peu, longtemps après l'ouverture, sans rien ralentir.
+                    try? await Task.sleep(nanoseconds: 25_000_000_000)
+                    guard !Task.isCancelled else { return }
+                    let counts = model.jobStore.counts
+                    SoundLibrary.shared.isBusy = { [weak video = video] in video?.isPlaying == true || counts.active > 0 }
+                    SoundLibrary.shared.refresh(with: model.songs + model.videos)
+                }
                 .onOpenURL { url in
-                    model.handleOpenURL(url)
+                    if PhoneRecognition.shared.receive(url) {
+                        // Titre reconnu par l'iPhone : l'écran de reconnaissance l'affiche (rouvert si Cinevo avait été fermé).
+                        if !PhoneRecognition.shared.screenOpen { model.tab = .download }
+                    } else {
+                        model.handleOpenURL(url)
+                    }
                 }
                 .updatePrompt()
         }

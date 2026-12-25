@@ -13,9 +13,10 @@ from PySide6.QtWidgets import (QApplication, QButtonGroup, QHBoxLayout, QLabel, 
                                QPushButton, QStackedWidget, QVBoxLayout, QWidget)
 
 from . import APP_NAME, i18n, theme
-from .engine import Engine, cache_dir
+from .engine import Engine, cache_dir, data_dir
 from .i18n import L
 from .audioplayer import AudioBar, AudioEngine, NowPlaying
+from .recognition import SoundLibrary
 from .videoplayer import VideoPlayer
 from .util import Thumbnails, Toast, glyph_icon
 
@@ -89,6 +90,13 @@ class MainWindow(QMainWindow):
         right_layout.addWidget(self.audio)
 
         self.home = HomePage(self)
+        # Bibliothèque de reconnaissance : remplie peu à peu, une fois l'app tranquille.
+        self.sounds = SoundLibrary(self.engine, os.path.join(data_dir(), "reconnaissance"))
+        self._sounds_timer = QTimer(self)
+        self._sounds_timer.setSingleShot(True)
+        self._sounds_timer.setInterval(25000)
+        self._sounds_timer.timeout.connect(lambda: self.sounds.refresh((self.engine.library or {}).get("entries")))
+        self.engine.library_changed.connect(lambda _l: self._sounds_timer.start())
         self.download = DownloadPage(self)
         self.library = LibraryPage(self)
         self.browser = BrowserPage(self)
@@ -323,6 +331,8 @@ class MainWindow(QMainWindow):
 
     def closeEvent(self, event):
         QSettings().setValue("geometry", self.saveGeometry())
+        self.sounds.stop()
+        self.download.recognize.stop()
         self.video.close_player()
         self.devices.release()
         self.browser.release()

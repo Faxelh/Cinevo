@@ -16,11 +16,11 @@ cliquez sur **Informations complémentaires › Exécuter quand même**.
 
 Les mises à jour suivantes s'installent depuis **Réglages › Mises à jour**.
 
-## Ce qu'il y a dans cette première version
+## Ce qu'elle contient
 
 - **Accueil** : lien rapide, téléchargements en cours, ajouts récents, chiffres de la bibliothèque.
 - **Télécharger** : lien, vidéo ou son, qualité (jusqu'à 8K), file d'attente (pause, reprise, annulation,
-  nouvel essai), plusieurs liens d'un coup, recherche en ligne.
+  nouvel essai), plusieurs liens d'un coup, recherche en ligne, reconnaissance d'un morceau (micro ou vidéo).
 - **Bibliothèque** : vidéos, sons, favoris, playlists, Coffre protégé par un code ; recherche, tri,
   clic droit (favori, playlist, Coffre, Explorateur, supprimer).
 - **Lecteur vidéo** : plein écran, vitesse, volume, reprise là où vous vous étiez arrêté, vidéo
@@ -30,12 +30,15 @@ Les mises à jour suivantes s'installent depuis **Réglages › Mises à jour**.
 - **Navigateur** (Chromium) : sites favoris, connexions gardées et partagées avec le moteur,
   bouton Télécharger (la vidéo visible), bouton magique des reels (suivant, précédent, enchaînement
   automatique) sur Facebook, Instagram et YouTube Shorts.
+- **Outils** : compresser, couper un extrait, extraire le son, flouter un filigrane, incruster des sous-titres.
+- **Mes appareils** : un QR code relie le téléphone et le PC, sur le même Wi-Fi.
+- **Films libres** : films du domaine public, à regarder ou à télécharger.
 - **Réglages** : dossier, qualité, téléchargements simultanés, thème clair/sombre/système, couleur,
   langue (français, anglais, espagnol, allemand, russe), sauvegarde et restauration.
 
 ## Développer
 
 ```
-pip install "pyside6>=6.7" yt-dlp yt-dlp-ejs requests
+pip install "pyside6>=6.7" yt-dlp yt-dlp-ejs requests numpy
 python windows/Cinevo.pyw
 ```

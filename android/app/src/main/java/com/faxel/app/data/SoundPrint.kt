@@ -1,24 +1,11 @@
 package com.faxel.app.data
 
-import android.content.Context
+import android.media.AudioFormat
 import android.media.MediaCodec
 import android.media.MediaExtractor
 import android.media.MediaFormat
-import android.os.PowerManager
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
-import org.json.JSONArray
-import org.json.JSONObject
-import java.io.DataInputStream
-import java.io.DataOutputStream
 import java.io.File
-import java.io.RandomAccessFile
-import java.nio.ByteBuffer
 import java.nio.ByteOrder
-import java.nio.LongBuffer
-import java.nio.channels.FileChannel
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
@@ -26,12 +13,12 @@ import kotlin.math.log10
 import kotlin.math.sin
 
 /**
- * Empreinte sonore maison (même principe que Shazam, sans Shazam).
+ * Empreinte sonore des génériques : « Passer l'intro », « Passer le récapitulatif ». Pour reconnaître un morceau au
+ * micro, voir [Fingerprint].
  *
  * Le son est découpé en tranches de 128 ms ; dans chaque tranche on garde les fréquences les plus
  * fortes (les « pics »). Deux pics proches forment une empreinte : (fréquence 1, fréquence 2, écart).
- * Elles résistent au bruit et au volume : quelques secondes au micro retrouvent les mêmes empreintes,
- * au même rythme, que le morceau d'origine.
+ * Deux épisodes qui partagent un générique partagent aussi ces empreintes, au même rythme.
  */
 object SoundPrint {
     const val RATE = 16_000
@@ -164,14 +151,13 @@ object SoundPrint {
             codec.start()
             val limit = (RATE * maxMs / 1000).toInt()
             val out = FloatArray(limit)
-            var count = 0
-            var position = 0.0
-            var stride = rate.toDouble() / RATE
+            val sound = Downsampler(out, rate)
+            var float = false
             val info = MediaCodec.BufferInfo()
             var inputDone = false
             var outputDone = false
             var guard = 0
-            while (!outputDone && count < limit) {
+            while (!outputDone && !sound.full) {
                 if (cancelled()) return null
                 if (!inputDone) {
                     val index = codec.dequeueInputBuffer(10_000)
@@ -192,23 +178,25 @@ object SoundPrint {
                     val f = codec.outputFormat
                     rate = f.getInteger(MediaFormat.KEY_SAMPLE_RATE)
                     channels = f.getInteger(MediaFormat.KEY_CHANNEL_COUNT).coerceAtLeast(1)
-                    stride = rate.toDouble() / RATE
+                    sound.setRate(rate)
+                    // Certains formats (FLAC 24 bits) sortent en nombres à virgule.
+                    float = f.containsKey(MediaFormat.KEY_PCM_ENCODING) && f.getInteger(MediaFormat.KEY_PCM_ENCODING) == AudioFormat.ENCODING_PCM_FLOAT
                 } else if (index >= 0) {
                     guard = 0
                     val buffer = codec.getOutputBuffer(index)
                     val skip = startMs > 0 && info.presentationTimeUs < startMs * 1000
                     if (buffer != null && info.size > 0 && !skip) {
-                        val shorts = buffer.order(ByteOrder.nativeOrder()).asShortBuffer()
-                        val frames = info.size / 2 / channels
-                        // Rééchantillonnage simple vers 16 kHz (largement suffisant pour l'empreinte).
-                        while (position < frames && count < limit) {
-                            val f = position.toInt()
+                        buffer.position(info.offset)
+                        buffer.limit(info.offset + info.size)
+                        buffer.order(ByteOrder.nativeOrder())
+                        val floats = if (float) buffer.asFloatBuffer() else null
+                        val shorts = if (float) null else buffer.asShortBuffer()
+                        val frames = info.size / (if (float) 4 else 2) / channels
+                        for (f in 0 until frames) {
                             var mixed = 0f
-                            for (c in 0 until channels) mixed += shorts.get(f * channels + c) / 32_768f
-                            out[count++] = mixed / channels
-                            position += stride
+                            for (c in 0 until channels) mixed += floats?.get(f * channels + c) ?: (shorts!!.get(f * channels + c) / 32_768f)
+                            sound.add(mixed / channels)
                         }
-                        position -= frames
                     }
                     codec.releaseOutputBuffer(index, false)
                     if (info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM != 0) outputDone = true
@@ -216,7 +204,7 @@ object SoundPrint {
                     break
                 }
             }
-            return out.copyOf(count)
+            return out.copyOf(sound.count)
         } catch (_: Exception) {
             return null
         } finally {
@@ -224,176 +212,5 @@ object SoundPrint {
             try { codec?.release() } catch (_: Exception) {}
             try { extractor.release() } catch (_: Exception) {}
         }
-    }
-}
-
-/**
- * Bibliothèque d'empreintes : chaque morceau de Cinevo est « écouté » une fois, puis reconnu en
- * quelques secondes, au micro ou dans le son d'une vidéo, même sans Internet.
- */
-object SoundLibrary {
-    data class Item(val number: Int, val path: String, val title: String, val size: Long, val thumbnail: String?)
-    data class Match(val item: Item, val score: Int, val position: Double)
-
-    var indexing by mutableStateOf(false); private set
-    var done by mutableIntStateOf(0); private set
-    var total by mutableIntStateOf(0); private set
-    var count by mutableIntStateOf(0); private set
-
-    private var items: Map<Int, Item> = emptyMap()
-    private var index: LongBuffer? = null
-    @Volatile private var cancelled = false
-    private var loaded = false
-
-    private fun folder(context: Context) = File(context.filesDir, "soundprint").apply { File(this, "songs").mkdirs() }
-
-    @Synchronized
-    fun load(context: Context) {
-        if (loaded) return
-        loaded = true
-        val dir = folder(context)
-        items = runCatching {
-            val array = JSONArray(File(dir, "manifest.json").readText())
-            (0 until array.length()).map { array.getJSONObject(it) }.map {
-                Item(it.getInt("n"), it.getString("p"), it.optString("t"), it.optLong("s", -1), it.optString("i").ifBlank { null })
-            }.associateBy { it.number }
-        }.getOrDefault(emptyMap())
-        index = map(File(dir, "index.bin"))
-        count = items.size
-    }
-
-    private fun map(file: File): LongBuffer? = runCatching {
-        if (!file.exists() || file.length() < 8) return null
-        RandomAccessFile(file, "r").use { raf ->
-            raf.channel.map(FileChannel.MapMode.READ_ONLY, 0, file.length()).order(ByteOrder.BIG_ENDIAN).asLongBuffer()
-        }
-    }.getOrNull()
-
-    fun cancel() { cancelled = true }
-
-    /** Écoute les nouveaux morceaux (et oublie ceux qui ont disparu), en tâche de fond. */
-    fun update(context: Context, entries: List<Entry>) {
-        load(context)
-        if (indexing) return
-        val wanted = entries.filter { it.exists && !it.isFolder && it.path.isNotBlank() &&
-            (it.isAudio || ((it.duration ?: 0.0) in 1.0..600.0)) }
-        val known = items.values.associateBy { it.path }
-        val paths = wanted.map { it.path }.toSet()
-        val removed = items.values.filter { it.path !in paths }
-        val missing = wanted.filter { e ->
-            val item = known[e.path] ?: return@filter true
-            val size = File(e.path).length()
-            item.size != size
-        }
-        if (missing.isEmpty() && removed.isEmpty()) return
-        indexing = true
-        done = 0
-        total = missing.size
-        cancelled = false
-        val app = context.applicationContext
-        Thread {
-            val dir = folder(app)
-            val current = items.toMutableMap()
-            removed.forEach { current.remove(it.number); File(dir, "songs/${it.number}.bin").delete() }
-            var next = (current.keys.maxOrNull() ?: 0)
-            val power = app.getSystemService(Context.POWER_SERVICE) as PowerManager
-            for (entry in missing) {
-                if (cancelled) break
-                // Pas de travail lourd si le téléphone chauffe ou économise sa batterie.
-                if (power.isPowerSaveMode) break
-                if (android.os.Build.VERSION.SDK_INT >= 29 && power.currentThermalStatus >= PowerManager.THERMAL_STATUS_SEVERE) break
-                current.values.firstOrNull { it.path == entry.path }?.let { current.remove(it.number) }
-                val samples = SoundPrint.decode(File(entry.path)) { cancelled }
-                if (samples == null || samples.size < SoundPrint.RATE * 5) { done++; continue }
-                next = if (next >= 65_535) 1 else next + 1
-                val number = next
-                val hashes = SoundPrint.hashes(samples)
-                runCatching {
-                    DataOutputStream(File(dir, "songs/$number.bin").outputStream().buffered()).use { out ->
-                        for (h in hashes) out.writeLong(((h ushr 16) shl 32) or (number.toLong() shl 16) or (h and 0xFFFF))
-                    }
-                }
-                current[number] = Item(number, entry.path, entry.title, File(entry.path).length(), entry.thumbnail)
-                done++
-            }
-            // Fusion : une seule liste triée, cherchée par dichotomie.
-            val files = current.keys.map { File(dir, "songs/$it.bin") }.filter { it.exists() }
-            val sorted = LongArray(files.sumOf { (it.length() / 8).toInt() })
-            var filled = 0
-            for (file in files) {
-                runCatching {
-                    DataInputStream(file.inputStream().buffered()).use { input ->
-                        repeat((file.length() / 8).toInt()) { if (filled < sorted.size) sorted[filled++] = input.readLong() }
-                    }
-                }
-            }
-            sorted.sort(0, filled)
-            val indexFile = File(dir, "index.bin")
-            runCatching {
-                val temp = File(dir, "index.tmp")
-                DataOutputStream(temp.outputStream().buffered(1 shl 16)).use { out ->
-                    for (i in 0 until filled) out.writeLong(sorted[i])
-                }
-                temp.renameTo(indexFile)
-            }
-            val manifest = JSONArray()
-            current.values.forEach {
-                manifest.put(JSONObject().put("n", it.number).put("p", it.path).put("t", it.title).put("s", it.size).put("i", it.thumbnail ?: ""))
-            }
-            runCatching { File(dir, "manifest.json").writeText(manifest.toString()) }
-            synchronized(this) {
-                items = current
-                index = map(indexFile)
-            }
-            android.os.Handler(android.os.Looper.getMainLooper()).post {
-                count = current.size
-                indexing = false
-            }
-        }.apply { priority = Thread.MIN_PRIORITY; isDaemon = true }.start()
-    }
-
-    /** Cherche un extrait (mono 16 kHz). À appeler hors du fil principal. */
-    fun find(samples: FloatArray): Match? {
-        val (list, known) = synchronized(this) { (index?.duplicate() ?: return null) to items }
-        val query = SoundPrint.hashes(samples)
-        if (query.size < 20) return null
-        val n = list.limit()
-        val votes = HashMap<Long, Int>()
-        for (q in query) {
-            val hash = q ushr 16
-            val time = (q and 0xFFFF).toInt()
-            val key = hash shl 32
-            var low = 0
-            var high = n
-            while (low < high) {
-                val mid = (low + high) ushr 1
-                if (list.get(mid) < key) low = mid + 1 else high = mid
-            }
-            var position = low
-            var seen = 0
-            while (position < n && seen < 400) {
-                val value = list.get(position)
-                if (value ushr 32 != hash) break
-                val number = ((value ushr 16) and 0xFFFF)
-                val offset = (((value and 0xFFFF).toInt() - time + 32_768) and 0xFFFF).toLong()
-                val vote = (number shl 16) or offset
-                votes[vote] = (votes[vote] ?: 0) + 1
-                position++
-                seen++
-            }
-        }
-        // Le bon morceau accumule beaucoup d'empreintes au même décalage ; le hasard, non.
-        val bestPerSong = HashMap<Int, Pair<Int, Int>>()
-        for ((vote, score) in votes) {
-            val number = (vote ushr 16).toInt()
-            if (score > (bestPerSong[number]?.first ?: 0)) bestPerSong[number] = score to ((vote and 0xFFFF).toInt() - 32_768)
-        }
-        val ranked = bestPerSong.entries.sortedByDescending { it.value.first }
-        val best = ranked.firstOrNull() ?: return null
-        if (best.value.first < 9) return null
-        val second = ranked.getOrNull(1)?.value?.first ?: 0
-        if (best.value.first < second * 2 + 3) return null
-        val item = known[best.key] ?: return null
-        return Match(item, best.value.first, maxOf(0.0, best.value.second * SoundPrint.frameSeconds))
     }
 }

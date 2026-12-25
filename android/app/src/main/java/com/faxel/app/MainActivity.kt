@@ -45,6 +45,7 @@ class MainActivity : AppCompatActivity() {
     /** Lien partagé depuis YouTube, TikTok, Instagram… (« Partager » → Faxel). */
     private fun handle(intent: Intent?) {
         intent ?: return
+        if (intent.getBooleanExtra("cinevo.essai", false)) com.faxel.app.data.SelfTest.run(this)
         val text = when (intent.action) {
             Intent.ACTION_SEND -> intent.getStringExtra(Intent.EXTRA_TEXT) ?: intent.getStringExtra(Intent.EXTRA_SUBJECT)
             Intent.ACTION_VIEW -> intent.dataString

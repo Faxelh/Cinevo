@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.media.AudioFormat
+import android.media.AudioManager
 import android.media.AudioRecord
 import android.media.MediaRecorder
 import android.os.Bundle
@@ -43,26 +44,31 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import com.faxel.app.R
+import com.faxel.app.data.Fingerprint
+import com.faxel.app.data.PhoneRecognition
 import com.faxel.app.data.Prefs
 import com.faxel.app.data.SearchResult
 import com.faxel.app.data.SoundLibrary
-import com.faxel.app.data.SoundPrint
+import com.faxel.app.data.SoundStore
 import com.faxel.app.data.VoskEngine
 import com.faxel.app.engine.Engine
 import java.util.Locale
 import kotlin.math.abs
 
 /**
- * Reconnaissance maison, sans Shazam :
- * 1. l'empreinte sonore de l'extrait est comparée à celles de la bibliothèque (hors ligne) ;
- * 2. sinon, les paroles entendues sont transcrites puis cherchées en ligne, pour proposer le morceau.
+ * Reconnaissance d'un morceau :
+ * 1. l'empreinte de l'extrait est comparée à celles de la bibliothèque (hors ligne, en quelques secondes) ;
+ * 2. sinon, les paroles entendues sont transcrites puis cherchées en ligne ;
+ * 3. à tout moment, la recherche musicale du téléphone peut prendre le relais ([PhoneRecognition]).
  */
 class SongRecognizer(private val context: Context) {
     enum class State { IDLE, LISTENING, LYRICS_LISTEN, SEARCHING, FOUND, CANDIDATES, FAILED }
 
     var state by mutableStateOf(State.IDLE); private set
     var message by mutableStateOf<String?>(null); private set
-    var found by mutableStateOf<SoundLibrary.Match?>(null); private set
+    var found by mutableStateOf<SoundStore.Item?>(null); private set
+    /** Où en est le morceau reconnu, en secondes. */
+    var position by mutableIntStateOf(0); private set
     var heard by mutableStateOf(""); private set
     var candidates by mutableStateOf<List<SearchResult>>(emptyList()); private set
     var level by mutableFloatStateOf(0f); private set
@@ -73,6 +79,13 @@ class SongRecognizer(private val context: Context) {
     @Volatile private var running = false
     private var thread: Thread? = null
     private var speech: SpeechRecognizer? = null
+
+    /** Le micro brut, sans les corrections prévues pour la voix, qui abîment la musique. */
+    private fun source(): Int {
+        val manager = context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
+        val raw = manager?.getProperty(AudioManager.PROPERTY_SUPPORT_AUDIO_SOURCE_UNPROCESSED) == "true"
+        return if (raw) MediaRecorder.AudioSource.UNPROCESSED else MediaRecorder.AudioSource.VOICE_RECOGNITION
+    }
 
     @SuppressLint("MissingPermission")
     fun listen(keepListening: Boolean = false) {
@@ -85,12 +98,15 @@ class SongRecognizer(private val context: Context) {
         state = State.LISTENING
         running = true
         thread = Thread {
-            val rate = SoundPrint.RATE
+            val rate = Fingerprint.RATE
             val min = AudioRecord.getMinBufferSize(rate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
-            val record = runCatching {
-                AudioRecord(MediaRecorder.AudioSource.MIC, rate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, maxOf(min, rate))
-            }.getOrNull()
-            if (record == null || record.state != AudioRecord.STATE_INITIALIZED) {
+            // Certains téléphones refusent le micro brut : on revient alors au micro ordinaire.
+            val record = listOf(source(), MediaRecorder.AudioSource.MIC).firstNotNullOfOrNull { source ->
+                runCatching {
+                    AudioRecord(source, rate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, maxOf(min, rate * 4))
+                }.getOrNull()?.let { if (it.state == AudioRecord.STATE_INITIALIZED) it else { it.release(); null } }
+            }
+            if (record == null) {
                 running = false
                 main.post { fail(context.getString(R.string.recx_mic_busy)) }
                 return@Thread
@@ -99,9 +115,10 @@ class SongRecognizer(private val context: Context) {
             val ring = ShortArray(keep)
             var filled = 0
             var written = 0L
-            val chunk = ShortArray(rate / 4)
+            val chunk = ShortArray(rate / 8)
+            val confirmation = Fingerprint.Confirmation()
             val began = System.currentTimeMillis()
-            var lastTry = began
+            var nextTry = began + 3_000
             var lastId: String? = null
             record.startRecording()
             try {
@@ -115,26 +132,27 @@ class SongRecognizer(private val context: Context) {
                     }
                     written += n
                     filled = minOf(keep, filled + n)
-                    val shown = minOf(1f, peak / 32_768f * 2.5f)
+                    val shown = minOf(1f, peak / 32_768f * 4f)
                     main.post { level = shown }
                     val now = System.currentTimeMillis()
-                    val every = if (continuous) 4_000 else 2_500
-                    if (now - lastTry >= every && filled >= rate * 5) {
-                        lastTry = now
+                    if (now >= nextTry) {
                         val size = minOf(filled, rate * 12)
                         val window = FloatArray(size) { ring[((written - size + it) % keep).toInt()] / 32_768f }
-                        val match = SoundLibrary.find(window)
-                        if (match != null && match.item.path != lastId) {
+                        val heard = (written - size).toDouble() / rate
+                        val match = SoundLibrary.find(context, window)
+                        if (match != null && confirmation.accepts(match.item.number, match.score, match.position, heard) && match.item.path != lastId) {
                             lastId = match.item.path
                             main.post {
-                                found = match
+                                found = match.item
+                                position = maxOf(0.0, match.position + size.toDouble() / rate).toInt()
                                 if (history.firstOrNull() != match.item.title) history.add(0, match.item.title)
                                 state = State.FOUND
                             }
                             if (!continuous) break
                         }
+                        nextTry = System.currentTimeMillis() + if (continuous) 3_000 else 1_200
                     }
-                    if (!continuous && now - began > 15_000) {
+                    if (!continuous && now - began > 13_000) {
                         // Pas d'empreinte connue : on passe aux paroles.
                         val size = minOf(filled, rate * 12)
                         val pcm = ShortArray(size) { ring[((written - size + it) % keep).toInt()] }
@@ -203,7 +221,8 @@ class SongRecognizer(private val context: Context) {
     private fun search() {
         val words = heard.split(Regex("\\s+")).filter { it.isNotBlank() }
         if (words.size < 3) {
-            fail(context.getString(if (SoundLibrary.count == 0) R.string.recx_none_empty else R.string.recx_none))
+            fail(if (SoundLibrary.count < SoundLibrary.wanted) context.getString(R.string.recx_none_partial, SoundLibrary.count, SoundLibrary.wanted)
+                 else context.getString(R.string.recx_none))
             return
         }
         state = State.SEARCHING
@@ -244,10 +263,11 @@ fun SongRecognitionDialog(onClose: () -> Unit) {
         } else permission.launch(Manifest.permission.RECORD_AUDIO)
     }
     LaunchedEffect(Unit) {
-        SoundLibrary.update(context, Engine.entries)
+        SoundLibrary.urgent = true
+        SoundLibrary.refresh(context, Engine.entries)
         start()
     }
-    DisposableEffect(Unit) { onDispose { recognizer.stop() } }
+    DisposableEffect(Unit) { onDispose { recognizer.stop(); SoundLibrary.urgent = false } }
 
     fun download(text: String, media: String, name: String?) {
         working = true
@@ -301,13 +321,20 @@ fun SongRecognitionDialog(onClose: () -> Unit) {
                 }
 
                 recognizer.found?.let { match ->
-                    val title = match.item.title
+                    val title = match.title
                     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Color(0x2214B8A6)).padding(12.dp),
                         verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text(title, fontWeight = FontWeight.Bold, fontSize = 17.sp)
-                        val total = match.position.toInt()
+                        val total = recognizer.position
                         Text(stringResource(R.string.recx_in_library, "%d:%02d".format(total / 60, total % 60)), fontSize = 12.sp, color = Color(0xFF14B8A6))
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Engine.entry(match.path)?.let { entry ->
+                                Button(onClick = {
+                                    recognizer.stop()
+                                    onClose()
+                                    openEntry(context, entry, listOf(entry)) {}
+                                }) { Text(stringResource(R.string.open)) }
+                            }
                             OutlinedButton(onClick = { download(title, "video", title) }, enabled = !working) { Text(stringResource(R.string.rec_video)) }
                         }
                     }
@@ -330,6 +357,12 @@ fun SongRecognitionDialog(onClose: () -> Unit) {
                 }
 
                 HorizontalDivider()
+                Text(stringResource(R.string.recx_phone_title), fontWeight = FontWeight.SemiBold, modifier = Modifier.fillMaxWidth())
+                Text(stringResource(R.string.recx_phone_text), fontSize = 12.sp, color = Muted, modifier = Modifier.fillMaxWidth())
+                Button(onClick = {
+                    recognizer.stop()
+                    note = if (PhoneRecognition.ask(context)) null else context.getString(R.string.rec_no_app)
+                }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.recx_phone_button)) }
                 OutlinedTextField(query, { query = it }, singleLine = true, modifier = Modifier.fillMaxWidth(),
                     placeholder = { Text(stringResource(R.string.rec_field)) })
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
@@ -344,15 +377,16 @@ fun SongRecognitionDialog(onClose: () -> Unit) {
                 note?.let { Text(it, color = Color(0xFFFF9F0A), fontSize = 13.sp) }
 
                 HorizontalDivider()
-                Text(stringResource(R.string.recx_library_count, SoundLibrary.count), fontWeight = FontWeight.SemiBold, modifier = Modifier.fillMaxWidth())
+                Text(stringResource(R.string.recx_library_known, SoundLibrary.count, maxOf(SoundLibrary.count, SoundLibrary.wanted)), fontWeight = FontWeight.SemiBold, modifier = Modifier.fillMaxWidth())
                 if (SoundLibrary.indexing) {
-                    LinearProgressIndicator(progress = { SoundLibrary.done.toFloat() / maxOf(1, SoundLibrary.total) }, modifier = Modifier.fillMaxWidth())
+                    LinearProgressIndicator(progress = { SoundLibrary.count.toFloat() / maxOf(1, SoundLibrary.wanted) }, modifier = Modifier.fillMaxWidth())
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(stringResource(R.string.recx_indexing, SoundLibrary.done, SoundLibrary.total), fontSize = 12.sp, color = Muted, modifier = Modifier.weight(1f))
-                        TextButton(onClick = { SoundLibrary.cancel() }) { Text(stringResource(R.string.recx_stop)) }
+                        Text(stringResource(if (SoundLibrary.cooling) R.string.recx_cooling else R.string.recx_usable), fontSize = 12.sp, color = Muted, modifier = Modifier.weight(1f))
+                        TextButton(onClick = { SoundLibrary.stop() }) { Text(stringResource(R.string.recx_stop)) }
                     }
                 }
-                Text(stringResource(R.string.recx_explain), fontSize = 12.sp, color = Muted)
+                if (SoundLibrary.unreadable > 0) Text(stringResource(R.string.recx_unreadable, SoundLibrary.unreadable), fontSize = 12.sp, color = Muted, modifier = Modifier.fillMaxWidth())
+                Text(stringResource(R.string.recx_explain2), fontSize = 12.sp, color = Muted)
             }
         },
         confirmButton = { TextButton(onClick = { recognizer.stop(); onClose() }) { Text(stringResource(R.string.close)) } },

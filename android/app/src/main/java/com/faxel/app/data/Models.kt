@@ -44,6 +44,10 @@ data class Entry(
     val folder: String by lazy(LazyThreadSafetyMode.PUBLICATION) { File(path).parentFile?.name ?: "" }
     val folderPath: String by lazy(LazyThreadSafetyMode.PUBLICATION) { File(path).parent ?: "" }
     val key: String get() = uid.ifBlank { path }
+    /** Date d'ajout qui se trie : « 25/12/2026 10:05 » devient « 20261225 10:05 ». */
+    val added: String by lazy(LazyThreadSafetyMode.PUBLICATION) {
+        if (date.length >= 10 && date[2] == '/' && date[5] == '/') date.substring(6, 10) + date.substring(3, 5) + date.substring(0, 2) + date.substring(10) else date
+    }
 
     companion object {
         fun from(o: JSONObject): Entry {

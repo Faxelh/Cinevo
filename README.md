@@ -1,116 +1,127 @@
-# Cinevo 📲
+<p align="center"><img src="ios/Resources/Assets.xcassets/AppCinevo.imageset/AppCinevo.png" width="108" alt="Icône de Cinevo"></p>
 
-**Cinevo** est une application pour **iPhone et Android** qui réunit un navigateur avec téléchargement intégré, un lecteur vidéo/audio et une bibliothèque pour ranger ses fichiers, le tout en français. Un seul dépôt sert les deux plateformes.
+# Cinevo 🎬
 
-Cinevo réunit aussi les fonctions multimédias d’Elara : Coffre privé, compression vidéo/audio sur iPhone et transfert Wi‑Fi. Les téléchargements depuis Facebook, YouTube, TikTok, Instagram et X se lancent depuis un lien partagé ou le navigateur intégré. Sur iPhone, le lecteur peut aussi générer des sous-titres en local avec la reconnaissance vocale d’iOS, si la langue choisie et l’appareil le prennent en charge.
+**Cinevo** télécharge vos vidéos et vos sons, les range et les lit, sur **iPhone, Android et Windows**. Un lien partagé ou le navigateur intégré suffit, et tout se retrouve dans une bibliothèque avec un vrai lecteur.
 
-## 📲 Installation
+Gratuit, sans publicité, sans compte à créer. En français, anglais, espagnol, allemand et russe.
 
-Cinevo n'est pas sur l'App Store ni sur le Play Store : on l'installe soi-même avec un fichier d'installation, à télécharger dans les [**Releases**](https://github.com/Faxelh/Cinevo/releases) du dépôt.
+| Appareil | Fichier | Installation |
+|---|---|---|
+| 🍎 iPhone | `Cinevo.ipa` | [Avec SideStore](#-iphone-ios-16-ou-plus) |
+| 🤖 Android et Google TV | `Cinevo.apk` | [Directement sur le téléphone](#-android-7-ou-plus-téléphone-tablette-et-google-tv) |
+| 💻 Windows 10 et 11 | `Cinevo-Setup.exe` | [Avec l'installateur](#-windows-10-ou-11-64-bits) |
 
-### 🤖 Android
-
-1. Sur votre téléphone, ouvrez la page [**Releases**](https://github.com/Faxelh/Cinevo/releases) et téléchargez le fichier **`.apk`** de la dernière version.
-2. Ouvrez le fichier téléchargé (depuis la notification ou l'app *Fichiers*).
-3. Si Android demande une autorisation, activez **« Autoriser depuis cette source »** pour votre navigateur ou votre gestionnaire de fichiers, puis revenez en arrière.
-4. Touchez **Installer**. Si Play Protect affiche un avertissement, choisissez **« Installer quand même »**.
-5. Ouvrez **Cinevo** : c'est prêt.
-
-### 🍎 iPhone
-
-Il faut un ordinateur (Windows ou Mac) pour la première installation, avec **Sideloadly**.
-
-1. Téléchargez le fichier **`.ipa`** de la dernière version dans les [**Releases**](https://github.com/Faxelh/Cinevo/releases).
-2. Installez [**Sideloadly**](https://sideloadly.io/) sur votre ordinateur.
-   *Sous Windows, installez aussi iTunes et iCloud depuis le site d'Apple (pas depuis le Microsoft Store).*
-3. Branchez votre iPhone avec un câble et touchez **Se fier** sur l'iPhone si la question s'affiche.
-4. Ouvrez Sideloadly, glissez le fichier `.ipa` dans la fenêtre et saisissez votre identifiant Apple.
-5. Cliquez sur **Start** et attendez la fin de l'installation.
-6. Sur l'iPhone, allez dans **Réglages › Général › VPN et gestion de l'appareil**, touchez votre identifiant Apple puis **Faire confiance**.
-7. Sur iOS 16 ou plus récent, activez aussi **Réglages › Confidentialité et sécurité › Mode développeur**, puis redémarrez l'iPhone.
-8. Ouvrez **Cinevo**.
-
-> ⚠️ Avec un identifiant Apple gratuit, l'app expire au bout de **7 jours** : il faut la réinstaller avec Sideloadly. Pour éviter cela, utilisez **SideStore** ou **AltStore**, qui renouvellent l'app automatiquement.
-
-### ✅ Vérifier que ça marche
-
-Allez dans **Réglages** de l'application : le numéro de version s'affiche (par exemple `2026.10.3`).
-
+Tous les fichiers sont dans les [**Releases**](https://github.com/Faxelh/Cinevo/releases).
 
 ## ✨ Fonctionnalités
 
-### ⬇️ Téléchargement
-- Navigateur intégré : à la question « Voulez-vous télécharger ce contenu ? », la vidéo part directement dans la file de téléchargement
-- Vous restez dans le navigateur pour continuer à défiler et en ajouter d'autres
-- Les formats sans filigrane sont choisis en priorité
-- Sur Android : toucher le bouton de téléchargement ajoute à la file, un appui long permet de choisir la qualité
+### ⬇️ Télécharger
 
-### 🎬 Lecteur vidéo
-- Luminosité (glisser à gauche) et volume (glisser à droite)
-- Appui long pour la vitesse ×2, glisser pour avancer ou reculer
-- Carte « Épisode suivant » avec décompte
-- Répétition, minuterie et capture d'écran
-- L'écran ne se met pas en veille pendant la lecture
+- Un lien de YouTube, TikTok, Facebook, Instagram, X, Dailymotion, SoundCloud et bien d'autres sites : vidéo ou son, qualité au choix, sans filigrane quand le site le permet
+- Playlists entières, plusieurs liens d'un coup, plusieurs téléchargements en même temps, pause et reprise
+- **Navigateur intégré** avec bouton de téléchargement, navigation privée et commandes pour les reels : suivant, précédent, enchaînement automatique, publicités ignorées
+- Recherche en ligne depuis l'app
 
-### 📚 Bibliothèque
-- Vidéos, sons et photos au même endroit
-- **Sélection multiple** : bouton « Sélectionner » ou appui long, puis « Tout sélectionner »
-- Actions groupées : exporter vers la galerie, enregistrer dans un dossier (Fichiers), partager ou supprimer
+### 🎬 Regarder
 
-### 🫥 Retrait de filigrane
-- Floutez une ou plusieurs zones d'une vidéo
+- Gestes de lecture : avancer, reculer, vitesse, luminosité et volume, image dans l'image, reprise là où vous vous étiez arrêté
+- **Sous-titres** : fichiers SRT et VTT, deux langues à la fois, réglage du décalage, styles tout faits, mode apprentissage ; création automatique sur iPhone et Android
+- Passer l'intro et le récapitulatif, enchaîner les épisodes d'une série
 
-### ⚙️ Réglages
-- Nom de l'application modifiable
-- Icône personnalisée sur l'écran d'accueil
-- Historique des nouveautés et liste des correctifs à chaque mise à jour
+### 🎵 Écouter
 
-## 🔄 Mises à jour intégrées
+- Lecteur audio avec égaliseur, paroles, file d'attente et minuterie
+- **Reconnaître un morceau** : Cinevo écoute quelques secondes et retrouve le titre dans votre bibliothèque, même sans Internet. S'il n'y est pas, il passe la main à la reconnaissance de l'iPhone ou à la recherche musicale de Google
 
-L'application vérifie les nouvelles versions et propose de se mettre à jour.
+### 📚 Ranger
 
-| Plateforme | Méthode |
-|---|---|
-| 🍎 iPhone | SideStore / AltStore, ou IPA avec Sideloadly |
-| 🤖 Android | Téléchargement et installation de l'APK depuis l'app |
+- Vidéos, sons et photos au même endroit : favoris, playlists, dossiers, recherche, sélection multiple
+- **Coffre** protégé par Face ID, empreinte ou code
+- Transfert par Wi-Fi entre le téléphone et l'ordinateur, sans câble ni compte
+
+### 🛠️ Outils
+
+- Compresser, couper un extrait, extraire le son, flouter un filigrane, incruster des sous-titres. L'original n'est jamais modifié.
+
+Certaines fonctions dépendent de l'appareil : l'historique des nouveautés, dans l'app, précise à chaque fois lequel est concerné.
+
+## 📲 Installation
+
+Cinevo n'est ni sur l'App Store, ni sur le Play Store, ni sur le Microsoft Store : on l'installe soi-même. Les mises à jour suivantes se proposent toutes seules dans l'application.
+
+### 🤖 Android (7 ou plus, téléphone, tablette et Google TV)
+
+1. Sur le téléphone, ouvrez les [**Releases**](https://github.com/Faxelh/Cinevo/releases) et téléchargez **`Cinevo.apk`** depuis la version `android-…` la plus récente.
+2. Ouvrez le fichier. Si Android le demande, activez **Autoriser depuis cette source**, puis revenez en arrière.
+3. Touchez **Installer**. Si Play Protect affiche un avertissement, choisissez **Installer quand même** : l'app n'est pas sur le Play Store, Google ne la connaît donc pas.
+
+### 🍎 iPhone (iOS 16 ou plus)
+
+**Le plus simple : SideStore**, qui installe Cinevo, le met à jour et le renouvelle sans ordinateur. Dans SideStore, ouvrez **Sources**, touchez **+** et collez cette adresse :
+
+```
+https://github.com/Faxelh/Cinevo/releases/download/ios-source/source.json
+```
+
+Installez ensuite Cinevo depuis **Browse**. Vous n'avez pas encore SideStore ? Suivez le [guide d'installation](docs/INSTALLATION-SIDESTORE.md) : il faut un PC Windows une seule fois.
+
+<details>
+<summary>Autre méthode : Sideloadly, avec un ordinateur</summary>
+
+1. Téléchargez **`Cinevo.ipa`** depuis la version `ios-…` la plus récente des [Releases](https://github.com/Faxelh/Cinevo/releases).
+2. Installez [Sideloadly](https://sideloadly.io/) sur l'ordinateur. Sous Windows, installez aussi iTunes et iCloud depuis le site d'Apple, pas depuis le Microsoft Store.
+3. Branchez l'iPhone et touchez **Se fier**.
+4. Glissez le fichier `.ipa` dans Sideloadly, saisissez votre identifiant Apple, puis cliquez sur **Start**.
+5. Sur l'iPhone : **Réglages › Général › VPN et gestion de l'appareil**, touchez votre identifiant, puis **Faire confiance**.
+6. Activez **Réglages › Confidentialité et sécurité › Mode développeur**, puis redémarrez l'iPhone.
+
+</details>
+
+> Avec un identifiant Apple gratuit, une app installée soi-même expire au bout de **7 jours**. SideStore la renouvelle tout seul ; avec Sideloadly, il faut la réinstaller.
+
+### 💻 Windows (10 ou 11, 64 bits)
+
+1. Téléchargez **`Cinevo-Setup.exe`** depuis la version `windows-…` la plus récente des [Releases](https://github.com/Faxelh/Cinevo/releases).
+2. Lancez-le : aucun droit d'administrateur n'est demandé.
+3. Si Windows affiche « Windows a protégé votre ordinateur », cliquez sur **Informations complémentaires**, puis **Exécuter quand même** : l'installateur n'est pas signé.
 
 ## 🔢 Versions
 
-Numérotation automatique **Année.Mois.N** : `2026.10.3` correspond à la 3e mise à jour d'octobre 2026.
-Le détail de chaque version est dans [`HISTORIQUE.json`](HISTORIQUE.json).
+Les numéros suivent la forme **année.mois.numéro** : `26.12.344` est la mise à jour n° 344 de décembre 2026. Le numéro installé s'affiche dans **Réglages**.
+
+- Ce qui change pour vous : **Réglages › Historique des nouveautés**, dans l'application.
+- Le journal technique : [`HISTORIQUE.json`](HISTORIQUE.json).
 
 ## 📁 Structure du dépôt
 
 ```
-├── android/            Application Android
-├── ios/                Application iPhone
-├── src/faxel/          Code source
-├── tests/              Tests
-├── assets/             Ressources
-├── .github/workflows/  Compilation automatique
-├── HISTORIQUE.json     Historique des nouveautés
-└── VERSION             Numéro de version
+├── ios/                Application iPhone (Swift, SwiftUI)
+├── android/            Application Android (Kotlin, Jetpack Compose)
+├── windows/            Application Windows (Python, Qt)
+├── src/faxel/          Moteur commun : téléchargements et bibliothèque (Python, yt-dlp)
+├── tests/              Tests du moteur
+├── docs/               Guide SideStore
+├── .github/workflows/  Compilation et publication automatiques
+└── HISTORIQUE.json     Journal technique
 ```
 
+Chaque modification envoyée sur `main` est compilée par GitHub Actions, puis publiée dans les Releases. Aucun Mac n'est nécessaire.
+
+## ⚖️ Utilisation
+
+Cinevo sert à garder vos propres contenus, ceux du domaine public et ceux que vous avez le droit de télécharger. Respectez le droit d'auteur et les conditions des sites. L'application ne contourne aucune protection (DRM).
+
+## 🚀 Mes autres projets
+
+| Projet | Description | Appareils |
+|---|---|---|
+| 📺 [**Fremote**](https://github.com/Faxelh/fremote) | Télécommande Google TV / Android TV, avec clavier et envoi de vidéos vers la télé | iPhone · Android |
+| 🎶 [**Music**](https://github.com/Faxelh/Music) | Lecteur de musique : bibliothèque, égaliseur, paroles, playlists et mix automatiques | iPhone · Android |
+| 💻 [**Nyx Downloader**](https://github.com/Faxelh/Nyx-Downloader-3.0.0) | Téléchargement de vidéos et de sons, avec convertisseur MP3 et MP4 | Windows |
 
 ## 👤 Auteur
-Créé par **Faxel Kwadio** — [@Faxelh](https://github.com/Faxelh)
-Développeur autodidacte, je crée des applications utiles pour mon quotidien et celui des autres.
 
-## 🚀 Mes projets
-| Projet | Description |
-|---|---|
-| [**Music**](https://github.com/Faxelh/Music) | **Music** est un lecteur de musique pour **iPhone et Android**, en français : bibliothèque, lecteur complet, égaliseur, paroles, playlists et mix automatiques. Un seul dépôt sert les deux plateformes. |
+Créé par **Faxel Kwadio** ([@Faxelh](https://github.com/Faxelh)), développeur autodidacte : je crée des applications utiles pour mon quotidien et celui des autres.
 
-
-## 🛠️ Technologies
-![Swift](https://img.shields.io/badge/Swift-FA7343?style=flat&logo=swift&logoColor=white)
-![Python](https://img.shields.io/badge/Python-3776AB?style=flat&logo=python&logoColor=white)
-![Django](https://img.shields.io/badge/Django-092E20?style=flat&logo=django&logoColor=white)
-![Git](https://img.shields.io/badge/Git-F05032?style=flat&logo=git&logoColor=white)
-![VS Code](https://img.shields.io/badge/VS_Code-007ACC?style=flat&logo=visualstudiocode&logoColor=white)
-
-## Deux historiques
-
-- `HISTORIQUE.json` (racine) : journal **technique**, tout ce qui a été touché, par le développeur.
-- `ios/Resources/historique.json` et `android/app/src/main/assets/historique.json` : historique **affiché dans l'app**, en langage clair, seulement ce que l'utilisateur voit changer.
+Un problème, une idée ? **Réglages › Évaluer l'application**, ou une [issue](https://github.com/Faxelh/Cinevo/issues).

@@ -1,5 +1,31 @@
 [
   {
+    "date": "2026-12-25T12:28:36Z",
+    "titre": "Reconnaissance de morceaux refaite, README remis à jour",
+    "items": [
+      {
+        "plateforme": "tous",
+        "texte": "Fingerprint (.swift/.kt/.py) : relief local du spectre, 3 pics par tranche dans la bibliothèque, 5 à l'écoute, 4 décalages, score comparé au bruit de fond médian, double confirmation au micro. Résultats identiques sur les trois systèmes (600 extraits)."
+      },
+      {
+        "plateforme": "tous",
+        "texte": "SoundStore / SoundLibrary : manifeste écrit morceau par morceau, index réuni tous les 25 morceaux, remplissage de fond quand l'appareil est au repos."
+      },
+      {
+        "plateforme": "ios",
+        "texte": "PhoneRecognition : raccourci « Cinevo Musique », retour par faxel://morceau. Micro en mode measurement."
+      },
+      {
+        "plateforme": "android",
+        "texte": "SoundPrint.decode : moyenne avant rééchantillonnage (plus de repliement), PCM flottant. Entry.added pour trier par date. Micro UNPROCESSED ou VOICE_RECOGNITION."
+      },
+      {
+        "plateforme": "tous",
+        "texte": "Autotests de bout en bout : simulateur iPhone (SelfTest) et simulateurs Android (SelfTest.kt, test-android.yml)."
+      }
+    ]
+  },
+  {
     "date": "2026-12-25T10:01:15Z",
     "titre": "Vœux des fêtes et Nos applications",
     "items": [

@@ -36,6 +36,13 @@
     <queries>
         <package android:name="com.faxel.fremote" />
         <package android:name="com.faxel.music" />
+        <!-- Recherche musicale du téléphone (« Demander à Google »). -->
+        <intent>
+            <action android:name="com.google.android.googlequicksearchbox.MUSIC_SEARCH" />
+        </intent>
+        <intent>
+            <action android:name="com.shazam.android.intent.actions.START_TAGGING" />
+        </intent>
     </queries>
 
     <application

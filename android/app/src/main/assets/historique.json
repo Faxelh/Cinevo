@@ -1,12 +1,61 @@
 [
   {
-    "date": "2026-12-25T10:01:15Z",
+    "date": "2026-12-25T12:28:23Z",
     "titre": "Nouveautés du 25 décembre",
     "titre_en": "What's new on December 25",
     "titre_es": "Novedades del 25 de diciembre",
     "titre_de": "Neu am 25. Dezember",
     "titre_ru": "Новое 25 декабря",
     "items": [
+      {
+        "plateforme": "tous",
+        "texte": "Reconnaître un morceau : entièrement refait. Le titre est retrouvé en quelques secondes parmi vos morceaux, même avec du bruit et sans Internet. Chaque morceau est reconnaissable dès qu'il a été écouté, et fermer l'app ne fait plus rien perdre.",
+        "en": "Recognize a song: completely rebuilt. The title is found among your songs in a few seconds, even with noise and without Internet. Each song can be recognized as soon as it has been listened to, and closing the app no longer loses anything.",
+        "es": "Reconocer una canción: rehecho por completo. El título se encuentra entre tus canciones en unos segundos, incluso con ruido y sin Internet. Cada canción se reconoce en cuanto se ha escuchado, y cerrar la app ya no hace perder nada.",
+        "de": "Titel erkennen: komplett neu gemacht. Der Titel wird in wenigen Sekunden unter Ihren Titeln gefunden, auch bei Lärm und ohne Internet. Jeder Titel ist erkennbar, sobald er angehört wurde, und beim Schließen der App geht nichts mehr verloren.",
+        "ru": "Распознавание песни полностью переделано. Название находится среди ваших песен за несколько секунд, даже при шуме и без интернета. Каждая песня распознаётся сразу после прослушивания, и закрытие приложения больше ничего не теряет.",
+        "date": "2026-12-25T12:28:23Z",
+        "ouvrir": "telecharger"
+      },
+      {
+        "plateforme": "ios",
+        "texte": "Un morceau que vous n'avez pas ? Cinevo passe la main à la reconnaissance intégrée de l'iPhone, gratuite et sans limite, puis le titre revient tout seul avec sa pochette. À préparer une fois, l'app vous guide.",
+        "en": "A song you don't have? Cinevo hands over to the iPhone's built-in recognition, free and unlimited, then the title comes back by itself with its cover. Set it up once, the app guides you.",
+        "es": "¿Una canción que no tienes? Cinevo le pasa el turno al reconocimiento integrado del iPhone, gratis y sin límite, y el título vuelve solo con su portada. Se prepara una vez, la app te guía.",
+        "de": "Ein Titel, den Sie nicht haben? Cinevo übergibt an die eingebaute Erkennung des iPhones, kostenlos und unbegrenzt, dann kommt der Titel samt Cover von selbst zurück. Einmal einrichten, die App führt Sie.",
+        "ru": "Песня, которой у вас нет? Cinevo передаёт её встроенному распознаванию iPhone, бесплатно и без ограничений, и название само возвращается вместе с обложкой. Настроить нужно один раз, приложение подскажет.",
+        "date": "2026-12-25T12:28:23Z",
+        "ouvrir": "telecharger"
+      },
+      {
+        "plateforme": "android",
+        "texte": "Un morceau que vous n'avez pas ? Le bouton « Demander à Google » ouvre la recherche musicale du téléphone, gratuite et sans limite.",
+        "en": "A song you don't have? The “Ask Google” button opens the phone's song search, free and unlimited.",
+        "es": "¿Una canción que no tienes? El botón «Preguntar a Google» abre la búsqueda musical del teléfono, gratis y sin límite.",
+        "de": "Ein Titel, den Sie nicht haben? Die Schaltfläche „Google fragen“ öffnet die Musiksuche des Telefons, kostenlos und unbegrenzt.",
+        "ru": "Песня, которой у вас нет? Кнопка «Спросить Google» открывает музыкальный поиск телефона, бесплатно и без ограничений.",
+        "date": "2026-12-25T12:28:23Z",
+        "ouvrir": "telecharger"
+      },
+      {
+        "plateforme": "windows",
+        "texte": "Reconnaître un morceau arrive sur Windows : onglet dans Télécharger, au micro ou dans une vidéo de l'ordinateur.",
+        "en": "Song recognition comes to Windows: a tab in Download, with the microphone or in a video on the computer.",
+        "es": "El reconocimiento de canciones llega a Windows: una pestaña en Descargar, con el micrófono o en un vídeo del ordenador.",
+        "de": "Die Titelerkennung kommt auf Windows: ein Reiter unter „Herunterladen“, per Mikrofon oder in einem Video auf dem Computer.",
+        "ru": "Распознавание песен появилось в Windows: вкладка в разделе «Скачать», через микрофон или в видео на компьютере.",
+        "date": "2026-12-25T12:28:23Z",
+        "ouvrir": "telecharger"
+      },
+      {
+        "plateforme": "android",
+        "texte": "Nettoyage des doublons : le fichier gardé est bien le plus ancien, et les dossiers se rangent dans le bon ordre. Les dates étaient mal comparées.",
+        "en": "Duplicate cleanup: the file kept is now really the oldest one, and folders are in the right order. Dates were compared wrongly.",
+        "es": "Limpieza de duplicados: el archivo conservado es ahora de verdad el más antiguo, y las carpetas están en el orden correcto. Las fechas se comparaban mal.",
+        "de": "Duplikate bereinigen: Behalten wird jetzt wirklich die älteste Datei, und die Ordner stehen in der richtigen Reihenfolge. Die Daten wurden falsch verglichen.",
+        "ru": "Очистка дубликатов: теперь сохраняется действительно самый старый файл, а папки идут в правильном порядке. Даты сравнивались неверно.",
+        "date": "2026-12-25T12:28:23Z"
+      },
       {
         "plateforme": "tous",
         "texte": "Joyeux Noël ! Un message de vœux s'affiche à Noël, au réveillon et au Nouvel An, avec de la neige ou des confettis. Il revient chaque année et se désactive dans les Réglages.",

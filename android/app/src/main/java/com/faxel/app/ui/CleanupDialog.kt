@@ -42,7 +42,7 @@ fun CleanupDialog(onClose: () -> Unit) {
         all.filter { it.isVideo }
             .groupBy { it.title.lowercase().trim() + "|" + ((it.filesize ?: 0.0) / 1024).toLong() }
             .values.filter { it.size > 1 }
-            .flatMap { group -> group.sortedBy { it.date }.drop(1) }
+            .flatMap { group -> group.sortedBy { it.added }.drop(1) }
     }
     val watched = remember(all, SeriesStore.watched) {
         all.filter { it.isVideo && it.path in SeriesStore.watched }.sortedByDescending { it.filesize ?: 0.0 }

@@ -980,4 +980,13 @@
     <string name="cinevo_pitch">Sus vídeos y series sin conexión: descargas, subtítulos con IA, doblaje y más.</string>
     <string name="music_pitch">Su música sin conexión: letras sincronizadas, ecualizador, karaoke, tonos y más.</string>
     <string name="nyx_pitch">Descargador de vídeos y sonidos para PC, con conversor MP3 y MP4.</string>
+    <string name="recx_none_partial">Canción no reconocida. Por ahora Cinevo conoce %1$d de tus %2$d canciones: deja esta página abierta y vuelve a intentarlo.</string>
+    <string name="recx_library_known">%1$d de %2$d canciones reconocibles</string>
+    <string name="recx_cooling">En pausa: el teléfono está caliente, seguirá cuando se enfríe.</string>
+    <string name="recx_usable">Escuchando: ya se pueden reconocer.</string>
+    <string name="recx_unreadable">%1$d archivos cuyo sonido Android no puede leer</string>
+    <string name="recx_phone_title">¿Una canción que no tienes?</string>
+    <string name="recx_phone_text">La búsqueda musical de Google la escucha, gratis y sin límite. Luego vuelve y escribe aquí el título para descargarla.</string>
+    <string name="recx_phone_button">Preguntar a Google</string>
+    <string name="recx_explain2">Cada canción de Cinevo se escucha una vez, poco a poco, en el teléfono. Después se reconoce en unos segundos, incluso sin Internet. Deja esta página abierta para ir más rápido.</string>
 </resources>

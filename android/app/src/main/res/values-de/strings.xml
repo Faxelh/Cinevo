@@ -980,4 +980,13 @@
     <string name="cinevo_pitch">Ihre Videos und Serien offline: Downloads, KI-Untertitel, Synchronisation und mehr.</string>
     <string name="music_pitch">Ihre Musik offline: synchrone Songtexte, Equalizer, Karaoke, Klingeltöne und mehr.</string>
     <string name="nyx_pitch">Video- und Audio-Downloader für den PC, mit MP3- und MP4-Konverter.</string>
+    <string name="recx_none_partial">Titel nicht erkannt. Cinevo kennt bisher %1$d Ihrer %2$d Titel: Lassen Sie diese Seite geöffnet und versuchen Sie es erneut.</string>
+    <string name="recx_library_known">%1$d von %2$d Titeln erkennbar</string>
+    <string name="recx_cooling">Pausiert: Das Telefon ist heiß, es geht weiter, sobald es abkühlt.</string>
+    <string name="recx_usable">Wird angehört: ab sofort erkennbar.</string>
+    <string name="recx_unreadable">%1$d Dateien, deren Ton Android nicht lesen kann</string>
+    <string name="recx_phone_title">Ein Titel, den Sie nicht haben?</string>
+    <string name="recx_phone_text">Die Musiksuche von Google hört zu, kostenlos und unbegrenzt. Kommen Sie dann zurück und geben Sie hier den Titel ein, um ihn herunterzuladen.</string>
+    <string name="recx_phone_button">Google fragen</string>
+    <string name="recx_explain2">Jeder Titel in Cinevo wird nach und nach einmal auf dem Telefon angehört. Danach wird er in wenigen Sekunden erkannt, auch ohne Internet. Lassen Sie diese Seite geöffnet, damit es schneller geht.</string>
 </resources>

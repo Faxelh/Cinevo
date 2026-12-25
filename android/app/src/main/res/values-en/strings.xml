@@ -980,4 +980,13 @@
     <string name="cinevo_pitch">Your videos and series offline: downloads, AI subtitles, dubbing and more.</string>
     <string name="music_pitch">Your music offline: synced lyrics, equalizer, karaoke, ringtones and more.</string>
     <string name="nyx_pitch">Video and audio downloader for PC, with an MP3 and MP4 converter.</string>
+    <string name="recx_none_partial">Song not recognized. Cinevo knows %1$d of your %2$d songs so far: leave this page open, then try again.</string>
+    <string name="recx_library_known">%1$d of %2$d songs can be recognized</string>
+    <string name="recx_cooling">Paused: the phone is hot, it resumes as soon as it cools down.</string>
+    <string name="recx_usable">Listening now: they can already be recognized.</string>
+    <string name="recx_unreadable">%1$d files whose sound Android can’t read</string>
+    <string name="recx_phone_title">A song you don’t have?</string>
+    <string name="recx_phone_text">Google’s song search listens to it, free and unlimited. Then come back and type the title here to download it.</string>
+    <string name="recx_phone_button">Ask Google</string>
+    <string name="recx_explain2">Each song in Cinevo is listened to once, little by little, on the phone. After that it is recognized in a few seconds, even without Internet. Keep this page open to go faster.</string>
 </resources>

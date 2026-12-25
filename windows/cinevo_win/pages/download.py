@@ -13,6 +13,7 @@ from ..i18n import L
 from ..util import FlowLayout, clock, icon_button, placeholder, rounded
 from ..sites import SITES, badge
 from .analysis import AnalysisCard
+from .recognize import RecognizeTab
 
 LINK = re.compile(r"https?://[^\s<>\"']+")
 QUALITIES = ["Meilleure", "4320p", "2160p", "1440p", "1080p", "720p", "480p", "360p"]
@@ -105,6 +106,8 @@ class DownloadPage(QWidget):
         tabs.addTab(self._link_tab(), L("Lien"))
         tabs.addTab(self._search_tab(), L("Recherche en ligne"))
         tabs.addTab(self._batch_tab(), L("Plusieurs liens"))
+        self.recognize = RecognizeTab(window, window.sounds)
+        tabs.addTab(self.recognize, L("Reconnaître un morceau"))
         layout.addWidget(tabs, 1)
         self.engine.jobs_changed.connect(self.show_jobs)
         window.thumbnails.loaded.connect(lambda _u: self.show_jobs(self.engine.jobs))

@@ -174,6 +174,9 @@ struct DownloadView: View {
         .padding(.horizontal, 16)
         .padding(.top, -8)
         .padding(.bottom, 18)
+        .onReceive(PhoneRecognition.shared.$answer) { answer in
+            if answer != nil, !PhoneRecognition.shared.screenOpen { recognizing = true }
+        }
         .sheet(isPresented: $recognizing) {
             SongRecognitionView().environmentObject(model)
         }

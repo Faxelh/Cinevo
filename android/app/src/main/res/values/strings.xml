@@ -982,4 +982,13 @@
     <string name="cinevo_pitch">Vos vidéos et séries hors ligne : téléchargement, sous-titres IA, doublage et plus.</string>
     <string name="music_pitch">Votre musique hors ligne : paroles synchronisées, égaliseur, karaoké, sonneries et plus.</string>
     <string name="nyx_pitch">Téléchargeur de vidéos et de sons pour PC, avec convertisseur MP3 et MP4.</string>
+    <string name="recx_none_partial">Morceau non reconnu. Cinevo connaît %1$d de vos %2$d morceaux pour l’instant : laissez cette page ouverte, puis réessayez.</string>
+    <string name="recx_library_known">%1$d morceaux reconnaissables sur %2$d</string>
+    <string name="recx_cooling">En pause : le téléphone est chaud, reprise dès qu’il refroidit.</string>
+    <string name="recx_usable">Écoute en cours : utilisables dès maintenant.</string>
+    <string name="recx_unreadable">%1$d fichiers dont Android ne lit pas le son</string>
+    <string name="recx_phone_title">Un morceau que vous n’avez pas ?</string>
+    <string name="recx_phone_text">La recherche musicale de Google l’écoute, gratuitement et sans limite. Revenez ensuite taper le titre ici pour le télécharger.</string>
+    <string name="recx_phone_button">Demander à Google</string>
+    <string name="recx_explain2">Chaque morceau de Cinevo est écouté une fois, peu à peu, sur le téléphone. Ensuite il est reconnu en quelques secondes, même sans Internet. Gardez cette page ouverte pour aller plus vite.</string>
 </resources>

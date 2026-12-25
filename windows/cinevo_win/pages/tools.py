@@ -429,7 +429,7 @@ class ToolsPage(QWidget):
     def pick(self):
         from ..engine import documents_dir
         path, _ = QFileDialog.getOpenFileName(self, L("Choisir un fichier"), documents_dir(),
-                                              "Vidéos et sons (*.mp4 *.mov *.m4v *.mkv *.webm *.m4a *.mp3 *.wav *.flac)")
+                                              L("Vidéos et sons") + " (*.mp4 *.mov *.m4v *.mkv *.webm *.m4a *.mp3 *.wav *.flac)")
         if path:
             self.set_source(path)
 

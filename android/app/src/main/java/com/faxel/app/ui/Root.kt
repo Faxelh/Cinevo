@@ -139,6 +139,12 @@ fun FaxelRoot() {
         }
     }
 
+    // Bibliothèque de reconnaissance : remplie peu à peu, longtemps après l'ouverture, sans rien ralentir.
+    LaunchedEffect(Engine.entries) {
+        kotlinx.coroutines.delay(25_000)
+        com.faxel.app.data.SoundLibrary.refresh(context, Engine.entries)
+    }
+
     LaunchedEffect(Engine.pendingLink) {
         if (Engine.pendingLink != null) {
             tab = Tab.Download

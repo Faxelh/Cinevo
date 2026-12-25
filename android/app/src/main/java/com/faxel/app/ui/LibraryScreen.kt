@@ -675,7 +675,7 @@ private fun LazyGridScope.videos(all: List<Entry>, context: Context) {
     val folders = videos.groupBy { it.folderPath }
     val open = model.folder
     if (open == null && folders.size > 1 && model.query.isBlank()) {
-        items(folders.entries.sortedByDescending { e -> e.value.maxOf { it.date } }.toList(), key = { "f-" + it.key }) { (path, list) ->
+        items(folders.entries.sortedByDescending { e -> e.value.maxOf { it.added } }.toList(), key = { "f-" + it.key }) { (path, list) ->
             Column(Modifier.clip(RoundedCornerShape(14.dp)).clickable { model.folder = path }) {
                 Box {
                     val first = list.first()
