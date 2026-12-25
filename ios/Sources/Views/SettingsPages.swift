@@ -5,7 +5,7 @@ import UIKit
 /// Toutes les pages des Réglages, de la plus utile à la plus rare : une page principale courte,
 /// puis des sous-pages (Téléchargements › Options avancées…).
 enum SettingsPage: String, Hashable, CaseIterable, Identifiable {
-    case profile
+    case space, profile, history, reviews, stats, card
     case downloads, downloadsWhen, downloadsMore
     case playback, video, audio, playerLook
     case subtitles, subtitleStyle
@@ -14,13 +14,15 @@ enum SettingsPage: String, Hashable, CaseIterable, Identifiable {
     case library, sources, backup
     case privacy
     case updates
-    case help, faq, changelog, rate, apps, log, about
+    case help, faq, changelog, rate, apps, log, about, legal
 
     var id: String { rawValue }
 
     /// La page qui mène à celle-ci (nil : page principale).
     var parent: SettingsPage? {
         switch self {
+        case .profile, .history, .reviews, .stats, .card: return .space
+        case .legal: return .about
         case .downloadsWhen, .downloadsMore: return .downloads
         case .video, .audio, .playerLook: return .playback
         case .subtitleStyle: return .subtitles
@@ -36,7 +38,13 @@ enum SettingsPage: String, Hashable, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .profile: return L("Profil")
+        case .space: return L("Mon espace")
+        case .profile: return L("Modifier le profil")
+        case .history: return L("Historique de lecture")
+        case .reviews: return L("Mes notes et avis")
+        case .stats: return L("Mes statistiques")
+        case .card: return L("Ma carte à partager")
+        case .legal: return L("Informations légales")
         case .downloads: return L("Téléchargements")
         case .downloadsWhen: return L("Quand télécharger")
         case .downloadsMore: return L("Options avancées")
@@ -62,9 +70,9 @@ enum SettingsPage: String, Hashable, CaseIterable, Identifiable {
         case .privacy: return L("Confidentialité")
         case .updates: return L("Mises à jour")
         case .help: return L("Aide et à propos")
-        case .faq: return L("Aide")
+        case .faq: return L("Centre d'aide")
         case .changelog: return L("Historique des nouveautés")
-        case .rate: return L("Évaluer l'application")
+        case .rate: return L("Donner mon avis")
         case .apps: return L("Nos applications")
         case .log: return L("Journal du lecteur")
         case .about: return L("À propos")
@@ -74,6 +82,7 @@ enum SettingsPage: String, Hashable, CaseIterable, Identifiable {
     /// Ce que contient la page, en quelques mots (page principale).
     var detail: String? {
         switch self {
+        case .space: return L("Favoris, historique, notes, statistiques")
         case .downloads: return L("Qualité, type, Wi-Fi, horaires")
         case .playback: return L("Vidéo, musique, fond du lecteur")
         case .subtitles: return L("Taille, style, affichage automatique")
@@ -88,7 +97,12 @@ enum SettingsPage: String, Hashable, CaseIterable, Identifiable {
 
     var icon: String {
         switch self {
-        case .profile: return "person.crop.circle.fill"
+        case .space, .profile: return "person.crop.circle.fill"
+        case .history: return "clock.arrow.circlepath"
+        case .reviews: return "star.bubble.fill"
+        case .stats: return "chart.bar.fill"
+        case .card: return "person.text.rectangle.fill"
+        case .legal: return "doc.text.fill"
         case .downloads: return "arrow.down.circle.fill"
         case .downloadsWhen: return "clock.fill"
         case .downloadsMore: return "slider.horizontal.3"
@@ -128,13 +142,14 @@ enum SettingsPage: String, Hashable, CaseIterable, Identifiable {
         case .playback, .video, .rate: return .orange
         case .audio, .text, .subtitleStyle: return .pink
         case .subtitles, .connected, .apps, .downloadsWhen: return .indigo
-        case .browser, .browserHome, .home, .profile: return .blue
+        case .browser, .browserHome, .home: return .blue
+        case .space, .profile, .history, .reviews, .stats, .card: return .brand
         case .accounts, .updates: return .green
         case .look, .playerLook: return .purple
         case .library, .changelog: return .teal
         case .sources, .help, .faq: return .orange
         case .privacy: return .red
-        case .backup, .log, .about, .downloadsMore: return .gray
+        case .backup, .log, .about, .legal, .downloadsMore: return .gray
         }
     }
 
@@ -160,7 +175,8 @@ enum SettingsPage: String, Hashable, CaseIterable, Identifiable {
     /// Chaque réglage et la page où il se trouve (recherche).
     static let entries: [SettingsEntry] = {
         let groups: [[SettingsEntry]] = [
-            SettingsEntry.on(.profile, ["Nom du profil", "Modifier la photo de profil"]),
+            SettingsEntry.on(.profile, ["Nom du profil", "Nom d'utilisateur", "Bio", "Modifier la photo de profil"]),
+            SettingsEntry.on(.space, ["Garder l'historique de lecture", "Favoris", "Mes playlists"]),
             SettingsEntry.on(.downloads, ["Type par défaut", "Qualité par défaut", "Simultanés", "Ajouter à l'app Photos"]),
             SettingsEntry.on(.downloadsWhen, ["Télécharger seulement en Wi-Fi", "Seulement en charge", "Seulement la nuit (22 h – 7 h)"]),
             SettingsEntry.on(.downloadsMore, ["Langue du son", "Ignorer les doublons", "Noms de fichiers propres", "Nouvelles tentatives", "Écran toujours allumé", "Vidéos 2K / 4K (AV1)"]),
@@ -177,7 +193,7 @@ enum SettingsPage: String, Hashable, CaseIterable, Identifiable {
             SettingsEntry.on(.library, ["Importer depuis Fichiers", "Transfert Wi-Fi depuis l'ordinateur", "Actualiser la bibliothèque", "Nettoyer la bibliothèque", "Ouvrir dans Fichiers"]),
             SettingsEntry.on(.backup, ["Sauvegarder", "Restaurer"]),
             SettingsEntry.on(.privacy, ["Verrouiller Cinevo à l'ouverture", "Coffre"]),
-            SettingsEntry.on(.help, ["Partager Cinevo", "Envoyer un avis"]),
+            SettingsEntry.on(.help, ["Partager Cinevo"]),
             SettingsEntry.on(.about, ["Moteur de téléchargement"]),
         ]
         return groups.flatMap { $0 }
@@ -208,7 +224,13 @@ struct SettingsPageView: View {
 
     var body: some View {
         switch page {
+        case .space: MySpaceView()
         case .profile: ProfileSettings()
+        case .history: PlayHistoryView()
+        case .reviews: ReviewsView()
+        case .stats: MyStatsView()
+        case .card: ShareCardView()
+        case .legal: LegalView()
         case .downloads: DownloadSettings()
         case .downloadsWhen: DownloadTimeSettings()
         case .downloadsMore: DownloadMoreSettings()
@@ -327,6 +349,8 @@ private struct ProfileSettings: View {
     @EnvironmentObject private var model: AppModel
     @AppStorage("faxelProfileName") private var profileName = "Faxel"
     @AppStorage("faxelProfilePhotoPath") private var photoPath = ""
+    @AppStorage("profilePseudo") private var pseudo = ""
+    @AppStorage("profileBio") private var bio = ""
     @FocusState private var nameFocused: Bool
     @State private var picker: PhotosPickerItem?
 
@@ -358,6 +382,24 @@ private struct ProfileSettings: View {
                         if value.count > 24 { profileName = String(value.prefix(24)) }
                     }
             } header: { Text(L("Nom du profil")) }
+            Section {
+                HStack(spacing: 2) {
+                    Text("@").foregroundColor(.secondary)
+                    TextField(L("pseudo"), text: $pseudo)
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+                        .submitLabel(.done)
+                        .onChange(of: pseudo) { value in
+                            let clean = String(value.lowercased().filter { $0.isLetter || $0.isNumber || $0 == "_" || $0 == "." }.prefix(24))
+                            if clean != value { pseudo = clean }
+                        }
+                }
+            } header: { Text(L("Nom d'utilisateur")) }
+            Section {
+                TextField(L("Quelques mots sur vous"), text: $bio, axis: .vertical)
+                    .lineLimit(2...5)
+                    .onChange(of: bio) { value in if value.count > 150 { bio = String(value.prefix(150)) } }
+            } header: { Text(L("Bio")) } footer: { Text("\(bio.count)/150") }
             Section {
                 PhotosPicker(selection: $picker, matching: .images) {
                     Label(L("Modifier la photo de profil"), systemImage: "camera")
@@ -897,12 +939,6 @@ private struct HelpSettings: View {
             }
             Section {
                 SettingsLink(page: .rate)
-                if let mail = URL(string: "mailto:kwadioh@gmail.com?subject=Cinevo") {
-                    Link(destination: mail) {
-                        SettingsLabel(title: L("Envoyer un avis"), icon: "envelope.fill", color: .blue)
-                    }
-                    .foregroundColor(.primary)
-                }
                 ShareLink(item: L("J'utilise Cinevo pour garder mes vidéos et musiques hors ligne. Essayez-la !")) {
                     SettingsLabel(title: L("Partager Cinevo"), icon: "square.and.arrow.up", color: .brand)
                 }

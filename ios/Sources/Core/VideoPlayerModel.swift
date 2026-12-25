@@ -678,6 +678,7 @@ final class VideoPlayerModel: NSObject, ObservableObject, AVPictureInPictureCont
         checkSubtitleContrast()
         dubber.tick(time: currentTime, playing: isPlaying, player: player)
         updateCountdown()
+        if isPlaying, let track = current { MySpace.shared.played(track, video: true) }
         if isPlaying && Date().timeIntervalSince(lastSave) > 10 {
             savePosition()
         }

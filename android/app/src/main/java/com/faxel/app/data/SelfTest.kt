@@ -17,7 +17,10 @@ object SelfTest {
     fun run(context: Context) {
         if (!simulator) return
         val app = context.applicationContext
-        Thread { Log.i("CinevoEssai", "reconnaissance : " + runCatching { recognition(app) }.getOrElse { "erreur : $it" }) }.start()
+        Thread {
+            Log.i("CinevoEssai", "reconnaissance : " + runCatching { recognition(app) }.getOrElse { "erreur : $it" })
+            Log.i("CinevoEssai", "video : " + runCatching { SelfTestVideo.run(app) }.getOrElse { "erreur : $it" })
+        }.start()
     }
 
     private fun recognition(context: Context): String {

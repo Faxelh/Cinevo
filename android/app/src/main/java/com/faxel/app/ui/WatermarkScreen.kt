@@ -1,16 +1,13 @@
 package com.faxel.app.ui
 
-import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.RectF
-import android.media.MediaMetadataRetriever
-import android.net.Uri
-import android.opengl.GLES20
 import androidx.activity.compose.BackHandler
 import androidx.annotation.OptIn
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.horizontalScroll
@@ -24,6 +21,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
@@ -36,9 +34,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoFixHigh
+import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.TouchApp
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -46,12 +45,11 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Slider
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -65,306 +63,45 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.media3.common.MediaItem
-import androidx.media3.common.MimeTypes
-import androidx.media3.common.util.GlProgram
-import androidx.media3.common.util.GlUtil
-import androidx.media3.common.util.Size
+import androidx.media3.common.Effect
 import androidx.media3.common.util.UnstableApi
-import androidx.media3.effect.BaseGlShaderProgram
-import androidx.media3.effect.GlEffect
-import androidx.media3.effect.GlShaderProgram
-import androidx.media3.transformer.Composition
-import androidx.media3.transformer.EditedMediaItem
-import androidx.media3.transformer.Effects
-import androidx.media3.transformer.ExportException
-import androidx.media3.transformer.ExportResult
-import androidx.media3.transformer.ProgressHolder
-import androidx.media3.transformer.Transformer
+import androidx.media3.effect.Presentation
 import com.faxel.app.R
+import com.faxel.app.data.CompressionPlan
+import com.faxel.app.data.Prefs
+import com.faxel.app.data.VideoPipe
+import com.faxel.app.data.WatermarkCleaner
+import com.faxel.app.data.WatermarkEffect
+import com.faxel.app.data.WatermarkLook
+import com.faxel.app.data.WatermarkMode
 import com.faxel.app.engine.Engine
 import com.faxel.app.engine.Storage
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 import kotlin.math.max
 import kotlin.math.min
-import kotlin.math.roundToInt
 
-// MARK: Effet GPU : effacer, flou ou pixels dans des zones
+private const val MAX_ZONES = 8
 
-private const val MAX_ZONES = 6
-private const val MAX_USER_ZONES = 8
-
-private const val VERTEX_SHADER = """
-attribute vec4 aFramePosition;
-varying vec2 vTexSamplingCoord;
-void main() {
-  gl_Position = aFramePosition;
-  vTexSamplingCoord = vec2(aFramePosition.x * 0.5 + 0.5, aFramePosition.y * 0.5 + 0.5);
-}
-"""
-
-// Même calcul que WatermarkInpaint (Kotlin) : l'aperçu et l'export donnent le même résultat.
-private const val FRAGMENT_SHADER = """
-precision highp float;
-uniform sampler2D uTexSampler;
-uniform vec2 uTexel;
-uniform vec2 uSize;
-uniform float uRadius;
-uniform float uMode;
-uniform float uCount;
-uniform float uFeather;
-uniform float uK;
-uniform float uGrow;
-uniform vec4 uZone0;
-uniform vec4 uZone1;
-uniform vec4 uZone2;
-uniform vec4 uZone3;
-uniform vec4 uZone4;
-uniform vec4 uZone5;
-varying vec2 vTexSamplingCoord;
-
-bool inBox(vec4 z, vec2 p) {
-  return p.x >= z.x && p.x < z.z && p.y >= z.y && p.y < z.w;
-}
-
-vec3 fetch(vec2 px) {
-  vec2 c = clamp(px, vec2(0.0), uSize - vec2(1.0));
-  return texture2D(uTexSampler, (c + 0.5) * uTexel).rgb * 255.0;
-}
-
-vec3 blockMean(vec2 o) {
-  vec3 s = vec3(0.0);
-  for (int j = 0; j < 3; j++) {
-    for (int i = 0; i < 3; i++) {
-      s += fetch(o + vec2(float(i), float(j)));
-    }
-  }
-  return s / 9.0;
-}
-
-float grain(vec4 b) {
-  float off = 4.0;
-  float w2 = (b.z - b.x) + 2.0 * off;
-  float h2 = (b.w - b.y) + 2.0 * off;
-  float per = 2.0 * (w2 + h2);
-  float acc = 0.0;
-  for (int i = 0; i < 32; i++) {
-    float d = (float(i) + 0.5) / 32.0 * per;
-    vec2 pt;
-    if (d < w2) {
-      pt = vec2(b.x - off + d, b.y - off);
-    } else if (d < w2 + h2) {
-      pt = vec2(b.z + off - 1.0, b.y - off + (d - w2));
-    } else if (d < 2.0 * w2 + h2) {
-      pt = vec2(b.z + off - 1.0 - (d - w2 - h2), b.w + off - 1.0);
-    } else {
-      pt = vec2(b.x - off, b.w + off - 1.0 - (d - 2.0 * w2 - h2));
-    }
-    pt = floor(pt);
-    vec3 c = fetch(pt);
-    vec3 m = (fetch(pt + vec2(-1.0, 0.0)) + fetch(pt + vec2(1.0, 0.0))
-      + fetch(pt + vec2(0.0, -1.0)) + fetch(pt + vec2(0.0, 1.0))) / 4.0;
-    vec3 e = c - m;
-    acc += dot(e, e) / 3.0;
-  }
-  return sqrt(acc / 32.0);
-}
-
-vec3 eraseAt(vec2 pix, vec4 b) {
-  float bw = b.z - b.x;
-  float bh = b.w - b.y;
-  vec2 rel = pix - b.xy;
-  float u = (rel.x + 0.5) / bw;
-  float v = (rel.y + 0.5) / bh;
-  vec3 L = vec3(0.0);
-  vec3 R = vec3(0.0);
-  vec3 T = vec3(0.0);
-  vec3 B = vec3(0.0);
-  for (int j = -2; j <= 2; j++) {
-    float yy = b.y + clamp(rel.y + float(j), 0.0, bh - 1.0);
-    float xx = b.x + clamp(rel.x + float(j), 0.0, bw - 1.0);
-    for (int i = 1; i <= 3; i++) {
-      float fi = float(i);
-      L += fetch(vec2(b.x - fi, yy));
-      R += fetch(vec2(b.z - 1.0 + fi, yy));
-      T += fetch(vec2(xx, b.y - fi));
-      B += fetch(vec2(xx, b.w - 1.0 + fi));
-    }
-  }
-  L /= 15.0;
-  R /= 15.0;
-  T /= 15.0;
-  B /= 15.0;
-  vec3 cLT = blockMean(vec2(b.x - 3.0, b.y - 3.0));
-  vec3 cRT = blockMean(vec2(b.z, b.y - 3.0));
-  vec3 cLB = blockMean(vec2(b.x - 3.0, b.w));
-  vec3 cRB = blockMean(vec2(b.z, b.w));
-  vec3 bil = (1.0 - u) * (1.0 - v) * cLT + u * (1.0 - v) * cRT + (1.0 - u) * v * cLB + u * v * cRB;
-  vec3 C = (1.0 - u) * L + u * R + (1.0 - v) * T + v * B - bil;
-
-  float tau = clamp(uK * 1.4 * grain(b), 12.0, 90.0);
-  vec3 here = fetch(pix);
-  bool logo = false;
-  for (int dy = -4; dy <= 4; dy++) {
-    for (int dx = -4; dx <= 4; dx++) {
-      if (float(dx * dx + dy * dy) <= uGrow * uGrow + 1.0) {
-        vec3 d = abs(fetch(pix + vec2(float(dx), float(dy))) - C);
-        if (max(d.x, max(d.y, d.z)) > tau) {
-          logo = true;
-        }
-      }
-    }
-  }
-  if (!logo) {
-    return here;
-  }
-  vec3 num = vec3(0.0);
-  float den = 0.0;
-  for (int dy = -6; dy <= 6; dy++) {
-    for (int dx = -6; dx <= 6; dx++) {
-      float d2 = float(dx * dx + dy * dy);
-      if (d2 <= 36.0) {
-        vec3 q = fetch(pix + vec2(float(dx), float(dy)));
-        vec3 d = abs(q - C);
-        if (max(d.x, max(d.y, d.z)) <= tau) {
-          float wgt = exp(-d2 / 18.0);
-          num += wgt * q;
-          den += wgt;
-        }
-      }
-    }
-  }
-  return clamp((num + 0.02 * C) / (den + 0.02), 0.0, 255.0);
-}
-
-vec4 blurAt(vec2 p) {
-  vec4 sum = vec4(0.0);
-  for (int i = -4; i <= 4; i++) {
-    for (int j = -4; j <= 4; j++) {
-      vec2 o = vec2(float(i), float(j)) * uTexel * uRadius * 0.5;
-      sum += texture2D(uTexSampler, p + o);
-    }
-  }
-  return sum / 81.0;
-}
-
-vec4 pixelAt(vec2 p) {
-  vec2 cell = uTexel * max(1.0, uRadius * 1.5);
-  vec2 q = (floor(p / cell) + 0.5) * cell;
-  return texture2D(uTexSampler, q);
-}
-
-void main() {
-  vec2 p = vTexSamplingCoord;
-  vec4 color = texture2D(uTexSampler, p);
-  vec2 pix = floor(p * uSize);
-  vec4 b = vec4(0.0);
-  bool has = false;
-  if (uCount > 0.5 && inBox(uZone0, pix)) {
-    b = uZone0;
-    has = true;
-  } else if (uCount > 1.5 && inBox(uZone1, pix)) {
-    b = uZone1;
-    has = true;
-  } else if (uCount > 2.5 && inBox(uZone2, pix)) {
-    b = uZone2;
-    has = true;
-  } else if (uCount > 3.5 && inBox(uZone3, pix)) {
-    b = uZone3;
-    has = true;
-  } else if (uCount > 4.5 && inBox(uZone4, pix)) {
-    b = uZone4;
-    has = true;
-  } else if (uCount > 5.5 && inBox(uZone5, pix)) {
-    b = uZone5;
-    has = true;
-  }
-  if (has) {
-    if (uMode > 1.5) {
-      color = vec4(eraseAt(pix, b) / 255.0, color.a);
-    } else {
-      float d = min(min(pix.x - b.x, b.z - 1.0 - pix.x), min(pix.y - b.y, b.w - 1.0 - pix.y));
-      vec4 effect = uMode > 0.5 ? pixelAt(p) : blurAt(p);
-      color = mix(color, effect, clamp((d + 1.0) / uFeather, 0.0, 1.0));
-    }
-  }
-  gl_FragColor = color;
-}
-"""
-
-/** Zones avec leur durée ; mode : voir WmMode. */
-@UnstableApi
-class WatermarkEffect(private val zones: List<WmZone>, private val mode: Int, private val strength: Float) : GlEffect {
-    override fun toGlShaderProgram(context: Context, useHdr: Boolean): GlShaderProgram =
-        WatermarkProgram(zones, mode, strength, useHdr)
-}
-
-@UnstableApi
-private class WatermarkProgram(
-    private val zones: List<WmZone>,
-    private val mode: Int,
-    private val strength: Float,
-    useHdr: Boolean,
-) : BaseGlShaderProgram(useHdr, 1) {
-    private val program = GlProgram(VERTEX_SHADER, FRAGMENT_SHADER)
-    private var width = 1
-    private var height = 1
-    // Zone et boîte en pixels de la texture (origine en bas à gauche).
-    private var boxes: List<Pair<WmZone, FloatArray>> = emptyList()
-
-    init {
-        program.setBufferAttribute("aFramePosition", GlUtil.getNormalizedCoordinateBounds(), GlUtil.HOMOGENEOUS_COORDINATE_VECTOR_SIZE)
-    }
-
-    override fun configure(inputWidth: Int, inputHeight: Int): Size {
-        width = inputWidth
-        height = inputHeight
-        boxes = zones.mapNotNull { zone ->
-            val box = wmPixelBox(zone.rect, inputWidth, inputHeight) ?: return@mapNotNull null
-            zone to floatArrayOf(box[0].toFloat(), (inputHeight - box[3]).toFloat(), box[2].toFloat(), (inputHeight - box[1]).toFloat())
-        }
-        return Size(inputWidth, inputHeight)
-    }
-
-    override fun drawFrame(inputTexId: Int, presentationTimeUs: Long) {
-        val timeMs = presentationTimeUs / 1000
-        val active = boxes.filter { it.first.isActive(timeMs) }.take(MAX_ZONES)
-        val s = strength.coerceIn(0f, 1f)
-        program.use()
-        program.setSamplerTexIdUniform("uTexSampler", inputTexId, 0)
-        program.setFloatsUniform("uTexel", floatArrayOf(1f / width, 1f / height))
-        program.setFloatsUniform("uSize", floatArrayOf(width.toFloat(), height.toFloat()))
-        val scale = max(width, height) / 720f
-        program.setFloatUniform("uRadius", (4f + s * 16f) * scale)
-        program.setFloatUniform("uMode", mode.toFloat())
-        program.setFloatUniform("uCount", active.size.toFloat())
-        program.setFloatUniform("uK", 4f - 1.5f * s)
-        program.setFloatUniform("uGrow", (2 + (2 * s).roundToInt()).toFloat())
-        val feather = active.minOfOrNull { wmFeather((it.second[2] - it.second[0]).toInt(), (it.second[3] - it.second[1]).toInt(), width, height) } ?: 2f
-        program.setFloatUniform("uFeather", feather)
-        for (i in 0 until MAX_ZONES) {
-            program.setFloatsUniform("uZone$i", active.getOrNull(i)?.second ?: floatArrayOf(-1f, -1f, -1f, -1f))
-        }
-        program.bindAttributesAndUniforms()
-        GLES20.glDrawArrays(GLES20.GL_TRIANGLE_STRIP, 0, 4)
-    }
-
-    override fun release() {
-        super.release()
-        program.delete()
-    }
+/** Une zone à traiter, en proportions de l'image (0…1, origine en haut à gauche). */
+private data class WmZone(val rect: RectF, val id: Long = System.nanoTime()) {
+    /** Gauche, haut, droite, bas. */
+    val box get() = floatArrayOf(rect.left, rect.top, rect.right, rect.bottom)
 }
 
 // MARK: Zones types par plateforme
@@ -406,23 +143,21 @@ private fun positionPresets(): List<WmPreset> = listOf(
 )
 
 /** Les zones de la dernière copie créée, pour enchaîner plusieurs vidéos d'une même source. */
-object WatermarkMemory {
+private object WatermarkMemory {
     private const val KEY = "watermarkLastZones"
 
     fun remember(zones: List<WmZone>) {
-        val text = zones.take(8).joinToString(";") { z -> "${z.rect.left},${z.rect.top},${z.rect.right},${z.rect.bottom}" }
-        com.faxel.app.data.Prefs.prefs.edit().putString(KEY, text).apply()
+        val text = zones.take(MAX_ZONES).joinToString(";") { z -> "${z.rect.left},${z.rect.top},${z.rect.right},${z.rect.bottom}" }
+        Prefs.prefs.edit().putString(KEY, text).apply()
     }
 
     fun last(): List<RectF> = runCatching {
-        (com.faxel.app.data.Prefs.prefs.getString(KEY, "") ?: "").split(";").filter { it.isNotBlank() }.mapNotNull { part ->
+        (Prefs.prefs.getString(KEY, "") ?: "").split(";").filter { it.isNotBlank() }.mapNotNull { part ->
             val v = part.split(",").mapNotNull { it.toFloatOrNull() }
             if (v.size == 4) RectF(v[0], v[1], v[2], v[3]) else null
         }
     }.getOrDefault(emptyList())
 }
-
-// MARK: Export
 
 /** « Ma vidéo (sans filigrane).mp4 » à côté de l'original. */
 private fun targetFile(source: File, suffix: String): File {
@@ -439,6 +174,8 @@ private fun targetFile(source: File, suffix: String): File {
 
 // MARK: Écran
 
+private enum class WmPhase { SEARCHING, LEARNING, READY, UNREADABLE }
+
 private fun cornerPoint(rect: RectF, index: Int, w: Float, h: Float): Offset = when (index) {
     0 -> Offset(rect.left * w, rect.top * h)
     1 -> Offset(rect.right * w, rect.top * h)
@@ -448,39 +185,41 @@ private fun cornerPoint(rect: RectF, index: Int, w: Float, h: Float): Offset = w
 
 private fun contains(rect: RectF, nx: Float, ny: Float) = nx >= rect.left && nx <= rect.right && ny >= rect.top && ny <= rect.bottom
 
+/**
+ * Cherche le logo dès l'ouverture, l'apprend, et montre l'image avant et après. Un seul calcul à la fois : le plus
+ * récent remplace les autres, le téléphone ne chauffe pas pour rien.
+ */
 @OptIn(UnstableApi::class)
 @Composable
 fun WatermarkScreen(file: File, onClose: () -> Unit) {
     val context = LocalContext.current
     val density = LocalDensity.current
     val scope = rememberCoroutineScope()
-    var frame by remember { mutableStateOf<Bitmap?>(null) }
-    var frameMs by remember { mutableStateOf(0L) }
-    var preview by remember { mutableStateOf<Bitmap?>(null) }
-    var showOriginal by remember { mutableStateOf(false) }
-    var duration by remember { mutableStateOf(0L) }
-    var time by remember { mutableFloatStateOf(0f) }
+    var phase by remember { mutableStateOf(WmPhase.SEARCHING) }
+    var look by remember { mutableStateOf<WatermarkLook?>(null) }
+    var cleaner by remember { mutableStateOf<WatermarkCleaner?>(null) }
+    var percent by remember { mutableFloatStateOf(0f) }
     var zones by remember { mutableStateOf<List<WmZone>>(emptyList()) }
+    var mode by remember { mutableStateOf(WatermarkMode.ERASE) }
+    var strength by remember { mutableFloatStateOf(0.5f) }
+    var again by remember { mutableStateOf(0) }
+    var moment by remember { mutableStateOf(0) }
+    var after by remember { mutableStateOf<Bitmap?>(null) }
+    var showBefore by remember { mutableStateOf(false) }
     var selectedId by remember { mutableStateOf<Long?>(null) }
     var drawing by remember { mutableStateOf<RectF?>(null) }
-    var mode by remember { mutableStateOf(WmMode.ERASE) }
-    var strength by remember { mutableFloatStateOf(0.5f) }
-    var sensitivity by remember { mutableFloatStateOf(1f) }
-    var detecting by remember { mutableStateOf(false) }
-    var pickMode by remember { mutableStateOf(false) }
-    var picking by remember { mutableStateOf(false) }
+    var advanced by remember { mutableStateOf(false) }
     var note by remember { mutableStateOf<String?>(null) }
-    var transformer by remember { mutableStateOf<Transformer?>(null) }
+    var copying by remember { mutableStateOf<Job?>(null) }
     var progress by remember { mutableFloatStateOf(0f) }
     var result by remember { mutableStateOf<File?>(null) }
     var failed by remember { mutableStateOf<String?>(null) }
     val suffix = stringResource(R.string.wm_suffix)
 
-    // Retour pendant un export : on demande d'abord, au lieu de tout perdre d'un geste.
+    // Retour pendant une copie : on demande d'abord, au lieu de tout perdre d'un geste.
     var confirmLeave by remember { mutableStateOf(false) }
-    BackHandler {
-        if (transformer != null) confirmLeave = true else onClose()
-    }
+    fun leave() { if (copying != null) confirmLeave = true else onClose() }
+    BackHandler { leave() }
     if (confirmLeave) {
         AlertDialog(
             onDismissRequest = { confirmLeave = false },
@@ -490,219 +229,163 @@ fun WatermarkScreen(file: File, onClose: () -> Unit) {
             dismissButton = {
                 TextButton(onClick = {
                     confirmLeave = false
-                    transformer?.cancel()
+                    copying?.cancel()
                     onClose()
                 }) { Text(stringResource(R.string.wm_leave_quit)) }
             },
         )
     }
 
-    fun addZones(new: List<WmZone>) {
-        val room = MAX_USER_ZONES - zones.size
+    // 1. Regarder la vidéo et chercher le logo.
+    LaunchedEffect(file, again) {
+        phase = WmPhase.SEARCHING
+        percent = 0f
+        val seen = look ?: runCatching { WatermarkLook.open(context, file) { percent = it } }
+            .onFailure { if (it is CancellationException) throw it }.getOrNull()
+        look = seen
+        if (seen == null) {
+            phase = WmPhase.UNREADABLE
+            return@LaunchedEffect
+        }
+        val found = withContext(Dispatchers.Default) { seen.finder.detect() }
+        // L'image montrée est une image où le logo est bien là.
+        moment = found.firstOrNull()?.let { best -> seen.moments.indexOfFirst { best.on.getOrElse(it.index) { false } } }?.coerceAtLeast(0) ?: 0
+        selectedId = null
+        if (found.isNotEmpty()) zones = found.map { WmZone(RectF(it.box[0], it.box[1], it.box[2], it.box[3])) }
+        else phase = WmPhase.READY
+    }
+
+    // 2. Apprendre chaque zone, un instant après le dernier geste.
+    LaunchedEffect(look, zones, mode, if (mode == WatermarkMode.ERASE) 0f else strength) {
+        val seen = look ?: return@LaunchedEffect
+        cleaner = null
+        after = null
+        if (zones.isEmpty()) {
+            if (phase != WmPhase.SEARCHING) phase = WmPhase.READY
+            return@LaunchedEffect
+        }
+        phase = WmPhase.LEARNING
+        percent = 0f
+        delay(450)
+        val learned = runCatching {
+            withContext(Dispatchers.Default) { WatermarkCleaner.learn(context, seen, zones.map { it.box }, mode, strength) { percent = it } }
+        }.onFailure { if (it is CancellationException) throw it }.getOrNull()
+        cleaner = learned
+        phase = if (learned == null) WmPhase.UNREADABLE else WmPhase.READY
+    }
+
+    // 3. L'image « après » de l'instant choisi.
+    LaunchedEffect(cleaner, moment) {
+        val ready = cleaner
+        val seen = look
+        after = if (ready == null || seen == null) null else withContext(Dispatchers.Default) {
+            runCatching { seen.moments.getOrNull(moment)?.let { ready.preview(seen, it) } }.getOrNull()
+        }
+    }
+
+    KeepScreenOn(copying != null || phase == WmPhase.SEARCHING)
+
+    fun addZones(new: List<RectF>) {
+        val room = MAX_ZONES - zones.size
         if (room <= 0) {
             note = context.getString(R.string.wm_max)
             return
         }
-        val added = new.take(room)
+        note = null
+        showBefore = false
+        val added = new.take(room).mapIndexed { i, rect -> WmZone(RectF(rect), System.nanoTime() + i) }
         zones = zones + added
         selectedId = added.lastOrNull()?.id
     }
 
-    fun update(id: Long, change: (WmZone) -> WmZone) {
-        zones = zones.map { if (it.id == id) change(it) else it }
+    fun update(id: Long, rect: RectF) {
+        zones = zones.map { if (it.id == id) it.copy(rect = rect) else it }
     }
 
-    LaunchedEffect(file) {
-        duration = withContext(Dispatchers.IO) {
-            runCatching {
-                MediaMetadataRetriever().run {
-                    setDataSource(file.absolutePath)
-                    val d = extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull() ?: 0L
-                    release()
-                    d
-                }
-            }.getOrDefault(0L)
-        }
-        time = minOf(1000f, duration.toFloat())
-    }
-
-    // Image de la vidéo au moment choisi (pour voir où est le logo), réduite à 1280 px au plus.
-    LaunchedEffect(file, time) {
-        delay(150)
-        val at = time.toLong()
-        val bitmap = withContext(Dispatchers.IO) {
-            runCatching {
-                MediaMetadataRetriever().run {
-                    setDataSource(file.absolutePath)
-                    val b = getFrameAtTime(at * 1000, MediaMetadataRetriever.OPTION_CLOSEST_SYNC)
-                    release()
-                    b?.let {
-                        val longest = max(it.width, it.height)
-                        if (longest > 1280) {
-                            val ratio = 1280f / longest
-                            Bitmap.createScaledBitmap(it, (it.width * ratio).toInt().coerceAtLeast(1), (it.height * ratio).toInt().coerceAtLeast(1), true)
-                        } else it
-                    }
-                }
-            }.getOrNull()
-        }
-        if (bitmap != null) {
-            frame = bitmap
-            frameMs = at
-        }
-    }
-
-    // Aperçu du résultat (même traitement que l'export).
-    LaunchedEffect(frame, zones, mode, strength, frameMs) {
-        val source = frame
-        if (source == null || zones.none { it.isActive(frameMs) }) {
-            preview = null
-            return@LaunchedEffect
-        }
-        delay(120)
-        preview = withContext(Dispatchers.Default) {
-            runCatching { WatermarkPreview.render(source, zones, frameMs, mode, strength) }.getOrNull()
-        }
-    }
-
-    KeepScreenOn(transformer != null)
-    // Progression de l'export.
-    LaunchedEffect(transformer) {
-        val running = transformer ?: return@LaunchedEffect
-        val holder = ProgressHolder()
-        while (transformer === running) {
-            if (running.getProgress(holder) == Transformer.PROGRESS_STATE_AVAILABLE) progress = holder.progress / 100f
-            delay(300)
-        }
-    }
-
-    DisposableEffect(Unit) {
-        onDispose { transformer?.cancel() }
-    }
-
-    fun runDetection() {
-        if (detecting || duration <= 0) return
-        detecting = true
-        note = null
-        val level = sensitivity
-        scope.launch {
-            val detection = withContext(Dispatchers.IO) {
-                runCatching { WatermarkDetector.detect(file, duration, level) }.getOrNull()
-            }
-            detecting = false
-            if (detection == null || detection.zones.isEmpty()) {
-                note = context.getString(if (detection?.tooStatic == true) R.string.wm_note_static else R.string.wm_note_none)
-                return@launch
-            }
-            val room = max(0, MAX_USER_ZONES - zones.size)
-            val added = detection.zones.take(room)
-            zones = zones + added
-            selectedId = added.firstOrNull()?.id
-            note = context.getString(R.string.wm_note_found, added.size)
-            added.firstOrNull()?.startMs?.let { time = min(duration.toFloat(), it + 200f) }
-        }
-    }
-
-    fun pickLogo(nx: Float, ny: Float) {
-        if (picking || duration <= 0) return
-        picking = true
-        note = null
-        val at = frameMs
-        scope.launch {
-            val found = withContext(Dispatchers.IO) {
-                runCatching { WatermarkDetector.select(file, duration, at, nx, ny) }.getOrNull()
-            }
-            picking = false
-            pickMode = false
-            if (found != null) {
-                addZones(listOf(WmZone(rect = found)))
-                note = context.getString(R.string.wm_note_picked)
-            } else {
-                val w = 0.28f
-                val h = 0.07f
-                val left = (nx - w / 2).coerceIn(0f, 1f - w)
-                val top = (ny - h / 2).coerceIn(0f, 1f - h)
-                addZones(listOf(WmZone(rect = RectF(left, top, left + w, top + h))))
-                note = context.getString(R.string.wm_note_picked_none)
-            }
-        }
-    }
-
-    fun export(reduced: Boolean = false) {
+    fun export() {
+        val ready = cleaner ?: return
+        val seen = look ?: return
         val target = targetFile(file, suffix)
         failed = null
         result = null
         progress = 0f
-        val effect = WatermarkEffect(zones, mode, strength)
-        // Second essai : image ramenée à 1080p (vidéos 4K, HDR ou 10 bits que le téléphone n'arrive pas à réencoder).
-        val effects = if (reduced) listOf(effect, androidx.media3.effect.Presentation.createForHeight(1080)) else listOf(effect)
-        val edited = EditedMediaItem.Builder(MediaItem.fromUri(Uri.fromFile(file)))
-            .setEffects(Effects(listOf(), effects))
-            .build()
-        val created = Transformer.Builder(context)
-            .setVideoMimeType(MimeTypes.VIDEO_H264)
-            .addListener(object : Transformer.Listener {
-                override fun onCompleted(composition: Composition, exportResult: ExportResult) {
-                    transformer = null
-                    result = target
-                    WatermarkMemory.remember(zones)
-                    if (Storage.isPublic) Storage.scan(context, target.absolutePath)
-                    Engine.rescan()
+        selectedId = null
+        copying = scope.launch {
+            // Même définition, même format, et assez de débit pour ne rien perdre au passage.
+            val source = seen.facts.source
+            val floor = CompressionPlan.need(source.width * source.height, source.fps, source.hevc)
+            val video = min(max(source.video * 1.15, floor), floor * 4).toInt()
+            suspend fun copy(hevc: Boolean, reduced: Boolean) {
+                val effects = buildList<Effect> {
+                    add(WatermarkEffect(ready))
+                    if (reduced) add(Presentation.createForHeight(min(1080, source.height)))
                 }
-
-                override fun onError(composition: Composition, exportResult: ExportResult, exportException: ExportException) {
-                    transformer = null
-                    target.delete()
-                    if (!reduced) {
-                        export(reduced = true)
-                        return
-                    }
-                    failed = exportException.message ?: exportException.errorCodeName
+                VideoPipe.copy(context, file, target, seen.facts, VideoPipe.Plan(video, hevc), effects) { progress = it }
+            }
+            val done = runCatching {
+                runCatching { copy(source.hevc, false) }.onFailure {
+                    if (it is CancellationException) throw it
+                    // Second essai : H.264, 1080p au plus (vidéos 4K ou HDR que le téléphone n'arrive pas à réencoder).
+                    copy(false, true)
                 }
-            })
-            .build()
-        transformer = created
-        runCatching { created.start(edited, target.absolutePath) }.onFailure {
-            transformer = null
-            failed = it.message ?: "?"
+            }
+            copying = null
+            val error = done.exceptionOrNull()
+            if (error is CancellationException) throw error
+            if (error != null) {
+                failed = error.message ?: context.getString(R.string.cp_failed)
+            } else {
+                result = target
+                WatermarkMemory.remember(zones)
+                if (Storage.isPublic) Storage.scan(context, target.absolutePath)
+                Engine.rescan()
+            }
         }
     }
 
-    val selected = zones.firstOrNull { it.id == selectedId }
+    val shown = look?.moments?.getOrNull(moment)?.image
+    val busy = phase == WmPhase.SEARCHING || phase == WmPhase.LEARNING
 
-    Box(Modifier.fillMaxSize().background(Color(0xFF0B0B0F)).blockTouches()) {
+    Column(Modifier.fillMaxSize().background(Color(0xFF0B0B0F)).blockTouches().statusBarsPadding().navigationBarsPadding()) {
+        Row(Modifier.fillMaxWidth().padding(4.dp), verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = { leave() }) { Icon(Icons.Rounded.Close, stringResource(R.string.cancel), tint = Color.White) }
+            Text(stringResource(R.string.wm_title), color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+        }
         Column(
-            Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().verticalScroll(rememberScrollState()),
+            Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Row(Modifier.fillMaxWidth().padding(4.dp), verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = { transformer?.cancel(); onClose() }) { Icon(Icons.Rounded.Close, null, tint = Color.White) }
-                Text(stringResource(R.string.wm_title), color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-            }
-            Column(Modifier.widthIn(max = 760.dp).fillMaxWidth().padding(horizontal = 16.dp)) {
-                Spacer(Modifier.height(12.dp))
-
-                val shown = if (showOriginal) frame else (preview ?: frame)
-                val ratio = shown?.let { it.width.toFloat() / it.height.coerceAtLeast(1) } ?: (16f / 9f)
+            val image = if (showBefore) shown else (after ?: shown)
+            val ratio = (image?.let { it.width.toFloat() / it.height.coerceAtLeast(1) } ?: (16f / 9f)).coerceIn(0.4f, 3f)
+            val tallest = (LocalConfiguration.current.screenHeightDp * 0.5f).dp
+            Box(Modifier.widthIn(max = 760.dp).fillMaxWidth(), contentAlignment = Alignment.Center) {
                 BoxWithConstraints(
-                    Modifier.fillMaxWidth().aspectRatio(ratio.coerceIn(0.4f, 3f)).clip(RoundedCornerShape(12.dp)).background(Color.Black),
+                    Modifier.heightIn(max = tallest).aspectRatio(ratio, matchHeightConstraintsFirst = ratio < 1f)
+                        .clip(RoundedCornerShape(14.dp)).background(Color.Black),
                 ) {
                     val w = constraints.maxWidth.toFloat()
                     val h = constraints.maxHeight.toFloat()
                     val slop = 28f * density.density
-                    if (shown != null) {
-                        Image(shown.asImageBitmap(), null, contentScale = ContentScale.FillBounds, modifier = Modifier.fillMaxSize())
-                    } else {
-                        CircularProgressIndicator(Modifier.align(Alignment.Center))
-                    }
-                    Box(
+                    if (image != null) Image(image.asImageBitmap(), null, contentScale = ContentScale.FillBounds, modifier = Modifier.fillMaxSize())
+                    if (look != null && copying == null) Box(
                         Modifier.fillMaxSize()
                             .pointerInput(w, h) {
                                 detectTapGestures { offset ->
                                     val nx = offset.x / w
                                     val ny = offset.y / h
-                                    if (pickMode) pickLogo(nx, ny)
-                                    else selectedId = zones.lastOrNull { contains(it.rect, nx, ny) }?.id
+                                    val hit = zones.lastOrNull { contains(it.rect, nx, ny) }
+                                    when {
+                                        hit != null -> selectedId = hit.id
+                                        selectedId != null -> selectedId = null
+                                        // Un toucher sur le logo suffit : seul ce qui ne bouge pas dans la zone sera effacé.
+                                        phase != WmPhase.SEARCHING -> {
+                                            val bw = if (h > w) 0.44f else 0.26f
+                                            val bh = if (h > w) 0.11f else 0.16f
+                                            val left = (nx - bw / 2).coerceIn(0f, 1f - bw)
+                                            val top = (ny - bh / 2).coerceIn(0f, 1f - bh)
+                                            addZones(listOf(RectF(left, top, left + bw, top + bh)))
+                                        }
+                                    }
                                 }
                             }
                             .pointerInput(w, h) {
@@ -739,13 +422,10 @@ fun WatermarkScreen(file: File, onClose: () -> Unit) {
                                         }
                                     },
                                     onDragEnd = {
-                                        when (kind) {
-                                            0 -> {
-                                                val rect = normalize(start, end, w, h)
-                                                drawing = null
-                                                if (rect.width() > 0.02f && rect.height() > 0.02f) addZones(listOf(WmZone(rect = rect)))
-                                            }
-                                            else -> Unit
+                                        if (kind == 0) {
+                                            val rect = normalize(start, end, w, h)
+                                            drawing = null
+                                            if (rect.width() > 0.03f && rect.height() > 0.015f && phase != WmPhase.SEARCHING) addZones(listOf(rect))
                                         }
                                     },
                                     onDragCancel = { drawing = null },
@@ -755,223 +435,173 @@ fun WatermarkScreen(file: File, onClose: () -> Unit) {
                                     when (kind) {
                                         0 -> drawing = normalize(start, end, w, h)
                                         1 -> {
-                                            val dx = (end.x - start.x) / w
-                                            val dy = (end.y - start.y) / h
                                             val bw = origin.width()
                                             val bh = origin.height()
-                                            val left = (origin.left + dx).coerceIn(0f, 1f - bw)
-                                            val top = (origin.top + dy).coerceIn(0f, 1f - bh)
-                                            update(movingId) { it.copy(rect = RectF(left, top, left + bw, top + bh)) }
+                                            val left = (origin.left + (end.x - start.x) / w).coerceIn(0f, 1f - bw)
+                                            val top = (origin.top + (end.y - start.y) / h).coerceIn(0f, 1f - bh)
+                                            update(movingId, RectF(left, top, left + bw, top + bh))
                                         }
                                         else -> {
                                             val rect = normalize(anchor, end, w, h)
-                                            if (rect.width() > 0.02f && rect.height() > 0.02f) update(movingId) { it.copy(rect = rect) }
+                                            if (rect.width() > 0.02f && rect.height() > 0.015f) update(movingId, rect)
                                         }
                                     }
                                 }
                             },
                     )
                     zones.forEach { zone ->
-                        ZoneBox(zone.rect, w, h, density.density, if (zone.id == selectedId) accent else Color.White, zone.id == selectedId)
+                        ZoneBox(zone.rect, w, h, density.density, if (zone.id == selectedId) accent else Color.White.copy(alpha = 0.7f), zone.id == selectedId)
                     }
                     drawing?.let { ZoneBox(it, w, h, density.density, Color.Yellow, false) }
-                    if (zones.isNotEmpty()) {
+                    if (busy) Row(
+                        Modifier.align(Alignment.Center).clip(RoundedCornerShape(24.dp)).background(Color.Black.copy(alpha = 0.7f)).padding(horizontal = 16.dp, vertical = 11.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        CircularProgressIndicator(Modifier.size(18.dp), color = Color.White, strokeWidth = 2.dp)
+                        Spacer(Modifier.size(10.dp))
                         Text(
-                            stringResource(R.string.wm_compare),
-                            color = Color.White,
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            modifier = Modifier.align(Alignment.BottomEnd).padding(8.dp)
-                                .clip(RoundedCornerShape(20.dp)).background(Color.Black.copy(alpha = 0.55f))
-                                .pointerInput(Unit) {
-                                    detectTapGestures(onPress = {
-                                        showOriginal = true
-                                        tryAwaitRelease()
-                                        showOriginal = false
-                                    })
-                                }
-                                .padding(horizontal = 10.dp, vertical = 6.dp),
+                            stringResource(if (phase == WmPhase.SEARCHING) R.string.wm_searching else R.string.wm_learning, (percent * 100).toInt()),
+                            color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold,
                         )
                     }
                 }
-
-                if (duration > 1000) {
-                    Slider(time, { time = it }, valueRange = 0f..duration.toFloat())
-                    Text(stringResource(R.string.wm_frame_at, formatMs(time.toLong())), color = Muted, fontSize = 12.sp)
-                }
-                Spacer(Modifier.height(10.dp))
-
-                Button(
-                    onClick = { runDetection() },
-                    enabled = !detecting && duration > 0,
-                    modifier = Modifier.fillMaxWidth().height(46.dp),
-                    shape = RoundedCornerShape(14.dp),
-                ) {
-                    if (detecting) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp, color = Color.White)
-                    else Icon(Icons.Rounded.AutoFixHigh, null)
-                    Spacer(Modifier.size(6.dp))
-                    Text(stringResource(if (detecting) R.string.wm_detecting else R.string.wm_detect), fontWeight = FontWeight.SemiBold)
-                }
-                Spacer(Modifier.height(6.dp))
-                Text(stringResource(R.string.wm_sensitivity), color = Muted, fontSize = 12.sp)
-                Slider(sensitivity, { sensitivity = it }, valueRange = 0.6f..1.6f)
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text(stringResource(R.string.wm_cautious), color = Muted, fontSize = 11.sp)
-                    Text(stringResource(R.string.wm_sensitive), color = Muted, fontSize = 11.sp)
-                }
-                Spacer(Modifier.height(8.dp))
-                Button(
-                    onClick = { pickMode = !pickMode },
-                    enabled = !picking && duration > 0,
-                    modifier = Modifier.fillMaxWidth().height(46.dp),
-                    shape = RoundedCornerShape(14.dp),
-                ) {
-                    if (picking) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp, color = Color.White)
-                    else Icon(Icons.Rounded.TouchApp, null)
-                    Spacer(Modifier.size(6.dp))
-                    Text(
-                        stringResource(
-                            when {
-                                picking -> R.string.wm_picking
-                                pickMode -> R.string.wm_pick_active
-                                else -> R.string.wm_pick
-                            },
-                        ),
-                        fontWeight = FontWeight.SemiBold,
-                    )
-                }
-                note?.let {
-                    Spacer(Modifier.height(8.dp))
-                    Text(it, color = Muted, fontSize = 13.sp)
-                }
-                Spacer(Modifier.height(10.dp))
-                val platforms = platformPresets()
-                val positions = positionPresets()
-                Text(stringResource(R.string.wm_platforms), color = Muted, fontSize = 12.sp)
-                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    platforms.forEach { preset ->
-                        Chip(preset.name, false) { addZones(preset.rects.map { WmZone(rect = RectF(it)) }) }
-                    }
-                }
-                Spacer(Modifier.height(8.dp))
-                Text(stringResource(R.string.wm_positions), color = Muted, fontSize = 12.sp)
-                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    positions.forEach { preset ->
-                        Chip(preset.name, false) { addZones(preset.rects.map { WmZone(rect = RectF(it)) }) }
-                    }
-                    val last = remember { WatermarkMemory.last() }
-                    if (last.isNotEmpty()) {
-                        Chip(stringResource(R.string.wm_last_zones), false) { addZones(last.map { WmZone(rect = RectF(it)) }) }
-                    }
-                    if (zones.isNotEmpty()) {
-                        Chip(stringResource(R.string.wm_clear), false) {
-                            zones = emptyList()
-                            selectedId = null
-                            note = null
-                        }
-                    }
-                }
-                Spacer(Modifier.height(4.dp))
-
-                if (selected != null) {
-                    Spacer(Modifier.height(12.dp))
-                    val number = zones.indexOfFirst { it.id == selected.id } + 1
-                    val whole = selected.startMs == null && selected.endMs == null
-                    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Color.White.copy(alpha = 0.08f)).padding(12.dp)) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(stringResource(R.string.wm_zone_title, number), color = Color.White, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
-                            IconButton(onClick = {
-                                val copy = selected.copy(
-                                    id = System.nanoTime(),
-                                    rect = RectF(
-                                        min(selected.rect.left + 0.04f, 0.9f), min(selected.rect.top + 0.04f, 0.9f),
-                                        min(selected.rect.left + 0.04f, 0.9f) + selected.rect.width(), min(selected.rect.top + 0.04f, 0.9f) + selected.rect.height(),
-                                    ).also { r ->
-                                        if (r.right > 1f) r.offset(1f - r.right, 0f)
-                                        if (r.bottom > 1f) r.offset(0f, 1f - r.bottom)
-                                    },
-                                )
-                                addZones(listOf(copy))
-                            }) { Icon(Icons.Rounded.ContentCopy, stringResource(R.string.wm_duplicate), tint = Color.White) }
-                            IconButton(onClick = {
-                                zones = zones.filter { it.id != selected.id }
-                                selectedId = null
-                            }) { Icon(Icons.Rounded.Delete, null, tint = Color(0xFFFF453A)) }
-                        }
-                        if (duration > 1000) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text(stringResource(R.string.wm_whole), color = Color.White, modifier = Modifier.weight(1f))
-                                Switch(checked = whole, onCheckedChange = { on ->
-                                    update(selected.id) {
-                                        if (on) it.copy(startMs = null, endMs = null)
-                                        else {
-                                            val s = min(time.toLong(), duration - 500).coerceAtLeast(0L)
-                                            it.copy(startMs = s, endMs = min(duration, s + max(1000L, duration / 4)))
-                                        }
-                                    }
-                                })
-                            }
-                            if (!whole) {
-                                val total = duration.toFloat()
-                                Text(stringResource(R.string.wm_start, formatMs(selected.startMs ?: 0L)), color = Muted, fontSize = 12.sp)
-                                Slider(
-                                    (selected.startMs ?: 0L).toFloat(),
-                                    { v -> update(selected.id) { it.copy(startMs = min(v.toLong(), (it.endMs ?: duration) - 100)) } },
-                                    valueRange = 0f..total,
-                                )
-                                Text(stringResource(R.string.wm_end, formatMs(selected.endMs ?: duration)), color = Muted, fontSize = 12.sp)
-                                Slider(
-                                    (selected.endMs ?: duration).toFloat(),
-                                    { v -> update(selected.id) { it.copy(endMs = max(v.toLong(), (it.startMs ?: 0L) + 100)) } },
-                                    valueRange = 0f..total,
-                                )
-                            }
-                        }
-                    }
-                }
-
-                Spacer(Modifier.height(12.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Chip(stringResource(R.string.wm_erase), mode == WmMode.ERASE) { mode = WmMode.ERASE }
-                    Chip(stringResource(R.string.wm_blur), mode == WmMode.BLUR) { mode = WmMode.BLUR }
-                    Chip(stringResource(R.string.wm_pixels), mode == WmMode.PIXELS) { mode = WmMode.PIXELS }
-                }
-                Spacer(Modifier.height(6.dp))
-                Spacer(Modifier.height(8.dp))
-                Text(stringResource(R.string.wm_strength), color = Color.White, fontWeight = FontWeight.SemiBold)
-                Slider(strength, { strength = it })
-
-                Spacer(Modifier.height(8.dp))
-                when {
-                    transformer != null -> {
-                        Text(stringResource(R.string.wm_working, (progress * 100).toInt()), color = Color.White)
-                        Spacer(Modifier.height(6.dp))
-                        LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth())
-                        TextButton(onClick = { transformer?.cancel(); transformer = null }) { Text(stringResource(R.string.cancel)) }
-                    }
-                    result != null -> {
-                        Text(stringResource(R.string.wm_done, result?.name.orEmpty()), color = Color(0xFF34C759), fontWeight = FontWeight.SemiBold)
-                        Spacer(Modifier.height(8.dp))
-                        Button(onClick = onClose, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.ok)) }
-                    }
-                    else -> {
-                        failed?.let { Text(it, color = Color(0xFFFF9F0A), fontSize = 13.sp) }
-                        Button(
-                            onClick = { export() },
-                            enabled = zones.isNotEmpty(),
-                            modifier = Modifier.fillMaxWidth().height(50.dp),
-                            shape = RoundedCornerShape(14.dp),
-                        ) {
-                            Icon(Icons.Rounded.AutoFixHigh, null)
-                            Spacer(Modifier.size(6.dp))
-                            Text(stringResource(R.string.wm_create), fontWeight = FontWeight.Bold)
-                        }
-                        Spacer(Modifier.height(6.dp))
-                        Text(stringResource(R.string.wm_keep), color = Muted, fontSize = 12.sp)
-                    }
-                }
-                Spacer(Modifier.height(24.dp))
             }
+
+            look?.let { seen ->
+                Spacer(Modifier.height(10.dp))
+                // Quelques instants de la vidéo : un toucher montre le résultat à cet endroit.
+                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    seen.moments.forEachIndexed { k, one ->
+                        Image(
+                            remember(one) { one.image.asImageBitmap() }, formatMs((one.seconds * 1000).toLong()), contentScale = ContentScale.Crop,
+                            modifier = Modifier.size(46.dp).clip(RoundedCornerShape(9.dp))
+                                .border(if (k == moment) 2.dp else 0.dp, if (k == moment) accent else Color.Transparent, RoundedCornerShape(9.dp))
+                                .clickable { moment = k },
+                        )
+                    }
+                }
+                Spacer(Modifier.height(10.dp))
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Chip(stringResource(R.string.wm_before), showBefore) { showBefore = true }
+                    Chip(stringResource(R.string.wm_after), !showBefore) { showBefore = false }
+                    Spacer(Modifier.weight(1f))
+                    if (selectedId != null) TextButton(onClick = {
+                        zones = zones.filter { it.id != selectedId }
+                        selectedId = null
+                    }) {
+                        Icon(Icons.Rounded.Delete, null, tint = Color(0xFFFF453A), modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.size(5.dp))
+                        Text(stringResource(R.string.wm_remove_zone), color = Color(0xFFFF453A))
+                    }
+                }
+            }
+            Spacer(Modifier.height(12.dp))
+
+            val warn = Color(0xFFFF9F0A)
+            when {
+                phase == WmPhase.SEARCHING -> Status(Icons.Rounded.AutoFixHigh, accent, stringResource(R.string.wm_auto_title), stringResource(R.string.wm_auto_text))
+                phase == WmPhase.UNREADABLE -> Status(Icons.Rounded.Info, warn, stringResource(R.string.wm_unreadable), "")
+                zones.isEmpty() -> Status(Icons.Rounded.TouchApp, warn, stringResource(R.string.wm_none_title), stringResource(R.string.wm_none_text))
+                (cleaner?.unsure ?: 0) > 0 -> Status(Icons.Rounded.Info, warn, stringResource(R.string.wm_unsure_title), stringResource(R.string.wm_unsure_text))
+                zones.size > 1 -> Status(Icons.Rounded.CheckCircle, Good, stringResource(R.string.wm_many_title, zones.size), stringResource(R.string.wm_many_text))
+                else -> Status(Icons.Rounded.CheckCircle, Good, stringResource(R.string.wm_one_title), stringResource(R.string.wm_one_text))
+            }
+            note?.let {
+                Spacer(Modifier.height(8.dp))
+                Text(it, color = Color(0xFF9A9AA8), fontSize = 13.sp)
+            }
+
+            if (look != null) {
+                Spacer(Modifier.height(10.dp))
+                Column(Modifier.widthIn(max = 760.dp).fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Color.White.copy(alpha = 0.05f))) {
+                    Text(
+                        stringResource(R.string.wm_advanced), color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.fillMaxWidth().clickable { advanced = !advanced }.padding(14.dp),
+                    )
+                    if (advanced) Column(Modifier.padding(start = 14.dp, end = 14.dp, bottom = 14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Chip(stringResource(R.string.wm_erase), mode == WatermarkMode.ERASE) { mode = WatermarkMode.ERASE }
+                            Chip(stringResource(R.string.wm_blur), mode == WatermarkMode.BLUR) { mode = WatermarkMode.BLUR }
+                            Chip(stringResource(R.string.wm_pixels), mode == WatermarkMode.PIXELS) { mode = WatermarkMode.PIXELS }
+                        }
+                        if (mode != WatermarkMode.ERASE) {
+                            Text(stringResource(R.string.wm_strength), color = Color.White, fontSize = 14.sp)
+                            Slider(strength, { strength = it })
+                        }
+                        val platforms = platformPresets()
+                        val positions = positionPresets()
+                        Text(stringResource(R.string.wm_platforms), color = Color(0xFF9A9AA8), fontSize = 12.sp)
+                        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            platforms.forEach { preset -> Chip(preset.name, false) { addZones(preset.rects) } }
+                        }
+                        Text(stringResource(R.string.wm_positions), color = Color(0xFF9A9AA8), fontSize = 12.sp)
+                        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            positions.forEach { preset -> Chip(preset.name, false) { addZones(preset.rects) } }
+                            val last = remember { WatermarkMemory.last() }
+                            if (last.isNotEmpty()) Chip(stringResource(R.string.wm_last_zones), false) { addZones(last) }
+                        }
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            OutlinedButton(onClick = { again++ }) { Text(stringResource(R.string.wm_search_again)) }
+                            if (zones.isNotEmpty()) OutlinedButton(onClick = {
+                                zones = emptyList()
+                                selectedId = null
+                            }) { Text(stringResource(R.string.wm_clear)) }
+                        }
+                    }
+                }
+            }
+            Spacer(Modifier.height(16.dp))
+        }
+
+        // Le bouton principal reste toujours sous le pouce.
+        Column(Modifier.fillMaxWidth().background(Color(0xFF15151B)).padding(horizontal = 16.dp, vertical = 12.dp)) {
+            when {
+                copying != null -> {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(stringResource(R.string.wm_working, (progress * 100).toInt()), color = Color.White, modifier = Modifier.weight(1f))
+                        TextButton(onClick = { copying?.cancel(); copying = null }) { Text(stringResource(R.string.cancel)) }
+                    }
+                    LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth())
+                }
+                result != null -> {
+                    Text(stringResource(R.string.wm_done, result?.name.orEmpty()), color = Good, fontWeight = FontWeight.SemiBold)
+                    Spacer(Modifier.height(8.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        OutlinedButton(onClick = { result?.let { Exporter.share(context, listOf(it)) } }, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.share)) }
+                        Button(onClick = onClose, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.ok)) }
+                    }
+                }
+                else -> {
+                    failed?.let {
+                        Text(it, color = Color(0xFFFF9F0A), fontSize = 13.sp)
+                        Spacer(Modifier.height(6.dp))
+                    }
+                    Button(
+                        onClick = { export() }, enabled = cleaner != null,
+                        modifier = Modifier.fillMaxWidth().height(50.dp), shape = RoundedCornerShape(14.dp),
+                    ) {
+                        Icon(Icons.Rounded.AutoFixHigh, null)
+                        Spacer(Modifier.size(6.dp))
+                        Text(stringResource(R.string.wm_create), fontWeight = FontWeight.Bold)
+                    }
+                    Spacer(Modifier.height(6.dp))
+                    Text(stringResource(R.string.wm_keep), color = Color(0xFF9A9AA8), fontSize = 12.sp)
+                }
+            }
+        }
+    }
+}
+
+private val Good = Color(0xFF34C759)
+
+@Composable
+private fun Status(icon: ImageVector, color: Color, title: String, detail: String) {
+    Row(Modifier.widthIn(max = 760.dp).fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Color.White.copy(alpha = 0.07f)).padding(13.dp)) {
+        Icon(icon, null, tint = color, modifier = Modifier.size(24.dp))
+        Spacer(Modifier.size(12.dp))
+        Column(Modifier.weight(1f)) {
+            Text(title, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+            if (detail.isNotEmpty()) Text(detail, color = Color(0xFF9A9AA8), fontSize = 13.sp)
         }
     }
 }
@@ -993,8 +623,8 @@ private fun ZoneBox(rect: RectF, w: Float, h: Float, density: Float, color: Colo
     Box(
         Modifier.offset(left, top).size(width, height)
             .clip(RoundedCornerShape(6.dp))
-            .background(Color.White.copy(alpha = if (handles) 0.12f else 0.2f))
-            .border(if (handles) 3.dp else 2.dp, color, RoundedCornerShape(6.dp)),
+            .background(Color.White.copy(alpha = if (handles) 0.08f else 0f))
+            .border(if (handles) 2.dp else 1.dp, color, RoundedCornerShape(6.dp)),
     )
     if (handles) {
         for (i in 0..3) {

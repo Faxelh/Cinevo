@@ -26,6 +26,7 @@ class AudioService : MediaSessionService() {
             .build()
         // Égaliseur et renfort des basses branchés sur le lecteur.
         AudioFx.attach(player.audioSessionId)
+        com.faxel.app.data.MySpace.watch(player, video = false)
         player.addListener(object : androidx.media3.common.Player.Listener {
             override fun onAudioSessionIdChanged(audioSessionId: Int) {
                 AudioFx.attach(audioSessionId)

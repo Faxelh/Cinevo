@@ -131,7 +131,7 @@ fun HomeScreen(onNavigate: (Tab) -> Unit, onSearch: () -> Unit, onCompression: (
                         Icon(Icons.Rounded.Search, stringResource(R.string.search_title), tint = Ink, modifier = Modifier.size(22.dp))
                     }
                     Spacer(Modifier.size(8.dp))
-                    Box(Modifier.size(44.dp).clip(CircleShape).background(Surface2).clickable { onNavigate(Tab.Settings) }, contentAlignment = Alignment.Center) {
+                    Box(Modifier.size(44.dp).clip(CircleShape).background(Surface2).clickable { SettingsNav.pages = listOf(SettingsPage.Space); onNavigate(Tab.Settings) }, contentAlignment = Alignment.Center) {
                         if (Prefs.profilePhoto.value.isNotBlank()) AsyncImage(Prefs.profilePhoto.value, null, contentScale = ContentScale.Crop,
                             modifier = Modifier.fillMaxSize().clip(CircleShape))
                         else Icon(Icons.Rounded.Person, null, tint = Muted, modifier = Modifier.size(26.dp))

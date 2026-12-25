@@ -1,8 +1,10 @@
 """Réglages : dossier, téléchargements, apparence, langue, sous-titres, navigateur, sauvegarde, mises à jour."""
 
+import html
 import os
 
-from PySide6.QtCore import QSettings, QSize, Qt
+from PySide6.QtCore import QSettings, QSize, Qt, QUrl
+from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import (QCheckBox, QComboBox, QFileDialog, QFormLayout, QFrame, QHBoxLayout, QLabel,
                                QListWidget, QListWidgetItem, QMessageBox, QPushButton, QScrollArea, QSpinBox,
                                QStackedWidget, QVBoxLayout, QWidget)
@@ -41,7 +43,7 @@ class SettingsPage(QWidget):
         for key, glyph, label in (("downloads", "\uE896", L("Téléchargements")), ("playback", "\uE768", L("Lecture")),
                                   ("browser", "\uE774", L("Navigateur")), ("look", "\uE790", L("Apparence et langue")),
                                   ("files", "\uE8B7", L("Bibliothèque et stockage")), ("updates", "\uE72C", L("Mises à jour")),
-                                  ("apps", "\uE71D", L("Nos applications"))):
+                                  ("apps", "\uE71D", L("Nos applications")), ("help", "\uE897", L("Aide et à propos"))):
             item = QListWidgetItem(glyph_icon(glyph), label)
             item.setSizeHint(QSize(0, 44))
             self.categories.addItem(item)
@@ -222,6 +224,7 @@ class SettingsPage(QWidget):
         logs.clicked.connect(self._logs)
         for button in (backup, restore, rescan, logs):
             form.addRow("", button)
+        self._help()
         self.engine.ready.connect(lambda _i: self._load_engine_settings())
         if self.engine.started:
             self._load_engine_settings()
@@ -251,6 +254,47 @@ class SettingsPage(QWidget):
     def _wishes(self, on):
         QSettings().setValue("seasonWishes", on)
         self.window_.home.refresh()
+
+    def _help(self):
+        """Centre d'aide, avis, à propos et informations légales, en mots simples."""
+        from .space import REPO, FeedbackDialog
+        window = self.window_
+
+        def text(form, title, body):
+            label = QLabel(f"<b>{html.escape(title)}</b><br><span>{html.escape(body)}</span>")
+            label.setWordWrap(True)
+            label.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
+            form.addRow(label)
+
+        _box, form = self._section("help", L("Centre d'aide"))
+        for question, answer in (
+                (L("Comment télécharger une vidéo ou une musique ?"), L("Copiez le lien de la vidéo, collez-le sur l'accueil et cliquez sur Télécharger. Vous pouvez aussi ouvrir le site dans le Navigateur de Cinevo et cliquer sur le bouton de téléchargement.")),
+                (L("Comment enlever un filigrane ?"), L("Outils › Retirer un filigrane, puis choisissez la vidéo. Cinevo cherche le logo tout seul, même s'il change de coin. Comparez Avant et Après, puis créez la copie. S'il ne trouve rien, cliquez sur le logo dans l'image.")),
+                (L("Comment rendre une vidéo plus légère ?"), L("Outils › Compresser une copie. Choisissez une ou plusieurs vidéos, puis une qualité ou une taille à ne pas dépasser. La taille obtenue est annoncée avant de commencer.")),
+                (L("Pourquoi un téléchargement échoue ?"), L("Le contenu est peut-être privé, supprimé, en direct ou protégé (DRM). Pour un contenu réservé aux abonnés, connectez-vous dans le Navigateur puis réessayez."))):
+            text(form, question, answer)
+        feedback = QPushButton(L("Donner mon avis"))
+        feedback.clicked.connect(lambda: FeedbackDialog(self, window.version).exec())
+        form.addRow("", feedback)
+
+        _box, form = self._section("help", L("À propos"))
+        text(form, "Cinevo " + str(window.version), L("Votre musique et vos vidéos, partout, hors ligne.") + " " + L("Fait avec passion à Abidjan") + ". © 2026 Faxel Kwadio")
+        links = QHBoxLayout()
+        for name, address in (("GitHub", "https://github.com/" + REPO), (L("Site de Faxel Kwadio"), "https://faxelh.github.io")):
+            button = QPushButton(name)
+            button.clicked.connect(lambda _c=False, a=address: QDesktopServices.openUrl(QUrl(a)))
+            links.addWidget(button)
+        links.addStretch(1)
+        form.addRow(links)
+
+        _box, form = self._section("help", L("Informations légales"))
+        for title, body in (
+                (L("Ce que Cinevo garde"), L("Votre profil, vos favoris, votre historique, vos notes et vos réglages restent sur cet appareil. Cinevo n'a ni compte, ni serveur, ni publicité, et ne mesure pas ce que vous faites.")),
+                (L("Ce qui sort de l'appareil"), L("Les sites que vous ouvrez ou dont vous téléchargez un lien voient votre visite, comme avec un navigateur. Les paroles, pochettes, sous-titres et traductions sont demandés aux services qui les fournissent, avec le titre ou le texte à traduire. Les mises à jour sont cherchées sur GitHub.")),
+                (L("Ce que vous téléchargez"), L("Téléchargez, modifiez et partagez seulement ce que vous avez le droit d'utiliser : vos propres vidéos, des œuvres libres, ou avec l'accord de leur auteur. Vous êtes responsable de l'usage que vous en faites.")),
+                (L("Filigranes"), L("Retirer un filigrane ne vous donne aucun droit sur une vidéo. Citez toujours l'auteur quand elle n'est pas de vous.")),
+                (L("Sans garantie"), L("Cinevo est un projet personnel, fourni tel quel. Gardez une copie de ce qui compte pour vous."))):
+            text(form, title, body)
 
     def _category(self, row):
         self.stack.setCurrentIndex(row)

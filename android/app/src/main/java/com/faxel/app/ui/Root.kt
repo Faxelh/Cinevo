@@ -323,6 +323,15 @@ fun FaxelRoot() {
         conversionEntry?.let { entry -> VideoAudioConversion(entry) { conversionEntry = null } }
     }
 
+    // « Mon espace » : fenêtre de la note, et passage à la Bibliothèque.
+    com.faxel.app.data.MySpace.reviewing?.let { entry -> ReviewDialog(entry) { com.faxel.app.data.MySpace.reviewing = null } }
+    LaunchedEffect(SpaceNav.library) {
+        if (SpaceNav.library) {
+            SpaceNav.library = false
+            tab = Tab.Library
+        }
+    }
+
     StorageAccessDialog()
     com.faxel.app.update.UpdateCheck()
     SeasonWishes(busy = VideoState.open || audioOpen)

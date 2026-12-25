@@ -1314,7 +1314,7 @@ final class AppModel: ObservableObject {
 
     // MARK: - Compression
 
-    func compress(_ track: Track, videoPreset: String = AVAssetExportPreset1280x720) {
+    func compress(_ track: Track) {
         guard checkExists(track) else { return }
         if track.isFolder {
             show(L("Rien à compresser dans un dossier de photos."), .info)
@@ -1358,9 +1358,16 @@ final class AppModel: ObservableObject {
             }
         }
         if isVideo {
-            MediaCompressor.compressVideo(source: source, target: target, presetName: videoPreset,
-                                          progress: { [weak self] value in self?.compressionProgress[track.path] = value },
-                                          completion: finish)
+            MediaCompressor.compressVideo(source: source, target: target,
+                                          progress: { [weak self] value in self?.compressionProgress[track.path] = value }) { [weak self] outcome in
+                if outcome == .alreadyLight {
+                    self?.compressing.remove(track.path)
+                    self?.compressionProgress[track.path] = nil
+                    self?.show(L("Ce fichier est déjà léger : rien à gagner."), .info)
+                } else {
+                    finish(outcome != nil)
+                }
+            }
         } else {
             MediaCompressor.compressAudio(source: source, target: target, bitrate: 96_000, completion: finish)
         }

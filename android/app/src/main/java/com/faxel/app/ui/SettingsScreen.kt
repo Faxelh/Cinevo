@@ -108,7 +108,12 @@ enum class SettingsPage(
     val parent: SettingsPage? = null,
     val detail: Int? = null,
 ) {
-    Profile(R.string.profile, Icons.Rounded.Person, Color(0xFF3B82F6)),
+    Space(R.string.ms_title, Icons.Rounded.Person, Color(0xFF14B8A6), detail = R.string.ms_hint),
+    Profile(R.string.ms_edit, Icons.Rounded.Person, Color(0xFF14B8A6), Space),
+    PlayHistory(R.string.ms_history, Icons.Rounded.Schedule, Color(0xFF14B8A6), Space),
+    Reviews(R.string.ms_reviews, Icons.Rounded.Brush, Color(0xFF14B8A6), Space),
+    Stats(R.string.ms_stats, Icons.Rounded.Tune, Color(0xFF14B8A6), Space),
+    ShareCard(R.string.ms_card, Icons.Rounded.Person, Color(0xFF14B8A6), Space),
     Downloads(R.string.downloads, Icons.Rounded.Download, Color(0xFF14B8A6), detail = R.string.set_downloads_hint),
     DownloadsWhen(R.string.set_when, Icons.Rounded.Schedule, Color(0xFF6366F1), Downloads),
     DownloadsMore(R.string.set_more, Icons.Rounded.Tune, Color(0xFF8E8E93), Downloads),
@@ -124,7 +129,11 @@ enum class SettingsPage(
     Files(R.string.set_files, Icons.Rounded.Folder, Color(0xFF0D9488), detail = R.string.set_files_hint),
     Sources(R.string.src_title, Icons.Rounded.CreateNewFolder, Color(0xFFF97316), Files),
     Updates(R.string.upd_section, Icons.Rounded.SystemUpdate, Color(0xFF22C55E)),
-    Help(R.string.set_help, Icons.AutoMirrored.Rounded.Help, Color(0xFFF97316), detail = R.string.set_help_hint);
+    Help(R.string.set_help, Icons.AutoMirrored.Rounded.Help, Color(0xFFF97316), detail = R.string.set_help_hint),
+    Faq(R.string.ms_faq, Icons.AutoMirrored.Rounded.Help, Color(0xFFF97316), Help),
+    Feedback(R.string.ms_feedback, Icons.AutoMirrored.Rounded.Help, Color(0xFFF97316), Help),
+    About(R.string.ms_about, Icons.AutoMirrored.Rounded.Help, Color(0xFF8E8E93), Help),
+    Legal(R.string.ab_legal, Icons.AutoMirrored.Rounded.Help, Color(0xFF8E8E93), About);
 
     /** « Navigateur › Comptes et connexions ». */
     @Composable
@@ -149,7 +158,8 @@ enum class SettingsPage(
 
         /** Chaque réglage et la page où il se trouve (recherche). */
         val searchable = listOf(
-            Profile to listOf(R.string.profile_name),
+            Profile to listOf(R.string.profile_name, R.string.ms_pseudo, R.string.ms_bio),
+            Space to listOf(R.string.ms_keep),
             Downloads to listOf(R.string.default_type, R.string.default_quality, R.string.parallel, R.string.one_tap_share),
             DownloadsWhen to listOf(R.string.sch_wifi, R.string.sch_charge, R.string.sch_night),
             DownloadsMore to listOf(R.string.audio_language, R.string.allow_av1, R.string.skip_duplicates, R.string.clean_titles, R.string.auto_retry),
@@ -166,7 +176,7 @@ enum class SettingsPage(
             HomeLook to listOf(R.string.home_title_size),
             Files to listOf(R.string.storage_folder, R.string.rescan),
             Updates to listOf(R.string.upd_check),
-            Help to listOf(R.string.changelog_title, R.string.rate_title, R.string.send_feedback, R.string.share_app, R.string.apps_title),
+            Help to listOf(R.string.changelog_title, R.string.share_app, R.string.apps_title),
         )
     }
 }
@@ -309,25 +319,24 @@ private fun PageRow(page: SettingsPage, title: String = stringResource(page.titl
     }
 }
 
-/** Carte du profil : photo, nom et contenu de la bibliothèque. */
+/** Carte du profil, qui mène à « Mon espace ». */
 @Composable
 private fun ProfileCard() {
     Row(
-        Modifier.fillMaxWidth().clickable { SettingsNav.open(SettingsPage.Profile) }.padding(14.dp),
+        Modifier.fillMaxWidth().clickable { SettingsNav.open(SettingsPage.Space) }.padding(14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        ProfilePhoto(60.dp)
-        Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
-            Text(Prefs.profileName.value.ifBlank { "Faxel" }, color = Ink, fontSize = 19.sp, fontWeight = FontWeight.Bold, maxLines = 1)
-            Text(profileStats(), color = Muted, fontSize = 12.sp)
+            SpaceHeader(60.dp)
+            Text(profileStats(), color = Muted, fontSize = 12.sp, modifier = Modifier.padding(top = 9.dp))
+            Text(stringResource(R.string.ms_hint), color = accent, fontSize = 13.sp, fontWeight = FontWeight.Medium)
         }
         Icon(Icons.Rounded.ChevronRight, null, tint = Muted, modifier = Modifier.size(22.dp))
     }
 }
 
 @Composable
-private fun ProfilePhoto(size: androidx.compose.ui.unit.Dp) {
+fun ProfilePhoto(size: androidx.compose.ui.unit.Dp) {
     val photo = Prefs.profilePhoto.value
     Box(Modifier.size(size).clip(CircleShape).background(Surface2), contentAlignment = Alignment.Center) {
         if (photo.isNotBlank()) AsyncImage(photo, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
@@ -350,7 +359,16 @@ private fun profileStats(): String {
 private fun PageContent(page: SettingsPage) {
     Column {
         when (page) {
+            SettingsPage.Space -> MySpacePage()
             SettingsPage.Profile -> ProfilePage()
+            SettingsPage.PlayHistory -> PlayHistoryPage()
+            SettingsPage.Reviews -> ReviewsPage()
+            SettingsPage.Stats -> StatsPage()
+            SettingsPage.ShareCard -> ShareCardPage()
+            SettingsPage.Faq -> FaqPage()
+            SettingsPage.Feedback -> FeedbackPage()
+            SettingsPage.About -> AboutPage()
+            SettingsPage.Legal -> LegalPage()
             SettingsPage.Downloads -> DownloadsPage()
             SettingsPage.DownloadsWhen -> SettingsCard {
                 Toggle(stringResource(R.string.sch_wifi), "", Prefs.downloadWifiOnly.value) { Prefs.downloadWifiOnly.value = it }
@@ -662,27 +680,13 @@ private fun FilesPage() {
 @Composable
 private fun HelpPage() {
     val context = LocalContext.current
-    var rating by remember { mutableStateOf(false) }
     var apps by remember { mutableStateOf(false) }
-    if (rating) RateAppDialog { rating = false }
     if (apps) OtherAppDialog { apps = false }
-    SettingsCard { com.faxel.app.update.ChangelogRow() }
+    SettingsCard { HelpRows() }
     SettingsCard {
-        Row2(stringResource(R.string.rate_title), "") { rating = true }
-        Row2(stringResource(R.string.send_feedback), "") { sendFeedback(context, "Cinevo") }
+        com.faxel.app.update.ChangelogRow()
         Row2(stringResource(R.string.share_app), "") { shareApp(context, context.getString(R.string.share_app_text)) }
         Row2(stringResource(R.string.apps_title), "") { apps = true }
-    }
-    SettingsCard {
-        Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
-            Text(com.faxel.app.update.AppName.get(context) + " " + com.faxel.app.update.Updater.currentVersion, color = Ink, fontSize = 16.sp)
-            Text(stringResource(R.string.by_author), color = Muted, fontSize = 13.sp)
-            Text("Python ${Engine.python} · yt-dlp ${Engine.ytdlp}", color = Muted, fontSize = 13.sp)
-            Text(
-                stringResource(R.string.js_engine) + " : " + stringResource(if (Engine.javascript) R.string.yes else R.string.no),
-                color = Muted, fontSize = 13.sp,
-            )
-        }
     }
 }
 
@@ -715,6 +719,21 @@ private fun ProfileSection(onRemovePhoto: () -> Unit, onChoosePhoto: () -> Unit)
             singleLine = true,
             label = { Text(stringResource(R.string.profile_name)) },
             modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 4.dp),
+        )
+        OutlinedTextField(
+            value = Prefs.profilePseudo.value,
+            onValueChange = { value -> Prefs.profilePseudo.value = value.lowercase().filter { it.isLetterOrDigit() || it == '_' || it == '.' }.take(24) },
+            singleLine = true,
+            label = { Text(stringResource(R.string.ms_pseudo)) },
+            prefix = { Text("@") },
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 4.dp),
+        )
+        OutlinedTextField(
+            value = Prefs.profileBio.value,
+            onValueChange = { Prefs.profileBio.value = it.take(150) },
+            label = { Text(stringResource(R.string.ms_bio) + "  ${Prefs.profileBio.value.length}/150") },
+            placeholder = { Text(stringResource(R.string.ms_bio_hint)) },
+            modifier = Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, top = 4.dp, bottom = 14.dp),
         )
         if (photo.isNotBlank()) {
             Text(
@@ -915,9 +934,4 @@ private fun shareApp(context: android.content.Context, text: String) {
         putExtra(android.content.Intent.EXTRA_TEXT, text)
     }
     runCatching { context.startActivity(android.content.Intent.createChooser(send, null)) }
-}
-
-private fun sendFeedback(context: android.content.Context, app: String) {
-    val mail = android.content.Intent(android.content.Intent.ACTION_SENDTO, android.net.Uri.parse("mailto:kwadioh@gmail.com?subject=" + android.net.Uri.encode(app)))
-    runCatching { context.startActivity(mail) }
 }

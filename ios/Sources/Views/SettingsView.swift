@@ -30,7 +30,7 @@ struct SettingsView: View {
 
     @ViewBuilder private var menu: some View {
         Section {
-            NavigationLink(value: SettingsPage.profile) { ProfileCard() }
+            NavigationLink(value: SettingsPage.space) { ProfileCard() }
         }
         ForEach(SettingsPage.menu) { group in
             Section {
@@ -46,19 +46,16 @@ struct SettingsView: View {
     }
 }
 
-/// Carte du profil : photo, nom et contenu de la bibliothèque.
+/// Carte du profil, qui mène à « Mon espace ».
 private struct ProfileCard: View {
     @EnvironmentObject private var model: AppModel
-    @AppStorage("faxelProfileName") private var profileName = "Faxel"
     @State private var summary = " "
 
     var body: some View {
-        HStack(spacing: 14) {
-            ProfilePhoto(size: 60)
-            VStack(alignment: .leading, spacing: 4) {
-                Text(profileName).font(.ui(size: 19, weight: .bold)).lineLimit(1)
-                Text(summary).font(.ui(size: 12)).foregroundColor(.secondary)
-            }
+        VStack(alignment: .leading, spacing: 8) {
+            SpaceHeader(size: 62)
+            Text(summary).font(.ui(size: 12)).foregroundColor(.secondary)
+            Text(L("Favoris, historique, notes, statistiques")).font(.ui(size: 13, weight: .medium)).foregroundColor(.brand)
         }
         .padding(.vertical, 4)
         // Calculé quand la bibliothèque change, pas à chaque affichage.
@@ -133,11 +130,22 @@ struct HelpView: View {
                  answer: "Touchez ⋯ puis « Mettre au Coffre ». Il n'apparaît plus que dans le Coffre, protégé par Face ID."),
         HelpItem(question: "Pourquoi un téléchargement échoue ?",
                  answer: "Le contenu est peut-être privé, supprimé, en direct ou protégé (DRM). Pour un contenu réservé aux abonnés, connectez-vous dans le Navigateur puis réessayez."),
+        HelpItem(question: "Comment enlever un filigrane ?",
+                 answer: "Touchez ⋯ sur la vidéo puis « Retirer un filigrane… ». Cinevo cherche le logo tout seul, même s'il change de coin. Comparez avec Avant et Après, puis créez la copie. S'il ne trouve rien, touchez le logo sur l'image. L'original n'est jamais modifié."),
+        HelpItem(question: "Comment rendre une vidéo plus légère ?",
+                 answer: "Sur l'accueil, touchez « Compresser une vidéo ». Choisissez une ou plusieurs vidéos, puis une qualité, ou une taille à ne pas dépasser (utile pour un e-mail). La taille obtenue est annoncée avant de commencer."),
+        HelpItem(question: "Qui voit mon historique et mes notes ?",
+                 answer: "Personne d'autre que vous : ils restent sur cet appareil, et le Coffre n'y apparaît jamais. Vous pouvez arrêter l'historique ou tout effacer dans Mon espace."),
     ]
+    @State private var search = ""
+
+    private var found: [HelpItem] {
+        search.isEmpty ? items : items.filter { L($0.question).localizedStandardContains(search) || L($0.answer).localizedStandardContains(search) }
+    }
 
     var body: some View {
         List {
-            ForEach(items) { item in
+            ForEach(found) { item in
                 DisclosureGroup {
                     Text(L(item.answer))
                         .font(.ui(size: 15))
@@ -149,9 +157,15 @@ struct HelpView: View {
                 }
                 .tint(.brand)
             }
+            Section {
+                NavigationLink(value: SettingsPage.rate) {
+                    SpaceRow(icon: "bubble.left.and.bubble.right.fill", title: L("Donner mon avis"), detail: L("Pas trouvé ? Écrivez-nous"))
+                }
+            }
         }
+        .searchable(text: $search)
         .dockClearance()
-        .navigationTitle(L("Aide"))
+        .navigationTitle(L("Centre d'aide"))
         .navigationBarTitleDisplayMode(.inline)
     }
 }
@@ -193,20 +207,85 @@ struct AboutView: View {
                 .listRowBackground(Color.clear)
             }
             Section {
+                LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
+                    feature("arrow.down.circle.fill", L("Télécharger"), L("Vidéos et musiques, à la meilleure qualité"))
+                    feature("play.circle.fill", L("Regarder"), L("Sous-titres, traduction, reprise"))
+                    feature("wand.and.stars", L("Retoucher"), L("Filigrane, compression, extraits"))
+                    feature("lock.fill", L("Garder pour soi"), L("Ni compte, ni publicité, ni serveur"))
+                }
+                .listRowInsets(EdgeInsets())
+                .listRowBackground(Color.clear)
+            }
+            Section {
+                Link(destination: URL(string: "https://github.com/\(FaxelApps.meRepo)")!) {
+                    SpaceRow(icon: "chevron.left.forwardslash.chevron.right", title: "GitHub", detail: "github.com/\(FaxelApps.meRepo)")
+                }
+                Link(destination: URL(string: "https://faxelh.github.io")!) {
+                    SpaceRow(icon: "globe", title: L("Site de Faxel Kwadio"), detail: "faxelh.github.io")
+                }
+                NavigationLink(value: SettingsPage.apps) {
+                    SpaceRow(icon: "square.grid.2x2.fill", title: L("Nos applications"), detail: "Cinevo, Fremote, Music, Nyx Downloader")
+                }
+            } header: { Text(L("Suivre le projet")) }
+            Section {
+                NavigationLink(value: SettingsPage.legal) {
+                    SpaceRow(icon: "doc.text.fill", title: L("Informations légales"), detail: L("Conditions d'utilisation et confidentialité"))
+                }
+                NavigationLink(value: SettingsPage.changelog) {
+                    SpaceRow(icon: "clock.arrow.circlepath", title: L("Historique des nouveautés"), detail: L("Toutes les nouveautés, de la plus récente à la plus ancienne"))
+                }
+            }
+            Section {
                 LabeledContent(L("Moteur"), value: engineText)
                 LabeledContent("yt-dlp", value: model.engineInfo["ytdlp"] ?? "—")
                 LabeledContent(L("JavaScript (YouTube)"), value: model.engineInfo["javascript"] == "1" ? "JavaScriptCore" : "—")
             } header: {
                 Text(L("Moteur de téléchargement"))
-            }
-            Section {
-                SettingsLink(page: .changelog)
             } footer: {
-                Text(L("Toutes les nouveautés et tous les correctifs, de la plus récente à la plus ancienne."))
+                Text("© 2026 Faxel Kwadio\n" + L("Fait avec passion à Abidjan"))
+                    .frame(maxWidth: .infinity)
+                    .multilineTextAlignment(.center)
+                    .padding(.top, 14)
             }
         }
         .dockClearance()
         .navigationTitle(L("À propos"))
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private func feature(_ icon: String, _ title: String, _ detail: String) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Image(systemName: icon).font(.ui(size: 20, weight: .semibold)).foregroundColor(.brand)
+            Text(title).font(.ui(size: 15, weight: .semibold))
+            Text(detail).font(.ui(size: 12)).foregroundColor(.secondary)
+        }
+        .frame(maxWidth: .infinity, minHeight: 104, alignment: .topLeading)
+        .padding(14)
+        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+    }
+}
+
+/// Conditions d'utilisation et confidentialité, en mots simples.
+struct LegalView: View {
+    private let parts: [(String, String)] = [
+        ("Ce que Cinevo garde", "Votre profil, vos favoris, votre historique, vos notes et vos réglages restent sur cet appareil. Cinevo n'a ni compte, ni serveur, ni publicité, et ne mesure pas ce que vous faites."),
+        ("Ce qui sort de l'appareil", "Les sites que vous ouvrez ou dont vous téléchargez un lien voient votre visite, comme avec un navigateur. Les paroles, pochettes, sous-titres et traductions sont demandés aux services qui les fournissent, avec le titre ou le texte à traduire. Les mises à jour sont cherchées sur GitHub."),
+        ("Vos connexions", "Quand vous vous connectez à un site dans le Navigateur, votre mot de passe va directement à ce site. Cinevo garde seulement la session, sur l'appareil, pour télécharger ce à quoi vous avez accès. Vous pouvez l'oublier dans Réglages › Navigateur › Comptes et connexions."),
+        ("Ce que vous téléchargez", "Téléchargez, modifiez et partagez seulement ce que vous avez le droit d'utiliser : vos propres vidéos, des œuvres libres, ou avec l'accord de leur auteur. Vous êtes responsable de l'usage que vous en faites."),
+        ("Filigranes", "Retirer un filigrane ne vous donne aucun droit sur une vidéo. Citez toujours l'auteur quand elle n'est pas de vous."),
+        ("Sans garantie", "Cinevo est un projet personnel, fourni tel quel. Gardez une copie de ce qui compte pour vous."),
+    ]
+
+    var body: some View {
+        List {
+            ForEach(parts, id: \.0) { part in
+                Section {
+                    Text(L(part.1)).font(.ui(size: 15)).foregroundColor(.secondary)
+                } header: { Text(L(part.0)) }
+            }
+        }
+        .dockClearance()
+        .navigationTitle(L("Informations légales"))
         .navigationBarTitleDisplayMode(.inline)
     }
 }

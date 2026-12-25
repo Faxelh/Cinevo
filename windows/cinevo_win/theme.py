@@ -31,6 +31,11 @@ def accent():
     return value if QColor(value).isValid() else ACCENTS[0]
 
 
+def toggle():
+    """Bouton à deux états : bien visible quand il est choisi."""
+    return f"QPushButton:checked {{ background:{accent()}; border-color:{accent()}; color:white; font-weight:600; }}"
+
+
 def mode():
     return QSettings().value("theme", "system")
 

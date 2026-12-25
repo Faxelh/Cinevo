@@ -1,12 +1,104 @@
 [
   {
-    "date": "2026-12-25T12:28:23Z",
+    "date": "2026-12-25T16:01:20Z",
     "titre": "Nouveautés du 25 décembre",
     "titre_en": "What's new on December 25",
     "titre_es": "Novedades del 25 de diciembre",
     "titre_de": "Neu am 25. Dezember",
     "titre_ru": "Новое 25 декабря",
     "items": [
+      {
+        "plateforme": "tous",
+        "texte": "Filigrane : Cinevo trouve le logo tout seul, apprend sa forme et le retire en retrouvant les vraies couleurs dessous. Fini la tache floue. Un logo qui change de coin est suivi image par image.",
+        "en": "Watermark: Cinevo finds the logo on its own, learns its shape and removes it by recovering the true colours underneath. No more blurry patch. A logo that moves around is followed frame by frame.",
+        "es": "Marca de agua: Cinevo encuentra el logo solo, aprende su forma y lo quita recuperando los colores reales que hay debajo. Se acabó la mancha borrosa. Un logo que cambia de esquina se sigue fotograma a fotograma.",
+        "de": "Wasserzeichen: Cinevo findet das Logo selbst, lernt seine Form und entfernt es, indem die echten Farben darunter zurückgewonnen werden. Kein unscharfer Fleck mehr. Ein wanderndes Logo wird Bild für Bild verfolgt.",
+        "ru": "Водяной знак: Cinevo сам находит логотип, запоминает его форму и убирает, восстанавливая настоящие цвета под ним. Больше никакого размытого пятна. Перемещающийся логотип отслеживается кадр за кадром.",
+        "date": "2026-12-25T16:01:20Z"
+      },
+      {
+        "plateforme": "tous",
+        "texte": "Filigrane en un bouton : la recherche démarre dès l'ouverture, l'image Avant et Après s'affiche, il ne reste qu'à créer la copie. Si Cinevo ne trouve rien, un toucher sur le logo suffit.",
+        "en": "One-button watermark removal: the search starts on opening, Before and After are shown, all that's left is to create the copy. If Cinevo finds nothing, one tap on the logo is enough.",
+        "es": "Marca de agua en un botón: la búsqueda empieza al abrir, se muestran Antes y Después, y solo queda crear la copia. Si Cinevo no encuentra nada, basta con tocar el logo.",
+        "de": "Wasserzeichen mit einer Taste: Die Suche startet beim Öffnen, Vorher und Nachher werden angezeigt, dann nur noch die Kopie erstellen. Findet Cinevo nichts, genügt ein Tippen auf das Logo.",
+        "ru": "Водяной знак одной кнопкой: поиск начинается сразу, показываются «До» и «После», остаётся создать копию. Если ничего не найдено, достаточно коснуться логотипа.",
+        "date": "2026-12-25T16:01:20Z"
+      },
+      {
+        "plateforme": "tous",
+        "texte": "Compression : plusieurs vidéos à la suite, et une taille à ne pas dépasser (8, 16, 25, 50 ou 100 Mo), pratique pour un e-mail.",
+        "en": "Compression: several videos in a row, and a size not to exceed (8, 16, 25, 50 or 100 MB), handy for an email.",
+        "es": "Compresión: varios vídeos seguidos y un tamaño que no superar (8, 16, 25, 50 o 100 MB), práctico para un correo.",
+        "de": "Komprimierung: mehrere Videos nacheinander und eine Höchstgröße (8, 16, 25, 50 oder 100 MB), praktisch für E-Mails.",
+        "ru": "Сжатие: несколько видео подряд и предельный размер (8, 16, 25, 50 или 100 МБ), удобно для письма.",
+        "date": "2026-12-25T16:01:20Z"
+      },
+      {
+        "plateforme": "tous",
+        "texte": "Compression : la taille annoncée est calculée pour votre vidéo, et une copie plus lourde que l'original n'est jamais gardée.",
+        "en": "Compression: the announced size is calculated for your video, and a copy larger than the original is never kept.",
+        "es": "Compresión: el tamaño anunciado se calcula para tu vídeo, y nunca se guarda una copia más pesada que el original.",
+        "de": "Komprimierung: Die angezeigte Größe wird für Ihr Video berechnet, und eine Kopie, die größer als das Original ist, wird nie behalten.",
+        "ru": "Сжатие: размер рассчитывается для вашего видео, а копия тяжелее оригинала никогда не сохраняется.",
+        "date": "2026-12-25T16:01:20Z"
+      },
+      {
+        "plateforme": "android",
+        "texte": "Compression : les vidéos verticales gardent leur vraie définition, et une petite vidéo n'est plus agrandie.",
+        "en": "Compression: vertical videos keep their true resolution, and a small video is no longer enlarged.",
+        "es": "Compresión: los vídeos verticales conservan su definición real, y un vídeo pequeño ya no se agranda.",
+        "de": "Komprimierung: Hochkantvideos behalten ihre echte Auflösung, und ein kleines Video wird nicht mehr vergrößert.",
+        "ru": "Сжатие: вертикальные видео сохраняют настоящее разрешение, а маленькое видео больше не увеличивается.",
+        "date": "2026-12-25T16:01:20Z"
+      },
+      {
+        "plateforme": "ios",
+        "texte": "Mon espace : touchez votre photo. Profil avec pseudo et bio, favoris, playlists, historique de lecture, et vos notes sur les vidéos et les morceaux.",
+        "en": "My space: tap your photo. Profile with username and bio, favourites, playlists, play history, and your ratings of videos and songs.",
+        "es": "Mi espacio: toca tu foto. Perfil con usuario y biografía, favoritos, playlists, historial de reproducción y tus notas de vídeos y canciones.",
+        "de": "Mein Bereich: Tippen Sie auf Ihr Foto. Profil mit Benutzername und Info, Favoriten, Playlists, Wiedergabeverlauf und Ihre Bewertungen von Videos und Songs.",
+        "ru": "Моё пространство: коснитесь своего фото. Профиль с ником и описанием, избранное, плейлисты, история и ваши оценки видео и песен.",
+        "date": "2026-12-25T16:01:20Z",
+        "ouvrir": "reglages"
+      },
+      {
+        "plateforme": "android",
+        "texte": "Mon espace : touchez votre photo. Profil avec pseudo et bio, favoris, playlists, historique de lecture, et vos notes sur les vidéos et les morceaux.",
+        "en": "My space: tap your photo. Profile with username and bio, favourites, playlists, play history, and your ratings of videos and songs.",
+        "es": "Mi espacio: toca tu foto. Perfil con usuario y biografía, favoritos, playlists, historial de reproducción y tus notas de vídeos y canciones.",
+        "de": "Mein Bereich: Tippen Sie auf Ihr Foto. Profil mit Benutzername und Info, Favoriten, Playlists, Wiedergabeverlauf und Ihre Bewertungen von Videos und Songs.",
+        "ru": "Моё пространство: коснитесь своего фото. Профиль с ником и описанием, избранное, плейлисты, история и ваши оценки видео и песен.",
+        "date": "2026-12-25T16:01:20Z",
+        "ouvrir": "reglages"
+      },
+      {
+        "plateforme": "windows",
+        "texte": "Mon espace : une page dans la barre de gauche. Profil avec pseudo et bio, historique de lecture, et vos notes sur les vidéos et les morceaux.",
+        "en": "My space: a page in the left bar. Profile with username and bio, play history, and your ratings of videos and songs.",
+        "es": "Mi espacio: una página en la barra izquierda. Perfil con usuario y biografía, historial de reproducción y tus notas de vídeos y canciones.",
+        "de": "Mein Bereich: eine Seite in der linken Leiste. Profil mit Benutzername und Info, Wiedergabeverlauf und Ihre Bewertungen von Videos und Songs.",
+        "ru": "Моё пространство: страница в левой панели. Профиль с ником и описанием, история и ваши оценки видео и песен.",
+        "date": "2026-12-25T16:01:20Z"
+      },
+      {
+        "plateforme": "tous",
+        "texte": "Mes statistiques : temps de lecture, jours d'affilée, titres préférés, et une carte à partager. Tout reste sur l'appareil, et le Coffre n'y apparaît jamais.",
+        "en": "My statistics: play time, days in a row, favourite titles, and a card to share. Everything stays on the device, and the Vault never appears there.",
+        "es": "Mis estadísticas: tiempo de reproducción, días seguidos, títulos favoritos y una tarjeta para compartir. Todo se queda en el aparato y la Caja fuerte nunca aparece.",
+        "de": "Meine Statistik: Spielzeit, Tage in Folge, Lieblingstitel und eine Karte zum Teilen. Alles bleibt auf dem Gerät, und der Tresor erscheint dort nie.",
+        "ru": "Моя статистика: время, дни подряд, любимое и карточка, которой можно поделиться. Всё остаётся на устройстве, а Сейф там не появляется.",
+        "date": "2026-12-25T16:01:20Z"
+      },
+      {
+        "plateforme": "tous",
+        "texte": "Donner mon avis, centre d'aide et À propos refaits, avec des informations légales en mots simples.",
+        "en": "Feedback, help centre and About redone, with legal information in plain words.",
+        "es": "Opinión, centro de ayuda y Acerca de rehechos, con información legal en palabras sencillas.",
+        "de": "Feedback, Hilfe-Center und „Über“ neu gemacht, mit rechtlichen Hinweisen in einfachen Worten.",
+        "ru": "Отзывы, центр помощи и «О приложении» переделаны, правовая информация изложена простыми словами.",
+        "date": "2026-12-25T16:01:20Z"
+      },
       {
         "plateforme": "tous",
         "texte": "Reconnaître un morceau : entièrement refait. Le titre est retrouvé en quelques secondes parmi vos morceaux, même avec du bruit et sans Internet. Chaque morceau est reconnaissable dès qu'il a été écouté, et fermer l'app ne fait plus rien perdre.",

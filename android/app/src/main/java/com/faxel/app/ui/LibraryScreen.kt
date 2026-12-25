@@ -869,6 +869,7 @@ private fun EntryMenu(entry: Entry, open: Boolean, playlistId: String? = null, o
                 MenuAction(stringResource(if (fav) R.string.remove_favorite else R.string.add_favorite)) { Engine.toggleFavorite(entry); onClose() }
                 MenuAction(stringResource(R.string.add_to_playlist)) { picking = true; onClose() }
                 if (playlistId != null) MenuAction(stringResource(R.string.remove_from_playlist)) { Engine.removeFromPlaylist(playlistId, entry.path); onClose() }
+                if (!entry.isFolder) MenuAction(stringResource(R.string.ms_my_review)) { com.faxel.app.data.MySpace.reviewing = entry; onClose() }
                 MenuAction(stringResource(R.string.share)) { share(context, entry); onClose() }
                 if (entry.isVideo) MenuAction(str(R.string.lb_to_audio)) { convertRequested = true; onClose() }
                 if (entry.isVideo) {

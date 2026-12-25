@@ -48,7 +48,24 @@ def probe(path):
     match = re.search(r"Video: .*?(\d{2,5})x(\d{2,5})", text)
     if match:
         info["width"], info["height"] = int(match.group(1)), int(match.group(2))
+        if re.search(r"rotation of -?(90|270)", text):       # filmée debout : FFmpeg redresse l'image tout seul
+            info["width"], info["height"] = info["height"], info["width"]
+    match = re.search(r"Video: .*?(\d+(?:\.\d+)?) fps", text)
+    if match:
+        info["fps"] = float(match.group(1))
+    match = re.search(r"bitrate: (\d+) kb/s", text)
+    if match:
+        info["bitrate"] = int(match.group(1)) * 1000
+    match = re.search(r"Video: (\w+)", text)
+    if match:
+        info["codec"] = match.group(1)
     info["audio"] = "Audio:" in text
+    match = re.search(r"Audio: (\w+)", text)
+    if match:
+        info["soundcodec"] = match.group(1)
+    match = re.search(r"Audio: .*?(\d+) kb/s", text)
+    if match:
+        info["sound"] = int(match.group(1))
     return info
 
 
@@ -140,6 +157,21 @@ def video_codec(crf, preset="medium", gpu=None):
     return ["-c:v", "libx264", "-preset", preset, "-crf", str(crf), "-pix_fmt", "yuv420p"]
 
 
+def rate_codec(kbps, hevc=False, gpu=None, steady=False):
+    """Options d'encodage qui ne dépassent pas ce débit. `steady` : vise ce débit (taille choisie), au lieu d'un plafond."""
+    rate = ["-maxrate", f"{int(kbps * (1.5 if steady else 1))}k", "-bufsize", f"{int(kbps * 2)}k"]
+    if gpu:
+        name = gpu.replace("h264", "hevc") if hevc else gpu
+        extra = {"nvenc": ["-preset", "p5", "-rc", "vbr"], "qsv": ["-preset", "medium"], "amf": ["-quality", "balanced", "-rc", "vbr_peak"]}
+        args = ["-c:v", name, *extra[name.split("_")[1]], "-b:v", f"{int(kbps)}k", *rate, "-pix_fmt", "nv12" if "qsv" in name else "yuv420p"]
+    elif hevc:
+        args = ["-c:v", "libx265", "-preset", "fast", "-x265-params", "log-level=error", *(["-b:v", f"{int(kbps)}k"] if steady else ["-crf", "24"]),
+                *rate, "-pix_fmt", "yuv420p"]
+    else:
+        args = ["-c:v", "libx264", "-preset", "medium", *(["-b:v", f"{int(kbps)}k"] if steady else ["-crf", "21"]), *rate, "-pix_fmt", "yuv420p"]
+    return [*args, *(["-tag:v", "hvc1"] if hevc else [])]
+
+
 class Job(QObject):
     """Un travail FFmpeg suivi (progression 0…1), annulable."""
     progress = Signal(float)
@@ -165,10 +197,13 @@ class Job(QObject):
                 pass
 
     def _run(self):
+        self.finished.emit(*self.work())
+
+    def work(self):
+        """Fait le travail dans le fil courant : (réussi, fichier ou raison)."""
         tool = binary()
         if not tool:
-            self.finished.emit(False, "FFmpeg introuvable")
-            return
+            return False, "FFmpeg introuvable"
         command = [tool, "-hide_banner", "-nostdin", "-y", "-progress", "pipe:1", "-nostats", *self.args, self.output]
         try:
             self.process = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
@@ -184,22 +219,16 @@ class Job(QObject):
                         pass
             code = self.process.wait()
         except Exception as error:  # noqa: BLE001
-            self.finished.emit(False, str(error))
-            return
-        if self.cancelled:
-            try:
-                os.remove(self.output)
-            except OSError:
-                pass
-            self.finished.emit(False, "Annulé")
-            return
-        ok = code == 0 and os.path.exists(self.output)
+            return False, str(error)
+        ok = code == 0 and os.path.exists(self.output) and not self.cancelled
         if not ok and os.path.exists(self.output):
             try:
                 os.remove(self.output)       # pas de copie à moitié faite dans le dossier
             except OSError:
                 pass
-        self.finished.emit(ok, self.output if ok else "".join(errors[-6:]).strip() or f"FFmpeg {code}")
+        if self.cancelled:
+            return False, "Annulé"
+        return ok, self.output if ok else "".join(errors[-6:]).strip() or f"FFmpeg {code}"
 
 
 def unique(path):

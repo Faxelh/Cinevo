@@ -89,6 +89,10 @@ object Prefs {
     val autoBackground = StringPref("autoBackground", "0")
     val profilePhoto = StringPref("profilePhoto", "")
     val profileName = StringPref("profileName", "Faxel")
+    val profilePseudo = StringPref("profilePseudo", "")
+    val profileBio = StringPref("profileBio", "")
+    /** « Mon espace » : garder l'historique de lecture. */
+    val keepHistory = BoolPref("keepHistory", true)
     val playerAnimations = BoolPref("playerAnimations", true)
     val dimPlayerBackground = BoolPref("dimPlayerBackground", true)
     /** Pochette cachée dans le lecteur : le fond (ta photo) se voit en entier. */
@@ -137,7 +141,7 @@ object Prefs {
             prefs.edit().putString("accent", "0EA5E9").apply()
         }
         listOf(defaultMedia, defaultQuality, accent, appFont, subtitleColor, theme, homePage, searchEngine, playerCover, playerBackground,
-            playerBackgroundPhoto, visualizerStyle, autoCover, autoVisualizer, autoBackground, profilePhoto, profileName).forEach { it.load(prefs) }
+            playerBackgroundPhoto, visualizerStyle, autoCover, autoVisualizer, autoBackground, profilePhoto, profileName, profilePseudo, profileBio).forEach { it.load(prefs) }
         homeTitleSize.load(prefs)
         LinkedFolders.load()
         textScale.load(prefs)
@@ -146,7 +150,7 @@ object Prefs {
         listOf(subtitleBgOpacity, subtitleOutline, subtitleMargin).forEach { it.load(prefs) }
         subtitleBold.load(prefs)
         subtitleAutoContrast.load(prefs)
-        listOf(askDownload, floatingBubble, downloadWifiOnly, downloadChargeOnly, downloadNightOnly, oneTapShare, autoSubtitles, subtitleSounds, subtitleWhisper, subtitleReview, autoPip, askedStorage, playerAnimations, dimPlayerBackground, hideCover, visualizerPermissionAsked).forEach { it.load(prefs) }
+        listOf(askDownload, floatingBubble, downloadWifiOnly, downloadChargeOnly, downloadNightOnly, oneTapShare, autoSubtitles, subtitleSounds, subtitleWhisper, subtitleReview, autoPip, askedStorage, playerAnimations, dimPlayerBackground, hideCover, visualizerPermissionAsked, keepHistory).forEach { it.load(prefs) }
         bookmarks.value = readLinks("bookmarks")
         history.value = readLinks("history")
     }

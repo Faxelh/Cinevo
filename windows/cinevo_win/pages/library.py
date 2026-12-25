@@ -17,6 +17,7 @@ from PySide6.QtWidgets import (QComboBox, QHBoxLayout, QInputDialog, QLabel, QLi
 from .. import theme
 from ..i18n import L
 from ..util import clock, is_audio, placeholder, rounded, size
+from .space import ReviewDialog
 
 ROW_HEIGHT = 72
 THUMB_W, THUMB_H = 104, 58
@@ -470,6 +471,9 @@ class LibraryPage(QWidget):
         else:
             menu.addAction(L("Ranger dans le Coffre")).triggered.connect(lambda: [
                 self.engine.call_async("vault_add", lambda _r: self.engine.refresh_library(), entry=e) for e in selected])
+        if tab != "vault":
+            menu.addAction(L("Ma note")).triggered.connect(
+                lambda: ReviewDialog(self, self.window_.space, entry.get("filepath"), entry.get("title") or "").exec())
         tools = menu.addMenu(L("Outils"))
         for key, label in (("compress", L("Compresser une copie")), ("clip", L("Couper un extrait…")),
                            ("audio", L("Extraire le son")), ("watermark", L("Retirer un filigrane…")),

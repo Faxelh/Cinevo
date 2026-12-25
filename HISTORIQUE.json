@@ -1,5 +1,35 @@
 [
   {
+    "date": "2026-12-25T16:01:20Z",
+    "titre": "Filigrane et compression refaits, Mon espace",
+    "items": [
+      {
+        "plateforme": "tous",
+        "texte": "WatermarkFinder / WatermarkRepair (.swift/.kt/.py) : recherche par relief constant sur images grises réduites (5/s), apprentissage de la forme, de la transparence et de la couleur sur 36 images, soustraction puis remplissage directionnel. Résultats identiques sur les trois systèmes."
+      },
+      {
+        "plateforme": "ios",
+        "texte": "VideoPipe : AVAssetReader/Writer en YCbCr 8 ou 10 bits, seules les petites zones sont converties en couleurs. WatermarkInpaint et WatermarkDetector supprimés."
+      },
+      {
+        "plateforme": "android",
+        "texte": "VideoPipe : Media3 Transformer, analyse avec ExperimentalAnalyzerModeFactory, WatermarkEffect relit et repose les zones (glReadPixels). WatermarkAlgo supprimé."
+      },
+      {
+        "plateforme": "windows",
+        "texte": "wmjob.Studio (recherche, apprentissage, aperçu), squeezejob (débit plafonné, taille cible, repli sur le processeur)."
+      },
+      {
+        "plateforme": "tous",
+        "texte": "CompressionPlan (.swift/.kt) et squeeze.py : même calcul, vérifié sur 2 000 cas. PlayJournal (.swift/.kt) et journal.py : même journal, vérifié sur 3 000 séances."
+      },
+      {
+        "plateforme": "tous",
+        "texte": "Essais automatiques : SelfTestVideo dans le simulateur iPhone et les simulateurs Android (vidéo fabriquée, logo trouvé, effacé, mesuré, puis compression)."
+      }
+    ]
+  },
+  {
     "date": "2026-12-25T12:28:36Z",
     "titre": "Reconnaissance de morceaux refaite, README remis à jour",
     "items": [

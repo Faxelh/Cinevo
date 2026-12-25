@@ -15,8 +15,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Download
-import androidx.compose.material.icons.rounded.Star
-import androidx.compose.material.icons.rounded.StarBorder
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -249,48 +247,4 @@ private fun AppCard(app: CatalogApp, onNotFound: () -> Unit) {
             }
         }
     }
-}
-
-/** « Évaluer l'application » : note et avis, par e-mail, sur GitHub ou partagés. */
-@Composable
-fun RateAppDialog(onClose: () -> Unit) {
-    val context = LocalContext.current
-    val prefs = remember { context.getSharedPreferences("rating", Context.MODE_PRIVATE) }
-    var stars by remember { mutableIntStateOf(prefs.getInt("stars", 0)) }
-    var comment by remember { mutableStateOf("") }
-    val subject = stringResource(R.string.rate_subject, FaxelApps.ME, stars)
-    val text = "★".repeat(stars) + "☆".repeat(5 - stars) + "\n\n" + comment + "\n\n— " + FaxelApps.ME + " " +
-        FaxelApps.version(context) + " · " + Build.MANUFACTURER + " " + Build.MODEL + ", Android " + Build.VERSION.RELEASE
-    AlertDialog(
-        onDismissRequest = onClose,
-        title = { Text(stringResource(R.string.rate_title)) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
-                    (1..5).forEach { value ->
-                        Icon(
-                            if (value <= stars) Icons.Rounded.Star else Icons.Rounded.StarBorder, null,
-                            tint = if (value <= stars) Color(0xFFFFC107) else Color.Gray,
-                            modifier = Modifier.size(40.dp).clickable { stars = value; prefs.edit().putInt("stars", value).apply() },
-                        )
-                    }
-                }
-                OutlinedTextField(comment, { comment = it }, modifier = Modifier.fillMaxWidth().heightIn(min = 110.dp),
-                    placeholder = { Text(stringResource(R.string.rate_hint)) })
-                Text(stringResource(R.string.rate_about), fontSize = 12.sp, color = Color.Gray)
-                Button(enabled = stars > 0, modifier = Modifier.fillMaxWidth(), onClick = {
-                    val uri = Uri.parse("mailto:" + FaxelApps.FEEDBACK_MAIL + "?subject=" + Uri.encode(subject) + "&body=" + Uri.encode(text))
-                    runCatching { context.startActivity(Intent(Intent.ACTION_SENDTO, uri)) }
-                }) { Text(stringResource(R.string.rate_mail)) }
-                OutlinedButton(enabled = stars > 0, modifier = Modifier.fillMaxWidth(), onClick = {
-                    FaxelApps.open(context, "https://github.com/" + FaxelApps.ME_REPO + "/issues/new?title=" + Uri.encode(subject) + "&body=" + Uri.encode(text))
-                }) { Text(stringResource(R.string.rate_github)) }
-                OutlinedButton(enabled = stars > 0, modifier = Modifier.fillMaxWidth(), onClick = {
-                    val share = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, subject + "\n\n" + text)
-                    runCatching { context.startActivity(Intent.createChooser(share, subject)) }
-                }) { Text(stringResource(R.string.rate_share)) }
-            }
-        },
-        confirmButton = { TextButton(onClick = onClose) { Text(stringResource(R.string.close)) } },
-    )
 }

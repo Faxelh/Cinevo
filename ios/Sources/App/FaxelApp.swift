@@ -221,6 +221,7 @@ struct RootView: View {
         }
         .coverEditor()
         .watermarkEditor(model)
+        .reviewEditor()
         .ringtoneMaker()
         .clipEditor(model)
         .onChange(of: model.tab) { tab in

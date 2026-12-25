@@ -5,81 +5,21 @@ import os
 import threading
 import time
 
-from PySide6.QtCore import QRect, QSettings, Qt, Signal
-from PySide6.QtGui import QColor, QPainter, QPen, QPixmap
+from PySide6.QtCore import QSettings, Qt, Signal
+from PySide6.QtGui import QColor, QPixmap
 from PySide6.QtWidgets import (QCheckBox, QComboBox, QDoubleSpinBox, QFileDialog, QFrame, QGridLayout, QHBoxLayout, QLabel,
                                QProgressBar, QPushButton, QSizePolicy, QStackedWidget, QVBoxLayout, QWidget)
 
-from .. import ffmpeg, theme
+from .. import ffmpeg, squeezejob, theme, wmjob
 from ..i18n import L
 from ..util import clock, size
 from .library import reveal
-
-
-class _ZonePicker(QLabel):
-    """Image de la vidéo sur laquelle on trace le rectangle du filigrane à retirer."""
-
-    def __init__(self):
-        super().__init__()
-        self.setMinimumSize(480, 270)
-        self.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.setStyleSheet("background:#000; border-radius:10px;")
-        self.source = None
-        self.rect_ = QRect()
-        self._origin = None
-
-    def set_image(self, pixmap):
-        self.source = pixmap
-        self.rect_ = QRect()
-        self.update()
-
-    def _frame(self):
-        if not self.source:
-            return QRect()
-        scaled = self.source.size().scaled(self.size(), Qt.AspectRatioMode.KeepAspectRatio)
-        return QRect((self.width() - scaled.width()) // 2, (self.height() - scaled.height()) // 2, scaled.width(), scaled.height())
-
-    def mousePressEvent(self, event):
-        self._origin = event.position().toPoint()
-        self.rect_ = QRect(self._origin, self._origin)
-
-    def mouseMoveEvent(self, event):
-        if self._origin is not None:
-            self.rect_ = QRect(self._origin, event.position().toPoint()).normalized().intersected(self._frame())
-            self.update()
-
-    def mouseReleaseEvent(self, event):
-        self._origin = None
-
-    def paintEvent(self, event):
-        painter = QPainter(self)
-        frame = self._frame()
-        if self.source:
-            painter.drawPixmap(frame, self.source)
-        else:
-            painter.setPen(QColor("#888"))
-            painter.drawText(self.rect(), Qt.AlignmentFlag.AlignCenter, L("Choisissez une vidéo"))
-        if not self.rect_.isEmpty():
-            painter.setPen(QPen(QColor("#14B8A6"), 2))
-            painter.fillRect(self.rect_, QColor(20, 184, 166, 70))
-            painter.drawRect(self.rect_)
-
-    def zone(self, width, height):
-        """Rectangle dans les pixels de la vidéo."""
-        frame = self._frame()
-        if self.rect_.isEmpty() or frame.isEmpty():
-            return None
-        sx, sy = width / frame.width(), height / frame.height()
-        x, y = int((self.rect_.x() - frame.x()) * sx), int((self.rect_.y() - frame.y()) * sy)
-        w, h = int(self.rect_.width() * sx), int(self.rect_.height() * sy)
-        x, y = max(1, x), max(1, y)
-        w, h = min(w, width - x - 1), min(h, height - y - 1)
-        return (x, y, w, h) if w > 4 and h > 4 else None
+from .watermark_panel import WatermarkPanel
 
 
 class _Drop(QFrame):
     """Zone où déposer (ou cliquer pour choisir) la vidéo."""
-    dropped = Signal(str)
+    dropped = Signal(list)
     clicked = Signal()
     KINDS = (".mp4", ".mov", ".m4v", ".mkv", ".webm", ".avi", ".m4a", ".mp3", ".wav", ".flac")
 
@@ -89,11 +29,8 @@ class _Drop(QFrame):
         self.setAcceptDrops(True)
         self.setCursor(Qt.CursorShape.PointingHandCursor)
 
-    def _file(self, event):
-        for url in event.mimeData().urls():
-            if url.toLocalFile().lower().endswith(self.KINDS):
-                return url.toLocalFile()
-        return None
+    def _files(self, event):
+        return [url.toLocalFile() for url in event.mimeData().urls() if url.toLocalFile().lower().endswith(self.KINDS)]
 
     def _over(self, on):
         self.setProperty("over", "true" if on else "false")
@@ -101,7 +38,7 @@ class _Drop(QFrame):
         self.style().polish(self)
 
     def dragEnterEvent(self, event):
-        if self.isEnabled() and self._file(event):
+        if self.isEnabled() and self._files(event):
             event.acceptProposedAction()
             self._over(True)
 
@@ -110,10 +47,10 @@ class _Drop(QFrame):
 
     def dropEvent(self, event):
         self._over(False)
-        path = self._file(event)
-        if path:
+        paths = self._files(event)
+        if paths:
             event.acceptProposedAction()
-            self.dropped.emit(path)
+            self.dropped.emit(paths)
 
     def mouseReleaseEvent(self, event):
         if event.button() == Qt.MouseButton.LeftButton and self.rect().contains(event.position().toPoint()):
@@ -158,6 +95,7 @@ class ToolsPage(QWidget):
         self.window_ = window
         self.setObjectName("page")
         self.source = None
+        self.sources = []
         self.info = {}
         self.job = None
         self._gpu_asked = False
@@ -174,7 +112,7 @@ class ToolsPage(QWidget):
             layout.addWidget(missing)
 
         grid = QGridLayout()
-        self.tools = [("compress", "\uE7B8", "#3B82F6", L("Compresser une copie"), L("Vidéo plus légère, même durée")),
+        self.tools = [("compress", "\uE7B8", "#3B82F6", L("Compresser une copie"), L("Une ou plusieurs vidéos, taille au choix")),
                       ("clip", "\uE8C6", "#F59E0B", L("Couper un extrait…"), L("Garder seulement un passage")),
                       ("audio", "\uE8D6", "#EC4899", L("Extraire le son"), L("La bande son en M4A ou MP3")),
                       ("watermark", "\uE771", "#8B5CF6", L("Retirer un filigrane…"), L("Effacer un logo ou un nom d'utilisateur")),
@@ -190,7 +128,7 @@ class ToolsPage(QWidget):
 
         # Le fichier : zone de dépôt, puis aperçu une fois choisi.
         self.drop = _Drop()
-        self.drop.dropped.connect(self.set_source)
+        self.drop.dropped.connect(self.set_sources)
         self.drop.clicked.connect(self.pick)
         drop = QHBoxLayout(self.drop)
         drop.setContentsMargins(16, 14, 16, 14)
@@ -226,7 +164,7 @@ class ToolsPage(QWidget):
         self.options.addWidget(self._burn_options())
         layout.addWidget(self.options)
 
-        self.gpu = None
+        self.gpu, self.thumb, self.squeezed = None, None, None
         self.gpu_box = QCheckBox()
         self.gpu_box.setChecked(QSettings().value("toolsGpu", True, type=bool))
         self.gpu_box.toggled.connect(lambda on: QSettings().setValue("toolsGpu", on))
@@ -318,32 +256,82 @@ class ToolsPage(QWidget):
 
     def _compress_options(self):
         box, layout = self._box()
-        head = QLabel(L("Niveau"))
-        head.setObjectName("section")
-        layout.addWidget(head)
+        layout.setSpacing(12)
+        self.choice = ("level", "balanced")
+        self.levels = {}
         row = QHBoxLayout()
         row.setSpacing(10)
-        self.levels = []
-        for name, hint, crf, height in ((L("Légère"), L("Qualité presque identique, taille d'origine"), 23, None),
-                                        (L("Moyenne"), L("Bon équilibre, 1080p au plus"), 27, 1080),
-                                        (L("Forte"), L("Pour envoyer, 720p au plus"), 31, 720)):
-            button = QPushButton(f"{name}\n{hint}")
-            button.setCheckable(True)
-            button.setMinimumHeight(62)
-            button.setObjectName("level")
-            button.setStyleSheet("QPushButton#level { text-align:left; padding:10px 16px; border-radius:12px; }"
-                                 f"QPushButton#level:checked {{ border:2px solid {theme.accent()}; }}")
-            button.clicked.connect(lambda _c=False, i=len(self.levels): self._set_level(i))
+        for key, name, hint in (("light", L("Très compacte"), L("480p · fichier minuscule")),
+                                ("balanced", L("Équilibrée"), L("720p · idéale pour partager")),
+                                ("high", L("Haute qualité"), L("1080p · proche de l'original")),
+                                ("same", L("Même définition"), L("Garde la résolution, fichier bien plus léger"))):
+            button = self._choice_button(name, hint, ("level", key))
             row.addWidget(button, 1)
-            self.levels.append((button, crf, height))
         layout.addLayout(row)
-        self._set_level(1)
+        row = QHBoxLayout()
+        row.setSpacing(8)
+        head = QLabel(L("Ou une taille à ne pas dépasser"))
+        head.setObjectName("subtitle")
+        row.addWidget(head)
+        for limit in (8, 16, 25, 50, 100):
+            button = QPushButton(L("{size} Mo", size=limit))
+            button.setCheckable(True)
+            button.setMinimumHeight(34)
+            button.setStyleSheet(theme.toggle())
+            button.clicked.connect(lambda _c=False, v=limit: self._choose_size(("limit", v * 1e6)))
+            row.addWidget(button)
+            self.levels[("limit", limit * 1e6)] = (button, None, None)
+        row.addStretch(1)
+        layout.addLayout(row)
+        row = QHBoxLayout()
+        self.hevc = QCheckBox(L("Format HEVC, plus léger"))
+        self.hevc.setToolTip(L("Lu par les appareils récents. Désactivez-le pour un ancien ordinateur ou une vieille télé."))
+        self.hevc.setChecked(QSettings().value("compressionHEVC", False, type=bool))
+        self.hevc.toggled.connect(self._hevc_changed)
+        self.estimate = QLabel("")
+        self.estimate.setObjectName("section")
+        row.addWidget(self.hevc)
+        row.addStretch(1)
+        row.addWidget(self.estimate)
+        layout.addLayout(row)
+        self._estimates()
         return box
 
-    def _set_level(self, index):
-        self.level = index
-        for i, (button, _crf, _height) in enumerate(self.levels):
-            button.setChecked(i == index)
+    def _choice_button(self, name, hint, choice):
+        button = QPushButton()
+        button.setCheckable(True)
+        button.setMinimumHeight(76)
+        button.setObjectName("level")
+        button.setStyleSheet("QPushButton#level { text-align:left; padding:10px 16px; border-radius:12px; }"
+                             f"QPushButton#level:checked {{ border:2px solid {theme.accent()}; }}")
+        button.clicked.connect(lambda _c=False: self._choose_size(choice))
+        self.levels[choice] = (button, name, hint)
+        return button
+
+    def _choose_size(self, choice):
+        self.choice = choice
+        self._estimates()
+
+    def _hevc_changed(self, on):
+        QSettings().setValue("compressionHEVC", on)
+        self._estimates()
+
+    def _estimates(self):
+        """Annonce la taille obtenue pour chaque choix, avant de lancer quoi que ce soit."""
+        items = [squeezejob.source(path, info) for path, info in self.sources]
+        before = sum(item.bytes for item in items)
+        for choice, (button, name, hint) in self.levels.items():
+            button.setChecked(choice == self.choice)
+            plans = [squeezejob.plan(item, choice, self.hevc.isChecked()) for item in items]
+            after = sum(plan.bytes if plan.useful else item.bytes for plan, item in zip(plans, items))
+            useful = any(plan.useful for plan in plans)
+            text = "" if not items else (f"≈ {size(after)}  (−{round((1 - after / before) * 100)} %)" if useful else
+                                         L("Aucun gain") if any(plan.possible for plan in plans) else L("Trop longue pour cette taille."))
+            if name:
+                button.setText("\n".join(part for part in (name, hint, text) if part))
+            if choice == self.choice:
+                self.estimate.setText(text)
+                self.useful = useful or not items
 
     def _clip_options(self):
         box, layout = self._box()
@@ -377,13 +365,13 @@ class ToolsPage(QWidget):
 
     def _watermark_options(self):
         box, layout = self._box()
-        hint = QLabel(L("Tracez un rectangle autour du filigrane sur l'image : Cinevo l'efface sur toute la vidéo."))
-        hint.setObjectName("subtitle")
-        hint.setWordWrap(True)
-        self.zone = _ZonePicker()
-        layout.addWidget(hint)
-        layout.addWidget(self.zone, 1)
+        self.watermark = WatermarkPanel()
+        self.watermark.ready.connect(lambda _on: self._can_run())
+        layout.addWidget(self.watermark, 1)
         return box
+
+    def _can_run(self):
+        self.run_button.setEnabled(bool(self.source) and (self.tool != "watermark" or bool(self.watermark.zones)))
 
     def _burn_options(self):
         box, layout = self._box()
@@ -417,7 +405,13 @@ class ToolsPage(QWidget):
         # Le filigrane se trace sur l'image : il lui faut de la place ; les autres réglages restent compacts.
         for i in range(self.options.count()):
             self.options.widget(i).setVisible(i == self.options.currentIndex())
-        self.options.setMinimumHeight(320 if key == "watermark" else 0)
+        self.options.setMinimumHeight(360 if key == "watermark" else 0)
+        self.preview.setVisible(key != "watermark" or not self.source)
+        self.layout().setStretchFactor(self.options, 100 if key == "watermark" else 0)
+        self._can_run()
+        # La recherche du logo ne démarre que si on en a besoin.
+        if key == "watermark" and self.source and self.watermark.path != self.source and self.info.get("width"):
+            self.watermark.open(self.source, self.info, self.thumb)
         self.options.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Expanding if key == "watermark"
                                    else QSizePolicy.Policy.Maximum)
         self.options.setMaximumHeight(16777215 if key == "watermark" else self.options.currentWidget().sizeHint().height())
@@ -428,10 +422,28 @@ class ToolsPage(QWidget):
 
     def pick(self):
         from ..engine import documents_dir
-        path, _ = QFileDialog.getOpenFileName(self, L("Choisir un fichier"), documents_dir(),
-                                              L("Vidéos et sons") + " (*.mp4 *.mov *.m4v *.mkv *.webm *.m4a *.mp3 *.wav *.flac)")
-        if path:
-            self.set_source(path)
+        paths, _ = QFileDialog.getOpenFileNames(self, L("Choisir un fichier"), documents_dir(),
+                                                L("Vidéos et sons") + " (*.mp4 *.mov *.m4v *.mkv *.webm *.m4a *.mp3 *.wav *.flac)")
+        if paths:
+            self.set_sources(paths)
+
+    def set_sources(self, paths):
+        """Plusieurs vidéos : seule la compression les traite toutes, les autres outils prennent la première."""
+        if self.job:
+            self.window_.toast(L("Attendez la fin du travail en cours, ou annulez-le."))
+            return
+        self.set_source(paths[0])
+        if len(paths) < 2:
+            return
+        for path in paths[1:]:
+            info = ffmpeg.probe(path) if ffmpeg.available() else {}
+            if info.get("width"):
+                self.sources.append((path, info))
+        if len(self.sources) > 1:
+            self.source_label.setText(L("{count} vidéos", count=len(self.sources)))
+            self.source_detail.setText(size(sum(squeezejob.source(p, i).bytes for p, i in self.sources)))
+            self._estimates()
+            self.choose("compress")
 
     def set_source(self, path):
         if self.job:
@@ -439,6 +451,9 @@ class ToolsPage(QWidget):
             return
         self.source = path
         self.info = ffmpeg.probe(path) if ffmpeg.available() else {}
+        self.sources = [(path, self.info)] if self.info.get("width") else []
+        self.thumb = None
+        self._estimates()
         duration = self.info.get("duration") or 0
         details = [clock(duration)]
         if self.info.get("width"):
@@ -462,10 +477,11 @@ class ToolsPage(QWidget):
         if ffmpeg.available() and self.info.get("width"):
             from ..engine import cache_dir
             thumb = ffmpeg.thumbnail(path, os.path.join(cache_dir(), "outils"), width=960)
-            self.zone.set_image(QPixmap(thumb) if thumb else None)
+            self.thumb = thumb
             if thumb:
                 from ..util import rounded
                 self.preview.setPixmap(rounded(QPixmap(thumb), 192, 108, 12))
+        self.choose(self.tool)
 
     def _pick_subtitles(self):
         path, _ = QFileDialog.getOpenFileName(self, L("Sous-titres"), os.path.dirname(self.source or ""), "Sous-titres (*.srt *.vtt)")
@@ -484,12 +500,16 @@ class ToolsPage(QWidget):
         self.used_gpu = gpu if self.tool != "audio" else None
         base, ext = os.path.splitext(self.source)
         duration = self.info.get("duration") or 1
+        job = None
         if self.tool == "compress":
-            _button, crf, height = self.levels[self.level]
-            vf = ["-vf", f"scale=-2:'min({height},ih)'"] if height else []
-            args = ["-i", self.source, *vf, *ffmpeg.video_codec(crf, gpu=gpu),
-                    "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart"]
-            output = ffmpeg.unique(base + " (compressée).mp4")
+            if not self.sources:
+                self.window_.toast(L("Choisissez d'abord une vidéo."))
+                return
+            if not self.useful:
+                self.window_.toast(L("Déjà aussi légère que possible : l'original est gardé."))
+                return
+            job = squeezejob.SqueezeJob([path for path, _info in self.sources], self.choice, self.hevc.isChecked(), gpu)
+            self.used_gpu = None                     # ce travail se rabat lui-même sur le processeur
         elif self.tool == "clip":
             start, end = self.clip_start.value(), self.clip_end.value()
             if end <= start:
@@ -505,14 +525,11 @@ class ToolsPage(QWidget):
             args = ["-i", self.source, "-vn", *codec]
             output = ffmpeg.unique(base + "." + fmt)
         elif self.tool == "watermark":
-            zone = self.zone.zone(self.info.get("width") or 0, self.info.get("height") or 0)
-            if not zone:
-                self.window_.toast(L("Tracez d'abord le rectangle du filigrane sur l'image."))
+            if not self.watermark.zones:
+                self.window_.toast(L("Touchez le logo sur l'image : Cinevo reconnaît sa forme et n'efface que lui."))
                 return
-            x, y, w, h = zone
-            args = ["-i", self.source, "-vf", f"delogo=x={x}:y={y}:w={w}:h={h}", *ffmpeg.video_codec(20, gpu=gpu),
-                    "-c:a", "copy", "-movflags", "+faststart"]
-            output = ffmpeg.unique(base + " (sans filigrane).mp4")
+            job = wmjob.WatermarkJob(self.source, ffmpeg.unique(base + " (sans filigrane).mp4"), self.watermark.zones,
+                                     ffmpeg.video_codec(18, "veryfast", gpu))
         else:
             if not self.burn_path:
                 self.window_.toast(L("Choisissez un fichier de sous-titres."))
@@ -522,7 +539,7 @@ class ToolsPage(QWidget):
             args = ["-i", self.source, "-vf", f"subtitles='{escaped}':force_style='{style}'",
                     *ffmpeg.video_codec(20, gpu=gpu), "-c:a", "copy", "-movflags", "+faststart"]
             output = ffmpeg.unique(base + " (sous-titres incrustés).mp4")
-        self.job = ffmpeg.Job(args, duration, output)
+        self.job = job or ffmpeg.Job(args, duration, output)
         self.job.progress.connect(self._progress)
         self.job.finished.connect(self._done)
         self.started = time.monotonic()
@@ -549,6 +566,7 @@ class ToolsPage(QWidget):
 
     def _done(self, ok, detail):
         cancelled = bool(self.job and self.job.cancelled)
+        self.squeezed = getattr(self.job, "results", None)
         self.job = None
         if not ok and not cancelled and self.used_gpu:
             # La carte graphique refuse cette vidéo : on recommence sur le processeur, sans rien demander.
@@ -566,7 +584,7 @@ class ToolsPage(QWidget):
         if not ok:
             self.percent.setText("")
             self.result.setText("")
-            self.status.setText(L("Échec : {error}", error=detail[:300]))
+            self.status.setText(detail[:300] if self.squeezed else L("Échec : {error}", error=detail[:300]))
             return
         self.output = detail
         self.progress.setValue(1000)
@@ -581,12 +599,12 @@ class ToolsPage(QWidget):
     def _gain(self, output):
         """« 2,6 Go → 310 Mo (−88 %) »."""
         try:
-            before, after = os.path.getsize(self.source), os.path.getsize(output)
+            if not self.squeezed:
+                return size(os.path.getsize(output))
+            made = [(source, copy) for source, copy, _reason in self.squeezed if copy]
+            before, after = sum(os.path.getsize(source) for source, _copy in made), sum(os.path.getsize(copy) for _source, copy in made)
         except OSError:
             return ""
-        text = f"{size(before)} → {size(after)}"
-        if self.tool != "compress" or not before:
-            return size(after)
-        if after >= before:
-            return text + "  ·  " + L("la vidéo était déjà bien compressée")
-        return text + f"  (−{round((1 - after / before) * 100)} %)"
+        text = f"{size(before)} → {size(after)}  (−{round((1 - after / max(1, before)) * 100)} %)"
+        kept = len(self.squeezed) - len(made)
+        return text + ("  ·  " + L("{count} vidéo(s) déjà légère(s), gardée(s) telles quelles", count=kept) if kept else "")

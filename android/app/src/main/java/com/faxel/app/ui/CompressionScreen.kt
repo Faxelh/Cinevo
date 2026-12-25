@@ -1,39 +1,42 @@
 package com.faxel.app.ui
 
-import android.content.Context
-import com.faxel.app.data.str
 import android.content.ContentValues
+import android.content.Context
 import android.net.Uri
 import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
+import android.provider.OpenableColumns
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.VideoLibrary
-import androidx.activity.compose.BackHandler
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -41,7 +44,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -60,202 +65,311 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.media3.common.Effect
-import androidx.media3.common.MediaItem
-import androidx.media3.effect.Presentation
-import androidx.media3.transformer.DefaultEncoderFactory
-import androidx.media3.transformer.EditedMediaItem
-import androidx.media3.transformer.Effects
-import androidx.media3.transformer.ExportException
-import androidx.media3.transformer.ExportResult
-import androidx.media3.transformer.ProgressHolder
-import androidx.media3.transformer.Transformer
-import androidx.media3.transformer.VideoEncoderSettings
-import androidx.media3.common.MimeTypes
-import androidx.media3.common.util.UnstableApi
 import com.faxel.app.R
+import com.faxel.app.data.CompressionChoice
+import com.faxel.app.data.CompressionPlan
+import com.faxel.app.data.CompressionWork
 import com.faxel.app.data.Entry
+import com.faxel.app.data.Prefs
+import com.faxel.app.data.VideoFacts
+import com.faxel.app.data.str
 import com.faxel.app.engine.Engine
+import com.faxel.app.engine.Storage
 import java.io.File
-import kotlinx.coroutines.delay
+import java.util.UUID
+import kotlin.math.roundToInt
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.util.UUID
 
-private data class CompressQuality(val label: String, val shortSide: Int, val bitrate: Int, val estimate: Float)
-private val compressQualities = listOf(
-    CompressQuality("1080p", 1080, 5_000_000, 0.62f),
-    CompressQuality("720p", 720, 2_500_000, 0.38f),
-    CompressQuality("480p", 480, 1_000_000, 0.22f),
-    CompressQuality("360p", 360, 600_000, 0.15f),
+private enum class CompressStep { PICK, OPTIONS, RUN, DONE }
+
+private class CompressResult(val entry: Entry, val before: Double, val output: File?, val note: String?)
+
+private val limitSizes = listOf(8, 16, 25, 50, 100)
+private val levelNames = mapOf(
+    CompressionPlan.Level.LIGHT to (R.string.cp_level_light to R.string.cp_level_light_text),
+    CompressionPlan.Level.BALANCED to (R.string.cp_level_balanced to R.string.cp_level_balanced_text),
+    CompressionPlan.Level.HIGH to (R.string.cp_level_high to R.string.cp_level_high_text),
+    CompressionPlan.Level.SAME to (R.string.cp_level_same to R.string.cp_level_same_text),
 )
 
-@OptIn(UnstableApi::class)
+/** Compresse une ou plusieurs vidéos : choisir, régler, regarder avancer, garder. */
 @Composable
 fun CompressionScreen(onClose: () -> Unit) {
     val context = LocalContext.current
-    var selected by remember { mutableStateOf<Entry?>(null) }
-    var sourceTab by remember { mutableStateOf(0) }
-    var photoSource by remember { mutableStateOf(false) }
-    var sourceSize by remember { mutableStateOf(0L) }
-    var gallerySaveAttempted by remember { mutableStateOf(false) }
-    val videos = if (sourceTab == 0) listOfNotNull(selected).filter { photoSource }
-        else Engine.entries.filter { it.isVideo && it.exists }
-    var savedToGallery by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
-    val photoPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
-        if (uri != null && sourceTab == 0) scope.launch {
-            val picked = withContext(Dispatchers.IO) { copyPickedVideo(context, uri) }
-            if (sourceTab != 0) {
-                picked?.let { File(it.path).delete() }
-                return@launch
-            }
-            selected = picked
-            photoSource = picked != null
-            picked?.let { sourceSize = File(it.path).length() }
-        }
-    }
-    var quality by remember { mutableStateOf(compressQualities[1]) }
-    var transformer by remember { mutableStateOf<Transformer?>(null) }
-    var running by remember { mutableStateOf(false) }
+    var step by remember { mutableStateOf(CompressStep.PICK) }
+    var photos by remember { mutableStateOf(true) }
+    var picked by remember { mutableStateOf<List<Entry>>(emptyList()) }
+    var chosen by remember { mutableStateOf<List<Entry>>(emptyList()) }
+    var preparing by remember { mutableStateOf(false) }
+    var facts by remember { mutableStateOf<Map<String, VideoFacts>>(emptyMap()) }
+    var choice by remember { mutableStateOf<CompressionChoice>(CompressionChoice.Quality(CompressionPlan.Level.BALANCED)) }
+    var limit by remember { mutableStateOf(Prefs.prefs.getInt("compressionLimit", 16)) }
+    var hevc by remember { mutableStateOf(Prefs.prefs.getBoolean("compressionHEVC", true)) }
+    var job by remember { mutableStateOf<Job?>(null) }
+    var current by remember { mutableStateOf(0) }
     var progress by remember { mutableFloatStateOf(0f) }
-    var error by remember { mutableStateOf<String?>(null) }
-    var output by remember { mutableStateOf<File?>(null) }
-    var activeOutput by remember { mutableStateOf<File?>(null) }
-    var outputSize by remember { mutableStateOf(0L) }
+    var results by remember { mutableStateOf<List<CompressResult>>(emptyList()) }
+    var saved by remember { mutableStateOf<Boolean?>(null) }
+    var measured by remember { mutableStateOf(false) }
 
-    fun cancelCompression() {
-        transformer?.cancel()
-        activeOutput?.delete()
-        activeOutput = null
-        transformer = null
-        running = false
-    }
+    // Copies laissées par une fois précédente : la place est rendue.
+    LaunchedEffect(Unit) { withContext(Dispatchers.IO) { File(context.cacheDir, "FaxelCompression").deleteRecursively() } }
 
-    BackHandler(enabled = true) {
-        if (running) cancelCompression()
-        onClose()
-    }
-
-    LaunchedEffect(running, transformer) {
-        val current = transformer ?: return@LaunchedEffect
-        val holder = ProgressHolder()
-        while (running) {
-            if (current.getProgress(holder) == Transformer.PROGRESS_STATE_AVAILABLE) {
-                progress = holder.progress / 100f
-            }
-            delay(250)
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(20)) { uris ->
+        if (uris.isNotEmpty()) scope.launch {
+            preparing = true
+            val found = withContext(Dispatchers.IO) { uris.mapNotNull { copyPickedVideo(context, it) } }
+            preparing = false
+            picked = picked + found
+            chosen = chosen + found
         }
     }
 
-    Column(Modifier.fillMaxSize().background(Bg).statusBarsPadding().navigationBarsPadding()) {
+    fun back() {
+        when (step) {
+            CompressStep.PICK -> onClose()
+            CompressStep.OPTIONS -> step = CompressStep.PICK
+            CompressStep.RUN -> { job?.cancel(); job = null; step = CompressStep.OPTIONS }
+            CompressStep.DONE -> onClose()
+        }
+    }
+    BackHandler { back() }
+    KeepScreenOn(step == CompressStep.RUN)
+
+    fun estimate(value: CompressionChoice): Triple<Double, Boolean, Boolean> {
+        var size = 0.0
+        var useful = false
+        var possible = false
+        for (entry in chosen) {
+            val source = facts[entry.path]?.source ?: continue
+            val plan = value.plan(source, hevc)
+            size += if (plan.useful) plan.bytes else source.bytes
+            useful = useful || plan.useful
+            possible = possible || plan.possible
+        }
+        return Triple(size, useful, possible)
+    }
+
+    LaunchedEffect(step, chosen) {
+        if (step != CompressStep.OPTIONS) return@LaunchedEffect
+        measured = false
+        val missing = chosen.filter { it.path !in facts }
+        if (missing.isNotEmpty()) facts = facts + withContext(Dispatchers.IO) { missing.mapNotNull { e -> VideoFacts.of(File(e.path))?.let { e.path to it } } }
+        // On propose d'emblée le premier choix qui fait vraiment gagner de la place.
+        if (!estimate(choice).second) listOf(CompressionPlan.Level.SAME, CompressionPlan.Level.LIGHT)
+            .firstOrNull { estimate(CompressionChoice.Quality(it)).second }?.let { choice = CompressionChoice.Quality(it) }
+        measured = true
+    }
+
+    fun start() {
+        val list = chosen.filter { it.path in facts }
+        chosen = list
+        results = emptyList()
+        saved = null
+        step = CompressStep.RUN
+        job = scope.launch {
+            for ((k, entry) in list.withIndex()) {
+                current = k
+                progress = 0f
+                val file = File(entry.path)
+                val target = compressedTarget(file)
+                val before = file.length().toDouble()
+                val outcome = runCatching { CompressionWork.run(context, file, target, choice, hevc) { progress = it } }
+                val error = outcome.exceptionOrNull()
+                if (error is CancellationException) throw error
+                results = results + CompressResult(
+                    entry, before, target.takeIf { outcome.getOrNull() == CompressionWork.Outcome.DONE },
+                    when (outcome.getOrNull()) {
+                        CompressionWork.Outcome.DONE -> null
+                        CompressionWork.Outcome.ALREADY_LIGHT -> str(R.string.cp_already_light)
+                        CompressionWork.Outcome.TOO_LONG -> str(R.string.cp_too_long)
+                        null -> error?.localizedMessage ?: str(R.string.cp_failed)
+                    },
+                )
+            }
+            job = null
+            if (!photos) {
+                if (Storage.isPublic) results.forEach { r -> r.output?.let { Storage.scan(context, it.absolutePath) } }
+                Engine.rescan()
+            }
+            step = CompressStep.DONE
+        }
+    }
+
+    Column(Modifier.fillMaxSize().background(Bg).blockTouches().statusBarsPadding().navigationBarsPadding()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = { if (!running) onClose() }, enabled = !running) { Icon(Icons.Rounded.ArrowBack, null, tint = Ink) }
+            IconButton(onClick = { back() }) { Icon(Icons.Rounded.ArrowBack, null, tint = Ink) }
             Text(stringResource(R.string.home_compress), color = Ink, fontSize = 20.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-            if (running) IconButton(onClick = { cancelCompression(); onClose() }) { Icon(Icons.Rounded.Close, null, tint = Ink) }
         }
-
-        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            CompressionSourceTab("Photos", sourceTab == 0, Modifier.weight(1f)) {
-                if (sourceTab != 0) {
-                    sourceTab = 0
-                    selected = null
-                    photoSource = false
-                    sourceSize = 0L
-                    error = null
+        when (step) {
+            CompressStep.PICK -> {
+                Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    CompressionSourceTab("Photos", photos, Modifier.weight(1f)) { if (!photos) { photos = true; chosen = picked } }
+                    CompressionSourceTab(str(R.string.cp_app_videos), !photos, Modifier.weight(1f)) { if (photos) { photos = false; chosen = emptyList() } }
                 }
-            }
-            CompressionSourceTab(str(R.string.cp_app_videos), sourceTab == 1, Modifier.weight(1f)) {
-                if (sourceTab != 1) {
-                    sourceTab = 1
-                    selected = null
-                    photoSource = false
-                    sourceSize = 0L
-                    error = null
+                if (photos) {
+                    OutlinedButton(
+                        onClick = { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.VideoOnly)) }, enabled = !preparing,
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
+                    ) {
+                        if (preparing) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp) else Icon(Icons.Rounded.VideoLibrary, null)
+                        Spacer(Modifier.size(8.dp))
+                        Text(str(R.string.cp_pick_many))
+                    }
                 }
-            }
-        }
-
-        if (output == null) {
-            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                compressQualities.forEach { option ->
-                    Chip(option.label, quality == option) { quality = option }
-                }
-            }
-            if (sourceTab == 0) {
-                OutlinedButton(onClick = { photoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.VideoOnly)) },
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
-                    Icon(Icons.Rounded.VideoLibrary, null); Spacer(Modifier.size(8.dp)); Text(str(R.string.cp_pick_photos))
-                }
-                Text(str(R.string.cp_pick_desc), color = Muted, fontSize = 13.sp,
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp))
-            }
-            Text(if (sourceTab == 0) str(R.string.cp_your_video) else str(R.string.cp_choose), color = Muted, fontSize = 15.sp, fontWeight = FontWeight.SemiBold,
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp))
-    // Ne jamais réutiliser un élément Photos quand l'onglet « Vidéos de l'app »
-    // est actif : sinon le bouton pouvait compresser un fichier différent de
-    // celui affiché dans la liste.
-    val picked = selected?.takeIf { if (sourceTab == 1) !photoSource else photoSource }
-            if (picked != null) {
-                Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(str(R.string.cp_estimate, formatSize((sourceSize * quality.estimate).toDouble())), color = Muted, fontSize = 13.sp)
-                    if (running) {
-                        LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth(), color = accent)
-                        Text("Compression… ${(progress * 100).toInt()} %", color = Muted, fontSize = 12.sp)
-                    } else {
-                        Button(onClick = {
-                            savedToGallery = false
-                            gallerySaveAttempted = false
-                            startCompression(context, picked, quality,
-                                onStart = { job, file -> transformer = job; activeOutput = file; output = null; error = null; running = true },
-                                onDone = { file -> output = file; outputSize = file.length(); activeOutput = null; if (!photoSource) Engine.rescan(); running = false; transformer = null },
-                                reportError = { message -> activeOutput?.delete(); activeOutput = null; error = message; running = false; transformer = null })
-                        }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = accent)) {
-                            Icon(Icons.Rounded.VideoLibrary, null); Spacer(Modifier.size(8.dp)); Text("Compresser")
+                Text(str(R.string.cp_pick_hint), color = Muted, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp))
+                val videos = if (photos) picked else Engine.entries.filter { it.isVideo && it.exists }
+                if (videos.isEmpty()) {
+                    Box(Modifier.weight(1f)) {
+                        if (!photos) EmptyState(stringResource(R.string.no_videos), stringResource(R.string.no_videos_hint))
+                        else Text(str(R.string.cp_none_selected), color = Muted, modifier = Modifier.padding(16.dp))
+                    }
+                } else {
+                    LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        items(videos, key = { it.path }) { entry ->
+                            val on = chosen.any { it.path == entry.path }
+                            Row(
+                                Modifier.fillMaxWidth().padding(horizontal = 14.dp).clip(RoundedCornerShape(14.dp)).background(if (on) Surface2 else Surface1)
+                                    .clickable { chosen = if (on) chosen.filter { it.path != entry.path } else chosen + entry }.padding(10.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Thumb(entry.thumbnail, entry.path, modifier = Modifier.size(width = 112.dp, height = 63.dp).clip(RoundedCornerShape(9.dp)))
+                                Column(Modifier.weight(1f).padding(start = 11.dp)) {
+                                    Text(entry.title, color = Ink, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                                    Text(formatSize(remember(entry.path) { File(entry.path).length().toDouble() }), color = Muted, fontSize = 12.sp)
+                                }
+                                if (on) Icon(Icons.Rounded.CheckCircle, null, tint = accent, modifier = Modifier.size(22.dp))
+                            }
                         }
                     }
-                    error?.let { Text(it, color = Color(0xFFFF6B6B), fontSize = 13.sp) }
                 }
+                CompressBar(str(R.string.cp_next, chosen.size), chosen.isNotEmpty()) { step = CompressStep.OPTIONS }
             }
-            if (videos.isEmpty()) {
-                if (sourceTab == 1) EmptyState(stringResource(R.string.no_videos), stringResource(R.string.no_videos_hint))
-                else Text(str(R.string.cp_none_selected), color = Muted, modifier = Modifier.padding(16.dp))
-            } else {
-                LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    items(videos, key = { it.path }) { entry ->
+
+            CompressStep.OPTIONS -> {
+                val before = chosen.sumOf { facts[it.path]?.source?.bytes ?: 0.0 }
+                Column(
+                    Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 6.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    Text(
+                        if (chosen.size == 1) chosen[0].title else str(R.string.cp_count, chosen.size), color = Ink, fontSize = 16.sp,
+                        fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                    )
+                    if (before > 0) Text(formatSize(before), color = Muted, fontSize = 13.sp)
+                    if (!measured) CircularProgressIndicator(Modifier.size(26.dp), color = accent) else {
+                        levelNames.forEach { (level, names) ->
+                            val value = CompressionChoice.Quality(level)
+                            CompressRow(str(names.first), str(names.second), estimate(value), before, choice == value) { choice = value }
+                        }
+                        Text(str(R.string.cp_limit_title), color = Muted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 6.dp))
+                        val bound = CompressionChoice.Limit(limit * 1e6)
+                        CompressRow(str(R.string.cp_limit_row, limit), str(R.string.cp_limit_text), estimate(bound), before, choice == bound) { choice = bound }
+                        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            limitSizes.forEach { size ->
+                                Chip(str(R.string.cp_mb, size), limit == size) {
+                                    limit = size
+                                    choice = CompressionChoice.Limit(size * 1e6)
+                                    Prefs.prefs.edit().putInt("compressionLimit", size).apply()
+                                }
+                            }
+                        }
                         Row(
-                            Modifier.fillMaxWidth().padding(horizontal = 14.dp).clip(RoundedCornerShape(14.dp))
-                                .background(if (entry.path == selected?.path) Surface2 else Surface1)
-                                .clickable(enabled = !running) { selected = entry; photoSource = sourceTab == 0; sourceSize = File(entry.path).length() }
-                                .padding(10.dp),
+                            Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Surface1).padding(12.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Thumb(entry.thumbnail, entry.path, modifier = Modifier.size(width = 112.dp, height = 63.dp).clip(RoundedCornerShape(9.dp)))
-                            Column(Modifier.weight(1f).padding(start = 11.dp)) {
-                                Text(entry.title, color = Ink, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                                Text(formatSize(File(entry.path).length().toDouble()), color = Muted, fontSize = 12.sp)
+                            Column(Modifier.weight(1f)) {
+                                Text(str(R.string.cp_hevc), color = Ink, fontWeight = FontWeight.SemiBold)
+                                Text(str(R.string.cp_hevc_text), color = Muted, fontSize = 12.sp)
                             }
-                            if (entry.path == selected?.path) Icon(Icons.Rounded.CheckCircle, null, tint = accent, modifier = Modifier.size(22.dp))
+                            Switch(hevc, { hevc = it; Prefs.prefs.edit().putBoolean("compressionHEVC", it).apply() })
                         }
                     }
                 }
+                CompressBar(str(R.string.cp_start, chosen.size), measured && estimate(choice).second) { start() }
             }
-        } else {
-            Column(Modifier.weight(1f).fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                Text(str(R.string.cp_done_title), color = Ink, fontSize = 22.sp, fontWeight = FontWeight.Bold)
-                Text(str(R.string.cp_new_size, formatSize(outputSize.toDouble())), color = Muted)
-                val gain = if (sourceSize > 0) (100 - outputSize * 100 / sourceSize).toInt() else 0
-                Text("Gain : ${gain.coerceAtLeast(0)} %", color = accent, fontWeight = FontWeight.SemiBold)
-                Text(str(R.string.cp_kept), color = Muted)
-                if (photoSource) {
-                    Button(onClick = { gallerySaveAttempted = true; output?.let { file -> scope.launch { savedToGallery = withContext(Dispatchers.IO) { saveVideoToGallery(context, file) } } } },
-                        colors = ButtonDefaults.buttonColors(containerColor = accent)) {
-                        Text(if (savedToGallery) str(R.string.cp_saved_photos) else str(R.string.cp_save_photos))
+
+            CompressStep.RUN -> Column(
+                Modifier.weight(1f).fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
+            ) {
+                if (chosen.size > 1) Text(str(R.string.cp_which, current + 1, chosen.size), color = Muted, fontSize = 14.sp)
+                Text("${(progress * 100).toInt()} %", color = Ink, fontSize = 44.sp, fontWeight = FontWeight.Bold)
+                Spacer(Modifier.height(12.dp))
+                LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth(), color = accent)
+                Spacer(Modifier.height(12.dp))
+                Text(str(R.string.cp_awake), color = Muted, fontSize = 13.sp)
+                TextButton(onClick = { back() }) { Text(stringResource(R.string.cancel)) }
+            }
+
+            CompressStep.DONE -> {
+                val made = results.filter { it.output != null }
+                val old = made.sumOf { it.before }
+                val new = made.sumOf { it.output!!.length().toDouble() }
+                Column(
+                    Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    if (made.isNotEmpty()) {
+                        Text(str(R.string.cp_done_title), color = Ink, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                        Text("${formatSize(old)}  →  ${formatSize(new)}", color = Ink, fontSize = 19.sp, fontWeight = FontWeight.SemiBold)
+                        Text(str(R.string.cp_saving, formatSize(old - new), ((1 - new / old) * 100).roundToInt()), color = Color(0xFF34C759), fontWeight = FontWeight.SemiBold)
+                        if (!photos) Text(str(R.string.cp_kept), color = Muted)
                     }
-                    if (gallerySaveAttempted && !savedToGallery) Text(str(R.string.cp_save_failed), color = Color(0xFFFF6B6B))
+                    results.filter { it.note != null }.forEach { result ->
+                        Column {
+                            if (results.size > 1) Text(result.entry.title, color = Ink, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(result.note.orEmpty(), color = Muted, fontSize = 14.sp)
+                        }
+                    }
+                    if (saved == false) Text(str(R.string.cp_save_failed), color = Color(0xFFFF6B6B))
+                    if (made.isNotEmpty()) {
+                        if (photos) Button(
+                            onClick = { scope.launch { saved = withContext(Dispatchers.IO) { made.map { saveVideoToGallery(context, it.output!!) }.all { it } } } },
+                            enabled = saved != true, colors = ButtonDefaults.buttonColors(containerColor = accent), modifier = Modifier.fillMaxWidth(),
+                        ) { Text(str(if (saved == true) R.string.cp_saved_photos else R.string.cp_save_photos)) }
+                        OutlinedButton(onClick = { Exporter.share(context, made.mapNotNull { it.output }) }, modifier = Modifier.fillMaxWidth()) {
+                            Text(stringResource(R.string.share))
+                        }
+                    }
                 }
-                Button(onClick = onClose, colors = ButtonDefaults.buttonColors(containerColor = accent)) { Text(str(R.string.cp_finished)) }
+                CompressBar(str(R.string.cp_finished), true, onClose)
+            }
+        }
+    }
+}
+
+@Composable
+private fun CompressBar(text: String, enabled: Boolean, onClick: () -> Unit) {
+    Box(Modifier.fillMaxWidth().background(Surface1).padding(horizontal = 16.dp, vertical = 10.dp), contentAlignment = Alignment.Center) {
+        Button(
+            onClick = onClick, enabled = enabled, shape = RoundedCornerShape(14.dp), colors = ButtonDefaults.buttonColors(containerColor = accent),
+            modifier = Modifier.widthIn(max = 560.dp).fillMaxWidth().height(50.dp),
+        ) { Text(text, fontWeight = FontWeight.Bold) }
+    }
+}
+
+@Composable
+private fun CompressRow(title: String, detail: String, found: Triple<Double, Boolean, Boolean>, before: Double, selected: Boolean, onClick: () -> Unit) {
+    val (size, useful, possible) = found
+    Row(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Surface1)
+            .border(2.dp, if (selected) accent else Color.Transparent, RoundedCornerShape(14.dp)).clickable(onClick = onClick).padding(13.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(title, color = Ink, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+            Text(detail, color = Muted, fontSize = 12.sp)
+        }
+        Column(horizontalAlignment = Alignment.End) {
+            if (useful) {
+                Text("≈ " + formatSize(size), color = Ink, fontWeight = FontWeight.SemiBold)
+                Text("−${((1 - size / before) * 100).roundToInt()} %", color = Color(0xFF34C759), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+            } else {
+                Text(str(if (possible) R.string.cp_no_gain else R.string.cp_impossible), color = Muted, fontSize = 13.sp)
             }
         }
     }
@@ -274,58 +388,26 @@ private fun CompressionSourceTab(text: String, selected: Boolean, modifier: Modi
     }
 }
 
-@OptIn(UnstableApi::class)
-private fun startCompression(
-    context: Context,
-    entry: Entry,
-    quality: CompressQuality,
-    onStart: (Transformer, File) -> Unit,
-    onDone: (File) -> Unit,
-    reportError: (String) -> Unit,
-) {
-    val input = File(entry.path)
-    if (!input.isFile) { reportError(str(R.string.cp_no_video2)); return }
-    val stem = input.nameWithoutExtension + str(R.string.cp_suffix)
-    var destination = File(input.parentFile, "$stem.mp4")
-    var suffix = 2
-    while (destination.exists()) destination = File(input.parentFile, "$stem ${suffix++}.mp4")
-    try {
-        val encoderFactory = DefaultEncoderFactory.Builder(context)
-            .setRequestedVideoEncoderSettings(VideoEncoderSettings.Builder().setBitrate(quality.bitrate).build())
-            .build()
-        val built = Transformer.Builder(context)
-            .setVideoMimeType(MimeTypes.VIDEO_H264)
-            .setAudioMimeType(MimeTypes.AUDIO_AAC)
-            .setEncoderFactory(encoderFactory)
-            .addListener(object : Transformer.Listener {
-                override fun onCompleted(composition: androidx.media3.transformer.Composition, result: ExportResult) {
-                    onDone(destination)
-                }
-                override fun onError(composition: androidx.media3.transformer.Composition, result: ExportResult, exception: ExportException) {
-                    destination.delete()
-                    reportError(exception.localizedMessage ?: str(R.string.cp_failed))
-                }
-            })
-            .build()
-        val effects = Effects(emptyList(), listOf<Effect>(Presentation.createForHeight(quality.shortSide)))
-        val edited = EditedMediaItem.Builder(MediaItem.fromUri(Uri.fromFile(input))).setEffects(effects).build()
-        onStart(built, destination)
-        built.start(edited, destination.absolutePath)
-    } catch (failure: Exception) {
-        destination.delete()
-        reportError(failure.localizedMessage ?: str(R.string.cp_cannot))
-    }
+/** « Ma vidéo (compressée).mp4 » à côté de l'original, sans écraser un fichier existant. */
+private fun compressedTarget(file: File): File {
+    val stem = file.nameWithoutExtension + str(R.string.cp_suffix)
+    var target = File(file.parentFile, "$stem.mp4")
+    var n = 2
+    while (target.exists()) target = File(file.parentFile, "$stem ${n++}.mp4")
+    return target
 }
 
 private fun copyPickedVideo(context: Context, uri: Uri): Entry? = runCatching {
-    val directory = File(context.cacheDir, "FaxelCompression").apply { mkdirs() }
-    val output = File(directory, "source-${UUID.randomUUID()}.mp4")
+    val id = UUID.randomUUID().toString()
+    val name = context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { if (it.moveToFirst()) it.getString(0) else null }
+        ?.substringBeforeLast('.')?.replace(Regex("[/\\\\:*?\"<>|]"), " ")?.trim()?.ifBlank { null } ?: str(R.string.cp_from_photos)
+    val folder = File(File(context.cacheDir, "FaxelCompression"), id).apply { mkdirs() }
+    val output = File(folder, "$name.mp4")
     context.contentResolver.openInputStream(uri)?.use { input ->
         output.outputStream().use { stream -> input.copyTo(stream) }
     } ?: return null
     Entry(
-        uid = "photo-${UUID.randomUUID()}", path = output.absolutePath,
-        title = uri.lastPathSegment?.substringAfterLast('/')?.substringBefore('?')?.ifBlank { null } ?: str(R.string.cp_from_photos),
+        uid = "photo-$id", path = output.absolutePath, title = name,
         duration = null, filesize = output.length().toDouble(), thumbnail = null, date = "", uploader = "",
         platformName = "Photos", sourceUrl = uri.toString(), mediaType = "video", isFolder = false, exists = true,
     )

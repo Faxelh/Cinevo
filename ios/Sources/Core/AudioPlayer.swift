@@ -810,6 +810,7 @@ final class AudioPlayer: NSObject, ObservableObject {
                 return
             }
             self.currentTime = self.position()
+            if self.node.isPlaying, let track = self.current { MySpace.shared.played(track, video: false) }
             // Fin du morceau détectée par la position (au cas où iOS n'envoie pas le rappel).
             if self.duration > 1, self.currentTime >= self.duration - 0.05, self.node.isPlaying {
                 AudioLog.add("Fin du morceau n°\(self.index + 1) (position)")

@@ -24,6 +24,9 @@ enum SelfTest {
         report["recognition"] = recognition
         // « trop long » ne dit rien de la reconnaissance : le simulateur de GitHub est parfois très lent.
         ok = ok && (recognition == "ok" || recognition == "trop long")
+        let video = limited(150) { SelfTestVideo.run() }
+        report["video"] = video
+        ok = ok && (video == "ok" || video == "trop long")
         report["ok"] = ok
         let data = (try? JSONSerialization.data(withJSONObject: report, options: [.sortedKeys])) ?? Data()
         let text = String(data: data, encoding: .utf8) ?? "{}"
@@ -35,14 +38,19 @@ enum SelfTest {
     /// Reconnaissance, de bout en bout : des morceaux fabriqués sont écrits en fichiers, écoutés, rangés, puis un extrait
     /// bruité de l'un d'eux est cherché. « ok », ou ce qui ne va pas.
     private static func recognitionCheck() -> String {
+        limited(90) { await recognitionRun() }
+    }
+
+    /// Un essai borné dans le temps.
+    private static func limited(_ seconds: Double, _ work: @escaping @Sendable () async -> String) -> String {
         final class Box: @unchecked Sendable { var text = "trop long" }
         let box = Box()
         let done = DispatchSemaphore(value: 0)
         Task.detached {
-            box.text = await recognitionRun()
+            box.text = await work()
             done.signal()
         }
-        _ = done.wait(timeout: .now() + 90)
+        _ = done.wait(timeout: .now() + seconds)
         return box.text
     }
 

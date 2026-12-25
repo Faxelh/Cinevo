@@ -268,5 +268,13 @@
  "Dans une vidéo…": "In einem Video…",
  "Chaque morceau de Cinevo est écouté une fois, peu à peu, sur cet ordinateur. Ensuite il est reconnu en quelques secondes, même sans Internet. Gardez cette page ouverte pour aller plus vite.": "Jeder Titel in Cinevo wird nach und nach einmal auf diesem Computer angehört. Danach wird er in wenigen Sekunden erkannt, auch ohne Internet. Lassen Sie diese Seite geöffnet, damit es schneller geht.",
  "Ce morceau n'est pas dans votre bibliothèque. Sur téléphone, Cinevo peut aussi demander à l'iPhone ou à Google ; ici, cherchez-le dans « Recherche en ligne ».": "Dieser Titel ist nicht in Ihrer Bibliothek. Auf dem Telefon kann Cinevo auch das iPhone oder Google fragen; suchen Sie ihn hier unter „Online-Suche“.",
- "Vidéos et sons": "Videos und Töne"
+ "Vidéos et sons": "Videos und Töne",
+ "Clic droit sur une vidéo de la Bibliothèque › Ma note.": "Rechtsklick auf ein Video in der Mediathek › Meine Bewertung.",
+ "Copier l'image": "Bild kopieren",
+ "Enregistrer l'image…": "Bild speichern…",
+ "Image copiée.": "Bild kopiert.",
+ "Image enregistrée.": "Bild gespeichert.",
+ "Copiez le lien de la vidéo, collez-le sur l'accueil et cliquez sur Télécharger. Vous pouvez aussi ouvrir le site dans le Navigateur de Cinevo et cliquer sur le bouton de téléchargement.": "Kopieren Sie den Link des Videos, fügen Sie ihn auf der Startseite ein und klicken Sie auf Herunterladen. Sie können die Seite auch im Browser von Cinevo öffnen und auf die Download-Taste klicken.",
+ "Outils › Retirer un filigrane, puis choisissez la vidéo. Cinevo cherche le logo tout seul, même s'il change de coin. Comparez Avant et Après, puis créez la copie. S'il ne trouve rien, cliquez sur le logo dans l'image.": "Werkzeuge › Wasserzeichen entfernen, dann das Video wählen. Cinevo sucht das Logo selbst, auch wenn es die Ecke wechselt. Vergleichen Sie Vorher und Nachher, dann erstellen Sie die Kopie. Wird nichts gefunden, klicken Sie auf das Logo im Bild.",
+ "Outils › Compresser une copie. Choisissez une ou plusieurs vidéos, puis une qualité ou une taille à ne pas dépasser. La taille obtenue est annoncée avant de commencer.": "Werkzeuge › Kopie komprimieren. Wählen Sie ein oder mehrere Videos, dann eine Qualität oder eine Höchstgröße. Die Zielgröße wird vor dem Start angezeigt."
 }

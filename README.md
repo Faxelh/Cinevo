@@ -42,7 +42,10 @@ Tous les fichiers sont dans les [**Releases**](https://github.com/Faxelh/Cinevo/
 
 ### 🛠️ Outils
 
-- Compresser, couper un extrait, extraire le son, flouter un filigrane, incruster des sous-titres. L'original n'est jamais modifié.
+- Retirer un filigrane : Cinevo trouve le logo tout seul, même s'il change de coin, et montre l'image avant et après.
+- Compresser une ou plusieurs vidéos, par qualité ou sous une taille à ne pas dépasser.
+- Couper un extrait, extraire le son, incruster des sous-titres. L'original n'est jamais modifié.
+- Mon espace : profil, historique de lecture, notes sur vos vidéos, statistiques et carte à partager. Sans compte, tout reste sur l'appareil.
 
 Certaines fonctions dépendent de l'appareil : l'historique des nouveautés, dans l'app, précise à chaque fois lequel est concerné.
 

@@ -136,6 +136,7 @@ object VideoState {
             .build().also { created ->
                 player = created
                 created.addListener(listener)
+                com.faxel.app.data.MySpace.watch(created, video = true)
             }
         exo.trackSelectionParameters = exo.trackSelectionParameters.buildUpon()
             .setPreferredTextLanguage(if (Prefs.autoSubtitles.value) Locale.getDefault().language else null)

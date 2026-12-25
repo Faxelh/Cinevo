@@ -268,5 +268,13 @@
  "Dans une vidéo…": "In a video…",
  "Chaque morceau de Cinevo est écouté une fois, peu à peu, sur cet ordinateur. Ensuite il est reconnu en quelques secondes, même sans Internet. Gardez cette page ouverte pour aller plus vite.": "Each song in Cinevo is listened to once, little by little, on this computer. After that it is recognized in a few seconds, even without Internet. Keep this page open to go faster.",
  "Ce morceau n'est pas dans votre bibliothèque. Sur téléphone, Cinevo peut aussi demander à l'iPhone ou à Google ; ici, cherchez-le dans « Recherche en ligne ».": "This song isn't in your library. On a phone, Cinevo can also ask the iPhone or Google; here, look for it in “Online search”.",
- "Vidéos et sons": "Videos and sounds"
+ "Vidéos et sons": "Videos and sounds",
+ "Clic droit sur une vidéo de la Bibliothèque › Ma note.": "Right-click a video in the Library › My rating.",
+ "Copier l'image": "Copy the picture",
+ "Enregistrer l'image…": "Save the picture…",
+ "Image copiée.": "Picture copied.",
+ "Image enregistrée.": "Picture saved.",
+ "Copiez le lien de la vidéo, collez-le sur l'accueil et cliquez sur Télécharger. Vous pouvez aussi ouvrir le site dans le Navigateur de Cinevo et cliquer sur le bouton de téléchargement.": "Copy the video link, paste it on the home page and click Download. You can also open the site in Cinevo's Browser and click the download button.",
+ "Outils › Retirer un filigrane, puis choisissez la vidéo. Cinevo cherche le logo tout seul, même s'il change de coin. Comparez Avant et Après, puis créez la copie. S'il ne trouve rien, cliquez sur le logo dans l'image.": "Tools › Remove a watermark, then choose the video. Cinevo looks for the logo on its own, even if it moves around. Compare Before and After, then create the copy. If it finds nothing, click the logo in the picture.",
+ "Outils › Compresser une copie. Choisissez une ou plusieurs vidéos, puis une qualité ou une taille à ne pas dépasser. La taille obtenue est annoncée avant de commencer.": "Tools › Compress a copy. Choose one or more videos, then a quality or a size not to exceed. The resulting size is shown before you start."
 }

@@ -89,6 +89,10 @@ class MainWindow(QMainWindow):
         self.audio = AudioBar(self, self.audio_engine)
         right_layout.addWidget(self.audio)
 
+        # « Mon espace » : ce que jouent les deux lecteurs entre dans le journal.
+        from .journal import Space
+        self.space = Space(os.path.join(data_dir(), "mon-espace"))
+        self.audio_engine.position_changed.connect(self._heard)
         self.home = HomePage(self)
         # Bibliothèque de reconnaissance : remplie peu à peu, une fois l'app tranquille.
         self.sounds = SoundLibrary(self.engine, os.path.join(data_dir(), "reconnaissance"))
@@ -106,17 +110,21 @@ class MainWindow(QMainWindow):
         self.devices = DevicesPage(self)
         from .pages.films import FilmsPage
         self.films = FilmsPage(self)
+        from .pages.space import SpacePage
+        self.space_page = SpacePage(self)
         self.settings_page = SettingsPage(self)
         self.now_playing = NowPlaying(self, self.audio_engine)
         self.video = VideoPlayer()
         self.video.closed.connect(self._close_video)
+        self.video.player.positionChanged.connect(self._watched)
         self.video.closed.connect(lambda: self.home.refresh())
         self.video.closed.connect(lambda: self.library.view.viewport().update())
         self.pages = [("home", L("Accueil"), self.home), ("download", L("Télécharger"), self.download),
                       ("library", L("Bibliothèque"), self.library), ("globe", L("Navigateur"), self.browser),
                       ("\uE8B2", L("Films libres"), self.films),
                       ("\uE90F", L("Outils"), self.tools),
-                      ("\uE8EA", L("Mes appareils"), self.devices), ("settings", L("Réglages"), self.settings_page)]
+                      ("\uE8EA", L("Mes appareils"), self.devices),
+                      ("\uE77B", L("Mon espace"), self.space_page), ("settings", L("Réglages"), self.settings_page)]
         self.group = QButtonGroup(self)
         self.nav = []
         for index, (glyph, label, page) in enumerate(self.pages):
@@ -168,6 +176,18 @@ class MainWindow(QMainWindow):
         QTimer.singleShot(800, lambda: appicon.startup(self, self.build))
         if QSettings().value("autoUpdate", True, type=bool):
             QTimer.singleShot(4000, lambda: self.check_updates(manual=False))
+
+    # -- journal de lecture -----------------------------------------------
+
+    def _heard(self, _ms, _duration):
+        path = self.audio_engine.current()
+        if path and self.audio_engine.playing():
+            self.space.played(path, os.path.splitext(os.path.basename(path))[0], video=False)
+
+    def _watched(self, _ms):
+        path = self.video.current()
+        if path and self.video.player.isPlaying():
+            self.space.played(path, self.video.titles.get(path) or os.path.splitext(os.path.basename(path))[0], video=True)
 
     # -- navigation -------------------------------------------------------
 
@@ -332,7 +352,9 @@ class MainWindow(QMainWindow):
     def closeEvent(self, event):
         QSettings().setValue("geometry", self.saveGeometry())
         self.sounds.stop()
+        self.space.save()
         self.download.recognize.stop()
+        self.tools.watermark.close_video()
         self.video.close_player()
         self.devices.release()
         self.browser.release()

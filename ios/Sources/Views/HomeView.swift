@@ -140,7 +140,10 @@ struct HomeView: View {
                     .background(Color(.secondarySystemBackground), in: Circle())
             }
             .buttonStyle(.plain)
-            Button { model.tab = .settings } label: {
+            Button {
+                SettingsNavigator.shared.path = [.space]
+                model.tab = .settings
+            } label: {
                 ProfilePhoto(size: 72, placeholder: AppIconOption.currentPreview)
                     .overlay(Circle().stroke(Color.white.opacity(0.7), lineWidth: 2))
             }

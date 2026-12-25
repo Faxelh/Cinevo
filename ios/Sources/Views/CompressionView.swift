@@ -21,144 +21,170 @@ private enum CompressionSource: Identifiable {
 /// Informations affichées avant de compresser.
 private struct VideoFacts {
     var name = ""
-    var duration = 0.0
-    var bytes = 0.0
-    var width = 0.0
-    var height = 0.0
+    var source = CompressionPlan.Source()
 
-    var shortEdge: Double { min(width, height) }
     var resolution: String {
-        guard width > 0, height > 0 else { return "—" }
-        return "\(Int(max(width, height)))×\(Int(min(width, height)))"
+        guard source.width > 0, source.height > 0 else { return "—" }
+        return "\(source.width)×\(source.height)"
     }
 }
 
-/// Une qualité de compression proposée.
-private struct CompressionPreset: Identifiable {
-    let id: String
-    let title: String
-    let detail: String
-    let icon: String
-    let exportPreset: String
-    /// Petit côté visé en pixels (0 : on garde la définition d'origine).
-    let shortEdge: Double
-    /// Débit vidéo visé (kb/s) pour estimer la taille du fichier.
-    let videoKbps: Double
-
-    static var all: [CompressionPreset] {
-        [
-            CompressionPreset(id: "small", title: L("Très compacte"), detail: L("480p · fichier minuscule"),
-                              icon: "arrow.down.right.and.arrow.up.left", exportPreset: AVAssetExportPreset640x480,
-                              shortEdge: 480, videoKbps: 900),
-            CompressionPreset(id: "balanced", title: L("Équilibrée"), detail: L("720p · idéale pour partager"),
-                              icon: "scale.3d", exportPreset: AVAssetExportPreset1280x720,
-                              shortEdge: 720, videoKbps: 2200),
-            CompressionPreset(id: "high", title: L("Haute qualité"), detail: L("1080p · proche de l'original"),
-                              icon: "sparkles.tv", exportPreset: AVAssetExportPreset1920x1080,
-                              shortEdge: 1080, videoKbps: 4500),
-            CompressionPreset(id: "hevc", title: L("Même définition (HEVC)"),
-                              detail: L("Garde la résolution, fichier bien plus léger"),
-                              icon: "wand.and.stars", exportPreset: AVAssetExportPresetHEVCHighestQuality,
-                              shortEdge: 0, videoKbps: 0),
-        ]
+private extension CompressionPlan.Level {
+    var title: String {
+        switch self {
+        case .light: return L("Très compacte")
+        case .balanced: return L("Équilibrée")
+        case .high: return L("Haute qualité")
+        case .same: return L("Même définition")
+        }
     }
 
-    /// Taille approximative du fichier obtenu. On part du débit réel de la vidéo : une vidéo déjà
-    /// très légère ne gagne presque rien en baissant la définition, mais gagne beaucoup en HEVC.
-    func estimate(for facts: VideoFacts) -> Double {
-        guard facts.bytes > 0 else { return 0 }
-        guard facts.duration >= 1 else { return facts.bytes * (shortEdge == 0 ? 0.5 : 0.6) }
-        if shortEdge == 0 { return facts.bytes * 0.5 }
-        let sourceEdge = facts.shortEdge > 0 ? facts.shortEdge : shortEdge
-        let edge = min(shortEdge, sourceEdge)
-        // Taille à qualité égale : proportionnelle au nombre de pixels (un peu de marge pour le ré-encodage).
-        let byPixels = facts.bytes * pow(edge / sourceEdge, 2) * 0.9
-        // Plafond du débit visé par ce niveau de qualité.
-        let byBitrate = facts.duration * (videoKbps * pow(edge / shortEdge, 2) + 128) * 1000 / 8
-        return min(byPixels, byBitrate, facts.bytes * 0.98)
+    var detail: String {
+        switch self {
+        case .light: return L("480p · fichier minuscule")
+        case .balanced: return L("720p · idéale pour partager")
+        case .high: return L("1080p · proche de l'original")
+        case .same: return L("Garde la résolution, fichier bien plus léger")
+        }
+    }
+
+    var icon: String {
+        switch self {
+        case .light: return "arrow.down.right.and.arrow.up.left"
+        case .balanced: return "scale.3d"
+        case .high: return "sparkles.tv"
+        case .same: return "wand.and.stars"
+        }
     }
 }
 
 // MARK: - Travail de compression
 
-/// Lance et suit une compression ; le résultat est écrit dans un fichier temporaire.
+/// Compresse une ou plusieurs vidéos à la suite ; les résultats sont écrits dans un dossier temporaire.
 private final class CompressionJob: ObservableObject {
-    enum Phase: Equatable {
-        case idle
-        case running
-        case done
-        case failed(String)
+    enum Phase: Equatable { case idle, running, done }
+
+    struct Result: Identifiable {
+        let source: CompressionSource
+        let name: String
+        let before: Double
+        /// Copie obtenue, s'il y en a une.
+        var output: URL?
+        var after = 0.0
+        var note: String?
+        var id: String { source.id }
     }
 
-    @Published var phase: Phase = .idle
-    @Published var progress = 0.0
-    @Published var output: URL?
-    @Published var outputBytes = 0.0
-    private var session: AVAssetExportSession?
-    private var timer: Timer?
+    @Published private(set) var phase: Phase = .idle
+    @Published private(set) var progress = 0.0
+    @Published private(set) var current = 0
+    @Published private(set) var results: [Result] = []
+    private(set) var total = 0
+    private var pipe: VideoPipe?
+    private let longTask = LongTask()
 
-    func start(asset: AVAsset, preset requested: String) {
+    var made: [Result] { results.filter { $0.output != nil } }
+
+    func start(_ items: [(source: CompressionSource, facts: VideoFacts)], choice: CompressionChoice, hevc: Bool) {
+        guard phase != .running, !items.isEmpty else { return }
         discard()
-        progress = 0
+        let pipe = VideoPipe()
+        self.pipe = pipe
+        total = items.count
         phase = .running
-        var preset = requested
-        if !AVAssetExportSession.exportPresets(compatibleWith: asset).contains(preset) {
-            preset = AVAssetExportPresetMediumQuality
-        }
-        guard let export = AVAssetExportSession(asset: asset, presetName: preset) else {
-            phase = .failed(L("Cette vidéo ne peut pas être compressée."))
-            return
-        }
-        let type: AVFileType = export.supportedFileTypes.contains(.mp4) ? .mp4 : .mov
-        guard export.supportedFileTypes.contains(type) else {
-            phase = .failed(L("Le format de compression n'est pas compatible avec cette vidéo."))
-            return
-        }
-        let url = FileManager.default.temporaryDirectory
-            .appendingPathComponent(UUID().uuidString + (type == .mp4 ? ".mp4" : ".mov"))
-        export.outputURL = url
-        export.outputFileType = type
-        export.shouldOptimizeForNetworkUse = true
-        session = export
-        timer = Timer.scheduledTimer(withTimeInterval: 0.2, repeats: true) { [weak self] _ in
-            guard let self = self, let current = self.session else { return }
-            self.progress = Double(current.progress)
-        }
-        export.exportAsynchronously { [weak self] in
-            DispatchQueue.main.async {
-                guard let self = self else { return }
-                self.timer?.invalidate()
-                self.timer = nil
-                let status = export.status
-                self.session = nil
-                if status == .completed {
-                    self.progress = 1
-                    self.output = url
-                    let attributes = try? FileManager.default.attributesOfItem(atPath: url.path)
-                    self.outputBytes = (attributes?[.size] as? NSNumber)?.doubleValue ?? 0
-                    self.phase = .done
-                } else {
-                    try? FileManager.default.removeItem(at: url)
-                    self.phase = status == .cancelled
-                        ? .idle
-                        : .failed(export.error?.localizedDescription ?? L("La compression a échoué."))
+        longTask.begin("compression")
+        DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+            for (k, item) in items.enumerated() {
+                if pipe.isStopped { break }
+                DispatchQueue.main.async {
+                    self?.current = k
+                    self?.progress = 0
                 }
+                var result = Result(source: item.source, name: item.facts.name, before: item.facts.source.bytes)
+                let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+                try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+                let base = (item.facts.name as NSString).deletingPathExtension
+                let url = folder.appendingPathComponent((base.isEmpty ? "video" : base) + ".mp4")
+                do {
+                    guard let asset = compressionAsset(item.source, download: true) else { throw VideoPipeError.unreadable }
+                    let outcome = try CompressionWork.run(asset, bytes: result.before, choice: choice, hevc: hevc, to: url, pipe: pipe) { value in
+                        DispatchQueue.main.async { self?.progress = value }
+                    }
+                    switch outcome {
+                    case .done(let size):
+                        result.output = url
+                        result.after = size
+                    case .alreadyLight:
+                        result.note = L("Déjà aussi légère que possible : l'original est gardé.")
+                    case .tooLong:
+                        result.note = L("Trop longue pour cette taille.")
+                    }
+                } catch VideoPipeError.cancelled {
+                    try? FileManager.default.removeItem(at: folder)
+                    break
+                } catch {
+                    result.note = error.localizedDescription
+                }
+                if result.output == nil { try? FileManager.default.removeItem(at: folder) }
+                let final = result
+                DispatchQueue.main.async { self?.results.append(final) }
+            }
+            DispatchQueue.main.async {
+                guard let self else { return }
+                self.pipe = nil
+                self.longTask.end()
+                self.phase = self.results.isEmpty ? .idle : .done
             }
         }
     }
 
-    func cancel() {
-        session?.cancelExport()
-    }
+    func cancel() { pipe?.cancel() }
 
-    /// Supprime le fichier temporaire et revient à l'état initial.
+    /// Supprime les fichiers temporaires et revient à l'état initial.
     func discard() {
-        timer?.invalidate()
-        timer = nil
-        if let output = output { try? FileManager.default.removeItem(at: output) }
-        output = nil
-        outputBytes = 0
-        if phase != .running { phase = .idle }
+        guard phase != .running else { return }
+        for result in results { if let output = result.output { try? FileManager.default.removeItem(at: output.deletingLastPathComponent()) } }
+        results = []
+        progress = 0
+        current = 0
+        phase = .idle
+    }
+}
+
+/// La vidéo choisie, prête à être lue. Hors du fil principal ; `download` : va la chercher sur iCloud si besoin.
+private func compressionAsset(_ source: CompressionSource, download: Bool) -> AVAsset? {
+    switch source {
+    case .app(let track): return AVURLAsset(url: track.fileURL)
+    case .photo(let photo):
+        final class Box: @unchecked Sendable { var asset: AVAsset? }
+        let box = Box()
+        let done = DispatchSemaphore(value: 0)
+        let options = PHVideoRequestOptions()
+        options.isNetworkAccessAllowed = download
+        options.version = .current
+        PHImageManager.default().requestAVAsset(forVideo: photo, options: options) { asset, _, _ in
+            box.asset = asset
+            done.signal()
+        }
+        _ = done.wait(timeout: .now() + (download ? 600 : 10))
+        return box.asset
+    }
+}
+
+private func compressionFacts(_ source: CompressionSource) -> VideoFacts {
+    switch source {
+    case .app(let track):
+        return VideoFacts(name: track.title, source: .init(AVURLAsset(url: track.fileURL), bytes: fileSize(track.path)))
+    case .photo(let photo):
+        let bytes = photoAssetSize(photo)
+        var facts = VideoFacts(name: photoAssetName(photo))
+        if let asset = compressionAsset(source, download: false) { facts.source = .init(asset, bytes: bytes) }
+        if facts.source.width == 0 {      // encore sur iCloud : on part de ce que Photos sait déjà
+            let sound = 128.0, rate = photo.duration > 0 ? bytes * 8 / 1000 / photo.duration : 0
+            facts.source = .init(width: photo.pixelWidth, height: photo.pixelHeight, fps: 30, duration: photo.duration, bytes: bytes,
+                                 video: max(60, rate - sound), audio: sound, hevc: true)
+        }
+        return facts
     }
 }
 
@@ -236,7 +262,8 @@ struct CompressionView: View {
     @State private var sourceTab = 0
     @State private var photoVideos: [PHAsset] = []
     @State private var photosAuthorization = PHPhotoLibrary.authorizationStatus(for: .readWrite)
-    @State private var chosen: CompressionSource?
+    @State private var chosen: [CompressionSource] = []
+    @State private var selecting = false
     @State private var showDetail = false
 
     private let columns = [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)]
@@ -254,7 +281,7 @@ struct CompressionView: View {
                         Text(L("Vidéos de l'app")).tag(1)
                     }
                     .pickerStyle(.segmented)
-                    Text(L("Touchez une vidéo pour choisir la qualité et voir la taille obtenue."))
+                    Text(selecting ? L("Touchez les vidéos à compresser ensemble.") : L("Touchez une vidéo pour choisir la qualité et voir la taille obtenue."))
                         .font(.ui(size: 13))
                         .foregroundStyle(.secondary)
                     if sourceTab == 0 { photosGrid } else { appGrid }
@@ -262,32 +289,47 @@ struct CompressionView: View {
                 .padding(16)
             }
             .background(Color(.systemGroupedBackground))
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                if selecting && !chosen.isEmpty {
+                    Button { showDetail = true } label: {
+                        Text(L("Compresser {count} vidéo(s)", ["count": "\(chosen.count)"]))
+                            .font(.ui(size: 16, weight: .semibold))
+                            .foregroundStyle(Color.white)
+                            .frame(maxWidth: .infinity)
+                            .frame(height: 50)
+                            .background(Color.brand, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    }
+                    .buttonStyle(.plain)
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 10)
+                    .background(.bar)
+                }
+            }
             .navigationTitle(L("Compresser une vidéo"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button {
-                        refresh()
-                    } label: {
-                        Image(systemName: "arrow.clockwise")
+                    Button(selecting ? L("Annuler") : L("Sélectionner")) {
+                        selecting.toggle()
+                        chosen = []
                     }
-                    .accessibilityLabel(L("Actualiser"))
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(L("Fermer")) { dismiss() }
                 }
             }
             .navigationDestination(isPresented: $showDetail) {
-                if let chosen {
-                    CompressionDetailView(source: chosen, onClose: { dismiss() })
-                        .environmentObject(model)
-                }
+                CompressionDetailView(sources: chosen)
+                    .environmentObject(model)
             }
         }
         .presentationDetents([.large])
         .onAppear { loadPhotos() }
         .onChange(of: showDetail) { open in
-            if !open { refresh() }   // retour de l'écran de compression : liste à jour
+            guard !open else { return }
+            selecting = false
+            chosen = []
+            refresh()   // retour de l'écran de compression : liste à jour
         }
     }
 
@@ -303,8 +345,7 @@ struct CompressionView: View {
             LazyVGrid(columns: columns, spacing: 14) {
                 ForEach(model.videos) { track in
                     Button {
-                        chosen = .app(track)
-                        showDetail = true
+                        choose(.app(track))
                     } label: {
                         card(source: .app(track), title: track.title,
                              duration: MediaLibrary.shared.duration(track) ?? 0, bytes: fileSize(track.path))
@@ -330,8 +371,7 @@ struct CompressionView: View {
                 LazyVGrid(columns: columns, spacing: 14) {
                     ForEach(photoVideos, id: \.localIdentifier) { asset in
                         Button {
-                            chosen = .photo(asset)
-                            showDetail = true
+                            choose(.photo(asset))
                         } label: {
                             card(source: .photo(asset), title: photoAssetName(asset),
                                  duration: asset.duration, bytes: photoAssetSize(asset))
@@ -357,8 +397,20 @@ struct CompressionView: View {
         }
     }
 
+    private func choose(_ source: CompressionSource) {
+        if !selecting {
+            chosen = [source]
+            showDetail = true
+        } else if let index = chosen.firstIndex(where: { $0.id == source.id }) {
+            chosen.remove(at: index)
+        } else {
+            chosen.append(source)
+        }
+    }
+
     private func card(source: CompressionSource, title: String, duration: Double, bytes: Double) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
+        let picked = selecting && chosen.contains { $0.id == source.id }
+        return VStack(alignment: .leading, spacing: 8) {
             CompressionThumb(source: source, maxSide: 420)
                 .frame(height: 112)
                 .frame(maxWidth: .infinity)
@@ -369,6 +421,15 @@ struct CompressionView: View {
                 .overlay(alignment: .bottomTrailing) {
                     if bytes > 0 { pill(Fmt.size(bytes)) }
                 }
+                .overlay(alignment: .topTrailing) {
+                    if selecting {
+                        Image(systemName: picked ? "checkmark.circle.fill" : "circle")
+                            .font(.system(size: 22, weight: .semibold))
+                            .foregroundStyle(Color.white, picked ? Color.brand : Color.black.opacity(0.35))
+                            .shadow(radius: 2)
+                            .padding(7)
+                    }
+                }
             Text(title)
                 .font(.ui(size: 13, weight: .semibold))
                 .lineLimit(2)
@@ -376,6 +437,7 @@ struct CompressionView: View {
         }
         .padding(8)
         .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(picked ? Color.brand : Color.clear, lineWidth: 2))
         .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
     }
 
@@ -420,34 +482,34 @@ struct CompressionView: View {
 // MARK: - Réglage et résultat
 
 private struct CompressionDetailView: View {
-    let source: CompressionSource
-    let onClose: () -> Void
+    let sources: [CompressionSource]
     @EnvironmentObject private var model: AppModel
     @StateObject private var job = CompressionJob()
-    @State private var facts = VideoFacts()
-    @State private var presetID = "balanced"
-    @State private var recommendedID = "balanced"
+    @AppStorage("compressionHEVC") private var hevc = true
+    @AppStorage("compressionLimit") private var limit = 16.0
+    @State private var facts: [VideoFacts] = []
+    @State private var choice: CompressionChoice = .level(.balanced)
     @State private var message: String?
     @State private var messageIsError = false
     @State private var confirmReplace = false
     @State private var finished = false
 
-    private var presets: [CompressionPreset] { CompressionPreset.all }
-    private var selected: CompressionPreset { presets.first { $0.id == presetID } ?? presets[1] }
-    private var running: Bool { job.phase == .running }
+    /// Tailles proposées, en Mo.
+    private static let limits = [8.0, 16, 25, 50, 100]
+
+    private var ready: Bool { facts.count == sources.count && !facts.isEmpty }
+    private var before: Double { facts.reduce(0) { $0 + $1.source.bytes } }
+    private var fromPhotos: Bool { if case .photo = sources.first { return true } else { return false } }
 
     var body: some View {
         ScrollView {
             VStack(spacing: 16) {
                 header
                 switch job.phase {
-                case .running:
-                    progressCard
-                case .done:
-                    resultCard
-                default:
-                    presetList
-                    if case .failed(let text) = job.phase { note(text, error: true) }
+                case .running: progressCard
+                case .done: resultCard
+                case .idle:
+                    if ready { options } else { ProgressView().padding(.vertical, 40) }
                 }
                 if let message { note(message, error: messageIsError) }
             }
@@ -456,55 +518,52 @@ private struct CompressionDetailView: View {
         .background(Color(.systemGroupedBackground))
         .navigationTitle(L("Compression"))
         .navigationBarTitleDisplayMode(.inline)
-        .navigationBarBackButtonHidden(running)
-        .toolbar {
-            if job.phase == .done {
-                ToolbarItem(placement: .navigationBarTrailing) {
-                    Button {
-                        job.discard()
-                        message = nil
-                        finished = false
-                    } label: {
-                        Image(systemName: "arrow.clockwise")
-                    }
-                    .accessibilityLabel(L("Actualiser"))
-                }
-            }
-        }
+        .navigationBarBackButtonHidden(job.phase == .running)
         .safeAreaInset(edge: .bottom, spacing: 0) { bottomBar }
         .confirmationDialog(L("Remplacer l'original ?"), isPresented: $confirmReplace, titleVisibility: .visible) {
-            Button(L("Remplacer l'original"), role: .destructive) { replaceOriginal() }
+            Button(L("Remplacer l'original"), role: .destructive) { replaceOriginals() }
             Button(L("Annuler"), role: .cancel) {}
         } message: {
             Text(L("La vidéo d'origine sera supprimée définitivement."))
         }
         .task { await loadFacts() }
-        .onChange(of: running) { value in
-            UIApplication.shared.isIdleTimerDisabled = value
-        }
         .onDisappear {
-            UIApplication.shared.isIdleTimerDisabled = false
-            if running { job.cancel() }
+            job.cancel()
             job.discard()
         }
+    }
+
+    /// Taille annoncée pour toutes les vidéos ; celles qui n'y gagnent rien gardent la leur.
+    private func estimate(_ choice: CompressionChoice) -> (size: Double, useful: Bool, possible: Bool, plan: CompressionPlan?) {
+        var size = 0.0, useful = false, possible = false, first: CompressionPlan?
+        for one in facts {
+            let plan = choice.plan(one.source, hevc: hevc)
+            if first == nil { first = plan }
+            size += plan.useful ? plan.bytes : one.source.bytes
+            useful = useful || plan.useful
+            possible = possible || plan.possible
+        }
+        return (size, useful, possible, first)
     }
 
     // MARK: Parties de l'écran
 
     private var header: some View {
         HStack(spacing: 14) {
-            CompressionThumb(source: source, maxSide: 360)
-                .frame(width: 128, height: 82)
-                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+            if let first = sources.first {
+                CompressionThumb(source: first, maxSide: 360)
+                    .frame(width: 128, height: 82)
+                    .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+            }
             VStack(alignment: .leading, spacing: 6) {
-                Text(facts.name.isEmpty ? "…" : facts.name)
+                Text(sources.count > 1 ? L("{count} vidéos", ["count": "\(sources.count)"]) : (facts.first?.name ?? "…"))
                     .font(.ui(size: 15, weight: .semibold))
                     .lineLimit(2)
                 HStack(spacing: 6) {
-                    chip(Fmt.size(facts.bytes))
-                    if facts.duration > 0 { chip(Fmt.clock(facts.duration)) }
+                    if before > 0 { chip(Fmt.size(before)) }
+                    if sources.count == 1, let one = facts.first, one.source.duration > 0 { chip(Fmt.clock(one.source.duration)) }
                 }
-                if facts.width > 0 { chip(facts.resolution) }
+                if sources.count == 1, let one = facts.first, one.source.width > 0 { chip(one.resolution) }
             }
             Spacer(minLength: 0)
         }
@@ -521,42 +580,73 @@ private struct CompressionDetailView: View {
             .background(Capsule().fill(Color(.tertiarySystemFill)))
     }
 
-    private var presetList: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text(L("Qualité"))
-                .font(.ui(size: 13, weight: .semibold))
-                .foregroundStyle(.secondary)
-                .padding(.leading, 4)
-            ForEach(presets) { preset in
-                presetRow(preset)
+    private func heading(_ text: String) -> some View {
+        Text(text)
+            .font(.ui(size: 13, weight: .semibold))
+            .foregroundStyle(.secondary)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.leading, 4)
+    }
+
+    private var options: some View {
+        VStack(spacing: 10) {
+            heading(L("Qualité"))
+            ForEach(CompressionPlan.Level.allCases, id: \.self) { level in
+                row(.level(level), title: level.title, detail: level.detail, icon: level.icon, recommended: level == .balanced)
             }
-            if selected.id == "hevc" {
-                Text(L("Le format HEVC se lit sur les appareils récents."))
-                    .font(.ui(size: 12))
-                    .foregroundStyle(.secondary)
-                    .padding(.leading, 4)
+            heading(L("Ou une taille à ne pas dépasser")).padding(.top, 6)
+            row(.limit(limit * 1_000_000), title: L("{size} Mo au plus", ["size": "\(Int(limit))"]),
+                detail: L("La meilleure image possible pour un e-mail ou une messagerie"), icon: "ruler", recommended: false)
+            HStack(spacing: 8) {
+                ForEach(Self.limits, id: \.self) { value in
+                    Button {
+                        limit = value
+                        choice = .limit(value * 1_000_000)
+                    } label: {
+                        Text("\(Int(value))")
+                            .font(.system(size: 14, weight: .semibold).monospacedDigit())
+                            .frame(maxWidth: .infinity)
+                            .frame(height: 36)
+                            .foregroundStyle(limit == value ? Color.white : Color.primary)
+                            .background(limit == value ? Color.brand : Color(.secondarySystemGroupedBackground),
+                                        in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(L("{size} Mo au plus", ["size": "\(Int(value))"]))
+                }
             }
+            Toggle(isOn: $hevc) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(L("Format HEVC, plus léger")).font(.ui(size: 15, weight: .semibold))
+                    Text(L("Lu par les appareils récents. Désactivez-le pour un ancien ordinateur ou une vieille télé."))
+                        .font(.ui(size: 12)).foregroundStyle(.secondary)
+                }
+            }
+            .tint(Color.brand)
+            .padding(12)
+            .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .padding(.top, 6)
         }
     }
 
-    private func presetRow(_ preset: CompressionPreset) -> some View {
-        let isSelected = preset.id == presetID
-        let size = preset.estimate(for: facts)
-        let gain = facts.bytes > 0 ? 1 - size / facts.bytes : 0
+    private func row(_ value: CompressionChoice, title: String, detail: String, icon: String, recommended: Bool) -> some View {
+        let isSelected = value == choice
+        let found = estimate(value)
+        let gain = before > 0 ? 1 - found.size / before : 0
         return Button {
             UISelectionFeedbackGenerator().selectionChanged()
-            presetID = preset.id
+            choice = value
         } label: {
             HStack(spacing: 12) {
-                Image(systemName: preset.icon)
+                Image(systemName: icon)
                     .font(.ui(size: 17, weight: .semibold))
                     .foregroundStyle(isSelected ? Color.white : Color.brand)
                     .frame(width: 38, height: 38)
                     .background(Circle().fill(isSelected ? Color.brand : Color.brand.opacity(0.12)))
                 VStack(alignment: .leading, spacing: 3) {
                     HStack(spacing: 6) {
-                        Text(preset.title).font(.ui(size: 15, weight: .semibold))
-                        if preset.id == recommendedID {
+                        Text(title).font(.ui(size: 15, weight: .semibold))
+                        if recommended {
                             Text(L("Recommandé"))
                                 .font(.ui(size: 10, weight: .bold))
                                 .foregroundStyle(Color.brand)
@@ -565,24 +655,24 @@ private struct CompressionDetailView: View {
                                 .background(Capsule().fill(Color.brand.opacity(0.14)))
                         }
                     }
-                    Text(preset.detail)
-                        .font(.ui(size: 12))
-                        .foregroundStyle(.secondary)
-                        .lineLimit(2)
+                    Text(detail).font(.ui(size: 12)).foregroundStyle(.secondary).lineLimit(2)
+                    if isSelected, sources.count == 1, found.useful, let plan = found.plan {
+                        Text("\(plan.width)×\(plan.height) · \(plan.video) kb/s").font(.system(size: 11).monospacedDigit()).foregroundStyle(Color.brand)
+                    }
                 }
                 Spacer(minLength: 6)
                 VStack(alignment: .trailing, spacing: 2) {
-                    Text("≈ " + Fmt.size(size))
-                        .font(.system(size: 14, weight: .semibold).monospacedDigit())
-                    Text(gain > 0.04 ? "−\(Int((gain * 100).rounded())) %" : L("Aucun gain"))
-                        .font(.ui(size: 11, weight: .semibold))
-                        .foregroundStyle(gain > 0.04 ? Color.green : Color.secondary)
+                    if found.useful {
+                        Text("≈ " + Fmt.size(found.size)).font(.system(size: 14, weight: .semibold).monospacedDigit())
+                        Text("−\(Int((gain * 100).rounded())) %").font(.ui(size: 11, weight: .semibold)).foregroundStyle(Color.green)
+                    } else {
+                        Text(found.possible ? L("Aucun gain") : L("Impossible")).font(.ui(size: 12, weight: .semibold)).foregroundStyle(.secondary)
+                    }
                 }
             }
             .padding(12)
             .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .stroke(isSelected ? Color.brand : Color.clear, lineWidth: 2))
+            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(isSelected ? Color.brand : Color.clear, lineWidth: 2))
             .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
         }
         .buttonStyle(.plain)
@@ -591,13 +681,14 @@ private struct CompressionDetailView: View {
 
     private var progressCard: some View {
         VStack(spacing: 14) {
+            if job.total > 1 {
+                Text(L("Vidéo {n} sur {total}", ["n": "\(job.current + 1)", "total": "\(job.total)"]))
+                    .font(.ui(size: 14, weight: .semibold))
+                    .foregroundStyle(.secondary)
+            }
             Text("\(Int((job.progress * 100).rounded())) %")
                 .font(.system(size: 44, weight: .bold, design: .rounded).monospacedDigit())
-            ProgressView(value: job.progress)
-                .tint(Color.brand)
-            Text(L("Compression en cours…"))
-                .font(.ui(size: 13))
-                .foregroundStyle(.secondary)
+            ProgressView(value: job.progress).tint(Color.brand)
             Text(L("L'écran reste allumé pendant la compression."))
                 .font(.ui(size: 12))
                 .foregroundStyle(.secondary)
@@ -609,35 +700,33 @@ private struct CompressionDetailView: View {
     }
 
     private var resultCard: some View {
-        let before = max(facts.bytes, 1)
-        let after = job.outputBytes
-        let saved = max(before - after, 0)
-        let percent = Int(((1 - after / before) * 100).rounded())
-        let small = after >= before * 0.95
+        let old = job.made.reduce(0) { $0 + $1.before }, new = job.made.reduce(0) { $0 + $1.after }
         return VStack(spacing: 14) {
-            HStack(spacing: 0) {
-                VStack(spacing: 4) {
-                    Text(L("Avant")).font(.ui(size: 12)).foregroundStyle(.secondary)
-                    Text(Fmt.size(facts.bytes)).font(.system(size: 18, weight: .semibold).monospacedDigit())
+            if !job.made.isEmpty {
+                HStack(spacing: 0) {
+                    VStack(spacing: 4) {
+                        Text(L("Avant")).font(.ui(size: 12)).foregroundStyle(.secondary)
+                        Text(Fmt.size(old)).font(.system(size: 18, weight: .semibold).monospacedDigit())
+                    }
+                    .frame(maxWidth: .infinity)
+                    Image(systemName: "arrow.right").foregroundStyle(.secondary)
+                    VStack(spacing: 4) {
+                        Text(L("Après")).font(.ui(size: 12)).foregroundStyle(.secondary)
+                        Text(Fmt.size(new)).font(.system(size: 18, weight: .bold).monospacedDigit()).foregroundStyle(Color.brand)
+                    }
+                    .frame(maxWidth: .infinity)
                 }
-                .frame(maxWidth: .infinity)
-                Image(systemName: "arrow.right").foregroundStyle(.secondary)
-                VStack(spacing: 4) {
-                    Text(L("Après")).font(.ui(size: 12)).foregroundStyle(.secondary)
-                    Text(Fmt.size(after))
-                        .font(.system(size: 18, weight: .bold).monospacedDigit())
-                        .foregroundStyle(Color.brand)
-                }
-                .frame(maxWidth: .infinity)
-            }
-            if small {
-                Text(L("Gain faible : cette vidéo est déjà légère."))
-                    .font(.ui(size: 13))
-                    .foregroundStyle(.secondary)
-            } else {
-                Text(L("Vous économisez {size} (−{percent} %)", ["size": Fmt.size(saved), "percent": "\(percent)"]))
+                Text(L("Vous économisez {size} (−{percent} %)",
+                       ["size": Fmt.size(old - new), "percent": "\(Int(((1 - new / max(old, 1)) * 100).rounded()))"]))
                     .font(.ui(size: 14, weight: .semibold))
                     .foregroundStyle(Color.green)
+            }
+            ForEach(job.results.filter { $0.note != nil }) { result in
+                VStack(alignment: .leading, spacing: 2) {
+                    if job.total > 1 { Text(result.name).font(.ui(size: 13, weight: .semibold)).lineLimit(1) }
+                    Text(result.note ?? "").font(.ui(size: 13)).foregroundStyle(.secondary)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
         .frame(maxWidth: .infinity)
@@ -656,86 +745,81 @@ private struct CompressionDetailView: View {
 
     // MARK: Barre du bas
 
-    @ViewBuilder
     private var bottomBar: some View {
         VStack(spacing: 10) {
             switch job.phase {
             case .running:
-                barButton(L("Annuler"), icon: "xmark", style: .secondary) { job.cancel() }
+                barButton(L("Annuler"), icon: "xmark", primary: false) { job.cancel() }
             case .done:
-                doneActions
-            default:
-                barButton(L("Compresser la vidéo"), icon: "arrow.down.right.and.arrow.up.left", style: .primary) { start() }
-                    .disabled(facts.bytes <= 0)
+                if !job.made.isEmpty { doneActions }
+                Button(L("Nouvelle compression")) {
+                    job.discard()
+                    message = nil
+                    finished = false
+                }
+                .font(.ui(size: 13, weight: .medium))
+                .foregroundStyle(.secondary)
+            case .idle:
+                let useful = ready && estimate(choice).useful
+                barButton(sources.count > 1 ? L("Compresser {count} vidéo(s)", ["count": "\(sources.count)"]) : L("Compresser la vidéo"),
+                          icon: "arrow.down.right.and.arrow.up.left", primary: true) { start() }
+                    .disabled(!useful)
+                    .opacity(useful ? 1 : 0.45)
             }
         }
         .padding(.horizontal, 16)
         .padding(.top, 10)
         .padding(.bottom, 8)
+        .frame(maxWidth: .infinity)
         .background(.bar)
     }
 
     @ViewBuilder
     private var doneActions: some View {
-        switch source {
-        case .photo:
+        if fromPhotos {
             barButton(finished ? L("Enregistrée dans Photos.") : L("Enregistrer dans Photos"),
-                      icon: finished ? "checkmark" : "photo.badge.plus", style: .primary) { saveToPhotos() }
+                      icon: finished ? "checkmark" : "photo.badge.plus", primary: true) { saveToPhotos() }
                 .disabled(finished)
-        case .app:
+        } else {
             barButton(finished ? L("Ajoutée à la bibliothèque.") : L("Ajouter à la bibliothèque"),
-                      icon: finished ? "checkmark" : "plus.rectangle.on.folder", style: .primary) { addToLibrary() }
+                      icon: finished ? "checkmark" : "plus.rectangle.on.folder", primary: true) { addToLibrary() }
                 .disabled(finished)
         }
         HStack(spacing: 10) {
-            if let output = job.output {
-                ShareLink(item: output) {
-                    Label(L("Partager ou enregistrer dans Fichiers"), systemImage: "square.and.arrow.up")
-                        .font(.ui(size: 13, weight: .semibold))
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.75)
-                        .frame(maxWidth: .infinity)
-                        .frame(height: 42)
-                        .background(Color(.tertiarySystemFill), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                }
+            ShareLink(items: job.made.compactMap(\.output)) {
+                smallButton(L("Partager ou enregistrer dans Fichiers"), "square.and.arrow.up", Color.primary, Color(.tertiarySystemFill))
             }
-            if case .app = source, !finished {
+            if !fromPhotos, !finished {
                 Button { confirmReplace = true } label: {
-                    Label(L("Remplacer l'original"), systemImage: "arrow.triangle.swap")
-                        .font(.ui(size: 13, weight: .semibold))
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.75)
-                        .frame(maxWidth: .infinity)
-                        .frame(height: 42)
-                        .foregroundStyle(Color.red)
-                        .background(Color.red.opacity(0.1), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    smallButton(L("Remplacer l'original"), "arrow.triangle.swap", Color.red, Color.red.opacity(0.1))
                 }
                 .buttonStyle(.plain)
             }
         }
-        Button(L("Nouvelle compression")) {
-            job.discard()
-            message = nil
-            finished = false
-        }
-        .font(.ui(size: 13, weight: .medium))
-        .foregroundStyle(.secondary)
     }
 
-    private enum BarStyle { case primary, secondary }
+    private func smallButton(_ title: String, _ icon: String, _ color: Color, _ back: Color) -> some View {
+        Label(title, systemImage: icon)
+            .font(.ui(size: 13, weight: .semibold))
+            .lineLimit(1)
+            .minimumScaleFactor(0.75)
+            .frame(maxWidth: .infinity)
+            .frame(height: 42)
+            .foregroundStyle(color)
+            .background(back, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+    }
 
-    private func barButton(_ title: String, icon: String, style: BarStyle, action: @escaping () -> Void) -> some View {
+    private func barButton(_ title: String, icon: String, primary: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack(spacing: 9) {
                 Image(systemName: icon)
                 Text(title)
             }
             .font(.ui(size: 16, weight: .semibold))
-            .foregroundStyle(style == .primary ? Color.white : Color.primary)
+            .foregroundStyle(primary ? Color.white : Color.primary)
             .frame(maxWidth: .infinity)
             .frame(height: 50)
-            .background(style == .primary ? Color.brand : Color(.tertiarySystemFill),
-                        in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .background(primary ? Color.brand : Color(.tertiarySystemFill), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
         }
         .buttonStyle(.plain)
     }
@@ -743,110 +827,79 @@ private struct CompressionDetailView: View {
     // MARK: Actions
 
     private func loadFacts() async {
-        switch source {
-        case .app(let track):
-            let url = track.fileURL
-            let title = track.title
-            let bytes = fileSize(track.path)
-            facts = await Task.detached {
-                let asset = AVURLAsset(url: url)
-                var info = VideoFacts(name: title, duration: CMTimeGetSeconds(asset.duration), bytes: bytes)
-                if let video = asset.tracks(withMediaType: .video).first {
-                    let size = video.naturalSize.applying(video.preferredTransform)
-                    info.width = abs(size.width)
-                    info.height = abs(size.height)
-                }
-                if !info.duration.isFinite { info.duration = 0 }
-                return info
-            }.value
-        case .photo(let asset):
-            facts = VideoFacts(name: photoAssetName(asset), duration: asset.duration, bytes: photoAssetSize(asset),
-                               width: Double(asset.pixelWidth), height: Double(asset.pixelHeight))
+        guard facts.isEmpty else { return }
+        let list = sources
+        facts = await Task.detached(priority: .userInitiated) { list.map(compressionFacts) }.value
+        // On propose d'emblée le premier choix qui fait vraiment gagner de la place.
+        if !estimate(choice).useful, let better = [CompressionPlan.Level.same, .light].first(where: { estimate(.level($0)).useful }) {
+            choice = .level(better)
         }
-        let pick = facts.shortEdge > 760 ? "balanced" : "hevc"
-        recommendedID = pick
-        presetID = pick
     }
 
     private func start() {
         message = nil
         finished = false
-        let preset = selected.exportPreset
-        switch source {
-        case .app(let track):
-            job.start(asset: AVURLAsset(url: track.fileURL), preset: preset)
-        case .photo(let photo):
-            let options = PHVideoRequestOptions()
-            options.isNetworkAccessAllowed = true
-            options.version = .current
-            job.phase = .running
-            PHImageManager.default().requestAVAsset(forVideo: photo, options: options) { avAsset, _, _ in
-                DispatchQueue.main.async {
-                    if let avAsset {
-                        job.start(asset: avAsset, preset: preset)
-                    } else {
-                        job.phase = .failed(L("Cette vidéo ne peut pas être compressée."))
-                    }
-                }
-            }
-        }
+        job.start(Array(zip(sources, facts)).map { (source: $0.0, facts: $0.1) }, choice: choice, hevc: hevc)
     }
 
     private func saveToPhotos() {
-        guard let output = job.output else { return }
-        PhotoSaver.save(video: output, images: []) { ok, text in
+        PhotoSaver.saveMany(videos: job.made.compactMap(\.output), images: []) { ok, text in
             finished = ok
             messageIsError = !ok
             message = ok ? L("Enregistrée dans Photos.") : text
         }
     }
 
-    private func libraryTarget(for original: URL, ext: String) -> URL {
+    private func libraryTarget(for original: URL) -> URL {
         let base = original.deletingLastPathComponent()
             .appendingPathComponent(original.deletingPathExtension().lastPathComponent + " (compressée)")
-        var target = base.appendingPathExtension(ext)
+        var target = base.appendingPathExtension("mp4")
         var number = 2
         while FileManager.default.fileExists(atPath: target.path) {
-            target = URL(fileURLWithPath: base.path + " \(number)." + ext)
+            target = URL(fileURLWithPath: base.path + " \(number).mp4")
             number += 1
         }
         return target
     }
 
     private func addToLibrary() {
-        guard case .app(let track) = source, let output = job.output else { return }
-        let target = libraryTarget(for: track.fileURL, ext: output.pathExtension)
         do {
-            try FileManager.default.copyItem(at: output, to: target)
+            for result in job.made {
+                guard case .app(let track) = result.source, let output = result.output else { continue }
+                try FileManager.default.copyItem(at: output, to: libraryTarget(for: track.fileURL))
+            }
             finished = true
             messageIsError = false
             message = L("Ajoutée à la bibliothèque.")
-            model.rescan(force: true) {}
         } catch {
             messageIsError = true
             message = error.localizedDescription
         }
+        model.rescan(force: true) {}
     }
 
-    private func replaceOriginal() {
-        guard case .app(let track) = source, let output = job.output else { return }
-        let original = track.fileURL
-        let target = original.deletingPathExtension().appendingPathExtension(output.pathExtension)
+    private func replaceOriginals() {
         do {
-            if target == original {
-                _ = try FileManager.default.replaceItemAt(original, withItemAt: output)
-            } else {
-                try FileManager.default.copyItem(at: output, to: target)
-                try FileManager.default.removeItem(at: original)
+            for result in job.made {
+                guard case .app(let track) = result.source, let output = result.output else { continue }
+                let original = track.fileURL
+                let target = original.deletingPathExtension().appendingPathExtension("mp4")
+                if target == original {
+                    _ = try FileManager.default.replaceItemAt(original, withItemAt: output)
+                } else {
+                    let free = FileManager.default.fileExists(atPath: target.path) ? libraryTarget(for: original) : target
+                    try FileManager.default.copyItem(at: output, to: free)
+                    try FileManager.default.removeItem(at: original)
+                }
             }
             finished = true
             messageIsError = false
             message = L("Original remplacé.")
-            model.rescan(force: true) {}
         } catch {
             messageIsError = true
             message = error.localizedDescription
         }
+        model.rescan(force: true) {}
     }
 }
 

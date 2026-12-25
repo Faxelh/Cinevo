@@ -1,3 +1,5 @@
+import MessageUI
+import PhotosUI
 import SwiftUI
 import UIKit
 
@@ -292,17 +294,44 @@ struct OtherAppView: View {
     }
 }
 
-/// « Évaluer l'application » : note et avis, envoyés par e-mail, sur GitHub, ou partagés.
+/// « Donner mon avis » : type, note, message et capture d'écran ; envoyé par e-mail, sur GitHub, ou partagé.
 struct RateAppView: View {
+    private enum Kind: String, CaseIterable, Identifiable {
+        case bug, idea, thanks, other
+
+        var id: String { rawValue }
+        var title: String {
+            switch self {
+            case .bug: return L("Signaler un bug")
+            case .idea: return L("Suggérer une fonction")
+            case .thanks: return L("Compliment")
+            case .other: return L("Autre")
+            }
+        }
+        var icon: String {
+            switch self {
+            case .bug: return "ant.fill"
+            case .idea: return "lightbulb.fill"
+            case .thanks: return "heart.fill"
+            case .other: return "ellipsis.bubble.fill"
+            }
+        }
+    }
+
     @Environment(\.openURL) private var openURL
     @AppStorage("myRating") private var stars = 0
-    @State private var comment = ""
+    @AppStorage("feedbackDraft") private var comment = ""
+    @State private var kind: Kind = .idea
+    @State private var pick: PhotosPickerItem?
+    @State private var shot: UIImage?
+    @State private var mailing = false
 
-    private var subject: String { L("Avis sur {app} ({stars}/5)", ["app": FaxelApps.me, "stars": "\(stars)"]) }
-    private var body_: String {
-        let note = String(repeating: "★", count: stars) + String(repeating: "☆", count: 5 - stars)
-        return note + "\n\n" + comment + "\n\n— " + FaxelApps.me + " " + FaxelApps.version + " · " + FaxelApps.device
+    private var subject: String { "Cinevo · " + kind.title + (stars > 0 ? " · \(stars)/5" : "") }
+    private var message: String {
+        let note = stars > 0 ? String(repeating: "★", count: stars) + String(repeating: "☆", count: 5 - stars) + "\n\n" : ""
+        return note + comment + "\n\n— " + FaxelApps.me + " " + FaxelApps.version + " · " + FaxelApps.device
     }
+    private var ready: Bool { stars > 0 || !comment.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
 
     private func encode(_ text: String) -> String {
         text.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed.subtracting(CharacterSet(charactersIn: "&+=?#"))) ?? text
@@ -311,49 +340,117 @@ struct RateAppView: View {
     var body: some View {
         Form {
             Section {
-                HStack(spacing: 10) {
-                    Spacer()
-                    ForEach(1...5, id: \.self) { value in
-                        Button {
-                            stars = value
-                            UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                        } label: {
-                            Image(systemName: value <= stars ? "star.fill" : "star")
-                                .font(.system(size: 32))
-                                .foregroundColor(value <= stars ? .yellow : .secondary)
+                LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
+                    ForEach(Kind.allCases) { item in
+                        Button { kind = item } label: {
+                            Label(item.title, systemImage: item.icon)
+                                .font(.ui(size: 14, weight: .semibold))
+                                .lineLimit(2)
+                                .minimumScaleFactor(0.8)
+                                .foregroundColor(kind == item ? .white : .primary)
+                                .frame(maxWidth: .infinity, minHeight: 50)
+                                .padding(.horizontal, 8)
+                                .background(kind == item ? Color.brand : Color(.secondarySystemGroupedBackground),
+                                            in: RoundedRectangle(cornerRadius: 13, style: .continuous))
                         }
                         .buttonStyle(.plain)
-                        .accessibilityLabel(L("{n} étoile(s)", ["n": "\(value)"]))
+                        .accessibilityAddTraits(kind == item ? .isSelected : [])
                     }
-                    Spacer()
                 }
-                .padding(.vertical, 8)
+                .listRowInsets(EdgeInsets())
+                .listRowBackground(Color.clear)
+            } header: { Text(L("De quoi s'agit-il ?")) }
+            Section {
                 TextField(L("Ce que vous aimez, ce qui manque, un bug…"), text: $comment, axis: .vertical)
-                    .lineLimit(4...10)
-            } header: {
-                Text(L("Votre note"))
-            } footer: {
-                Text(L("L'app n'est pas encore sur l'App Store : votre avis aide directement à l'améliorer."))
-            }
+                    .lineLimit(5...12)
+                    .onChange(of: comment) { value in if value.count > 1000 { comment = String(value.prefix(1000)) } }
+                HStack { Spacer(); Stars(value: stars, size: 28) { stars = $0 }; Spacer() }.padding(.vertical, 6)
+            } header: { Text(L("Votre message")) } footer: { Text("\(comment.count)/1000") }
+            Section {
+                PhotosPicker(selection: $pick, matching: .images) {
+                    Label(shot == nil ? L("Ajouter une capture d'écran") : L("Changer la capture d'écran"), systemImage: "photo.badge.plus")
+                }
+                if let shot {
+                    HStack {
+                        Image(uiImage: shot).resizable().scaledToFit().frame(maxHeight: 150).clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                        Spacer()
+                        Button(role: .destructive) {
+                            self.shot = nil
+                            pick = nil
+                        } label: { Image(systemName: "trash") }
+                    }
+                }
+            } footer: { Text(L("Facultatif. Vérifiez qu'elle ne montre rien de personnel.")) }
             Section {
                 Button {
-                    if let url = URL(string: "mailto:\(FaxelApps.feedbackMail)?subject=\(encode(subject))&body=\(encode(body_))") { openURL(url) }
+                    if MFMailComposeViewController.canSendMail() {
+                        mailing = true
+                    } else if let url = URL(string: "mailto:\(FaxelApps.feedbackMail)?subject=\(encode(subject))&body=\(encode(message))") {
+                        openURL(url)
+                    }
                 } label: {
                     Label(L("Envoyer par e-mail"), systemImage: "envelope.fill")
                 }
                 Button {
-                    let link = "https://github.com/\(FaxelApps.meRepo)/issues/new?title=\(encode(subject))&body=\(encode(body_))"
+                    let link = "https://github.com/\(FaxelApps.meRepo)/issues/new?title=\(encode(subject))&body=\(encode(message))"
                     if let url = URL(string: link) { openURL(url) }
                 } label: {
                     Label(L("Publier sur GitHub"), systemImage: "chevron.left.forwardslash.chevron.right")
                 }
-                ShareLink(item: subject + "\n\n" + body_) {
+                ShareLink(item: subject + "\n\n" + message) {
                     Label(L("Partager mon avis"), systemImage: "square.and.arrow.up")
                 }
+            } footer: {
+                Text(L("Votre message part avec la version de Cinevo et le modèle de l'appareil, rien d'autre. Sur GitHub, il est public."))
             }
-            .disabled(stars == 0)
+            .disabled(!ready)
         }
-        .navigationTitle(L("Évaluer l'application"))
+        .onChange(of: pick) { item in
+            guard let item else { return }
+            Task {
+                guard let data = try? await item.loadTransferable(type: Data.self), let full = UIImage(data: data) else { return }
+                await MainActor.run { shot = full }
+            }
+        }
+        .sheet(isPresented: $mailing) {
+            MailSheet(subject: subject, message: message, image: shot) { sent in
+                mailing = false
+                if sent { comment = "" }
+            }
+            .ignoresSafeArea()
+        }
+        .navigationTitle(L("Donner mon avis"))
         .navigationBarTitleDisplayMode(.inline)
     }
+}
+
+/// La fenêtre d'e-mail d'iOS, avec la capture d'écran jointe.
+private struct MailSheet: UIViewControllerRepresentable {
+    let subject: String
+    let message: String
+    let image: UIImage?
+    let done: (Bool) -> Void
+
+    final class Coordinator: NSObject, MFMailComposeViewControllerDelegate {
+        let done: (Bool) -> Void
+        init(done: @escaping (Bool) -> Void) { self.done = done }
+
+        func mailComposeController(_ controller: MFMailComposeViewController, didFinishWith result: MFMailComposeResult, error: Error?) {
+            done(result == .sent)
+        }
+    }
+
+    func makeCoordinator() -> Coordinator { Coordinator(done: done) }
+
+    func makeUIViewController(context: Context) -> MFMailComposeViewController {
+        let sheet = MFMailComposeViewController()
+        sheet.mailComposeDelegate = context.coordinator
+        sheet.setToRecipients([FaxelApps.feedbackMail])
+        sheet.setSubject(subject)
+        sheet.setMessageBody(message, isHTML: false)
+        if let data = image?.jpegData(compressionQuality: 0.8) { sheet.addAttachmentData(data, mimeType: "image/jpeg", fileName: "capture.jpg") }
+        return sheet
+    }
+
+    func updateUIViewController(_ controller: MFMailComposeViewController, context: Context) {}
 }

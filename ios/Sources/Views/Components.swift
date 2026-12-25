@@ -285,6 +285,11 @@ struct TrackActions: View {
             AddToVirtualFolderMenu(track: track)
             if !track.isFolder {
                 Button {
+                    ReviewCenter.shared.track = track
+                } label: {
+                    Label(L("Ma note"), systemImage: "star")
+                }
+                Button {
                     RingtoneCenter.shared.track = track
                 } label: {
                     Label(L("Définir comme sonnerie"), systemImage: "bell.badge")

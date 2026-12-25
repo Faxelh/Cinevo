@@ -220,7 +220,7 @@ extension PhotoSaver {
     }
 }
 
-/// Compression des vidéos (720p) et des sons (AAC) avec AVFoundation.
+/// Compression des vidéos (720p) et des sons (AAC).
 enum MediaCompressor {
     static func extractAudio(source: URL, target: URL, start: Double, end: Double?,
                              progress: ((Double) -> Void)? = nil,
@@ -265,40 +265,15 @@ enum MediaCompressor {
         }
     }
 
-    static func compressVideo(source: URL, target: URL,
-                              presetName requestedPreset: String = AVAssetExportPreset1280x720,
-                              progress: ((Double) -> Void)? = nil,
-                              completion: @escaping (Bool) -> Void) {
-        let asset = AVURLAsset(url: source)
-        var preset = requestedPreset
-        if let track = asset.tracks(withMediaType: .video).first {
-            let size = track.naturalSize.applying(track.preferredTransform)
-            let shortEdge = min(abs(size.width), abs(size.height))
-            if preset == AVAssetExportPreset1280x720 && shortEdge <= 720 {
-                preset = AVAssetExportPresetMediumQuality
-            } else if preset == AVAssetExportPreset960x540 && shortEdge <= 540 {
-                preset = AVAssetExportPresetMediumQuality
-            } else if preset == AVAssetExportPreset640x480 && shortEdge <= 480 {
-                preset = AVAssetExportPresetLowQuality
+    /// Copie en 720p au plus. nil : la vidéo n'a pas pu être lue ou écrite.
+    static func compressVideo(source: URL, target: URL, progress: ((Double) -> Void)? = nil,
+                              completion: @escaping (CompressionWork.Outcome?) -> Void) {
+        DispatchQueue.global(qos: .userInitiated).async {
+            let outcome = try? CompressionWork.run(AVURLAsset(url: source), bytes: fileSize(source.path), choice: .level(.balanced), hevc: true,
+                                                   to: target, pipe: VideoPipe()) { value in
+                DispatchQueue.main.async { progress?(value) }
             }
-        }
-        guard let export = AVAssetExportSession(asset: asset, presetName: preset) else {
-            completion(false)
-            return
-        }
-        export.outputURL = target
-        export.outputFileType = .mp4
-        export.shouldOptimizeForNetworkUse = true
-        let progressTimer = Timer.scheduledTimer(withTimeInterval: 0.2, repeats: true) { _ in
-            DispatchQueue.main.async { progress?(Double(export.progress)) }
-        }
-        export.exportAsynchronously {
-            let ok = export.status == .completed
-            DispatchQueue.main.async {
-                progressTimer.invalidate()
-                if ok { progress?(1) }
-                completion(ok)
-            }
+            DispatchQueue.main.async { completion(outcome) }
         }
     }
 
