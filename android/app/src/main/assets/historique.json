@@ -1,12 +1,21 @@
 [
   {
-    "date": "2026-12-26T20:12:47Z",
+    "date": "2026-12-26T20:42:17Z",
     "titre": "Nouveautés du 26 décembre",
     "titre_en": "What's new on December 26",
     "titre_es": "Novedades del 26 de diciembre",
     "titre_de": "Neu am 26. Dezember",
     "titre_ru": "Новое 26 декабря",
     "items": [
+      {
+        "plateforme": "ios",
+        "texte": "Mise à jour : « Mettre à jour avec SideStore » lance directement l'installation de la nouvelle version.",
+        "en": "Update: “Update with SideStore” now starts installing the new version directly.",
+        "es": "Actualización: «Actualizar con SideStore» inicia directamente la instalación de la nueva versión.",
+        "de": "Update: „Mit SideStore aktualisieren“ startet die Installation der neuen Version direkt.",
+        "ru": "Обновление: «Обновить через SideStore» сразу запускает установку новой версии.",
+        "date": "2026-12-26T20:42:17Z"
+      },
       {
         "plateforme": "windows",
         "texte": "Navigateur : Netflix, Prime Video, Disney+ et les autres abonnements s'ouvrent dans Cinevo, qui garde la connexion.",
