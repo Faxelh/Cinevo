@@ -120,6 +120,8 @@ object Prefs {
     val subtitleAutoContrast = BoolPref("subtitleAutoContrast", true)
     /** Mode apprentissage : pause automatique à la fin de chaque réplique. */
     val pauseAfterCue = BoolPref("pauseAfterCue", false)
+    /** Le mot en cours de la réplique s'illumine. */
+    val subtitleWordFollow = BoolPref("subtitleWordFollow", false)
 
     /** Mode nuit du lecteur vidéo : 0 = normal, jusqu'à 0,85 = très sombre. */
     fun videoNight(): Float = prefs.getFloat("videoNight", 0f)

@@ -69,6 +69,7 @@ struct AccountView: View {
         store.shareRecent()
         store.loadFriends { if let message = $0 { error = message } }
         store.loadFeed { if let message = $0 { error = message } }
+        store.loadCircle { if let message = $0 { error = message } }
     }
 }
 
@@ -269,7 +270,7 @@ private struct AccountProfileForm: View {
 
 // MARK: - Fil
 
-private struct MemberPhoto: View {
+struct MemberPhoto: View {
     let member: Member
     var size: CGFloat = 44
 
@@ -293,6 +294,7 @@ private struct AccountFeed: View {
     @Binding var error: String?
 
     var body: some View {
+        FriendsWeek(error: $error)
         if store.posts.isEmpty {
             Section {
                 EmptyState(icon: "bubble.left.and.bubble.right", title: L("Rien pour l'instant"),
@@ -351,11 +353,13 @@ private struct AccountFeed: View {
 // MARK: - Amis
 
 private struct AccountFriends: View {
+    @EnvironmentObject private var model: AppModel
     @ObservedObject private var store = AccountStore.shared
     @Binding var error: String?
     @State private var query = ""
     @State private var found: [Member] = []
     @State private var searched = false
+    @State private var opened: Member?
 
     var body: some View {
         Section {
@@ -376,6 +380,7 @@ private struct AccountFriends: View {
             }
             if searched && found.isEmpty { Text(L("Personne n'a ce nom d'utilisateur.")).foregroundColor(.secondary) }
         }
+        .sheet(item: $opened) { FriendView(id: $0.id, name: $0.name).environmentObject(model) }
         if !store.incoming.isEmpty {
             Section(L("Demandes reçues")) {
                 ForEach(store.incoming) { person in
@@ -388,7 +393,7 @@ private struct AccountFriends: View {
         }
         Section(L("Mes amis")) {
             if store.friends.isEmpty { Text(L("Cherchez une personne par son nom d'utilisateur pour l'ajouter.")).foregroundColor(.secondary) }
-            ForEach(store.friends) { person in row(person) { menu(person) } }
+            ForEach(store.friends) { person in row(person) { menu(person) }.contentShape(Rectangle()).onTapGesture { opened = person } }
         }
         if !store.outgoing.isEmpty {
             Section(L("Demandes envoyées")) {
@@ -417,7 +422,12 @@ private struct AccountFriends: View {
             MemberPhoto(member: person)
             VStack(alignment: .leading, spacing: 2) {
                 Text(person.name).font(.ui(size: 16, weight: .semibold)).lineLimit(1)
-                Text("@" + person.handle).font(.ui(size: 13)).foregroundColor(.secondary).lineLimit(1)
+                if let best = store.weekOf[person.id] {
+                    Label(best.title, systemImage: best.video ? "play.rectangle.fill" : "music.note")
+                        .font(.ui(size: 13)).foregroundColor(.brand).lineLimit(1)
+                } else {
+                    Text("@" + person.handle).font(.ui(size: 13)).foregroundColor(.secondary).lineLimit(1)
+                }
             }
             Spacer(minLength: 6)
             buttons()
@@ -457,6 +467,7 @@ private struct AccountSettings: View {
 
     var body: some View {
         AccountProfileForm()
+        TopsConsent(error: $error)
         Section(L("Sécurité")) {
             Text(store.email).foregroundColor(.secondary)
             SecureField(L("Mot de passe actuel"), text: $current).textContentType(.password)

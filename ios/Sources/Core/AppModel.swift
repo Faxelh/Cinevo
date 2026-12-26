@@ -192,6 +192,7 @@ final class AppModel: ObservableObject {
                 info["javascript"] = jsonBool(result["javascript"]) ? "1" : "0"
                 self.engineInfo = info
                 self.engineReady = true
+                AccountStore.shared.keepTopsFresh()
                 self.watchNetwork()
                 self.applyEngineSettings()
                 self.refreshLibrary()

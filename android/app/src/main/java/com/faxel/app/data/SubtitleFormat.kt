@@ -70,7 +70,9 @@ object SubtitleFormat {
             if (timing.size < 2) continue
             val start = parseTime(timing[0]) ?: continue
             val end = parseTime(timing[1]) ?: continue
-            val body = lines.drop(timingIndex + 1).joinToString(" ").trim()
+            val said = lines.drop(timingIndex + 1)
+            // Deux personnes dans la même réplique : chacune garde sa ligne.
+            val body = said.joinToString(if (SubtitlePacing.isDialogue(said)) "\n" else " ").trim()
             if (body.isEmpty()) continue
             cues.add(Cue(start, end, body))
         }
@@ -116,6 +118,12 @@ object SubtitleFormat {
         }
         return file
     }
+
+    /** Fichier de l'utilisateur (film, série) : minutage confortable, sans décaler ni réunir de répliques. */
+    fun comfort(text: String, french: Boolean): String = write(
+        SubtitlePacing.comfort(parse(text).map { SubtitlePacing.Line(it.start / 1000.0, it.end / 1000.0, it.text) }, french)
+            .map { Cue((it.start * 1000).toLong(), (it.end * 1000).toLong(), it.text) },
+    )
 
     private fun shape(cues: List<Cue>, french: Boolean): List<Cue> {
         val ordered = cues.sortedBy { it.start }.toMutableList()

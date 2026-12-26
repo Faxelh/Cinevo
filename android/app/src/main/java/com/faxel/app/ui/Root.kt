@@ -128,6 +128,10 @@ fun FaxelRoot() {
     LaunchedEffect(wanted) {
         if (wanted == null) return@LaunchedEffect
         com.faxel.app.update.ChangeNavigator.request = null
+        if (wanted == "rechercher") {
+            searchOpen = true
+            return@LaunchedEffect
+        }
         searchOpen = false
         audioOpen = false
         tab = when (wanted) {
@@ -143,6 +147,13 @@ fun FaxelRoot() {
     LaunchedEffect(Engine.entries) {
         kotlinx.coroutines.delay(25_000)
         com.faxel.app.data.SoundLibrary.refresh(context, Engine.entries)
+    }
+
+    // Cinevo Pro : les tops montrés aux amis restent récents (rien ne part sans cet accord).
+    LaunchedEffect(Engine.ready) {
+        if (!Engine.ready) return@LaunchedEffect
+        kotlinx.coroutines.delay(20_000)
+        com.faxel.app.data.Account.keepTopsFresh()
     }
 
     LaunchedEffect(Engine.pendingLink) {

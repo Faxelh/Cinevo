@@ -51,6 +51,53 @@ struct FriendPost: Identifiable {
     }
 }
 
+/// Un titre souvent lu, par une personne ou par le cercle d'amis.
+struct TopTitle: Identifiable {
+    let title: String
+    let video: Bool
+    let seconds: Double
+    let plays: Int
+    let names: [String]
+    var id: String { (video ? "v:" : "a:") + title }
+
+    init?(_ value: Any, video known: Bool? = nil) {
+        guard let value = value as? [String: Any], let title = jsonString(value["title"]) else { return nil }
+        self.title = title
+        video = known ?? jsonBool(value["video"])
+        seconds = jsonDouble(value["seconds"]) ?? 0
+        plays = Int(jsonDouble(value["plays"]) ?? 0)
+        names = value["names"] as? [String] ?? []
+    }
+}
+
+/// Ce qu'un ami (ou soi-même) montre : ses titres des 30 derniers jours.
+struct FriendTaste {
+    let member: Member
+    let share: Bool
+    let since: Date?
+    let audio: Double
+    let video: Double
+    let days: [Double]
+    let songs: [TopTitle]
+    let videos: [TopTitle]
+    let match: Int?
+    let common: [String]
+
+    init?(_ value: [String: Any]) {
+        guard let member = Member(value) else { return nil }
+        self.member = member
+        share = jsonBool(value["share"])
+        since = jsonDouble(value["since"]).map { Date(timeIntervalSince1970: $0) }
+        audio = jsonDouble(value["audio"]) ?? 0
+        video = jsonDouble(value["video_seconds"]) ?? 0
+        days = (value["days"] as? [Any] ?? []).map { jsonDouble($0) ?? 0 }
+        songs = (value["songs"] as? [Any] ?? []).compactMap { TopTitle($0, video: false) }
+        videos = (value["videos"] as? [Any] ?? []).compactMap { TopTitle($0, video: true) }
+        match = jsonDouble(value["match"]).map { Int($0) }
+        common = value["common"] as? [String] ?? []
+    }
+}
+
 /// Le compte Cinevo Pro, facultatif. Sans compte, rien ne part sur le réseau. À utiliser depuis le fil principal.
 /// La session est gardée dans le trousseau ; le mot de passe n'est jamais enregistré.
 final class AccountStore: ObservableObject {
@@ -67,6 +114,10 @@ final class AccountStore: ObservableObject {
     @Published private(set) var outgoing: [Member] = []
     @Published private(set) var blocked: [Member] = []
     @Published private(set) var posts: [FriendPost] = []
+    /// Tops de la semaine : du cercle, et de chaque ami (par identifiant).
+    @Published private(set) var shareTop = false
+    @Published private(set) var weekTop: [TopTitle] = []
+    @Published private(set) var weekOf: [String: TopTitle] = [:]
     private var restored = false
 
     // MARK: Trousseau
@@ -126,6 +177,9 @@ final class AccountStore: ObservableObject {
         outgoing = []
         blocked = []
         posts = []
+        weekTop = []
+        weekOf = [:]
+        shareTop = false
         requests = 0
         loaded = false
     }
@@ -159,6 +213,56 @@ final class AccountStore: ObservableObject {
             if error == nil { self?.posts = (result["posts"] as? [Any] ?? []).compactMap { FriendPost($0) } }
             done(error)
         }
+    }
+
+    // MARK: Tops
+
+    private static let topsWanted = "accountTops", topsSent = "accountTopsSent"
+
+    func loadCircle(_ done: @escaping (String?) -> Void = { _ in }) {
+        call("circle") { [weak self] result, error in
+            if error == nil, let self {
+                self.shareTop = jsonBool(result["share"])
+                UserDefaults.standard.set(self.shareTop, forKey: Self.topsWanted)
+                self.weekTop = (result["top"] as? [Any] ?? []).compactMap { TopTitle($0) }
+                self.weekOf = (result["friends"] as? [String: Any] ?? [:]).compactMapValues { TopTitle($0) }
+                self.syncTops()
+            }
+            done(error)
+        }
+    }
+
+    /// Ce que la personne accepte de montrer. Arrêter efface tout du serveur.
+    func setShareTop(_ on: Bool, done: @escaping (String?) -> Void) {
+        call("share_top", ["on": on]) { [weak self] result, error in
+            if error == nil, let self {
+                self.shareTop = jsonBool(result["share"])
+                UserDefaults.standard.set(self.shareTop, forKey: Self.topsWanted)
+                if self.shareTop { self.syncTops(force: true) { _ in self.loadCircle() } } else { self.loadCircle() }
+            }
+            done(error)
+        }
+    }
+
+    /// Envoie les titres et le temps passé (30 jours), dix minutes au moins après le dernier envoi.
+    func syncTops(force: Bool = false, done: @escaping (String?) -> Void = { _ in }) {
+        let defaults = UserDefaults.standard, now = Date().timeIntervalSince1970
+        guard profile != nil, shareTop, force || now - defaults.double(forKey: Self.topsSent) > 600 else { return done(nil) }
+        defaults.set(now, forKey: Self.topsSent)
+        let events = MySpace.shared.journal.events.map { ["title": $0.title, "video": $0.video, "start": $0.start, "seconds": $0.seconds] as [String: Any] }
+        call("plays", ["events": events]) { _, error in done(error) }
+    }
+
+    /// À l'ouverture de l'app, seulement si la personne montre ses tops : ses amis voient des titres récents.
+    func keepTopsFresh() {
+        guard Self.session != nil, UserDefaults.standard.bool(forKey: Self.topsWanted) else { return }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 20) { [weak self] in
+            self?.restore { error in if error == nil { self?.loadCircle() } }
+        }
+    }
+
+    func taste(of id: String, done: @escaping (FriendTaste?, String?) -> Void) {
+        call("friend", ["id": id]) { result, error in done(error == nil ? FriendTaste(result) : nil, error) }
     }
 
     func share(title: String, video: Bool, stars: Int, text: String, done: @escaping (String?) -> Void) {

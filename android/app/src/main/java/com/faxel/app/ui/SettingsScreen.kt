@@ -392,6 +392,7 @@ private fun PageContent(page: SettingsPage) {
             SettingsPage.Subtitles -> SettingsCard {
                 Toggle(stringResource(R.string.auto_subtitles), stringResource(R.string.auto_subtitles_hint), Prefs.autoSubtitles.value) { Prefs.autoSubtitles.value = it }
                 Toggle(stringResource(R.string.subtitle_polish), stringResource(R.string.subtitle_polish_hint), Prefs.subtitlePolish.value) { Prefs.subtitlePolish.value = it }
+                Toggle(stringResource(R.string.v_word_follow), stringResource(R.string.v_word_follow_hint), Prefs.subtitleWordFollow.value) { Prefs.subtitleWordFollow.value = it }
                 // Styles tout faits, police, fond, contour, position.
                 var styling by remember { mutableStateOf(false) }
                 Row2(stringResource(R.string.ss_title), "") { styling = true }

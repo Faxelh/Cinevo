@@ -163,15 +163,26 @@ struct SubtitleText: View {
     var colorOverride: Color?
     /// Image claire derrière : un fond discret est ajouté pour garder le texte lisible.
     var boost = false
+    /// Mot en cours, mis en couleur.
+    var word: Range<Int>?
     @AppStorage("subtitleFontName") private var fontName = "system"
     @AppStorage("subtitleBold") private var bold = true
     @AppStorage("subtitleColor") private var color = "white"
     @AppStorage("subtitleBackgroundOpacity") private var background = 0.0
     @AppStorage("subtitleOutline") private var outline = 1.4
 
+    private var styled: AttributedString {
+        var out = AttributedString(text)
+        guard let word, word.upperBound <= text.count else { return out }
+        let from = out.index(out.startIndex, offsetByCharacters: word.lowerBound)
+        let to = out.index(out.startIndex, offsetByCharacters: word.upperBound)
+        out[from..<to].foregroundColor = Color.brand
+        return out
+    }
+
     var body: some View {
         let stroke = CGFloat(outline)
-        Text(text)
+        Text(styled)
             .font(.system(size: size, weight: bold ? .bold : .medium, design: SubtitleLook.design(fontName)))
             .italic(italic)
             .foregroundColor(colorOverride ?? SubtitleColors.color(color))

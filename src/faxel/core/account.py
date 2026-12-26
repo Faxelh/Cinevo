@@ -10,19 +10,23 @@ change, et l'app le range dans le trousseau du système.
 
 import json
 import logging
+import os
 import re
+import secrets
 import threading
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
 
+from . import config
+
 log = logging.getLogger("faxel.compte")
 
 BASE = "https://alsehtonnrpptsdigvdb.supabase.co"
 KEY = "sb_publishable_hWaYk6Wfes2BXcPDgiu2xw_85agtmek"
 SOCIAL = {"me", "save_profile", "delete", "search", "friends", "feed", "post", "unpost", "ask", "accept",
-          "remove", "block", "unblock", "report"}
+          "remove", "block", "unblock", "report", "share_top", "circle", "friend"}
 
 _lock = threading.RLock()
 _state = {"access": "", "refresh": "", "until": 0.0, "email": ""}
@@ -164,7 +168,49 @@ def _check_password(args):
     _keep(value)
 
 
+def _device():
+    """Numéro au hasard de cette installation : les totaux de deux appareils s'ajoutent au lieu de se remplacer."""
+    path = os.path.join(config.DATA_DIR, "cinevo-pro-appareil")
+    try:
+        with open(path, encoding="ascii") as handle:
+            known = handle.read().strip()
+        if re.fullmatch(r"[a-f0-9]{16}", known):
+            return known
+    except (OSError, UnicodeDecodeError):
+        pass
+    known = secrets.token_hex(8)
+    try:
+        os.makedirs(config.DATA_DIR, exist_ok=True)
+        with open(path, "w", encoding="ascii") as handle:
+            handle.write(known)
+    except OSError:
+        pass
+    return known
+
+
+def daily(events, now=None, days=30, most=300):
+    """Lectures → temps et nombre par jour et par titre. Moins de 30 s ne compte pas ; ni chemin ni lien ne sort d'ici."""
+    now = time.time() if now is None else now
+    totals = {}
+    for event in events or []:
+        try:
+            start, seconds, title = float(event["start"]), float(event["seconds"]), " ".join(str(event["title"]).split())[:160]
+        except (KeyError, TypeError, ValueError):
+            continue
+        if seconds < 30 or not title or "://" in title or not now - days * 86400 < start <= now + 86400:
+            continue
+        key = (time.strftime("%Y-%m-%d", time.localtime(start)), bool(event.get("video")), title)
+        known = totals.setdefault(key, [0.0, 0])
+        known[0] += seconds
+        known[1] += 1
+    kept = sorted(totals.items(), key=lambda item: -item[1][0])[:most]
+    return [{"day": day, "video": video, "title": title, "seconds": int(min(86400, seconds)), "plays": plays}
+            for (day, video, title), (seconds, plays) in kept]
+
+
 def _run(op, args):
+    if op == "plays":
+        return _social("plays", {"device": _device(), "items": daily(args.get("events"))})
     if op == "confirm":
         _proof(args, "signup")
         return _social("me", {})

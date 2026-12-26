@@ -102,7 +102,7 @@ class DownloadPage(QWidget):
         title = QLabel(L("Télécharger"))
         title.setObjectName("title")
         layout.addWidget(title)
-        tabs = QTabWidget()
+        tabs = self.tabs = QTabWidget()
         tabs.addTab(self._link_tab(), L("Lien"))
         tabs.addTab(self._search_tab(), L("Recherche en ligne"))
         tabs.addTab(self._batch_tab(), L("Plusieurs liens"))
@@ -331,6 +331,12 @@ class DownloadPage(QWidget):
         self.results.setSpacing(4)
         layout.addWidget(self.results, 1)
         return page
+
+    def search_for(self, text):
+        """Ouvre « Recherche en ligne » sur ce titre."""
+        self.tabs.setCurrentIndex(1)
+        self.query.setText(text)
+        self.search()
 
     def search(self):
         text = self.query.text().strip()

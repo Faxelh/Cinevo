@@ -1,7 +1,10 @@
 """Sous-titres .srt / .vtt : lecture robuste (encodages), recherche automatique à côté de la vidéo."""
 
+import bisect
 import os
 import re
+
+from faxel.core.pacing import comfort, spoken  # noqa: F401
 
 EXTENSIONS = (".srt", ".vtt")
 _TIME = re.compile(r"(?:(\d+):)?(\d{1,2}):(\d{2})[.,](\d{1,3})")
@@ -49,9 +52,21 @@ def parse(text):
 def load(path):
     try:
         with open(path, "rb") as handle:
-            return parse(decode(handle.read()))
+            cues = parse(decode(handle.read()))
     except OSError:
         return []
+    from PySide6.QtCore import QLocale, QSettings
+    if not QSettings().value("subtitlePolish", True, type=bool):
+        return cues
+    return comfort(cues, QLocale().name().startswith("fr"))
+
+
+def cue_at(cues, seconds):
+    """La réplique commencée en dernier, si elle est encore affichée et seule à l'écran."""
+    index = bisect.bisect_right(cues, seconds, key=lambda cue: cue[0]) - 1
+    if index < 0 or cues[index][1] < seconds or (index and cues[index - 1][1] >= seconds):
+        return None
+    return cues[index]
 
 
 def find(video_path):

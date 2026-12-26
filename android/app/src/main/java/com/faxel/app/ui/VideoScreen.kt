@@ -123,6 +123,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
@@ -556,6 +557,24 @@ fun VideoScreen(onClose: () -> Unit) {
                 translationY = panY
             },
         )
+
+        // « Mot à mot » : le mot en cours s'illumine. Rien ne tourne quand c'est coupé ou en pause.
+        if (Prefs.subtitleWordFollow.value) {
+            val spoken = MaterialTheme.colorScheme.primary.toArgb()
+            LaunchedEffect(VideoState.isPlaying, playerRef, spoken) {
+                var last: IntRange? = null
+                while (VideoState.isPlaying) {
+                    if (VideoState.cueVisible) {
+                        val word = VideoState.spokenWord()
+                        if (word != last) {
+                            last = word
+                            playerRef?.subtitleView?.setCues(VideoState.cuesWith(word, spoken))
+                        }
+                    } else last = null
+                    kotlinx.coroutines.delay(100)
+                }
+            }
+        }
 
         // Deuxième langue : en haut de l'image, en jaune, pour ne jamais chevaucher la première.
         if (VideoState.secondSubtitle != null) {
@@ -1399,6 +1418,10 @@ private fun TrackMenu(open: Boolean, type: Int, allowOff: Boolean, onAi: () -> U
             DropdownMenuItem(
                 text = { Text((if (Prefs.pauseAfterCue.value) "✓ " else "") + str(R.string.v_pause_after_cue)) },
                 onClick = { Prefs.pauseAfterCue.value = !Prefs.pauseAfterCue.value; onClose() },
+            )
+            DropdownMenuItem(
+                text = { Text((if (Prefs.subtitleWordFollow.value) "✓ " else "") + str(R.string.v_word_follow)) },
+                onClick = { Prefs.subtitleWordFollow.value = !Prefs.subtitleWordFollow.value; onClose() },
             )
             HorizontalDivider()
             DropdownMenuItem(text = { Text(str(R.string.ai_menu)) }, onClick = { onClose(); onAi() })

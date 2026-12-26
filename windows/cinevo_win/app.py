@@ -95,6 +95,7 @@ class MainWindow(QMainWindow):
         from .account import Account
         self.account = Account(self.engine, self.space)
         self.engine.ready.connect(lambda _info: self.account.restore())
+        self.engine.ready.connect(lambda _info: QTimer.singleShot(20_000, self.account.keep_tops_fresh))
         self.audio_engine.position_changed.connect(self._heard)
         self.home = HomePage(self)
         # Bibliothèque de reconnaissance : remplie peu à peu, une fois l'app tranquille.

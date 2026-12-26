@@ -180,13 +180,13 @@ object VideoState {
             // Déjà en UTF-8 et pas de mise en forme : le fichier d'origine sert tel quel.
             if (!polish && utf8) return sub.file
             val folder = File(appContext.cacheDir, "sous-titres").apply { mkdirs() }
-            val out = File(folder, "${sub.file.absolutePath.hashCode()}${if (polish) "" else "_utf8"}.srt")
+            val out = File(folder, "${sub.file.absolutePath.hashCode()}${if (polish) "_v2" else "_utf8"}.srt")
             if (!out.exists() || out.lastModified() < sub.file.lastModified()) {
                 val french = (sub.language ?: "").startsWith("fr") ||
                     Locale.getDefault().language.startsWith("fr")
                 // Accents corrigés (Windows-1252 → UTF-8) et, au choix, mise en forme soignée.
                 val source = SubtitleFormat.decode(bytes)
-                val text = if (polish) SubtitleFormat.polish(source, french) else SubtitleFormat.write(SubtitleFormat.parse(source))
+                val text = if (polish) SubtitleFormat.comfort(source, french) else SubtitleFormat.write(SubtitleFormat.parse(source))
                 if (text.isBlank()) return sub.file
                 out.writeText(text, Charsets.UTF_8)
             }
@@ -343,6 +343,25 @@ object VideoState {
         private set
     var cueStartMs = 0L
         private set
+    private var shownCues: List<androidx.media3.common.text.Cue> = emptyList()
+
+    /** Mot en cours de la réplique affichée (« Mot à mot »), ou null. */
+    fun spokenWord(): IntRange? {
+        val text = shownCues.singleOrNull()?.text?.toString() ?: return null
+        val start = cueStartMs / 1000.0
+        return com.faxel.app.data.SubtitlePacing.spoken(text, start, Double.MAX_VALUE, (player?.currentPosition ?: return null) / 1000.0)
+    }
+
+    /** La réplique affichée, avec le mot en couleur. */
+    fun cuesWith(word: IntRange?, color: Int): List<androidx.media3.common.text.Cue> {
+        val cue = shownCues.singleOrNull() ?: return shownCues
+        val text = cue.text ?: return shownCues
+        if (word == null || word.last >= text.length) return shownCues
+        val styled = android.text.SpannableString(text)
+        styled.setSpan(android.text.style.ForegroundColorSpan(color), word.first, word.last + 1, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        return listOf(cue.buildUpon().setText(styled).build())
+    }
+
     /** Un sous-titre est affiché en ce moment. */
     var cueVisible by mutableStateOf(false)
         private set
@@ -353,10 +372,10 @@ object VideoState {
             // Mode apprentissage : la vidéo s'arrête quand la réplique disparaît.
             if (cueVisible && text.isEmpty() && Prefs.pauseAfterCue.value) player?.let { if (it.isPlaying) it.pause() }
             if (cueVisible != text.isNotEmpty()) cueVisible = text.isNotEmpty()
-            if (text.isNotEmpty() && text != cueText) {
-                cueText = text
-                cueStartMs = player?.currentPosition ?: 0L
-            }
+            shownCues = cueGroup.cues
+            if (text.isNotEmpty() && text != cueText) cueText = text
+            // Le vrai début de la réplique, même après un saut au milieu.
+            if (text.isNotEmpty()) cueStartMs = (cueGroup.presentationTimeUs / 1000).takeIf { it in 0..(player?.currentPosition ?: 0L) } ?: (player?.currentPosition ?: 0L)
         }
 
         override fun onAudioSessionIdChanged(audioSessionId: Int) {

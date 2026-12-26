@@ -1220,7 +1220,7 @@
     <string name="pro_f_connexion">Session ended: sign in again.</string>
     <string name="pro_f_serveur">The server didn\'t respond as expected. Try again.</string>
     <string name="pro_legal_title">Cinevo Pro account</string>
-    <string name="pro_legal_text">Optional. If you create an account, your email, public profile, friends and the reviews you share are kept on a Supabase server in Germany. Your files, links, favourites and the Vault never go there. Automatic sharing of titles is off by default. “Delete my account” erases all of this.</string>
+    <string name="pro_legal_text">Optional. If you create an account, your email, public profile, friends and the reviews you share are kept on a Supabase server in Germany. Your files, links, favourites and the Vault never go there. Sharing your titles and tops (titles and time spent) is off by default. “Delete my account” erases all of this.</string>
     <string name="pro_name">Cinevo Pro</string>
     <string name="pro_again">Try again</string>
     <string name="pro_proof">Link or code received by email</string>
@@ -1240,4 +1240,21 @@
     <string name="pro_f_lien">That\'s not the right link. Paste the whole link from the email, or the code.</string>
     <string name="pro_f_lien_expire">This link has already been used or has expired. Request a new one.</string>
     <string name="pro_f_meme_mot_de_passe">Choose a password different from the old one.</string>
+    <string name="pro_top_week">Top of the week</string>
+    <string name="pro_tops_show">Show my top titles to my friends</string>
+    <string name="pro_tops_text">Your friends will see your most played and watched titles of the last 30 days, and the time spent. Never the Vault, files or links. You can stop at any time: everything is erased from the server.</string>
+    <string name="pro_preview">See what my friends see</string>
+    <string name="pro_find">Search in Cinevo</string>
+    <string name="pro_match">%1$d%% taste in common</string>
+    <string name="pro_since">Friends since %1$s</string>
+    <string name="pro_no_tops">%1$s is not showing top titles yet. It is turned on in Cinevo Pro, Account tab.</string>
+    <string name="pro_no_plays">Nothing played in the last 30 days.</string>
+    <string name="pro_month">Last 30 days</string>
+    <string name="pro_seven">Last 7 days</string>
+    <string name="pro_common">You both like</string>
+    <string name="pro_songs">Most played</string>
+    <string name="pro_videos">Most watched</string>
+    <string name="pro_times">%1$d times</string>
+    <string name="v_word_follow">Word by word</string>
+    <string name="v_word_follow_hint">The current word lights up during the line. For subtitle files, the pace is estimated from the text.</string>
 </resources>

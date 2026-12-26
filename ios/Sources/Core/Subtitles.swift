@@ -43,33 +43,11 @@ enum SubtitleParser {
     }
 
     /// Mise en forme soignée, la même que pour les sous-titres générés par l'app :
-    /// deux lignes équilibrées, typographie française, durée adaptée à la lecture.
+    /// deux lignes équilibrées, typographie française, durée adaptée à la lecture, sans jamais décaler une réplique.
     /// Réglable dans les Réglages ; le fichier d'origine n'est jamais modifié.
     static func polish(_ cues: [SubtitleCue]) -> [SubtitleCue] {
         guard UserDefaults.standard.object(forKey: "subtitlePolish") as? Bool ?? true else { return cues }
-        guard !cues.isEmpty else { return cues }
-        let french = Locale.preferredLanguages.first?.hasPrefix("fr") ?? true
-        var out: [SubtitleCue] = []
-        var previousEnd = -1.0
-        let ordered = cues.sorted { $0.start < $1.start }
-        for (index, cue) in ordered.enumerated() {
-            let flat = cue.text.replacingOccurrences(of: "\n", with: " ")
-                .trimmingCharacters(in: .whitespacesAndNewlines)
-            guard !flat.isEmpty else { continue }
-            let text = SubtitleStyle.wrap(SubtitleStyle.typography(flat, french: french))
-            let letters = Double(text.replacingOccurrences(of: "\n", with: " ").count)
-            let readable = min(7.0, max(1.2, 0.5 + letters / 17))
-            var start = cue.start
-            if start <= previousEnd { start = previousEnd + 0.08 }
-            var end = max(cue.end, start + readable)
-            if index + 1 < ordered.count {
-                let next = ordered[index + 1].start
-                if next - 0.08 > start { end = min(end, next - 0.08) }
-            }
-            if end - start < 0.9 { end = start + 0.9 }
-            previousEnd = end
-            out.append(SubtitleCue(start: start, end: end, text: text))
-        }
+        let out = SubtitlePacing.comfort(cues, french: Locale.preferredLanguages.first?.hasPrefix("fr") ?? true)
         return out.isEmpty ? cues : out
     }
 
@@ -174,6 +152,17 @@ enum SubtitleParser {
             .replacingOccurrences(of: "&lt;", with: "<")
             .replacingOccurrences(of: "&gt;", with: ">")
             .replacingOccurrences(of: "&nbsp;", with: " ")
+    }
+
+    /// La réplique commencée en dernier, si elle est encore affichée et seule à l'écran.
+    static func cue(at seconds: Double, in cues: [SubtitleCue]) -> SubtitleCue? {
+        var low = 0, high = cues.count
+        while low < high {
+            let middle = (low + high) / 2
+            if cues[middle].start <= seconds { low = middle + 1 } else { high = middle }
+        }
+        guard low > 0, seconds <= cues[low - 1].end, low < 2 || cues[low - 2].end < seconds else { return nil }
+        return cues[low - 1]
     }
 
     /// Texte à afficher au temps donné.

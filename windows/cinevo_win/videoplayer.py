@@ -86,6 +86,10 @@ class _Overlay(QWidget):
         painter.fillRect(self.rect(), gradient)
 
 
+def _safe(text):
+    return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\n", "<br>")
+
+
 class _VideoView(QGraphicsView):
     double_clicked = Signal()
     clicked = Signal()
@@ -120,12 +124,16 @@ class _VideoView(QGraphicsView):
         self.scene_.addItem(item)
         return item
 
-    def set_texts(self, main, second=""):
+    def set_texts(self, main, second="", word=None):
+        """`word` : place du mot en cours dans `main`, mis en couleur."""
         for item, text in ((self.subtitle, main), (self.second, second)):
             if not text:
                 item.setHtml("")
                 continue
-            safe = text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\n", "<br>")
+            safe = _safe(text)
+            if word and item is self.subtitle:
+                a, b = word
+                safe = f'{_safe(text[:a])}<span style="color:{theme.accent()}">{_safe(text[a:b])}</span>{_safe(text[b:])}'
             item.setHtml(f'<div align="center">{safe}</div>')
         self.relayout()
 
@@ -212,6 +220,7 @@ class VideoPlayer(QWidget):
         self.setStyleSheet("background:black;")
         self.files, self.index, self.cues, self.second_cues = [], 0, [], []
         self.subtitle_path, self.delay = None, 0.0
+        self._word, self.word_follow = None, QSettings().value("subtitleWordFollow", False, type=bool)
         self.intro = None
         self.recap = None
         self._shown = self._shown2 = ""
@@ -693,12 +702,16 @@ class VideoPlayer(QWidget):
         second = subtitles.text_at(self.second_cues, at) if self.second_cues else ""
         if second == main:
             second = ""
-        if main != self._shown or second != self._shown2:
+        word = None
+        if main and self.word_follow and self.cues:
+            cue = subtitles.cue_at(self.cues, at)
+            word = subtitles.spoken(main, cue[0], cue[1], at) if cue and cue[2] == main else None
+        if main != self._shown or second != self._shown2 or word != self._word:
             if self._shown and not main and QSettings().value("pauseAfterCue", False, type=bool) \
                     and self.player.playbackState() == QMediaPlayer.PlaybackState.PlayingState:
                 self.player.pause()
-            self._shown, self._shown2 = main, second
-            self.view.set_texts(main, second)
+            self._shown, self._shown2, self._word = main, second, word
+            self.view.set_texts(main, second, word)
 
     def _volume(self, value):
         self.audio.setVolume(value / 100)
@@ -781,6 +794,11 @@ class VideoPlayer(QWidget):
         for points in (18, 22, 26, 32, 40, 48):
             size.addAction(("✓ " if points == self.view.size_points else "   ") + str(points)).triggered.connect(
                 lambda _c=False, p=points: self._set_size(p))
+        follow = QAction(L("Mot à mot"), menu)
+        follow.setCheckable(True)
+        follow.setChecked(self.word_follow)
+        follow.toggled.connect(self._follow_words)
+        menu.addAction(follow)
         learn = QAction(L("Pause après chaque réplique"), menu)
         learn.setCheckable(True)
         learn.setChecked(QSettings().value("pauseAfterCue", False, type=bool))
@@ -792,6 +810,11 @@ class VideoPlayer(QWidget):
             menu.addAction(L("L'intro se termine ici")).triggered.connect(self._mark_intro_end)
             menu.addAction(L("Le récapitulatif se termine ici")).triggered.connect(self._mark_recap)
         self._show_menu(menu, self.cc)
+
+    def _follow_words(self, on):
+        self.word_follow = on
+        QSettings().setValue("subtitleWordFollow", on)
+        self._refresh_subtitles(self.player.position() / 1000)
 
     def _choose_subtitle(self, path):
         self.subtitle_path = path

@@ -1222,7 +1222,7 @@
     <string name="pro_f_connexion">Session terminée : reconnectez-vous.</string>
     <string name="pro_f_serveur">Le serveur n\'a pas répondu comme prévu. Réessayez.</string>
     <string name="pro_legal_title">Compte Cinevo Pro</string>
-    <string name="pro_legal_text">Facultatif. Si vous créez un compte, votre e-mail, votre profil public, vos amis et les avis que vous partagez sont gardés sur un serveur Supabase, en Allemagne. Vos fichiers, vos liens, vos favoris et le Coffre n\'y vont jamais. Le partage automatique des titres est désactivé au départ. « Supprimer mon compte » efface tout cela.</string>
+    <string name="pro_legal_text">Facultatif. Si vous créez un compte, votre e-mail, votre profil public, vos amis et les avis que vous partagez sont gardés sur un serveur Supabase, en Allemagne. Vos fichiers, vos liens, vos favoris et le Coffre n\'y vont jamais. Le partage de vos titres et de vos tops (titres et temps passé) est désactivé au départ. « Supprimer mon compte » efface tout cela.</string>
     <string name="pro_name">Cinevo Pro</string>
     <string name="pro_again">Réessayer</string>
     <string name="pro_proof">Lien ou code reçu par e-mail</string>
@@ -1242,4 +1242,21 @@
     <string name="pro_f_lien">Ce n\'est pas le bon lien. Collez le lien entier de l\'e-mail, ou le code.</string>
     <string name="pro_f_lien_expire">Ce lien a déjà servi ou a expiré. Demandez-en un nouveau.</string>
     <string name="pro_f_meme_mot_de_passe">Choisissez un mot de passe différent de l\'ancien.</string>
+    <string name="pro_top_week">Top de la semaine</string>
+    <string name="pro_tops_show">Montrer mes tops à mes amis</string>
+    <string name="pro_tops_text">Vos amis verront vos titres les plus écoutés et regardés des 30 derniers jours, et le temps passé. Jamais le Coffre, les fichiers ni les liens. Vous pouvez arrêter quand vous voulez : tout est effacé du serveur.</string>
+    <string name="pro_preview">Voir ce que mes amis voient</string>
+    <string name="pro_find">Chercher dans Cinevo</string>
+    <string name="pro_match">%1$d %% de goûts en commun</string>
+    <string name="pro_since">Amis depuis le %1$s</string>
+    <string name="pro_no_tops">%1$s ne montre pas encore ses tops. Cela s\'active dans Cinevo Pro, onglet Compte.</string>
+    <string name="pro_no_plays">Rien d\'écouté ces 30 derniers jours.</string>
+    <string name="pro_month">30 derniers jours</string>
+    <string name="pro_seven">7 derniers jours</string>
+    <string name="pro_common">Vous aimez tous les deux</string>
+    <string name="pro_songs">Les plus écoutés</string>
+    <string name="pro_videos">Les plus regardés</string>
+    <string name="pro_times">%1$d fois</string>
+    <string name="v_word_follow">Mot à mot</string>
+    <string name="v_word_follow_hint">Le mot en cours s\'illumine pendant la réplique. Pour les fichiers de sous-titres, le rythme est estimé d\'après le texte.</string>
 </resources>

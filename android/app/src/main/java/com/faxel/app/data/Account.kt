@@ -44,6 +44,31 @@ class FriendPost(value: JSONObject) {
     val author: Member = Member(value.getJSONObject("author"))
 }
 
+/** Un titre souvent lu, par une personne ou par le cercle d'amis. */
+class TopTitle(value: JSONObject, video: Boolean? = null) {
+    val title: String = value.optString("title")
+    val video: Boolean = video ?: value.optBoolean("video")
+    val seconds: Double = value.optDouble("seconds", 0.0)
+    val plays: Int = value.optInt("plays")
+    val names: List<String> = value.optJSONArray("names").let { list -> List(list?.length() ?: 0) { list!!.optString(it) } }
+}
+
+/** Ce qu'un ami (ou soi-même) montre : ses titres des 30 derniers jours. */
+class FriendTaste(value: JSONObject) {
+    val member = Member(value)
+    val share: Boolean = value.optBoolean("share")
+    val since: Long = value.optLong("since") * 1000
+    val audio: Double = value.optDouble("audio", 0.0)
+    val video: Double = value.optDouble("video_seconds", 0.0)
+    val days: List<Double> = value.optJSONArray("days").let { list -> List(list?.length() ?: 0) { list!!.optDouble(it, 0.0) } }
+    val songs = tops(value.optJSONArray("songs"), false)
+    val videos = tops(value.optJSONArray("videos"), true)
+    val match: Int? = if (value.isNull("match")) null else value.optInt("match")
+    val common: List<String> = value.optJSONArray("common").let { list -> List(list?.length() ?: 0) { list!!.optString(it) } }
+}
+
+private fun tops(list: JSONArray?, video: Boolean?): List<TopTitle> = List(list?.length() ?: 0) { TopTitle(list!!.getJSONObject(it), video) }
+
 /**
  * Le compte Cinevo Pro, facultatif : sans compte, rien ne part sur le réseau. La session est gardée avec les clés
  * privées de l'app (jamais sauvegardées dans le cloud) ; le mot de passe n'est jamais enregistré.
@@ -72,6 +97,13 @@ object Account {
     var blocked by mutableStateOf<List<Member>>(emptyList())
         private set
     var posts by mutableStateOf<List<FriendPost>>(emptyList())
+        private set
+    /** Tops de la semaine : du cercle, et de chaque ami (par identifiant). */
+    var shareTop by mutableStateOf(false)
+        private set
+    var weekTop by mutableStateOf<List<TopTitle>>(emptyList())
+        private set
+    var weekOf by mutableStateOf<Map<String, TopTitle>>(emptyMap())
         private set
     private var restored = false
 
@@ -102,6 +134,9 @@ object Account {
         outgoing = emptyList()
         blocked = emptyList()
         posts = emptyList()
+        weekTop = emptyList()
+        weekOf = emptyMap()
+        shareTop = false
         requests = 0
         loaded = false
     }
@@ -134,6 +169,49 @@ object Account {
         if (error == null) posts = result.optJSONArray("posts").let { list -> List(list?.length() ?: 0) { FriendPost(list!!.getJSONObject(it)) } }
         done(error)
     }
+
+    fun loadCircle(done: (String?) -> Unit = {}) = call("circle") { result, error ->
+        if (error == null) {
+            wantTops(result.optBoolean("share"))
+            weekTop = tops(result.optJSONArray("top"), null)
+            val people = result.optJSONObject("friends")
+            weekOf = people?.keys()?.asSequence()?.associateWith { TopTitle(people.getJSONObject(it)) }.orEmpty()
+            syncTops()
+        }
+        done(error)
+    }
+
+    private fun wantTops(on: Boolean) {
+        shareTop = on
+        Prefs.prefs.edit().putBoolean("accountTops", on).apply()
+    }
+
+    /** Ce que la personne accepte de montrer. Arrêter efface tout du serveur. */
+    fun setShareTop(on: Boolean, done: (String?) -> Unit) = call("share_top", JSONObject().put("on", on)) { result, error ->
+        if (error == null) {
+            wantTops(result.optBoolean("share"))
+            if (shareTop) syncTops(true) { loadCircle() } else loadCircle()
+        }
+        done(error)
+    }
+
+    /** Envoie les titres et le temps passé (30 jours), dix minutes au moins après le dernier envoi. */
+    fun syncTops(force: Boolean = false, done: (String?) -> Unit = {}) {
+        val now = System.currentTimeMillis()
+        if (profile == null || !shareTop || (!force && now - Prefs.prefs.getLong("accountTopsSent", 0L) < 600_000)) return done(null)
+        Prefs.prefs.edit().putLong("accountTopsSent", now).apply()
+        val events = JSONArray()
+        MySpace.journal.events.forEach { events.put(JSONObject().put("title", it.title).put("video", it.video).put("start", it.start).put("seconds", it.seconds)) }
+        call("plays", JSONObject().put("events", events)) { _, error -> done(error) }
+    }
+
+    /** À l'ouverture de l'app, seulement si la personne montre ses tops : ses amis voient des titres récents. */
+    fun keepTopsFresh() {
+        if (Prefs.prefs.getBoolean("accountTops", false)) restore { if (it == null && signed) loadCircle() }
+    }
+
+    fun taste(id: String, done: (FriendTaste?, String?) -> Unit) =
+        call("friend", JSONObject().put("id", id)) { result, error -> done(if (error == null) FriendTaste(result) else null, error) }
 
     fun search(text: String, done: (List<Member>, String?) -> Unit) =
         call("search", JSONObject().put("q", text)) { result, error -> done(people(result.optJSONArray("people")), error) }

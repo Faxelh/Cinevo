@@ -1170,7 +1170,7 @@ struct VideoPlayerView: View {
         let main = landscape ? subtitleFont + 3 : subtitleFont
         return VStack(spacing: 5) {
             if let text = video.subtitleText {
-                subtitleLine(text, size: main, weight: .semibold, color: SubtitleColors.color(subtitleColor), italic: false)
+                subtitleLine(text, size: main, weight: .semibold, color: SubtitleColors.color(subtitleColor), italic: false, word: video.spokenWord)
                     // Toucher la réplique : la revoir, la copier ou la traduire.
                     .onTapGesture { cueActionsFor = text }
                     .id(text)
@@ -1192,10 +1192,10 @@ struct VideoPlayerView: View {
         .padding(.horizontal, landscape ? 60 : 16)
     }
 
-    private func subtitleLine(_ text: String, size: CGFloat, weight: Font.Weight, color: Color, italic: Bool) -> some View {
+    private func subtitleLine(_ text: String, size: CGFloat, weight: Font.Weight, color: Color, italic: Bool, word: Range<Int>? = nil) -> some View {
         // Style choisi dans « Style des sous-titres » ; la deuxième langue garde sa couleur.
         SubtitleText(text: text, size: size, italic: italic, colorOverride: italic ? color : nil,
-                     boost: video.brightBehindSubtitles)
+                     boost: video.brightBehindSubtitles, word: word)
     }
 
     /// Bas de l'image dans l'écran (mode « Ajuster »), ou nil si on ne le connaît pas.
@@ -1521,6 +1521,11 @@ struct VideoPlayerView: View {
                     Text(L("Mode nuit"))
                 }
                 SubtitleLookSettings()
+                Section {
+                    WordFollowToggle()
+                } footer: {
+                    Text(L("Le mot en cours s'illumine pendant la réplique. Pour les fichiers de sous-titres, le rythme est estimé d'après le texte."))
+                }
                 Section {
                     PauseAfterCueToggle()
                 } footer: {
@@ -2542,6 +2547,18 @@ private struct EpisodeListPanel: View {
     }
 }
 
+
+/// Le mot en cours s'illumine.
+private struct WordFollowToggle: View {
+    @AppStorage("subtitleWordFollow") private var enabled = false
+
+    var body: some View {
+        Toggle(isOn: $enabled) {
+            Label(L("Mot à mot"), systemImage: "character.cursor.ibeam")
+        }
+        .tint(.brand)
+    }
+}
 
 /// Mode apprentissage : pause automatique à la fin de chaque réplique.
 private struct PauseAfterCueToggle: View {

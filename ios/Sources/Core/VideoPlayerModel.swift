@@ -55,6 +55,8 @@ final class VideoPlayerModel: NSObject, ObservableObject, AVPictureInPictureCont
     @Published private(set) var selectedExternal: URL?
     @Published private(set) var selectedEmbedded: AVMediaSelectionOption?
     @Published private(set) var subtitleText: String?
+    /// Mot en cours dans la réplique (« Mot à mot »), en caractères.
+    @Published private(set) var spokenWord: Range<Int>?
     /// Deuxième langue (sous-titres bilingues), affichée à part avec son propre style.
     @Published private(set) var secondSubtitleText: String?
     /// Largeur / hauteur de l'image (0 tant qu'elle n'est pas connue) : sert à poser
@@ -739,6 +741,12 @@ final class VideoPlayerModel: NSObject, ObservableObject, AVPictureInPictureCont
         if shown == nil, subtitleText != nil, isPlaying, UserDefaults.standard.bool(forKey: "pauseAfterCue") { pause() }
         if shown != subtitleText { subtitleText = shown }
         if other != secondSubtitleText { secondSubtitleText = other }
+        var word: Range<Int>?
+        if let shown, UserDefaults.standard.bool(forKey: "subtitleWordFollow"), selectedExternal != nil,
+           let cue = SubtitleParser.cue(at: at, in: cues) {
+            word = SubtitlePacing.spoken(SubtitleCue(start: cue.start, end: cue.end, text: shown), at: at)
+        }
+        if word != spokenWord { spokenWord = word }
     }
 
     /// Choisit (ou retire) la deuxième langue affichée en même temps.

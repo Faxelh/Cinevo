@@ -86,8 +86,11 @@ class Account(QObject):
         self.session = _load()
         self.signed, self.restored, self.loaded = bool(self.session), False, False
         self.profile, self.email, self.requests = None, "", 0
+        self._sent = 0.0
         self.people = {"friends": [], "incoming": [], "outgoing": [], "blocked": []}
         self.posts = []
+        # Tops de la semaine : du cercle, et de chaque ami (par identifiant).
+        self.share_top, self.week_top, self.week_of = False, [], {}
 
     def call(self, action, done=None, **values):
         """`done(réponse, message d'erreur ou None)`."""
@@ -100,6 +103,7 @@ class Account(QObject):
                 if not self.signed:
                     self.profile, self.requests, self.loaded, self.posts = None, 0, False, []
                     self.people = {key: [] for key in self.people}
+                    self.share_top, self.week_top, self.week_of = False, [], {}
             if "profile" in result:
                 self.profile, self.requests, self.loaded = result["profile"], int(result.get("requests") or 0), True
             code = result.get("failure") or ("serveur" if result.get("error") else None)
@@ -137,6 +141,46 @@ class Account(QObject):
         self.share_recent()
         self.call("friends", people)
         self.call("feed", feed)
+        self.load_circle(done)
+
+    # -- tops -------------------------------------------------------------------
+
+    def load_circle(self, done=None):
+        def finish(result, error):
+            if not error:
+                self._want(result.get("share"))
+                self.week_top, self.week_of = result.get("top") or [], result.get("friends") or {}
+                self.sync_tops()
+            elif done:
+                done(error)
+        self.call("circle", finish)
+
+    def _want(self, on):
+        self.share_top = bool(on)
+        QSettings().setValue("account/tops", self.share_top)
+
+    def set_share_top(self, on, done=None):
+        """Ce que la personne accepte de montrer. Arrêter efface tout du serveur."""
+        def finish(result, error):
+            if not error:
+                self._want(result.get("share"))
+                self.sync_tops(True, lambda *_: self.load_circle()) if self.share_top else self.load_circle()
+            if done:
+                done(error)
+        self.call("share_top", finish, on=bool(on))
+
+    def sync_tops(self, force=False, done=None):
+        """Envoie les titres et le temps passé (30 jours), dix minutes au moins après le dernier envoi."""
+        if not self.profile or not self.share_top or (not force and time.time() - self._sent < 600):
+            return
+        self._sent = time.time()
+        events = [{key: event[key] for key in ("title", "video", "start", "seconds")} for event in self.space.journal.events]
+        self.call("plays", done, events=events)
+
+    def keep_tops_fresh(self):
+        """À l'ouverture, seulement si la personne montre ses tops : ses amis voient des titres récents."""
+        if self.profile and QSettings().value("account/tops", False, type=bool):
+            self.load_circle()
 
     def start_sharing(self):
         QSettings().setValue("account/activity", time.time())

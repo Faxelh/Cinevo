@@ -1220,7 +1220,7 @@
     <string name="pro_f_connexion">Сеанс завершён: войдите снова.</string>
     <string name="pro_f_serveur">Сервер ответил неожиданно. Попробуйте ещё раз.</string>
     <string name="pro_legal_title">Аккаунт Cinevo Pro</string>
-    <string name="pro_legal_text">Необязательно. Если вы создадите аккаунт, почта, публичный профиль, друзья и отзывы хранятся на сервере Supabase в Германии. Файлы, ссылки, избранное и Сейф туда не попадают. Автоматическая отправка названий изначально выключена. «Удалить мой аккаунт» стирает всё это.</string>
+    <string name="pro_legal_text">Необязательно. Если вы создадите аккаунт, почта, публичный профиль, друзья и отзывы хранятся на сервере Supabase в Германии. Файлы, ссылки, избранное и Сейф туда не попадают. Отправка названий и вашего топа (названия и время) изначально выключена. «Удалить мой аккаунт» стирает всё это.</string>
     <string name="pro_name">Cinevo Pro</string>
     <string name="pro_again">Повторить</string>
     <string name="pro_proof">Ссылка или код из письма</string>
@@ -1240,4 +1240,21 @@
     <string name="pro_f_lien">Это не та ссылка. Вставьте ссылку из письма целиком или код.</string>
     <string name="pro_f_lien_expire">Ссылка уже использована или устарела. Запросите новую.</string>
     <string name="pro_f_meme_mot_de_passe">Выберите пароль, отличный от старого.</string>
+    <string name="pro_top_week">Топ недели</string>
+    <string name="pro_tops_show">Показывать мой топ друзьям</string>
+    <string name="pro_tops_text">Друзья увидят то, что вы чаще всего слушали и смотрели за последние 30 дней, и время. Никогда — Сейф, файлы или ссылки. Можно отключить в любой момент: всё удалится с сервера.</string>
+    <string name="pro_preview">Посмотреть, что видят друзья</string>
+    <string name="pro_find">Найти в Cinevo</string>
+    <string name="pro_match">%1$d %% общих вкусов</string>
+    <string name="pro_since">Друзья с %1$s</string>
+    <string name="pro_no_tops">%1$s пока не показывает свой топ. Это включается в Cinevo Pro, вкладка «Аккаунт».</string>
+    <string name="pro_no_plays">За последние 30 дней ничего нет.</string>
+    <string name="pro_month">Последние 30 дней</string>
+    <string name="pro_seven">Последние 7 дней</string>
+    <string name="pro_common">Нравится вам обоим</string>
+    <string name="pro_songs">Чаще слушают</string>
+    <string name="pro_videos">Чаще смотрят</string>
+    <string name="pro_times">%1$d раз</string>
+    <string name="v_word_follow">Слово за словом</string>
+    <string name="v_word_follow_hint">Текущее слово подсвечивается. Для файлов субтитров темп оценивается по тексту.</string>
 </resources>

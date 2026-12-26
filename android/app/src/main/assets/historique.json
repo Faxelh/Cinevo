@@ -1,12 +1,66 @@
 [
   {
-    "date": "2026-12-26T20:42:17Z",
+    "date": "2026-12-26T21:31:41Z",
     "titre": "Nouveautés du 26 décembre",
     "titre_en": "What's new on December 26",
     "titre_es": "Novedades del 26 de diciembre",
     "titre_de": "Neu am 26. Dezember",
     "titre_ru": "Новое 26 декабря",
     "items": [
+      {
+        "plateforme": "tous",
+        "texte": "Cinevo Pro : la page de vos amis. Leurs titres les plus écoutés et regardés, leur semaine, vos goûts en commun, et une loupe pour trouver le titre chez vous. Chacun choisit de montrer ses tops ou non.",
+        "en": "Cinevo Pro: your friends' page. Their most played and watched titles, their week, your common taste, and a search button to find the title. Everyone chooses whether to show their tops.",
+        "es": "Cinevo Pro: la página de tus amigos. Sus títulos más escuchados y vistos, su semana, vuestros gustos en común y una lupa para encontrar el título. Cada uno elige si muestra sus favoritos.",
+        "de": "Cinevo Pro: die Seite Ihrer Freunde. Ihre meistgehörten und meistgesehenen Titel, ihre Woche, gemeinsamer Geschmack und eine Suche zum Titel. Jeder entscheidet selbst, ob er seine Tops zeigt.",
+        "ru": "Cinevo Pro: страница друга. Что он чаще слушает и смотрит, его неделя, общие вкусы и поиск нужного названия. Каждый сам решает, показывать ли свой топ.",
+        "date": "2026-12-26T21:31:41Z"
+      },
+      {
+        "plateforme": "tous",
+        "texte": "Cinevo Pro : le top de la semaine entre amis.",
+        "en": "Cinevo Pro: the weekly top between friends.",
+        "es": "Cinevo Pro: lo más de la semana entre amigos.",
+        "de": "Cinevo Pro: die Top-Titel der Woche unter Freunden.",
+        "ru": "Cinevo Pro: топ недели среди друзей.",
+        "date": "2026-12-26T21:31:41Z"
+      },
+      {
+        "plateforme": "tous",
+        "texte": "Sous-titres : dans les dialogues rapides, les répliques ne prennent plus de retard les unes sur les autres. Les répliques trop longues sont coupées au bon moment.",
+        "en": "Subtitles: in fast dialogue, lines no longer fall behind one another. Lines that are too long are split at the right moment.",
+        "es": "Subtítulos: en los diálogos rápidos, las frases ya no se retrasan unas a otras. Las demasiado largas se dividen en el momento justo.",
+        "de": "Untertitel: Bei schnellen Dialogen laufen die Zeilen nicht mehr hinterher. Zu lange Zeilen werden im richtigen Moment geteilt.",
+        "ru": "Субтитры: в быстрых диалогах реплики больше не отстают друг от друга. Слишком длинные делятся в нужный момент.",
+        "date": "2026-12-26T21:31:41Z"
+      },
+      {
+        "plateforme": "android",
+        "texte": "Sous-titres : deux personnes gardent chacune leur ligne, et une réponse courte n'apparaît plus avant d'être dite.",
+        "en": "Subtitles: two speakers keep their own line, and a short answer no longer appears before it is spoken.",
+        "es": "Subtítulos: dos personas conservan cada una su línea, y una respuesta corta ya no aparece antes de decirse.",
+        "de": "Untertitel: Zwei Sprecher behalten ihre eigene Zeile, und eine kurze Antwort erscheint nicht mehr zu früh.",
+        "ru": "Субтитры: у двух говорящих своя строка, а короткий ответ больше не появляется раньше времени.",
+        "date": "2026-12-26T21:31:41Z"
+      },
+      {
+        "plateforme": "tous",
+        "texte": "Sous-titres : nouveau mode « Mot à mot ». Le mot en cours s'illumine pendant la réplique.",
+        "en": "Subtitles: new “Word by word” mode. The current word lights up during the line.",
+        "es": "Subtítulos: nuevo modo «Palabra por palabra». La palabra actual se ilumina durante la frase.",
+        "de": "Untertitel: neuer Modus „Wort für Wort“. Das aktuelle Wort leuchtet während der Zeile auf.",
+        "ru": "Субтитры: новый режим «Слово за словом». Текущее слово подсвечивается.",
+        "date": "2026-12-26T21:31:41Z"
+      },
+      {
+        "plateforme": "android",
+        "texte": "Fenêtre de mise à jour : le numéro de version ne passe plus sous le texte.",
+        "en": "Update window: the version number no longer slips under the text.",
+        "es": "Ventana de actualización: el número de versión ya no queda bajo el texto.",
+        "de": "Update-Fenster: Die Versionsnummer rutscht nicht mehr unter den Text.",
+        "ru": "Окно обновления: номер версии больше не прячется под текстом.",
+        "date": "2026-12-26T21:31:41Z"
+      },
       {
         "plateforme": "ios",
         "texte": "Mise à jour : « Mettre à jour avec SideStore » lance directement l'installation de la nouvelle version.",

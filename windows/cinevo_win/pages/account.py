@@ -12,7 +12,7 @@ from .. import theme
 from ..account import avatar
 from ..i18n import L
 from ..util import rounded
-from .space import profile
+from .space import profile, spent
 
 
 def _photo(person, side=44):
@@ -50,10 +50,120 @@ def _button(text, action, primary=False):
     return button
 
 
+class _Week(QWidget):
+    """Les sept derniers jours, aujourd'hui à droite."""
+
+    def __init__(self, days):
+        super().__init__()
+        self.days = [float(d or 0) for d in days]
+        self.setFixedHeight(64)
+        self.setToolTip(L("7 derniers jours"))
+
+    def paintEvent(self, _event):
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        painter.setPen(Qt.PenStyle.NoPen)
+        most, count = max(1.0, *self.days), max(1, len(self.days))
+        wide = self.width() / count
+        for index, seconds in enumerate(self.days):
+            color = QColor(theme.accent())
+            color.setAlphaF(1.0 if index == count - 1 else 0.4)
+            painter.setBrush(color)
+            tall = max(4, 60 * seconds / most)
+            painter.drawRoundedRect(int(index * wide + 4), int(62 - tall), int(wide - 8), int(tall), 4, 4)
+        painter.end()
+
+
+def _top_row(window, rank, item, detail, leave=None):
+    """Un titre classé ; « Chercher » le cherche en ligne pour l'ajouter chez soi."""
+    line = QWidget()
+    row = QHBoxLayout(line)
+    row.setContentsMargins(0, 2, 0, 2)
+    number = _text(str(rank), f"font-size:19px; font-weight:800; color:{theme.accent() if rank == 1 else 'gray'};")
+    number.setFixedWidth(28)
+    row.addWidget(number)
+    names = QVBoxLayout()
+    names.setSpacing(1)
+    names.addWidget(_text(item.get("title") or "", "font-weight:600;"))
+    names.addWidget(_text(detail, "font-size:12px;", True))
+    row.addLayout(names, 1)
+
+    def find():
+        if leave:
+            leave()
+        window.open_page("download")
+        window.download.search_for(item.get("title") or "")
+    row.addWidget(_button(L("Chercher"), find))
+    return line
+
+
+class FriendDialog(QDialog):
+    """La page d'un ami : goûts en commun, activité de la semaine, titres préférés."""
+
+    def __init__(self, parent, window, account, person):
+        super().__init__(parent)
+        self.window_, self.parent_ = window, parent
+        self.setWindowTitle(person.get("name") or "")
+        self.resize(480, 640)
+        layout = QVBoxLayout(self)
+        self.area = QScrollArea()
+        self.area.setWidgetResizable(True)
+        self.area.setFrameShape(QFrame.Shape.NoFrame)
+        self.area.setWidget(_text(L("Chargement…"), muted=True))
+        layout.addWidget(self.area)
+        account.call("friend", self._show, id=person["id"])
+
+    def _leave(self):
+        self.accept()
+        self.parent_.accept()
+
+    def _show(self, taste, error):
+        body = QWidget()
+        box = QVBoxLayout(body)
+        self.area.setWidget(body)
+        if error:
+            box.addWidget(_text(error, "color:#F59E0B;"))
+            return
+        head = QHBoxLayout()
+        head.addWidget(_photo(taste, 84))
+        names = QVBoxLayout()
+        names.addWidget(_text(taste.get("name") or "", "font-size:20px; font-weight:800;"))
+        names.addWidget(_text("@" + (taste.get("handle") or ""), muted=True))
+        if taste.get("bio"):
+            names.addWidget(_text(taste["bio"]))
+        if taste.get("match") is not None:
+            names.addWidget(_text(L("{n} % de goûts en commun", n=int(taste["match"])), f"color:{theme.accent()}; font-weight:700;"))
+        if taste.get("since"):
+            names.addWidget(_text(L("Amis depuis le {date}", date=datetime.datetime.fromtimestamp(taste["since"]).strftime("%d/%m/%Y")), "font-size:12px;", True))
+        head.addLayout(names, 1)
+        box.addLayout(head)
+        songs, videos = taste.get("songs") or [], taste.get("videos") or []
+        if not taste.get("share"):
+            box.addWidget(_text(L("{name} ne montre pas encore ses tops. Cela s'active dans Cinevo Pro, onglet Compte.", name=taste.get("name")), muted=True))
+        elif not songs and not videos:
+            box.addWidget(_text(L("Rien d'écouté ces 30 derniers jours."), muted=True))
+        else:
+            title = "font-size:16px; font-weight:700; margin-top:10px;"
+            box.addWidget(_text(L("30 derniers jours"), title))
+            sums = [f"{name} : {spent(float(taste.get(key) or 0))}" for key, name in (("audio", L("Musique")), ("video_seconds", L("Vidéos"))) if taste.get(key)]
+            box.addWidget(_text("     ".join(sums), muted=True))
+            box.addWidget(_Week(taste.get("days") or [0] * 7))
+            if taste.get("common"):
+                box.addWidget(_text(L("Vous aimez tous les deux"), title))
+                box.addWidget(_text("\n".join("♥  " + t for t in taste["common"]), f"color:{theme.accent()};"))
+            for name, items in ((L("Les plus écoutés"), songs), (L("Les plus regardés"), videos)):
+                if items:
+                    box.addWidget(_text(name, title))
+                for rank, item in enumerate(items, 1):
+                    detail = spent(float(item.get("seconds") or 0)) + " · " + L("{n} fois", n=int(item.get("plays") or 1))
+                    box.addWidget(_top_row(self.window_, rank, item, detail, self._leave))
+        box.addStretch(1)
+
+
 class AccountDialog(QDialog):
     def __init__(self, window, account):
         super().__init__(window)
-        self.account = account
+        self.account, self.window_ = account, window
         self.creating, self.view, self.tab = False, None, 0
         self.found, self.notice = None, ""
         self.setWindowTitle("Cinevo Pro")
@@ -324,6 +434,15 @@ class AccountDialog(QDialog):
         self.tabs.setTabText(1, L("Amis") + (f" ({requests})" if requests else ""))
         feed = QWidget()
         box = QVBoxLayout(feed)
+        if self.account.week_top:
+            card = QFrame()
+            card.setObjectName("card")
+            tops = QVBoxLayout(card)
+            tops.addWidget(_text(L("Top de la semaine"), "font-size:16px; font-weight:700;"))
+            for rank, item in enumerate(self.account.week_top[:5], 1):
+                tops.addWidget(_top_row(self.window_, rank, item, ", ".join(item.get("names") or []), self.accept))
+            box.addWidget(card)
+        box.addWidget(self._consent())
         if not self.account.posts:
             box.addWidget(_text(L("Les avis de vos amis apparaîtront ici. Pour partager le vôtre : « Ma note », puis « Partager avec mes amis »."), muted=True))
         for post in self.account.posts:
@@ -373,6 +492,22 @@ class AccountDialog(QDialog):
         if typing:
             self.field.setFocus()
 
+    def _consent(self):
+        card = QFrame()
+        card.setObjectName("card")
+        box = QVBoxLayout(card)
+        choice = QCheckBox(L("Montrer mes tops à mes amis"))
+        choice.setChecked(self.account.share_top)
+        choice.clicked.connect(lambda on: self.account.set_share_top(on, self._report))
+        box.addWidget(choice)
+        box.addWidget(_text(L("Vos amis verront vos titres les plus écoutés et regardés des 30 derniers jours, et le temps passé. Jamais le Coffre, les fichiers ni les liens. Vous pouvez arrêter quand vous voulez : tout est effacé du serveur."), "font-size:12px;", True))
+        if self.account.share_top:
+            box.addWidget(_button(L("Voir ce que mes amis voient"), lambda: self._friend(self.account.profile)))
+        return card
+
+    def _friend(self, person):
+        FriendDialog(self, self.window_, self.account, person).open()
+
     def _more(self, *actions):
         button = QPushButton("⋯")
         button.setFixedWidth(44)
@@ -390,8 +525,14 @@ class AccountDialog(QDialog):
         names = QVBoxLayout()
         names.setSpacing(1)
         names.addWidget(_text(person.get("name") or "", "font-weight:700;"))
-        names.addWidget(_text("@" + (person.get("handle") or ""), muted=True))
+        best = self.account.week_of.get(person.get("id"))
+        if best:
+            names.addWidget(_text(("▶  " if best.get("video") else "♫  ") + (best.get("title") or ""), f"color:{theme.accent()}; font-size:12px;"))
+        else:
+            names.addWidget(_text("@" + (person.get("handle") or ""), muted=True))
         row.addLayout(names, 1)
+        if any(person.get("id") == friend.get("id") for friend in self.account.people["friends"]):
+            row.addWidget(_button(L("Voir"), lambda: self._friend(person)))
         for widget in side:
             row.addWidget(widget)
         return card

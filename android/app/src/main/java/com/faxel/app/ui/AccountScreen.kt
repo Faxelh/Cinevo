@@ -65,13 +65,13 @@ import org.json.JSONObject
 // Cinevo Pro : compte facultatif, amis et leurs avis (mêmes écrans que sur iPhone).
 
 @Composable
-private fun ProCard(content: @Composable () -> Unit) {
+internal fun ProCard(content: @Composable () -> Unit) {
     Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp).clip(RoundedCornerShape(18.dp)).background(Surface1).padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)) { content() }
 }
 
 @Composable
-private fun Hint(text: String, color: Color = Muted) = Text(text, color = color, fontSize = 13.sp, lineHeight = 17.sp)
+internal fun Hint(text: String, color: Color = Muted) = Text(text, color = color, fontSize = 13.sp, lineHeight = 17.sp)
 
 private val warning = Color(0xFFF59E0B)
 
@@ -87,6 +87,7 @@ fun AccountPage() {
             Account.shareRecent()
             Account.loadFriends { if (it != null) error = it }
             Account.loadFeed { if (it != null) error = it }
+            Account.loadCircle { if (it != null) error = it }
         }
     }
     Column {
@@ -253,7 +254,7 @@ private fun ProfileForm() {
 }
 
 @Composable
-private fun Photo(member: Member, size: Dp = 44.dp) {
+internal fun Photo(member: Member, size: Dp = 44.dp) {
     Box(Modifier.size(size).clip(CircleShape).background(accent), contentAlignment = Alignment.Center) {
         val avatar = member.avatar
         if (avatar != null) Image(avatar, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
@@ -283,6 +284,11 @@ private fun act(action: String, values: JSONObject, report: (String?) -> Unit, a
 
 @Composable
 private fun Feed(report: (String?) -> Unit) {
+    if (Account.weekTop.isNotEmpty()) ProCard {
+        Text(stringResource(R.string.pro_top_week), color = Ink, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+        Account.weekTop.take(5).forEachIndexed { index, item -> TopRow(index + 1, item, item.names.joinToString(", ")) }
+    }
+    if (!Account.shareTop) TopsConsent(report)
     if (Account.posts.isEmpty()) EmptyState(stringResource(R.string.ms_nothing), stringResource(R.string.pro_feed_empty), Icons.Rounded.Person)
     Account.posts.forEach { post -> ProCard { PostRow(post, report) } }
 }
@@ -309,13 +315,15 @@ private fun PostRow(post: FriendPost, report: (String?) -> Unit) {
 }
 
 @Composable
-private fun PersonRow(person: Member, buttons: @Composable () -> Unit) {
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+private fun PersonRow(person: Member, onOpen: (() -> Unit)? = null, buttons: @Composable () -> Unit) {
+    Row(Modifier.fillMaxWidth().then(if (onOpen != null) Modifier.clickable(onClick = onOpen) else Modifier), verticalAlignment = Alignment.CenterVertically) {
         Photo(person)
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Text(person.name, color = Ink, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Hint("@" + person.handle)
+            val best = Account.weekOf[person.id]
+            if (best == null) Hint("@" + person.handle)
+            else Text((if (best.video) "▶ " else "♫ ") + best.title, color = accent, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         buttons()
     }
@@ -329,6 +337,8 @@ private fun Friends(report: (String?) -> Unit) {
         report(message)
         found = people.takeIf { message == null }
     }
+    var opened by remember { mutableStateOf<Member?>(null) }
+    opened?.let { FriendDialog(it.id, it.name) { opened = null } }
     fun on(action: String, person: Member): () -> Unit = { act(action, JSONObject().put("id", person.id), report) { if (found != null) search() } }
 
     ProCard {
@@ -358,7 +368,7 @@ private fun Friends(report: (String?) -> Unit) {
         Hint(stringResource(R.string.pro_mine))
         if (Account.friends.isEmpty()) Hint(stringResource(R.string.pro_none))
         Account.friends.forEach { person ->
-            PersonRow(person) { More(R.string.pro_remove to on("remove", person), R.string.pro_report to on("report", person), R.string.pro_block to on("block", person)) }
+            PersonRow(person, onOpen = { opened = person }) { More(R.string.pro_remove to on("remove", person), R.string.pro_report to on("report", person), R.string.pro_block to on("block", person)) }
         }
     }
     if (Account.outgoing.isNotEmpty()) ProCard {
@@ -393,6 +403,7 @@ private fun AccountTab(report: (String?) -> Unit) {
         }
     }
     ProfileForm()
+    TopsConsent(report)
     ProCard {
         Text(stringResource(R.string.pro_security), color = Ink, fontSize = 18.sp, fontWeight = FontWeight.Bold)
         Hint(Account.email)

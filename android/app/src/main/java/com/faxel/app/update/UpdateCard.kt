@@ -171,8 +171,10 @@ fun UpdateHero(badge: String, title: String, subtitle: String) {
                         .padding(horizontal = 9.dp, vertical = 3.dp),
                 )
                 Spacer(Modifier.height(5.dp))
-                Text(title, color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Black, maxLines = 1)
-                Text(subtitle, color = Color.White.copy(alpha = 0.88f), fontSize = 13.sp)
+                // Interligne donné : sans lui, un titre sur deux lignes se chevauchait avec le texte du dessous.
+                Text(title, color = Color.White, fontSize = 22.sp, lineHeight = 27.sp, fontWeight = FontWeight.Black, maxLines = 2)
+                Spacer(Modifier.height(3.dp))
+                Text(subtitle, color = Color.White.copy(alpha = 0.88f), fontSize = 13.sp, lineHeight = 18.sp)
             }
         }
     }
