@@ -17,13 +17,22 @@ APPS = (
      "Vos vidéos et séries hors ligne : téléchargement, sous-titres IA, doublage et plus.", ("iPhone", "Android", "Windows")),
     ("Fremote", "Faxelh/fremote", "fremote",
      "Télécommande Google TV et Android TV : croix, clavier, pavé tactile, lanceur d'apps. Rien à installer sur la télé.",
-     ("iPhone", "Android")),
+     ("iPhone", "Android", "Windows")),
     ("Music", "Faxelh/Music", "music",
      "Votre musique hors ligne : paroles synchronisées, égaliseur, karaoké, sonneries et plus.", ("iPhone", "Android")),
     ("Nyx Downloader", "Faxelh/Nyx-Downloader-3.0.0", None,
      "Téléchargeur de vidéos et de sons pour PC, avec convertisseur MP3 et MP4.", ("Windows",)),
 )
 ME = "Faxelh/Cinevo"
+# Là où l'installateur de chaque app la pose sur ce PC.
+INSTALLED = {"Faxelh/fremote": r"Programs\Fremote\fremote.exe"}
+
+
+def installed(repo):
+    """Chemin de l'app si elle est déjà sur ce PC, sinon None."""
+    base, relative = os.environ.get("LOCALAPPDATA"), INSTALLED.get(repo)
+    path = os.path.join(base, relative) if base and relative else None
+    return path if path and os.path.isfile(path) else None
 
 
 def latest(repo, suffix):
@@ -109,6 +118,11 @@ class _AppCard(QFrame):
         page = QPushButton(L("Ouvrir la page GitHub"))
         page.clicked.connect(lambda: QDesktopServices.openUrl(QUrl("https://github.com/" + repo + ("" if repo == ME or "iPhone" not in platforms else "/releases"))))
         buttons.addWidget(self.get)
+        path = installed(repo)
+        if path:
+            launch = QPushButton(L("Ouvrir"))
+            launch.clicked.connect(lambda: QDesktopServices.openUrl(QUrl.fromLocalFile(path)))
+            buttons.insertWidget(0, launch)
         buttons.addWidget(page)
         if "iPhone" in platforms:
             copy = QPushButton(L("Copier l'adresse de la source"))

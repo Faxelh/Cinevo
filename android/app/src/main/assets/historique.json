@@ -1,12 +1,21 @@
 [
   {
-    "date": "2026-12-26T19:24:45Z",
+    "date": "2026-12-26T19:57:21Z",
     "titre": "Nouveautés du 26 décembre",
     "titre_en": "What's new on December 26",
     "titre_es": "Novedades del 26 de diciembre",
     "titre_de": "Neu am 26. Dezember",
     "titre_ru": "Новое 26 декабря",
     "items": [
+      {
+        "plateforme": "tous",
+        "texte": "Nos applications : Fremote existe aussi pour Windows, avec ses mises à jour intégrées.",
+        "en": "Our apps: Fremote is also available for Windows, with built-in updates.",
+        "es": "Nuestras aplicaciones: Fremote también existe para Windows, con actualizaciones integradas.",
+        "de": "Unsere Apps: Fremote gibt es auch für Windows, mit integrierten Updates.",
+        "ru": "Наши приложения: Fremote есть и для Windows, со встроенными обновлениями.",
+        "date": "2026-12-26T19:57:21Z"
+      },
       {
         "plateforme": "tous",
         "texte": "Vœux des fêtes : la croix les range jusqu'au lendemain, et les rallumer dans les réglages les fait revenir tout de suite.",
