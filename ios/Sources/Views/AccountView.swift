@@ -70,6 +70,7 @@ struct AccountView: View {
         store.loadFriends { if let message = $0 { error = message } }
         store.loadFeed { if let message = $0 { error = message } }
         store.loadCircle { if let message = $0 { error = message } }
+        store.loadSocial()
     }
 }
 
@@ -294,6 +295,7 @@ private struct AccountFeed: View {
     @Binding var error: String?
 
     var body: some View {
+        SocialSections(error: $error)
         FriendsWeek(error: $error)
         if store.posts.isEmpty {
             Section {
@@ -324,6 +326,7 @@ private struct AccountFeed: View {
                 }
                 if !post.text.isEmpty { Text(post.text).font(.ui(size: 14)).foregroundColor(.secondary) }
                 Text(post.date, format: .relative(presentation: .named)).font(.ui(size: 12)).foregroundColor(.secondary)
+                ReactionBar(post: post.id, error: $error)
             }
             Spacer(minLength: 0)
             Menu {
@@ -360,6 +363,7 @@ private struct AccountFriends: View {
     @State private var found: [Member] = []
     @State private var searched = false
     @State private var opened: Member?
+    @State private var advising: Member?
 
     var body: some View {
         Section {
@@ -381,6 +385,7 @@ private struct AccountFriends: View {
             if searched && found.isEmpty { Text(L("Personne n'a ce nom d'utilisateur.")).foregroundColor(.secondary) }
         }
         .sheet(item: $opened) { FriendView(id: $0.id, name: $0.name).environmentObject(model) }
+        .background { Color.clear.sheet(item: $advising) { AdviseSheet(person: $0).environmentObject(model) } }
         if !store.incoming.isEmpty {
             Section(L("Demandes reçues")) {
                 ForEach(store.incoming) { person in
@@ -409,6 +414,7 @@ private struct AccountFriends: View {
 
     private func menu(_ person: Member) -> some View {
         Menu {
+            if store.social { Button(L("Conseiller un titre")) { advising = person } }
             Button(L("Retirer")) { act("remove", person) }
             Button(L("Signaler")) { act("report", person) }
             Button(L("Bloquer"), role: .destructive) { act("block", person) }
@@ -422,6 +428,9 @@ private struct AccountFriends: View {
             MemberPhoto(member: person)
             VStack(alignment: .leading, spacing: 2) {
                 Text(person.name).font(.ui(size: 16, weight: .semibold)).lineLimit(1)
+                if let mood = store.moods[person.id] {
+                    Text((mood.emoji + " " + mood.text).trimmingCharacters(in: .whitespaces)).font(.ui(size: 13)).lineLimit(1)
+                }
                 if let best = store.weekOf[person.id] {
                     Label(best.title, systemImage: best.video ? "play.rectangle.fill" : "music.note")
                         .font(.ui(size: 13)).foregroundColor(.brand).lineLimit(1)

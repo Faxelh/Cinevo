@@ -15,6 +15,7 @@ from .. import i18n, theme
 from ..i18n import L
 from ..journal import recent_days
 from ..util import glyph_icon, is_audio, placeholder, rounded
+from .discover import Discoveries
 
 MAIL, REPO = "kwadioh@gmail.com", "Faxelh/Cinevo"
 
@@ -32,8 +33,8 @@ def profile():
     return {key: settings.value("profile/" + key, default) for key, default in (("name", "Faxel"), ("pseudo", ""), ("bio", ""), ("photo", ""))}
 
 
-def portrait(size):
-    """Photo ronde, ou l'initiale du nom."""
+def portrait(size, progress=None):
+    """Photo ronde, ou l'initiale du nom ; `progress` : anneau du niveau autour."""
     data = profile()
     ratio = QGuiApplication.primaryScreen().devicePixelRatio()
     side = int(size * ratio)
@@ -50,8 +51,57 @@ def portrait(size):
         painter.drawText(photo.rect(), Qt.AlignmentFlag.AlignCenter, (data["name"] or "F")[:1].upper())
         painter.end()
     out = rounded(photo, side, side, side / 2)
+    if progress is not None:
+        # L'anneau entoure la photo, un peu réduite, dans la même place.
+        ring, edge = QPixmap(side, side), side * .035
+        ring.fill(Qt.GlobalColor.transparent)
+        painter = QPainter(ring)
+        painter.setRenderHints(QPainter.RenderHint.Antialiasing | QPainter.RenderHint.SmoothPixmapTransform)
+        painter.drawPixmap(QRectF(side * .07, side * .07, side * .86, side * .86), out, QRectF(out.rect()))
+        soft, circle = QColor(theme.accent()), QRectF(edge / 2 + 1, edge / 2 + 1, side - edge - 2, side - edge - 2)
+        soft.setAlphaF(.25)
+        painter.setPen(QPen(soft, edge))
+        painter.drawEllipse(circle)
+        painter.setPen(QPen(QColor(theme.accent()), edge, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap))
+        painter.drawArc(circle, 90 * 16, int(-360 * 16 * min(1, progress)))
+        painter.end()
+        out = ring
     out.setDevicePixelRatio(ratio)
     return out
+
+
+class _Clickable(QLabel):
+    def __init__(self, action, tip=""):
+        super().__init__()
+        self.action = action
+        self.setToolTip(tip)
+        self.setCursor(Qt.CursorShape.PointingHandCursor)
+
+    def mouseReleaseEvent(self, event):
+        if event.button() == Qt.MouseButton.LeftButton and self.rect().contains(event.position().toPoint()):
+            self.action()
+
+
+def keep_photo(path):
+    old = profile()["photo"]
+    QSettings().setValue("profile/photo", path)
+    if old and old != path and os.path.dirname(old).endswith("mon-espace") and os.path.exists(old):
+        os.remove(old)
+
+
+def pick_photo(parent):
+    path, _ = QFileDialog.getOpenFileName(parent, L("Modifier la photo de profil"), "", "Images (*.png *.jpg *.jpeg *.webp *.bmp)")
+    image = QImage(path) if path else QImage()
+    if image.isNull():
+        return False
+    from ..engine import data_dir
+    folder = os.path.join(data_dir(), "mon-espace")
+    os.makedirs(folder, exist_ok=True)
+    # Un nom différent à chaque photo : la nouvelle s'affiche tout de suite.
+    target = os.path.join(folder, f"photo-{int(datetime.datetime.now().timestamp())}.jpg")
+    image.scaled(600, 600, Qt.AspectRatioMode.KeepAspectRatioByExpanding, Qt.TransformationMode.SmoothTransformation).save(target, "JPG", 90)
+    keep_photo(target)
+    return True
 
 
 class _Stars(QWidget):
@@ -203,23 +253,11 @@ class ProfileDialog(QDialog):
         self.count.setText(f"{min(150, len(text))}/150")
 
     def _pick(self):
-        path, _ = QFileDialog.getOpenFileName(self, L("Modifier la photo de profil"), "", "Images (*.png *.jpg *.jpeg *.webp *.bmp)")
-        image = QImage(path) if path else QImage()
-        if image.isNull():
-            return
-        from ..engine import data_dir
-        folder = os.path.join(data_dir(), "mon-espace")
-        os.makedirs(folder, exist_ok=True)
-        # Un nom différent à chaque photo : la nouvelle s'affiche tout de suite.
-        target = os.path.join(folder, f"photo-{int(datetime.datetime.now().timestamp())}.jpg")
-        image.scaled(600, 600, Qt.AspectRatioMode.KeepAspectRatioByExpanding, Qt.TransformationMode.SmoothTransformation).save(target, "JPG", 90)
-        self._keep(target)
+        if pick_photo(self):
+            self.photo.setPixmap(portrait(92))
 
     def _keep(self, path):
-        old = profile()["photo"]
-        QSettings().setValue("profile/photo", path)
-        if old and old != path and os.path.dirname(old).endswith("mon-espace") and os.path.exists(old):
-            os.remove(old)
+        keep_photo(path)
         self.photo.setPixmap(portrait(92))
 
     def _save(self):
@@ -418,11 +456,17 @@ class SpacePage(QWidget):
         row = QHBoxLayout(head)
         row.setContentsMargins(24, 22, 24, 22)
         row.setSpacing(20)
-        self.photo = QLabel()
+        # La photo, le nom, le @pseudo et le niveau se cliquent.
+        self.photo = _Clickable(self._photo_menu, L("Modifier la photo de profil"))
         names = QVBoxLayout()
         names.setSpacing(3)
         names.addStretch(1)
-        self.name, self.pseudo, self.bio = QLabel(), QLabel(), QLabel()
+        self.name, self.pseudo, self.bio = _Clickable(self._edit, L("Modifier le profil")), _Clickable(self._copy), QLabel()
+        self.level = QPushButton()
+        self.level.setStyleSheet(f"color:{theme.accent()}; font-weight:700; padding:5px 12px;")
+        self.level.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.level.clicked.connect(lambda _c=False: scroll.ensureWidgetVisible(self.discover, 0, 400))
+        self.level.hide()
         self.name.setStyleSheet("font-size:26px; font-weight:800;")
         self.pseudo.setStyleSheet(f"color:{theme.accent()}; font-weight:600;")
         self.bio.setObjectName("subtitle")
@@ -430,6 +474,7 @@ class SpacePage(QWidget):
         for label in (self.name, self.pseudo, self.bio):
             label.setTextFormat(Qt.TextFormat.PlainText)
             names.addWidget(label)
+        names.addWidget(self.level, 0, Qt.AlignmentFlag.AlignLeft)
         names.addStretch(1)
         buttons = QVBoxLayout()
         self.friends = QPushButton(L("Compte et amis"))
@@ -477,6 +522,14 @@ class SpacePage(QWidget):
             middle.addWidget(card, 1)
             self.tops.append(label)
         layout.addLayout(middle)
+
+        heading = QLabel(L("Découvertes"))
+        heading.setObjectName("section")
+        heading.setStyleSheet("font-size:20px; font-weight:800;")
+        layout.addWidget(heading)
+        self.progress = 0.0
+        self.discover = Discoveries(window, self._level)
+        layout.addWidget(self.discover)
 
         lists = QHBoxLayout()
         lists.setSpacing(12)
@@ -538,7 +591,7 @@ class SpacePage(QWidget):
 
     def refresh(self):
         data, journal = profile(), self.space.journal
-        self.photo.setPixmap(portrait(96))
+        self.photo.setPixmap(portrait(96, self.progress))
         self.name.setText(data["name"])
         self.pseudo.setText("@" + data["pseudo"])
         self.pseudo.setVisible(bool(data["pseudo"]))
@@ -557,6 +610,7 @@ class SpacePage(QWidget):
             label.setText("\n".join(f"{k + 1}.  {title[:48]}  ·  {spent(seconds)}" for k, (_p, title, seconds) in enumerate(journal.top(5, video)))
                           or L("Rien pour l'instant"))
         self._lists()
+        self.discover.refresh()
 
     def _icon(self, entry, video):
         pixmap = self.window_.thumbnails.for_entry(entry) if entry else None
@@ -609,6 +663,36 @@ class SpacePage(QWidget):
     def _edit(self):
         if ProfileDialog(self).exec():
             self.refresh()
+
+    def _level(self, head):
+        self.progress = max(.02, float(head["value"]))
+        self.photo.setPixmap(portrait(96, self.progress))
+        self.level.setText(f'★  {head["name"]} · {head["rank"]}')
+        self.level.show()
+
+    def _copy(self):
+        QGuiApplication.clipboard().setText(self.pseudo.text())
+        self.window_.toast(L("Nom d'utilisateur copié."))
+
+    def _photo_menu(self):
+        from PySide6.QtWidgets import QMenu
+        menu, path = QMenu(self), profile()["photo"]
+        if path:
+            menu.addAction(L("Agrandir la photo")).triggered.connect(lambda: self._enlarge(path))
+        menu.addAction(L("Choisir une photo")).triggered.connect(lambda: pick_photo(self) and self.refresh())
+        if path:
+            menu.addAction(L("Retirer la photo de profil")).triggered.connect(lambda: [keep_photo(""), self.refresh()])
+        menu.exec(self.photo.mapToGlobal(self.photo.rect().bottomLeft()))
+
+    def _enlarge(self, path):
+        box = QDialog(self)
+        box.setWindowTitle(profile()["name"])
+        layout = QVBoxLayout(box)
+        layout.setContentsMargins(0, 0, 0, 0)
+        big = _Clickable(box.accept)
+        big.setPixmap(QPixmap(path).scaled(600, 600, Qt.AspectRatioMode.KeepAspectRatio, Qt.TransformationMode.SmoothTransformation))
+        layout.addWidget(big)
+        box.open()
 
     def _card(self):
         CardDialog(self.window_, self.space).exec()

@@ -105,6 +105,9 @@ object Account {
         private set
     var weekOf by mutableStateOf<Map<String, TopTitle>>(emptyMap())
         private set
+    /** Réactions, humeurs, conseils et classement ; null tant que le serveur ne les propose pas. */
+    var social by mutableStateOf<JSONObject?>(null)
+        private set
     private var restored = false
 
     /** `done` reçoit la réponse, et le message d'erreur à montrer s'il y en a un. */
@@ -137,6 +140,7 @@ object Account {
         weekTop = emptyList()
         weekOf = emptyMap()
         shareTop = false
+        social = null
         requests = 0
         loaded = false
     }
@@ -178,6 +182,14 @@ object Account {
             weekOf = people?.keys()?.asSequence()?.associateWith { TopTitle(people.getJSONObject(it)) }.orEmpty()
             syncTops()
         }
+        done(error)
+    }
+
+    fun loadSocial() = call("social") { result, error -> if (error == null) social = result }
+
+    /** Réagir, donner son humeur, conseiller un titre… puis relire ce qui a changé. */
+    fun exchange(action: String, values: JSONObject, done: (String?) -> Unit) = call(action, values) { _, error ->
+        if (error == null) loadSocial()
         done(error)
     }
 

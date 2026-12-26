@@ -122,6 +122,12 @@ def op_account(args):
     return account.run(str(args.get("do") or ""), values)
 
 
+def op_insights(args):
+    """« Découvertes » de Mon espace, calculées sur l'appareil à partir du journal de lecture."""
+    from faxel.core import insights
+    return insights.build(args)
+
+
 def op_engine_rehearse(args):
     """Essais automatiques seulement : la mise à jour du moteur marcherait-elle sur ce système ?"""
     from faxel.core import config, engine_update

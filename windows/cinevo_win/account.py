@@ -91,6 +91,8 @@ class Account(QObject):
         self.posts = []
         # Tops de la semaine : du cercle, et de chaque ami (par identifiant).
         self.share_top, self.week_top, self.week_of = False, [], {}
+        # Réactions, humeurs, conseils et classement ; None tant que le serveur ne les propose pas.
+        self.social = None
 
     def call(self, action, done=None, **values):
         """`done(réponse, message d'erreur ou None)`."""
@@ -103,7 +105,7 @@ class Account(QObject):
                 if not self.signed:
                     self.profile, self.requests, self.loaded, self.posts = None, 0, False, []
                     self.people = {key: [] for key in self.people}
-                    self.share_top, self.week_top, self.week_of = False, [], {}
+                    self.share_top, self.week_top, self.week_of, self.social = False, [], {}, None
             if "profile" in result:
                 self.profile, self.requests, self.loaded = result["profile"], int(result.get("requests") or 0), True
             code = result.get("failure") or ("serveur" if result.get("error") else None)
@@ -142,6 +144,24 @@ class Account(QObject):
         self.call("friends", people)
         self.call("feed", feed)
         self.load_circle(done)
+        self.load_social()
+
+    # -- entre amis ---------------------------------------------------------------
+
+    def load_social(self):
+        def finish(result, error):
+            if not error:
+                self.social = result
+        self.call("social", finish)
+
+    def exchange(self, action, done=None, **values):
+        """Réagir, donner son humeur, conseiller un titre… puis relire ce qui a changé."""
+        def finish(_result, error):
+            if not error:
+                self.load_social()
+            if done:
+                done(error)
+        self.call(action, finish, **values)
 
     # -- tops -------------------------------------------------------------------
 

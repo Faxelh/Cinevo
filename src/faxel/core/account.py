@@ -26,7 +26,8 @@ log = logging.getLogger("faxel.compte")
 BASE = "https://alsehtonnrpptsdigvdb.supabase.co"
 KEY = "sb_publishable_hWaYk6Wfes2BXcPDgiu2xw_85agtmek"
 SOCIAL = {"me", "save_profile", "delete", "search", "friends", "feed", "post", "unpost", "ask", "accept",
-          "remove", "block", "unblock", "report", "share_top", "circle", "friend"}
+          "remove", "block", "unblock", "report", "share_top", "circle", "friend",
+          "social", "react", "suggest", "dismiss", "mood"}
 
 _lock = threading.RLock()
 _state = {"access": "", "refresh": "", "until": 0.0, "email": ""}

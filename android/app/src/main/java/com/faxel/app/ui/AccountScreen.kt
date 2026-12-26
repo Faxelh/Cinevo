@@ -18,6 +18,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material3.AlertDialog
@@ -88,6 +89,7 @@ fun AccountPage() {
             Account.loadFriends { if (it != null) error = it }
             Account.loadFeed { if (it != null) error = it }
             Account.loadCircle { if (it != null) error = it }
+            Account.loadSocial()
         }
     }
     Column {
@@ -284,6 +286,7 @@ private fun act(action: String, values: JSONObject, report: (String?) -> Unit, a
 
 @Composable
 private fun Feed(report: (String?) -> Unit) {
+    SocialSections(report)
     if (Account.weekTop.isNotEmpty()) ProCard {
         Text(stringResource(R.string.pro_top_week), color = Ink, fontSize = 18.sp, fontWeight = FontWeight.Bold)
         Account.weekTop.take(5).forEachIndexed { index, item -> TopRow(index + 1, item, item.names.joinToString(", ")) }
@@ -305,6 +308,7 @@ private fun PostRow(post: FriendPost, report: (String?) -> Unit) {
             if (post.stars > 0) Text("★".repeat(post.stars) + "☆".repeat(5 - post.stars), color = accent)
             if (post.text.isNotEmpty()) Text(post.text, color = Muted, fontSize = 14.sp)
             Hint(DateUtils.getRelativeTimeSpanString(post.date).toString())
+            ReactionBar(post.id, report)
         }
         if (post.mine) More(R.string.delete to { act("unpost", JSONObject().put("post", post.id), report) })
         else More(
@@ -321,6 +325,7 @@ private fun PersonRow(person: Member, onOpen: (() -> Unit)? = null, buttons: @Co
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Text(person.name, color = Ink, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Account.social?.optJSONObject("moods")?.optJSONObject(person.id)?.let { Hint((it.optString("emoji") + " " + it.optString("text")).trim(), Ink) }
             val best = Account.weekOf[person.id]
             if (best == null) Hint("@" + person.handle)
             else Text((if (best.video) "▶ " else "♫ ") + best.title, color = accent, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -339,6 +344,8 @@ private fun Friends(report: (String?) -> Unit) {
     }
     var opened by remember { mutableStateOf<Member?>(null) }
     opened?.let { FriendDialog(it.id, it.name) { opened = null } }
+    var advising by remember { mutableStateOf<Member?>(null) }
+    advising?.let { AdviseDialog(it) { advising = null } }
     fun on(action: String, person: Member): () -> Unit = { act(action, JSONObject().put("id", person.id), report) { if (found != null) search() } }
 
     ProCard {
@@ -368,7 +375,9 @@ private fun Friends(report: (String?) -> Unit) {
         Hint(stringResource(R.string.pro_mine))
         if (Account.friends.isEmpty()) Hint(stringResource(R.string.pro_none))
         Account.friends.forEach { person ->
-            PersonRow(person, onOpen = { opened = person }) { More(R.string.pro_remove to on("remove", person), R.string.pro_report to on("report", person), R.string.pro_block to on("block", person)) }
+            PersonRow(person, onOpen = { opened = person }) {
+                if (Account.social != null) IconButton(onClick = { advising = person }) { Icon(Icons.Rounded.Favorite, stringResource(R.string.so_advise), tint = accent) }
+                More(R.string.pro_remove to on("remove", person), R.string.pro_report to on("report", person), R.string.pro_block to on("block", person)) }
         }
     }
     if (Account.outgoing.isNotEmpty()) ProCard {

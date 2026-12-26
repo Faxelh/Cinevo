@@ -70,6 +70,26 @@ struct TopTitle: Identifiable {
     }
 }
 
+struct FriendMood {
+    let emoji: String
+    let text: String
+}
+
+/// Un titre conseillé par un ami.
+struct Advice: Identifiable {
+    let id: String
+    let title: String
+    let note: String
+    let author: Member
+}
+
+struct Ranked: Identifiable {
+    let id: String
+    let name: String
+    let seconds: Double
+    let mine: Bool
+}
+
 /// Ce qu'un ami (ou soi-même) montre : ses titres des 30 derniers jours.
 struct FriendTaste {
     let member: Member
@@ -118,6 +138,12 @@ final class AccountStore: ObservableObject {
     @Published private(set) var shareTop = false
     @Published private(set) var weekTop: [TopTitle] = []
     @Published private(set) var weekOf: [String: TopTitle] = [:]
+    /// Réactions, humeurs, conseils et classement. `social` reste faux tant que le serveur ne les propose pas.
+    @Published private(set) var social = false
+    @Published private(set) var reactions: [String: (counts: [String: Int], mine: String)] = [:]
+    @Published private(set) var moods: [String: FriendMood] = [:]
+    @Published private(set) var inbox: [Advice] = []
+    @Published private(set) var ranking: [Ranked] = []
     private var restored = false
 
     // MARK: Trousseau
@@ -180,6 +206,11 @@ final class AccountStore: ObservableObject {
         weekTop = []
         weekOf = [:]
         shareTop = false
+        social = false
+        reactions = [:]
+        moods = [:]
+        inbox = []
+        ranking = []
         requests = 0
         loaded = false
     }
@@ -213,6 +244,46 @@ final class AccountStore: ObservableObject {
             if error == nil { self?.posts = (result["posts"] as? [Any] ?? []).compactMap { FriendPost($0) } }
             done(error)
         }
+    }
+
+    // MARK: Entre amis
+
+    func loadSocial() {
+        call("social") { [weak self] result, error in
+            guard let self, error == nil else { return }
+            self.reactions = (result["reactions"] as? [String: Any] ?? [:]).compactMapValues { value in
+                guard let value = value as? [String: Any] else { return nil }
+                let counts = (value["counts"] as? [String: Any] ?? [:]).compactMapValues { jsonDouble($0).map { Int($0) } }
+                return (counts: counts, mine: jsonString(value["mine"]) ?? "")
+            }
+            self.moods = (result["moods"] as? [String: Any] ?? [:]).compactMapValues { value in
+                guard let value = value as? [String: Any], let emoji = jsonString(value["emoji"]) else { return nil }
+                return FriendMood(emoji: emoji, text: jsonString(value["text"]) ?? "")
+            }
+            self.inbox = (result["inbox"] as? [[String: Any]] ?? []).compactMap { value in
+                guard let id = jsonString(value["id"]), let title = jsonString(value["title"]), let author = Member(value["author"]) else { return nil }
+                return Advice(id: id, title: title, note: jsonString(value["note"]) ?? "", author: author)
+            }
+            self.ranking = (result["ranking"] as? [[String: Any]] ?? []).compactMap { value in
+                guard let id = jsonString(value["id"]) else { return nil }
+                return Ranked(id: id, name: jsonString(value["name"]) ?? "", seconds: jsonDouble(value["seconds"]) ?? 0, mine: jsonBool(value["mine"]))
+            }
+            self.social = true
+        }
+    }
+
+    private func exchange(_ action: String, _ values: [String: Any], _ done: @escaping (String?) -> Void) {
+        call(action, values) { [weak self] _, error in
+            if error == nil { self?.loadSocial() }
+            done(error)
+        }
+    }
+
+    func react(_ post: String, _ kind: String, done: @escaping (String?) -> Void) { exchange("react", ["item": post, "kind": kind], done) }
+    func setMood(_ emoji: String, _ text: String, done: @escaping (String?) -> Void) { exchange("mood", ["emoji": emoji, "text": text], done) }
+    func dismissAdvice(_ id: String, done: @escaping (String?) -> Void) { exchange("dismiss", ["item": id], done) }
+    func advise(_ id: String, title: String, video: Bool, note: String, done: @escaping (String?) -> Void) {
+        exchange("suggest", ["id": id, "title": title, "video": video, "note": note], done)
     }
 
     // MARK: Tops

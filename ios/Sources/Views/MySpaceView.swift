@@ -58,7 +58,7 @@ struct MySpaceView: View {
     var body: some View {
         List {
             Section {
-                SpaceHeader()
+                LiveProfileHeader()
                 NavigationLink(value: SettingsPage.profile) {
                     SpaceRow(icon: "pencil", title: L("Modifier le profil"), detail: L("Photo, nom, pseudo, bio"))
                 }
@@ -84,6 +84,9 @@ struct MySpaceView: View {
                 }
             } header: { Text(L("Mes contenus")) }
             Section {
+                NavigationLink(value: SettingsPage.discover) {
+                    SpaceRow(icon: "sparkles", title: L("Découvertes"), detail: L("Bilan, niveau, succès, défi du jour"))
+                }
                 NavigationLink(value: SettingsPage.stats) {
                     SpaceRow(icon: "chart.bar.fill", title: L("Mes statistiques"), detail: L("Temps de lecture, série, titres préférés"))
                 }
@@ -113,7 +116,10 @@ struct MySpaceView: View {
         }
         .buttonStyle(.plain)
         .dockClearance()
-        .onAppear { account.restore() }
+        .onAppear {
+            account.restore()
+            InsightCenter.shared.refresh()
+        }
         .navigationTitle(L("Mon espace"))
         .navigationBarTitleDisplayMode(.inline)
     }

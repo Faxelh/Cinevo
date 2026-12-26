@@ -1257,4 +1257,25 @@
     <string name="pro_times">%1$d veces</string>
     <string name="v_word_follow">Palabra por palabra</string>
     <string name="v_word_follow_hint">La palabra actual se ilumina durante la frase. En los archivos de subtítulos, el ritmo se estima según el texto.</string>
+    <string name="di_title">Descubrimientos</string>
+    <string name="di_text">Resumen, nivel, logros, reto del día</string>
+    <string name="di_play_all">Reproducir todo</string>
+    <string name="pf_enlarge">Ampliar la foto</string>
+    <string name="pf_choose">Elegir una foto</string>
+    <string name="pf_copied">Nombre de usuario copiado.</string>
+    <string name="pf_touch">Toca tu foto para ampliarla o cambiarla.</string>
+    <string name="pf_publish">Actualizar mi perfil de Cinevo Pro</string>
+    <string name="pf_publish_text">Tu foto, tu nombre y tu biografía serán visibles para otros miembros.</string>
+    <string name="pf_published">Perfil actualizado.</string>
+    <string name="so_mood">Mi estado de ánimo</string>
+    <string name="so_mood_text">Tus amigos lo ven durante 24 horas.</string>
+    <string name="so_mood_off">Quitar mi estado</string>
+    <string name="so_words">Unas palabras (opcional)</string>
+    <string name="so_inbox">Consejos de mis amigos</string>
+    <string name="so_advises">%1$s te recomienda</string>
+    <string name="so_advise">Recomendar un título</string>
+    <string name="so_advised">Título recomendado.</string>
+    <string name="so_note">Una nota (opcional)</string>
+    <string name="so_ranking">Clasificación de la semana</string>
+    <string name="so_you">Tú</string>
 </resources>

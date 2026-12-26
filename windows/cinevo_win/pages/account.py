@@ -5,7 +5,7 @@ import datetime
 
 from PySide6.QtCore import QSettings, Qt
 from PySide6.QtGui import QColor, QImage, QPainter, QPixmap
-from PySide6.QtWidgets import (QCheckBox, QDialog, QFrame, QHBoxLayout, QLabel, QLineEdit, QMenu, QMessageBox, QPlainTextEdit,
+from PySide6.QtWidgets import (QCheckBox, QDialog, QFrame, QHBoxLayout, QLabel, QLineEdit, QListWidget, QListWidgetItem, QMenu, QMessageBox, QPlainTextEdit,
                                QPushButton, QScrollArea, QTabWidget, QVBoxLayout, QWidget)
 
 from .. import theme
@@ -158,6 +158,44 @@ class FriendDialog(QDialog):
                     detail = spent(float(item.get("seconds") or 0)) + " · " + L("{n} fois", n=int(item.get("plays") or 1))
                     box.addWidget(_top_row(self.window_, rank, item, detail, self._leave))
         box.addStretch(1)
+
+
+REACTIONS = (("love", "❤️"), ("fire", "🔥"), ("clap", "👏"), ("laugh", "😂"), ("wow", "😮"))
+MOODS = ("🎧", "😍", "🔥", "🎬", "🕺", "😴", "😢", "💪")
+
+
+class AdviseDialog(QDialog):
+    """« Conseiller un titre » : choisi dans ce qu'on a lu récemment, avec un petit mot."""
+
+    def __init__(self, parent, window, account, person):
+        super().__init__(parent)
+        self.setWindowTitle(L("Conseiller un titre"))
+        self.resize(420, 520)
+        layout = QVBoxLayout(self)
+        note, error, titles = QLineEdit(), _text("", "color:#F59E0B;"), QListWidget()
+        note.setMaxLength(140)
+        note.setPlaceholderText(L("Un petit mot (facultatif)"))
+        seen = {}
+        for event in window.space.journal.events:
+            if event["seconds"] >= 8:
+                seen.setdefault(event["title"], bool(event["video"]))
+        for title, video in list(seen.items())[:60]:
+            item = QListWidgetItem(("▶   " if video else "♫   ") + title)
+            item.setData(Qt.ItemDataRole.UserRole, (title, video))
+            titles.addItem(item)
+
+        def done(message):
+            error.setText(message or "")
+            if not message:
+                window.toast(L("Titre conseillé."))
+                self.accept()
+
+        def send(item):
+            title, video = item.data(Qt.ItemDataRole.UserRole)
+            account.exchange("suggest", done, id=person["id"], title=title, video=video, note=note.text())
+        titles.itemClicked.connect(send)
+        for widget in (note, error, titles):
+            layout.addWidget(widget)
 
 
 class AccountDialog(QDialog):
@@ -434,6 +472,7 @@ class AccountDialog(QDialog):
         self.tabs.setTabText(1, L("Amis") + (f" ({requests})" if requests else ""))
         feed = QWidget()
         box = QVBoxLayout(feed)
+        self._social(box)
         if self.account.week_top:
             card = QFrame()
             card.setObjectName("card")
@@ -492,6 +531,78 @@ class AccountDialog(QDialog):
         if typing:
             self.field.setFocus()
 
+    def _reactions(self, box, post):
+        if not self.account.social:
+            return
+        known = (self.account.social.get("reactions") or {}).get(str(post["id"])) or {}
+        row = QHBoxLayout()
+        for kind, emoji in REACTIONS:
+            count, mine = int((known.get("counts") or {}).get(kind) or 0), known.get("mine") == kind
+            button = _button(f"{emoji} {count}" if count else emoji,
+                             lambda k=kind, m=mine: self.account.exchange("react", self._report, item=str(post["id"]), kind="" if m else k))
+            button.setCheckable(True)
+            button.setChecked(mine)
+            button.setStyleSheet(theme.toggle() + "QPushButton{padding:3px 9px;}")
+            row.addWidget(button)
+        row.addStretch(1)
+        box.addLayout(row)
+
+    def _social(self, box):
+        """Humeur, conseils reçus et classement, en haut du fil."""
+        social = self.account.social
+        if not social:
+            return
+
+        def card(title):
+            frame = QFrame()
+            frame.setObjectName("card")
+            inner = QVBoxLayout(frame)
+            inner.addWidget(_text(title, "font-size:16px; font-weight:700;"))
+            box.addWidget(frame)
+            return inner
+        mine = (social.get("moods") or {}).get(self.account.profile["id"]) or {}
+        inner, words, row = card(L("Mon humeur")), QLineEdit(mine.get("text", "")), QHBoxLayout()
+        words.setMaxLength(60)
+        words.setPlaceholderText(L("Quelques mots (facultatif)"))
+        for emoji in MOODS:
+            button = _button(emoji, lambda e=emoji: self.account.exchange("mood", self._report, emoji=e, text=words.text()))
+            button.setCheckable(True)
+            button.setChecked(mine.get("emoji") == emoji)
+            button.setStyleSheet(theme.toggle() + "QPushButton{font-size:18px; padding:5px;}")
+            row.addWidget(button)
+        inner.addWidget(words)
+        inner.addLayout(row)
+        inner.addWidget(_text(L("Vos amis la voient pendant 24 heures."), "font-size:12px;", True))
+        if mine:
+            inner.addWidget(_button(L("Retirer mon humeur"), lambda: self.account.exchange("mood", self._report, emoji="", text="")))
+        if social.get("inbox"):
+            inner = card(L("Conseils de mes amis"))
+            for item in social["inbox"]:
+                line, texts = QHBoxLayout(), QVBoxLayout()
+                line.addWidget(_photo(item["author"], 38))
+                texts.addWidget(_text(L("{name} vous conseille", name=item["author"]["name"]), "font-size:12px;", True))
+                texts.addWidget(_text(item["title"], "font-weight:700;"))
+                if item.get("note"):
+                    texts.addWidget(_text(item["note"], muted=True))
+                line.addLayout(texts, 1)
+
+                def find(title=item["title"]):
+                    self.accept()
+                    self.window_.open_page("download")
+                    self.window_.download.search_for(title)
+                line.addWidget(_button(L("Chercher"), find))
+                line.addWidget(_button("✕", lambda i=item["id"]: self.account.exchange("dismiss", self._report, item=str(i))))
+                inner.addLayout(line)
+        if len(social.get("ranking") or []) > 1:
+            inner = card(L("Classement de la semaine"))
+            for k, person in enumerate(social["ranking"]):
+                line = QHBoxLayout()
+                bold = "font-weight:800;" if person.get("mine") else ""
+                line.addWidget(_text(("🥇", "🥈", "🥉")[k] if k < 3 else str(k + 1)))
+                line.addWidget(_text(L("Vous") if person.get("mine") else person["name"], bold), 1)
+                line.addWidget(_text(spent(float(person.get("seconds") or 0)), muted=True))
+                inner.addLayout(line)
+
     def _consent(self):
         card = QFrame()
         card.setObjectName("card")
@@ -525,6 +636,9 @@ class AccountDialog(QDialog):
         names = QVBoxLayout()
         names.setSpacing(1)
         names.addWidget(_text(person.get("name") or "", "font-weight:700;"))
+        mood = ((self.account.social or {}).get("moods") or {}).get(person.get("id"))
+        if mood:
+            names.addWidget(_text((mood.get("emoji", "") + " " + mood.get("text", "")).strip()))
         best = self.account.week_of.get(person.get("id"))
         if best:
             names.addWidget(_text(("▶  " if best.get("video") else "♫  ") + (best.get("title") or ""), f"color:{theme.accent()}; font-size:12px;"))
@@ -533,6 +647,8 @@ class AccountDialog(QDialog):
         row.addLayout(names, 1)
         if any(person.get("id") == friend.get("id") for friend in self.account.people["friends"]):
             row.addWidget(_button(L("Voir"), lambda: self._friend(person)))
+            if self.account.social:
+                row.addWidget(_button(L("Conseiller un titre"), lambda: AdviseDialog(self, self.window_, self.account, person).open()))
         for widget in side:
             row.addWidget(widget)
         return card
@@ -555,6 +671,7 @@ class AccountDialog(QDialog):
         if post.get("text"):
             texts.addWidget(_text(post["text"], muted=True))
         texts.addWidget(_text(when, "font-size:11px;", True))
+        self._reactions(texts, post)
         row.addLayout(texts, 1)
         if post.get("mine"):
             more = self._more((L("Supprimer"), lambda: self._act("unpost", post=post["id"])))

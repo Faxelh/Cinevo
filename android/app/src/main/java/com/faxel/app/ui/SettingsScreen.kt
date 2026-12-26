@@ -116,6 +116,7 @@ enum class SettingsPage(
     PlayHistory(R.string.ms_history, Icons.Rounded.Schedule, Color(0xFF14B8A6), Space),
     Reviews(R.string.ms_reviews, Icons.Rounded.Brush, Color(0xFF14B8A6), Space),
     Stats(R.string.ms_stats, Icons.Rounded.Tune, Color(0xFF14B8A6), Space),
+    Discover(R.string.di_title, Icons.Rounded.Tune, Color(0xFF14B8A6), Space),
     ShareCard(R.string.ms_card, Icons.Rounded.Person, Color(0xFF14B8A6), Space),
     Downloads(R.string.downloads, Icons.Rounded.Download, Color(0xFF14B8A6), detail = R.string.set_downloads_hint),
     DownloadsWhen(R.string.set_when, Icons.Rounded.Schedule, Color(0xFF6366F1), Downloads),
@@ -368,6 +369,7 @@ private fun PageContent(page: SettingsPage) {
             SettingsPage.PlayHistory -> PlayHistoryPage()
             SettingsPage.Reviews -> ReviewsPage()
             SettingsPage.Stats -> StatsPage()
+            SettingsPage.Discover -> DiscoveriesPage()
             SettingsPage.ShareCard -> ShareCardPage()
             SettingsPage.Faq -> FaqPage()
             SettingsPage.Feedback -> FeedbackPage()
@@ -480,16 +482,8 @@ private fun EngineUpdateCard() {
 
 @Composable
 private fun ProfilePage() {
-    val context = LocalContext.current
-    val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
-        if (uri != null) {
-            runCatching { context.contentResolver.takePersistableUriPermission(uri, android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION) }
-            Prefs.profilePhoto.value = uri.toString()
-        }
-    }
-    ProfileSection(onRemovePhoto = { Prefs.profilePhoto.value = "" }) {
-        picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
-    }
+    ProfileSection()
+    PublishProfile()
 }
 
 @Composable
@@ -736,26 +730,42 @@ private fun HelpPage() {
 }
 
 @Composable
-private fun ProfileSection(onRemovePhoto: () -> Unit, onChoosePhoto: () -> Unit) {
-    val photo = Prefs.profilePhoto.value
+private fun PublishProfile() {
+    val mine = com.faxel.app.data.Account.profile ?: return
+    val context = LocalContext.current
+    var sending by remember { mutableStateOf(false) }
+    var notice by remember { mutableStateOf<String?>(null) }
+    ProCard {
+        TextButton(enabled = !sending, onClick = {
+            sending = true
+            // Le nom d'utilisateur public ne change que dans Cinevo Pro › Compte.
+            val values = JSONObject().put("handle", mine.handle).put("name", Prefs.profileName.value).put("bio", Prefs.profileBio.value)
+                .put("avatar", com.faxel.app.data.Account.avatar(context))
+            com.faxel.app.data.Account.call("save_profile", values) { _, message ->
+                sending = false
+                notice = message ?: context.getString(R.string.pf_published)
+            }
+        }) { Text(stringResource(R.string.pf_publish)) }
+        Hint(notice ?: stringResource(R.string.pf_publish_text))
+    }
+}
+
+@Composable
+private fun ProfileSection() {
     Column(
         Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)
             .clip(RoundedCornerShape(18.dp)).background(Surface1),
     ) {
         Row(
-            Modifier.fillMaxWidth().clickable(onClick = onChoosePhoto).padding(16.dp),
+            Modifier.fillMaxWidth().padding(16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Box(Modifier.size(74.dp).clip(CircleShape).background(Surface2), contentAlignment = Alignment.Center) {
-                if (photo.isNotBlank()) AsyncImage(photo, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
-                else Icon(Icons.Rounded.Person, null, tint = Muted, modifier = Modifier.size(42.dp))
-                Icon(Icons.Rounded.AddAPhoto, null, tint = Ink, modifier = Modifier.align(Alignment.BottomEnd)
-                    .clip(CircleShape).background(accent).padding(5.dp).size(20.dp))
-            }
+            EditablePhoto(84.dp)
             Spacer(Modifier.size(14.dp))
             Column(Modifier.weight(1f)) {
                 Text(Prefs.profileName.value, color = Ink, fontSize = 18.sp, fontWeight = FontWeight.Bold)
                 Text(profileStats(), color = Muted, fontSize = 12.sp)
+                Hint(stringResource(R.string.pf_touch))
             }
         }
         OutlinedTextField(
@@ -780,13 +790,6 @@ private fun ProfileSection(onRemovePhoto: () -> Unit, onChoosePhoto: () -> Unit)
             placeholder = { Text(stringResource(R.string.ms_bio_hint)) },
             modifier = Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, top = 4.dp, bottom = 14.dp),
         )
-        if (photo.isNotBlank()) {
-            Text(
-                stringResource(R.string.profile_remove_photo), color = Color(0xFFFF596C), fontSize = 14.sp,
-                modifier = Modifier.fillMaxWidth().clickable(onClick = onRemovePhoto)
-                    .padding(horizontal = 18.dp, vertical = 14.dp),
-            )
-        }
     }
 }
 

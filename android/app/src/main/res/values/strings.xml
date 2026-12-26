@@ -1259,4 +1259,25 @@
     <string name="pro_times">%1$d fois</string>
     <string name="v_word_follow">Mot à mot</string>
     <string name="v_word_follow_hint">Le mot en cours s\'illumine pendant la réplique. Pour les fichiers de sous-titres, le rythme est estimé d\'après le texte.</string>
+    <string name="di_title">Découvertes</string>
+    <string name="di_text">Bilan, niveau, succès, défi du jour</string>
+    <string name="di_play_all">Tout lire</string>
+    <string name="pf_enlarge">Agrandir la photo</string>
+    <string name="pf_choose">Choisir une photo</string>
+    <string name="pf_copied">Nom d\'utilisateur copié.</string>
+    <string name="pf_touch">Touchez votre photo pour l\'agrandir ou la changer.</string>
+    <string name="pf_publish">Mettre à jour mon profil Cinevo Pro</string>
+    <string name="pf_publish_text">Votre photo, votre nom et votre bio seront visibles par les autres membres.</string>
+    <string name="pf_published">Profil mis à jour.</string>
+    <string name="so_mood">Mon humeur</string>
+    <string name="so_mood_text">Vos amis la voient pendant 24 heures.</string>
+    <string name="so_mood_off">Retirer mon humeur</string>
+    <string name="so_words">Quelques mots (facultatif)</string>
+    <string name="so_inbox">Conseils de mes amis</string>
+    <string name="so_advises">%1$s vous conseille</string>
+    <string name="so_advise">Conseiller un titre</string>
+    <string name="so_advised">Titre conseillé.</string>
+    <string name="so_note">Un petit mot (facultatif)</string>
+    <string name="so_ranking">Classement de la semaine</string>
+    <string name="so_you">Vous</string>
 </resources>

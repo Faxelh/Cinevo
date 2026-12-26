@@ -1257,4 +1257,25 @@
     <string name="pro_times">%1$d раз</string>
     <string name="v_word_follow">Слово за словом</string>
     <string name="v_word_follow_hint">Текущее слово подсвечивается. Для файлов субтитров темп оценивается по тексту.</string>
+    <string name="di_title">Открытия</string>
+    <string name="di_text">Итоги, уровень, достижения, задание дня</string>
+    <string name="di_play_all">Воспроизвести всё</string>
+    <string name="pf_enlarge">Увеличить фото</string>
+    <string name="pf_choose">Выбрать фото</string>
+    <string name="pf_copied">Имя пользователя скопировано.</string>
+    <string name="pf_touch">Нажмите на фото, чтобы увеличить или сменить его.</string>
+    <string name="pf_publish">Обновить профиль Cinevo Pro</string>
+    <string name="pf_publish_text">Фото, имя и описание увидят другие участники.</string>
+    <string name="pf_published">Профиль обновлён.</string>
+    <string name="so_mood">Моё настроение</string>
+    <string name="so_mood_text">Друзья видят его 24 часа.</string>
+    <string name="so_mood_off">Убрать настроение</string>
+    <string name="so_words">Пара слов (необязательно)</string>
+    <string name="so_inbox">Советы друзей</string>
+    <string name="so_advises">%1$s советует</string>
+    <string name="so_advise">Посоветовать</string>
+    <string name="so_advised">Совет отправлен.</string>
+    <string name="so_note">Короткая записка (необязательно)</string>
+    <string name="so_ranking">Рейтинг недели</string>
+    <string name="so_you">Вы</string>
 </resources>

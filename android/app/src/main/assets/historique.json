@@ -1,12 +1,48 @@
 [
   {
-    "date": "2026-12-26T21:31:41Z",
+    "date": "2026-12-26T22:26:51Z",
     "titre": "Nouveautés du 26 décembre",
     "titre_en": "What's new on December 26",
     "titre_es": "Novedades del 26 de diciembre",
     "titre_de": "Neu am 26. Dezember",
     "titre_ru": "Новое 26 декабря",
     "items": [
+      {
+        "plateforme": "tous",
+        "texte": "Profil vivant : touchez la photo pour l'agrandir ou la changer, le nom pour le modifier, le @pseudo pour le copier. L'anneau montre votre niveau.",
+        "en": "Living profile: tap the photo to enlarge or change it, the name to edit it, the @username to copy it. The ring shows your level.",
+        "es": "Perfil vivo: toca la foto para ampliarla o cambiarla, el nombre para editarlo, el @usuario para copiarlo. El anillo muestra tu nivel.",
+        "de": "Lebendiges Profil: Tippe auf das Foto zum Vergrößern oder Ändern, auf den Namen zum Bearbeiten, auf @Name zum Kopieren. Der Ring zeigt dein Level.",
+        "ru": "Живой профиль: нажмите на фото, чтобы увеличить или сменить, на имя — изменить, на @имя — скопировать. Кольцо показывает уровень.",
+        "date": "2026-12-26T22:26:51Z"
+      },
+      {
+        "plateforme": "tous",
+        "texte": "Votre horloge sur 24 heures, votre calendrier de 12 semaines, vos records et votre profil d'écoute. Tout est calculé sur l'appareil.",
+        "en": "Your 24-hour clock, your 12-week calendar, your records and your listening profile. Everything is computed on the device.",
+        "es": "Tu reloj de 24 horas, tu calendario de 12 semanas, tus récords y tu perfil. Todo se calcula en el dispositivo.",
+        "de": "Deine 24-Stunden-Uhr, dein 12-Wochen-Kalender, deine Rekorde und dein Hörprofil. Alles wird auf dem Gerät berechnet.",
+        "ru": "Ваши часы на 24 часа, календарь на 12 недель, рекорды и профиль. Всё считается на устройстве.",
+        "date": "2026-12-26T22:26:51Z"
+      },
+      {
+        "plateforme": "tous",
+        "texte": "Pour maintenant : Cinevo propose ce que vous écoutez d'habitude à cette heure-ci. Les oubliés, les souvenirs et vos enchaînements ressortent aussi.",
+        "en": "For right now: Cinevo suggests what you usually play at this time. Forgotten titles, memories and your sequences come back too.",
+        "es": "Para ahora mismo: Cinevo propone lo que sueles poner a esta hora. También vuelven los olvidados, los recuerdos y tus secuencias.",
+        "de": "Für jetzt: Cinevo schlägt vor, was du um diese Zeit meist spielst. Auch Vergessenes, Erinnerungen und deine Abfolgen tauchen wieder auf.",
+        "ru": "Для этого часа: Cinevo предлагает то, что вы обычно включаете в это время. Возвращаются и забытое, и воспоминания, и ваши связки.",
+        "date": "2026-12-26T22:26:51Z"
+      },
+      {
+        "plateforme": "tous",
+        "texte": "Découvertes (Mon espace) : votre année en images, votre niveau, 16 succès à débloquer, un défi du jour et un objectif quotidien à régler.",
+        "en": "Discoveries (My space): your year in pictures, your level, 16 achievements to unlock, a daily challenge and an adjustable daily goal.",
+        "es": "Descubrimientos (Mi espacio): tu año en imágenes, tu nivel, 16 logros por desbloquear, un reto diario y un objetivo ajustable.",
+        "de": "Entdeckungen (Mein Bereich): dein Jahr in Bildern, dein Level, 16 Erfolge, eine Tagesaufgabe und ein einstellbares Tagesziel.",
+        "ru": "Открытия (Моё пространство): ваш год в картинках, уровень, 16 достижений, задание дня и настраиваемая цель.",
+        "date": "2026-12-26T22:26:51Z"
+      },
       {
         "plateforme": "tous",
         "texte": "Cinevo Pro : la page de vos amis. Leurs titres les plus écoutés et regardés, leur semaine, vos goûts en commun, et une loupe pour trouver le titre chez vous. Chacun choisit de montrer ses tops ou non.",

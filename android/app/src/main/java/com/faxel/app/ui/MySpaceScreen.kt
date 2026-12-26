@@ -41,6 +41,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Apps
+import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.BarChart
 import androidx.compose.material.icons.rounded.Badge
 import androidx.compose.material.icons.rounded.BugReport
@@ -167,7 +168,7 @@ fun MySpacePage() {
     }
     Column {
         SpaceCard {
-            SpaceHeader(76.dp, Modifier.padding(16.dp))
+            LiveProfileHeader(Modifier.padding(16.dp))
             SpaceRow(Icons.Rounded.Edit, stringResource(R.string.ms_edit), stringResource(R.string.ms_edit_text)) { SettingsNav.open(SettingsPage.Profile) }
         }
         LaunchedEffect(Engine.ready) { if (Engine.ready) Account.restore() }
@@ -186,6 +187,7 @@ fun MySpacePage() {
         }
         SpaceTitle(stringResource(R.string.ms_figures))
         SpaceCard {
+            SpaceRow(Icons.Rounded.AutoAwesome, stringResource(R.string.di_title), stringResource(R.string.di_text)) { SettingsNav.open(SettingsPage.Discover) }
             SpaceRow(Icons.Rounded.BarChart, stringResource(R.string.ms_stats), stringResource(R.string.ms_stats_text)) { SettingsNav.open(SettingsPage.Stats) }
             SpaceRow(Icons.Rounded.Badge, stringResource(R.string.ms_card), stringResource(R.string.ms_card_text)) { SettingsNav.open(SettingsPage.ShareCard) }
         }
@@ -219,7 +221,7 @@ object SpaceNav {
 // MARK: Historique
 
 @Composable
-private fun Cover(entry: Entry?, video: Boolean) {
+internal fun SpaceCover(entry: Entry?, video: Boolean) {
     val modifier = Modifier.size(width = if (video) 74.dp else 44.dp, height = 44.dp).clip(RoundedCornerShape(8.dp))
     if (entry != null) Thumb(entry.thumbnail, entry.path, modifier = modifier) else Box(modifier.background(Surface2))
 }
@@ -265,7 +267,7 @@ private fun HistoryRow(event: PlayJournal.Event, hour: String) {
         Modifier.fillMaxWidth().clickable(enabled = entry != null) { entry?.let { openEntry(context, it, listOf(it)) {} } }.padding(horizontal = 14.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Cover(entry, event.video)
+        SpaceCover(entry, event.video)
         Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
             Text(event.title, color = if (entry == null) Muted else Ink, fontSize = 15.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
             Text(hour + " · " + MySpace.spent(event.seconds), color = Muted, fontSize = 12.sp)
@@ -304,7 +306,7 @@ fun ReviewsPage() {
             list.forEach { (path, review) ->
                 val entry = remember(path, Engine.entries) { Engine.entries.firstOrNull { it.path == path } }
                 Row(Modifier.fillMaxWidth().clickable(enabled = entry != null) { MySpace.reviewing = entry }.padding(horizontal = 14.dp, vertical = 10.dp)) {
-                    Cover(entry, entry?.isAudio != true)
+                    SpaceCover(entry, entry?.isAudio != true)
                     Column(Modifier.weight(1f).padding(horizontal = 12.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                         Text(review.title, color = Ink, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
                         if (review.stars > 0) Stars(review.stars, 15.dp)
@@ -333,7 +335,7 @@ private fun ChooseEntry(onClose: () -> Unit, onPick: (Entry) -> Unit) {
                     items(found.size) { k ->
                         val entry = found[k]
                         Row(Modifier.fillMaxWidth().clickable { onPick(entry) }.padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Cover(entry, !entry.isAudio)
+                            SpaceCover(entry, !entry.isAudio)
                             Text(entry.title, fontSize = 14.sp, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(start = 10.dp))
                         }
                     }

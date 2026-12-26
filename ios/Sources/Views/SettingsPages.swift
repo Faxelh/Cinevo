@@ -5,7 +5,7 @@ import UIKit
 /// Toutes les pages des Réglages, de la plus utile à la plus rare : une page principale courte,
 /// puis des sous-pages (Téléchargements › Options avancées…).
 enum SettingsPage: String, Hashable, CaseIterable, Identifiable {
-    case space, account, profile, history, reviews, stats, card
+    case space, account, profile, history, reviews, stats, discover, card
     case downloads, downloadsWhen, downloadsMore
     case playback, video, audio, playerLook
     case subtitles, subtitleStyle
@@ -21,7 +21,7 @@ enum SettingsPage: String, Hashable, CaseIterable, Identifiable {
     /// La page qui mène à celle-ci (nil : page principale).
     var parent: SettingsPage? {
         switch self {
-        case .account, .profile, .history, .reviews, .stats, .card: return .space
+        case .account, .profile, .history, .reviews, .stats, .discover, .card: return .space
         case .legal: return .about
         case .downloadsWhen, .downloadsMore: return .downloads
         case .video, .audio, .playerLook: return .playback
@@ -44,6 +44,7 @@ enum SettingsPage: String, Hashable, CaseIterable, Identifiable {
         case .history: return L("Historique de lecture")
         case .reviews: return L("Mes notes et avis")
         case .stats: return L("Mes statistiques")
+        case .discover: return L("Découvertes")
         case .card: return L("Ma carte à partager")
         case .legal: return L("Informations légales")
         case .downloads: return L("Téléchargements")
@@ -103,6 +104,7 @@ enum SettingsPage: String, Hashable, CaseIterable, Identifiable {
         case .history: return "clock.arrow.circlepath"
         case .reviews: return "star.bubble.fill"
         case .stats: return "chart.bar.fill"
+        case .discover: return "sparkles"
         case .card: return "person.text.rectangle.fill"
         case .legal: return "doc.text.fill"
         case .downloads: return "arrow.down.circle.fill"
@@ -145,7 +147,7 @@ enum SettingsPage: String, Hashable, CaseIterable, Identifiable {
         case .audio, .text, .subtitleStyle: return .pink
         case .subtitles, .connected, .apps, .downloadsWhen: return .indigo
         case .browser, .browserHome, .home: return .blue
-        case .space, .account, .profile, .history, .reviews, .stats, .card: return .brand
+        case .space, .account, .profile, .history, .reviews, .stats, .discover, .card: return .brand
         case .accounts, .updates: return .green
         case .look, .playerLook: return .purple
         case .library, .changelog: return .teal
@@ -232,6 +234,7 @@ struct SettingsPageView: View {
         case .history: PlayHistoryView()
         case .reviews: ReviewsView()
         case .stats: MyStatsView()
+        case .discover: DiscoveriesView()
         case .card: ShareCardView()
         case .legal: LegalView()
         case .downloads: DownloadSettings()
@@ -323,7 +326,7 @@ private struct SettingsAction: View {
 }
 
 /// Enregistre une photo choisie (réduite à `side` pixels) et garde son adresse sous `key`.
-private func savePhoto(_ item: PhotosPickerItem?, key: String, side: CGFloat, done: @escaping () -> Void = {}) {
+func savePhoto(_ item: PhotosPickerItem?, key: String, side: CGFloat, done: @escaping () -> Void = {}) {
     guard let item else { return }
     Task {
         guard let data = try? await item.loadTransferable(type: Data.self),
@@ -351,21 +354,24 @@ private func savePhoto(_ item: PhotosPickerItem?, key: String, side: CGFloat, do
 private struct ProfileSettings: View {
     @EnvironmentObject private var model: AppModel
     @AppStorage("faxelProfileName") private var profileName = "Faxel"
-    @AppStorage("faxelProfilePhotoPath") private var photoPath = ""
     @AppStorage("profilePseudo") private var pseudo = ""
     @AppStorage("profileBio") private var bio = ""
+    @ObservedObject private var account = AccountStore.shared
     @FocusState private var nameFocused: Bool
-    @State private var picker: PhotosPickerItem?
+    @State private var sending = false
+    @State private var notice: String?
 
     var body: some View {
         SettingsForm(page: .profile) {
             Section {
                 HStack {
                     Spacer()
-                    ProfilePhoto(size: 104)
+                    EditablePhoto(size: 112)
                     Spacer()
                 }
                 .listRowBackground(Color.clear)
+            } footer: {
+                Text(L("Touchez votre photo pour l'agrandir ou la changer.")).frame(maxWidth: .infinity)
             }
             Section {
                 TextField(L("Nom du profil"), text: $profileName)
@@ -403,17 +409,24 @@ private struct ProfileSettings: View {
                     .lineLimit(2...5)
                     .onChange(of: bio) { value in if value.count > 150 { bio = String(value.prefix(150)) } }
             } header: { Text(L("Bio")) } footer: { Text("\(bio.count)/150") }
-            Section {
-                PhotosPicker(selection: $picker, matching: .images) {
-                    Label(L("Modifier la photo de profil"), systemImage: "camera")
-                }
-                if !photoPath.isEmpty {
-                    Button(L("Retirer la photo de profil"), role: .destructive) { photoPath = "" }
-                }
+            if let mine = account.profile {
+                Section {
+                    Button(L("Mettre à jour mon profil Cinevo Pro")) { publish(mine) }.disabled(sending)
+                    if let notice { Text(notice).font(.ui(size: 14)).foregroundColor(.secondary) }
+                } footer: { Text(L("Votre photo, votre nom et votre bio seront visibles par les autres membres.")) }
             }
         }
-        .onChange(of: picker) { item in savePhoto(item, key: "faxelProfilePhotoPath", side: 600) }
         .onDisappear(perform: keepName)
+    }
+
+    /// Le nom d'utilisateur public ne change que dans Cinevo Pro › Compte.
+    private func publish(_ mine: Member) {
+        keepName()
+        sending = true
+        account.call("save_profile", ["handle": mine.handle, "name": profileName, "bio": bio, "avatar": AccountStore.avatar()]) { _, message in
+            sending = false
+            notice = message ?? L("Profil mis à jour.")
+        }
     }
 
     private func keepName() {
