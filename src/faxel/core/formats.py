@@ -200,8 +200,46 @@ def audio_candidates(formats):
     return [f for f in formats or [] if usable(f) and has_audio(f) and not has_video(f) and audio_codec_ok(f)]
 
 
+def codec_family(fmt):
+    """« h264 », « h265 », « av1 », ou vide si on ne sait pas."""
+    codec = _codec(fmt.get("vcodec"))
+    if codec.startswith(("avc", "h264")):
+        return "h264"
+    if codec.startswith(("hvc1", "hev1", "h265", "hevc", "bytevc1")):
+        return "h265"
+    return "av1" if codec.startswith("av") else ""
+
+
+def _candidates_for(formats, codec):
+    """Les flux du codec demandé ; tous les flux lisibles s'il n'existe pas pour cette vidéo."""
+    if codec:
+        wanted = [f for f in formats if usable(f) and has_video(f) and codec_family(f) == codec and (not has_audio(f) or audio_codec_ok(f))]
+        if wanted:
+            return wanted
+    return video_candidates(formats)
+
+
+def streams(formats, duration=None):
+    """Flux vidéo au choix : [{id, height, codec, kbps, size}], du meilleur au plus léger. La taille compte le son."""
+    formats = [f for f in formats or [] if isinstance(f, dict)]
+    audio = max((estimated_size(f, duration) for f in audio_candidates(formats)), default=0)
+    found = {}
+    for codec in ("h264", "h265", "av1"):
+        for fmt in _candidates_for(formats, codec):
+            if codec_family(fmt) != codec or not _height(fmt) or is_watermarked(fmt):
+                continue
+            kbps = int(_number(fmt.get("vbr") or fmt.get("tbr")))
+            size = estimated_size(fmt, duration)
+            key = (codec, _height(fmt), kbps // 50)
+            known = found.get(key)
+            if known is None or _protocol_score(fmt) > known[0]:
+                found[key] = (_protocol_score(fmt), {"id": str(fmt.get("format_id") or ""), "height": _height(fmt), "codec": codec, "kbps": kbps,
+                                                     "size": int(size + (0 if has_audio(fmt) else audio)) if size else 0})
+    return sorted((item for _score, item in found.values()), key=lambda i: (i["codec"], -i["height"], -i["kbps"]))
+
+
 def _limit(candidates, max_height):
-    if not max_height:
+    if not max_height or not candidates:      # vidéo et son seulement séparés : aucun fichier complet
         return candidates
     below = [f for f in candidates if _height(f) <= max_height + max(20, max_height * 0.1)]
     if below:
@@ -218,7 +256,7 @@ def is_watermarked(fmt):
     return False
 
 
-def choose(formats, media_type, quality=BEST, relaxed=False, original_lang=None, audio_lang=None):
+def choose(formats, media_type, quality=BEST, relaxed=False, original_lang=None, audio_lang=None, codec=None, stream=None):
     """
     Plan de téléchargement :
       {"mode": "merge"|"single"|"audio"|"extract_audio", "video": fmt|None, "audio": fmt|None}
@@ -229,7 +267,11 @@ def choose(formats, media_type, quality=BEST, relaxed=False, original_lang=None,
     if relaxed:
         return _choose_relaxed(formats, media_type, quality, audio_key)
     audios = sorted(audio_candidates(formats), key=audio_key, reverse=True)
-    videos = video_candidates(formats)
+    videos = _candidates_for(formats, codec)
+    # Le flux précis choisi dans la fenêtre ; s'il n'existe plus, la qualité et le codec suffisent.
+    exact = [f for f in videos if stream and str(f.get("format_id")) == stream]
+    if exact:
+        videos, quality = exact, BEST
     # TikTok (et autres) : la version sans filigrane passe toujours avant celle avec le logo.
     clean = [f for f in videos if not is_watermarked(f)]
     if clean:

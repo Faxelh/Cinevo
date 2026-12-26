@@ -129,7 +129,7 @@ def _photo_post(url):
     return real_url, post
 
 
-def analyze(url, stop=None, whole_playlist=False):
+def analyze(url, stop=None, whole_playlist=False, details=False):
     """Infos pour l'écran d'analyse (titre, miniature, qualités…) ou liste d'une playlist."""
     url = url.strip()
     if platforms.is_protected(url):
@@ -150,12 +150,12 @@ def analyze(url, stop=None, whole_playlist=False):
     if video_url:
         # Vidéo regardée dans une playlist ou un « Mix » : on analyse CETTE vidéo,
         # la playlist entière reste proposée à part.
-        info = _analyze_info(video_url, playlist=False)
+        info = _analyze_info(video_url, playlist=False, details=details)
         if info is not None:
-            result = _video_result(info, video_url)
+            result = _video_result(info, video_url, details)
             result["playlist_url"] = playlist_url
             return result
-    info = _analyze_info(real_url)
+    info = _analyze_info(real_url, details=details)
     if info is None:
         raise FaxelError("Aucune vidéo trouvée à cette adresse.")
 
@@ -169,16 +169,30 @@ def analyze(url, stop=None, whole_playlist=False):
                 entry_url = f"https://www.youtube.com/watch?v={entry['id']}"
             if entry_url:
                 entries.append({"url": entry_url, "title": entry.get("title") or entry_url,
-                                "duration": entry.get("duration"), "id": entry.get("id")})
+                                "duration": entry.get("duration"), "id": entry.get("id"),
+                                "season": entry.get("season_number"), "episode": entry.get("episode_number")})
         if len(entries) == 1 and not platforms.is_youtube_playlist(real_url):
-            return analyze(entries[0]["url"], stop)
-        return {"kind": "playlist", "url": real_url, "title": info.get("title") or "Playlist",
+            return analyze(entries[0]["url"], stop, details=details)
+        return {"kind": "playlist", "url": real_url, "title": info.get("title") or "Playlist", "thumbnail": _thumbnail(info),
                 "entries": entries, "platform": platforms.detect_platform(real_url)}
 
-    return _video_result(info, real_url)
+    return _video_result(info, real_url, details)
 
 
-def _video_result(info, real_url):
+def _subtitle_languages(info):
+    """[{code, name, auto}] : les vrais sous-titres d'abord ; les automatiques seulement dans la langue parlée."""
+    found = []
+    for code, tracks in (info.get("subtitles") or {}).items():
+        if any(t.get("ext") in ("srt", "vtt") for t in tracks or []) and code != "live_chat":
+            found.append({"code": code, "name": tracks[-1].get("name") or "", "auto": False})
+    spoken = str(info.get("language") or "").split("-")[0]
+    for code, tracks in (info.get("automatic_captions") or {}).items():
+        if tracks and (code.endswith("-orig") or spoken and code == spoken) and not any(f["code"] == code for f in found):
+            found.append({"code": code, "name": tracks[-1].get("name") or "", "auto": True})
+    return found[:80]
+
+
+def _video_result(info, real_url, details=False):
     if info.get("_type") in ("playlist", "multi_video"):
         entries = [e for e in info.get("entries") or [] if isinstance(e, dict)]
         if entries:
@@ -188,7 +202,10 @@ def _video_result(info, real_url):
 
     fmts = info.get("formats") or [info]
     detected_platform = platforms.detect_platform(info.get("webpage_url") or real_url)
+    more = {"streams": formats.streams(fmts, info.get("duration")), "audio_languages": formats.audio_languages(fmts),
+            "subtitles": _subtitle_languages(info)} if details else {}
     return {
+        **more,
         "kind": "video", "url": real_url, "id": info.get("id"),
         "title": naming.clean_title(info, platform_name=platforms.platform_name(detected_platform)),
         "uploader": info.get("uploader") or info.get("channel") or "",
@@ -268,7 +285,7 @@ def _apply_codec_settings():
         formats.AV1_OK = False
 
 
-def _analyze_info(real_url, playlist=True):
+def _analyze_info(real_url, playlist=True, details=False):
     """Lit les infos du lien. YouTube : si un essai échoue (défi JavaScript, réponse
     inattendue…), on réessaie avec d'autres « clients », comme pour le téléchargement."""
     platform = platforms.detect_platform(real_url)
@@ -278,6 +295,8 @@ def _analyze_info(real_url, playlist=True):
         logger = _Logger()
         options = base_options(logger)
         options.update({"noplaylist": not playlist, "extract_flat": "in_playlist", "skip_download": True})
+        if details:
+            options["writesubtitles"] = True        # sans cela, certains sites ne disent pas quels sous-titres existent
         if client:
             options["extractor_args"] = {"youtube": {"player_client": list(client)}}
         try:
@@ -570,8 +589,38 @@ def _with_timeout(work, timeout, stop=None):
     return box.get("value")
 
 
-def _extract(url, settings, logger, client=None, stop=None):
+def _save_subtitles(info, languages, base, logger, stop):
+    """Range les sous-titres demandés à côté de la vidéo (« titre.fr.srt »). Un échec ne fait pas perdre la vidéo."""
+    saved = []
+    for code in list(languages)[:20]:
+        tracks = (info.get("subtitles") or {}).get(code) or (info.get("automatic_captions") or {}).get(code) or []
+        track = next((t for ext in ("srt", "vtt") for t in tracks if t.get("ext") == ext), None)
+        if track is None or stop():
+            continue
+        safe = "".join(c for c in str(code) if c.isalnum() or c in "-_")[:24]
+        target = f"{base}.{safe}.{track['ext']}"
+        try:
+            if track.get("data") is not None:
+                with open(target, "w", encoding="utf-8", newline="") as handle:
+                    handle.write(track["data"])
+            else:
+                with _new_ydl(base_options(logger)) as ydl:
+                    wanted = copy.copy(track)
+                    if wanted.get("http_headers") is None:
+                        wanted["http_headers"] = info.get("http_headers")
+                    ydl.dl(target, wanted, subtitle=True)
+            if os.path.isfile(target) and os.path.getsize(target):
+                saved.append(target)
+        except Exception as error:  # noqa: BLE001
+            log.info("Sous-titres %s non reçus : %s", code, error)
+            _discard(target)
+    return saved
+
+
+def _extract(url, settings, logger, client=None, stop=None, subtitles=False):
     options = base_options(logger, settings)
+    if subtitles:
+        options["writesubtitles"] = True
     if client:
         options["extractor_args"] = {"youtube": {"player_client": list(client)}}
 
@@ -835,6 +884,8 @@ class LowQuality(Exception):
 def _download_once(job, emit, stop, history, real_url, settings, work_dir, client=None, want_better=False):
     media_type = job.get("media_type", "video")
     quality = job.get("quality") or formats.BEST
+    # Choix faits dans la fenêtre de téléchargement : codec, flux précis, langue du son, sous-titres.
+    wishes = job.get("options") if isinstance(job.get("options"), dict) else {}
 
     logger = _Logger()
     info = _cached_info(real_url) if client is None else None
@@ -842,7 +893,7 @@ def _download_once(job, emit, stop, history, real_url, settings, work_dir, clien
         log.info("Infos de l'analyse réutilisées pour %s", real_url)
         _forget_info(real_url)  # en cas d'échec, le nouvel essai relira la page
     else:
-        info = _extract(real_url, settings, logger, client)
+        info = _extract(real_url, settings, logger, client, **({"subtitles": True} if wishes.get("subtitles") else {}))
     if stop():
         raise Stop()
     if info is None:
@@ -863,10 +914,10 @@ def _download_once(job, emit, stop, history, real_url, settings, work_dir, clien
 
     # Langue du son : celle choisie dans les Réglages, sinon la voix d'origine de la vidéo
     # (jamais un doublage automatique comme les traductions Meta AI de Facebook).
-    audio_lang = settings.get("audio_language") or "original"
+    audio_lang = wishes.get("audio") or settings.get("audio_language") or "original"
     original_lang = info.get("language")
-    plan = formats.choose(info.get("formats") or [info], media_type, quality,
-                          original_lang=original_lang, audio_lang=audio_lang)
+    plan = formats.choose(info.get("formats") or [info], media_type, quality, original_lang=original_lang, audio_lang=audio_lang,
+                          codec=wishes.get("codec"), stream=wishes.get("stream"))
     if plan is None:
         # Aucun format « iPhone » : on tente un fichier complet tel quel (WebM…) plutôt que d'échouer.
         plan = formats.choose(info.get("formats") or [info], media_type, quality, relaxed=True,
@@ -955,6 +1006,8 @@ def _download_once(job, emit, stop, history, real_url, settings, work_dir, clien
     finally:
         naming.release_stem(folder, stem)
 
+    if wishes.get("subtitles") and media_type == "video":
+        _save_subtitles(info, wishes["subtitles"], os.path.splitext(target)[0], logger, stop)
     shutil.rmtree(work_dir, ignore_errors=True)
     chosen = plan.get("video") or {}
     item = {

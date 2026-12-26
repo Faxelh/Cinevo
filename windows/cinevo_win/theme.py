@@ -145,7 +145,10 @@ def apply(app):
         #hero QLineEdit {{ font-size: 16px; padding: 12px 14px; border-radius: 12px; background: {c['bg']}; }}
         #drop {{ background: {c['surface']}; border: 2px dashed {c['border']}; border-radius: 16px; }}
         #drop[over="true"] {{ border: 2px dashed {c['accent']}; background: {soft}; }}
-        #tabStrip, #browserBar {{ background: {c['surface']}; }}
+        #tabStrip, #browserBar, #browserFoot {{ background: {c['surface']}; }}
+        #browserFoot {{ border-top: 1px solid {c['border']}; }}
+        QToolButton#siteTile {{ background: {c['surface']}; border: 1px solid {c['border']}; border-radius: 16px; padding: 10px 6px; font-weight: 600; color: {c['text']}; }}
+        QToolButton#siteTile:hover {{ background: {c['surface2']}; border: 1px solid {c['accent']}; }}
         #browserBar {{ border-bottom: 1px solid {c['border']}; }}
         #browserTabs {{ background: transparent; }}
         #browserTabs::tab {{ background: transparent; color: {c['muted']}; padding: 8px 12px; margin-right: 3px;
@@ -187,9 +190,15 @@ def apply(app):
         QMenu {{ background: {c['surface']}; border: 1px solid {c['border']}; border-radius: 10px; padding: 6px; }}
         QMenu::item {{ padding: 7px 22px; border-radius: 6px; }}
         QMenu::item:selected {{ background: {c['surface2']}; }}
-        QCheckBox::indicator, QListWidget::indicator {{ width: 18px; height: 18px; border-radius: 6px;
+        QCheckBox::indicator, QListWidget::indicator, QTreeWidget::indicator {{ width: 18px; height: 18px; border-radius: 6px;
             border: 1px solid {c['muted']}; background: {c['surface']}; }}
-        QCheckBox::indicator:checked, QListWidget::indicator:checked {{ border: 1px solid {c['accent']};
+        QCheckBox::indicator:checked, QListWidget::indicator:checked, QTreeWidget::indicator:checked {{ border: 1px solid {c['accent']};
             background: {c['accent']}; image: url("{tick}"); }}
+        QTreeWidget::indicator:indeterminate {{ border: 1px solid {c['accent']}; background: {soft}; }}
+        QTreeWidget {{ background: {c['surface']}; border: 1px solid {c['border']}; border-radius: 12px; padding: 6px; outline: none; }}
+        QTreeWidget::item {{ padding: 6px 2px; }}
+        QDateTimeEdit {{ background: {c['surface']}; border: 1px solid {c['border']}; border-radius: 9px; padding: 7px 10px; }}
+        QDateTimeEdit::drop-down {{ border: none; width: 28px; }}
+        QDateTimeEdit::down-arrow {{ image: url("{down}"); width: 13px; height: 13px; }}
         #toast {{ background: {c['surface2']}; border: 1px solid {c['border']}; border-radius: 12px; padding: 10px 16px; }}
     """)

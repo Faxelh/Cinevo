@@ -13,12 +13,15 @@ datas = [
     ("cinevo.ico", "."),
     ("cinevo.png", "."),
     ("icons/*", "icons"),
+    ("edge/*.dll", "edge"),
     ("../ios/Resources/historique.json", "."),
     ("../ios/Resources/voeux.json", "."),
 ]
 if os.path.exists("version.json"):
     datas.append(("version.json", "."))
 datas += collect_data_files("yt_dlp_ejs")
+# Onglets des abonnements : Edge WebView2, piloté par .NET.
+datas += collect_data_files("pythonnet") + collect_data_files("clr_loader")
 # Versions livrées : le moteur qui se met à jour tout seul les compare à celles qu'il reçoit.
 for package in ("yt-dlp", "yt-dlp-ejs", "certifi", "requests", "urllib3", "idna"):
     datas += copy_metadata(package)
@@ -28,7 +31,7 @@ for tool in ("deno.exe", "ffmpeg.exe"):
         binaries.append((os.path.join("bin", tool), "bin"))
 
 hidden = ["numpy"] + collect_submodules("faxel") + collect_submodules("yt_dlp") + collect_submodules("yt_dlp_ejs") \
-    + collect_submodules("cinevo_win")
+    + collect_submodules("cinevo_win") + ["clr", "pythonnet"] + collect_submodules("clr_loader")
 
 a = Analysis(
     ["Cinevo.pyw"],

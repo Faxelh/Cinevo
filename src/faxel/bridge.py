@@ -198,9 +198,40 @@ def op_import(args):
             media = item.get("media_type") or default_media
             quality = formats.BEST if media == "audio" else (item.get("quality") or default_quality)
             items.append({"url": url, "media_type": media, "quality": quality, "title": item.get("title"),
-                          "platform": item.get("platform"), "fixed_title": item.get("fixed_title")})
+                          "platform": item.get("platform"), "fixed_title": item.get("fixed_title"),
+                          "options": item.get("options") or args.get("options")})
     ids = S.manager.add_many(items[:500]) if items else []
+    if args.get("paused"):          # « Ajouter à la liste » : à lancer plus tard
+        for ident in ids:
+            S.manager.pause(ident)
     return {"ids": ids, "count": len(ids)}
+
+
+def op_follow(args):
+    """Programmation. {"do": "list" | "follow" | "later" | "remove" | "pause" | "tick"}"""
+    from faxel.core import follow
+    action = args.get("do")
+    common = {"media_type": args.get("media_type") or "video", "quality": args.get("quality"), "options": args.get("options")}
+    if action == "follow":
+        follow.follow(args["url"], args.get("title"), args.get("known"), every=args.get("every") or 24, **common)
+    elif action == "later":
+        follow.later(args.get("items"), args.get("title"), float(args["at"]), **common)
+    elif action == "remove":
+        follow.remove(args.get("id"))
+    elif action == "pause":
+        follow.pause(args.get("id"), args.get("on"))
+    started = []
+    if action == "tick":
+        def entries(url):
+            result = op_analyze({"url": url, "playlist": True})
+            if not result.get("info"):
+                raise RuntimeError(result.get("error_message") or "")
+            return result["info"].get("entries") or []
+
+        def start(items, item):
+            op_import({"items": items, "media_type": item["media_type"], "quality": item.get("quality"), "options": item.get("options")})
+        started = [{"title": title, "count": count} for title, count in follow.tick(entries, start, args.get("id"))]
+    return {"items": follow.listing(), "started": started}
 
 
 def op_import_text(args):
@@ -217,7 +248,7 @@ def op_analyze(args):
     private = private_session.lookup(url)
     try:
         with private_session.using(private):
-            info = downloader.analyze(url, whole_playlist=bool(args.get("playlist")))
+            info = downloader.analyze(url, whole_playlist=bool(args.get("playlist")), details=bool(args.get("details")))
     except Exception as error:  # noqa: BLE001 — message clair pour l'écran
         message, category = downloader.explain(error, platforms.detect_platform(url))
         return {"error_message": message, "category": category}

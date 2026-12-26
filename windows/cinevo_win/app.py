@@ -114,6 +114,8 @@ class MainWindow(QMainWindow):
         self.devices = DevicesPage(self)
         from .pages.films import FilmsPage
         self.films = FilmsPage(self)
+        from .pages.chooser import PlannedPage
+        self.planned = PlannedPage(self)
         from .pages.space import SpacePage
         self.space_page = SpacePage(self)
         self.settings_page = SettingsPage(self)
@@ -125,6 +127,7 @@ class MainWindow(QMainWindow):
         self.video.closed.connect(lambda: self.library.view.viewport().update())
         self.pages = [("home", L("Accueil"), self.home), ("download", L("Télécharger"), self.download),
                       ("library", L("Bibliothèque"), self.library), ("globe", L("Navigateur"), self.browser),
+                      ("\uE787", L("Programmé"), self.planned),
                       ("\uE8B2", L("Films libres"), self.films),
                       ("\uE90F", L("Outils"), self.tools),
                       ("\uE8EA", L("Mes appareils"), self.devices),
@@ -167,6 +170,11 @@ class MainWindow(QMainWindow):
         self.show_page(0)
 
         self.engine.ready.connect(self._ready)
+        # Séries suivies et téléchargements programmés : un coup d'œil par minute, sans rien lire sur Internet si rien n'est dû.
+        self._planner = QTimer(self)
+        self._planner.setInterval(60_000)
+        self._planner.timeout.connect(self._plan)
+        self.engine.ready.connect(lambda _info: [self._planner.start(), QTimer.singleShot(15_000, self._plan)])
         self.engine.failed.connect(lambda error: self.status.setText(L("Moteur indisponible : {error}", error=error)))
         self.engine.finished_item.connect(lambda e: self.toast(L("Téléchargé : {title}", title=e.get("title") or "")))
         self.engine.failed_item.connect(lambda e: self.toast(L("Échec : {title}", title=e.get("title") or "")))
@@ -180,6 +188,14 @@ class MainWindow(QMainWindow):
         QTimer.singleShot(800, lambda: appicon.startup(self, self.build))
         if QSettings().value("autoUpdate", True, type=bool):
             QTimer.singleShot(4000, lambda: self.check_updates(manual=False))
+
+    def _plan(self):
+        def done(result):
+            for item in result.get("started") or []:
+                self.toast(L("{title} : {n} nouveau(x)", title=item["title"][:60], n=item["count"]))
+            if result.get("started") and self.planned.isVisible():
+                self.planned.show_items(result.get("items") or [])
+        self.engine.call_async("follow", done, do="tick")
 
     # -- journal de lecture -----------------------------------------------
 
@@ -401,6 +417,9 @@ def main():
     if "--self-test" in sys.argv:
         index = sys.argv.index("--self-test")
         return self_test(sys.argv[index + 1] if len(sys.argv) > index + 1 else "self-test.json")
+    if "--edge-test" in sys.argv:
+        from .edge import edge_test
+        return edge_test(sys.argv[sys.argv.index("--edge-test") + 1])
     if sys.platform.startswith("win"):
         # Barre des tâches : l'icône de Cinevo (et non celle de Python), fenêtres regroupées.
         try:

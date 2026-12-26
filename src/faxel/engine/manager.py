@@ -97,6 +97,7 @@ class Job:
         self.quality = quality
         self.title = title or url
         self.fixed_title = None
+        self.options = None      # codec, flux, langue et sous-titres choisis dans la fenêtre de téléchargement
         self.platform = platform or platforms.detect_platform(url)
         self.thumbnail = None
         self.force = force
@@ -130,7 +131,7 @@ class Job:
 
     def task(self):
         return {"id": self.id, "url": self.url, "media_type": self.media_type,
-                "quality": self.quality, "stem": self.stem, "force": self.force}
+                "quality": self.quality, "stem": self.stem, "force": self.force, "options": self.options}
 
 
 class DownloadManager:
@@ -214,6 +215,7 @@ class DownloadManager:
                 job = Job(url, media_type, item.get("quality"), item.get("title"), item.get("platform"), force)
                 if item.get("private") and job.private_cookies is None:
                     job.private_cookies = ""        # file reprise après un redémarrage : pas le compte habituel
+                job.options = item.get("options") if isinstance(item.get("options"), dict) else None
                 fixed = item.get("fixed_title")
                 if isinstance(fixed, str) and fixed.strip():
                     # Nom imposé (ex. « Artiste - Titre » après la reconnaissance d'un morceau).
@@ -344,7 +346,7 @@ class DownloadManager:
             return
         pending = [
             {"url": job.url, "media_type": job.media_type, "quality": job.quality, "title": job.title,
-             "platform": job.platform, "force": job.force, "private": job.private_cookies is not None}
+             "platform": job.platform, "force": job.force, "options": job.options, "private": job.private_cookies is not None}
             for job in self._jobs.values() if job.status in ACTIVE or job.status == "paused"
         ]
         try:

@@ -141,6 +141,11 @@ class DownloadPage(QWidget):
         row.addWidget(self.link, 1)
         row.addWidget(paste)
         row.addWidget(self.go)
+        choose = QPushButton(L("Plus d'options"))
+        choose.setMinimumHeight(44)
+        choose.setToolTip(L("Choisir les épisodes, la qualité, la langue et les sous-titres"))
+        choose.clicked.connect(self._choose)
+        row.addWidget(choose)
         box.addLayout(row)
         sites = QWidget()
         flow = FlowLayout(sites, 8)
@@ -205,6 +210,12 @@ class DownloadPage(QWidget):
         if text:
             self.link.setText(text)
             self.analyze()
+
+    def _choose(self):
+        links = LINK.findall(self.link.text())
+        if links:
+            from .chooser import ChooserDialog
+            ChooserDialog(self.window_, links[0]).open()
 
     def set_link(self, url):
         self.link.setText(url)

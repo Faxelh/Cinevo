@@ -1,6 +1,6 @@
 """Sites proposés dans Cinevo : tous s'ouvrent dans le navigateur intégré, abonnements compris
-(Netflix, Prime Video…). Leurs vidéos sont verrouillées par DRM : on s'y connecte et on choisit ici,
-puis la lecture se fait dans le navigateur de l'ordinateur."""
+(Netflix, Prime Video…). Les vidéos des abonnements sont verrouillées par DRM : elles se regardent dans
+Cinevo grâce à Edge (voir edge.py), sans téléchargement."""
 
 from PySide6.QtCore import QRect, Qt, QUrl
 from PySide6.QtGui import QColor, QDesktopServices, QFont, QIcon, QPainter, QPixmap
@@ -10,7 +10,10 @@ SITES = [("YouTube", "https://m.youtube.com", "#E11D2E"), ("Facebook", "https://
          ("X", "https://x.com", "#3F4654"), ("Threads", "https://www.threads.com", "#6B7280"),
          ("Vimeo", "https://vimeo.com", "#0E9AC4"), ("Dailymotion", "https://www.dailymotion.com", "#4B5BD7"),
          ("Pinterest", "https://www.pinterest.com", "#C8102E"), ("SoundCloud", "https://soundcloud.com", "#EA580C"),
-         ("Twitch", "https://www.twitch.tv", "#7C3AED"), ("Reddit", "https://www.reddit.com", "#E8590C")]
+         ("Twitch", "https://www.twitch.tv", "#7C3AED"), ("Reddit", "https://www.reddit.com", "#E8590C"),
+         ("ARTE", "https://www.arte.tv", "#F4511E"), ("France tv", "https://www.france.tv", "#1F2937"),
+         ("Public Sénat", "https://www.publicsenat.fr", "#B91C1C"), ("TwitCasting", "https://twitcasting.tv", "#0EA5B7"),
+         ("Bilibili", "https://www.bilibili.com", "#DB5A8B"), ("Rumble", "https://rumble.com", "#4D7C0F")]
 
 # (nom, adresse, couleur, domaines)
 SERVICES = [("Netflix", "https://www.netflix.com", "#B91C1C", ("netflix.com",)),
@@ -20,7 +23,11 @@ SERVICES = [("Netflix", "https://www.netflix.com", "#B91C1C", ("netflix.com",)),
             ("Apple TV", "https://tv.apple.com", "#52525B", ("tv.apple.com",)),
             ("HBO Max", "https://www.hbomax.com", "#6D28D9", ("hbomax.com", "max.com")),
             ("Paramount+", "https://www.paramountplus.com", "#2563EB", ("paramountplus.com",)),
-            ("Crunchyroll", "https://www.crunchyroll.com", "#EA580C", ("crunchyroll.com",))]
+            ("Crunchyroll", "https://www.crunchyroll.com", "#EA580C", ("crunchyroll.com",)),
+            ("TF1+", "https://www.tf1.fr", "#1E3A8A", ("tf1.fr",)),
+            ("M6+", "https://www.m6.fr", "#7C2D12", ("m6.fr", "6play.fr")),
+            ("Hulu", "https://www.hulu.com", "#15803D", ("hulu.com",)),
+            ("Showmax", "https://www.showmax.com", "#9D174D", ("showmax.com",))]
 
 
 def service_for(address):

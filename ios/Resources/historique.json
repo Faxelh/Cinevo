@@ -1,12 +1,57 @@
 [
   {
-    "date": "2026-12-26T22:26:51Z",
+    "date": "2026-12-26T22:54:27Z",
     "titre": "Nouveautés du 26 décembre",
     "titre_en": "What's new on December 26",
     "titre_es": "Novedades del 26 de diciembre",
     "titre_de": "Neu am 26. Dezember",
     "titre_ru": "Новое 26 декабря",
     "items": [
+      {
+        "plateforme": "tous",
+        "texte": "Corrigé : certaines vidéos dont l'image et le son sont séparés échouaient quand on choisissait une qualité précise.",
+        "en": "Fixed: some videos with separate picture and sound failed when a specific quality was chosen.",
+        "es": "Corregido: algunos vídeos con imagen y sonido separados fallaban al elegir una calidad concreta.",
+        "de": "Behoben: Manche Videos mit getrenntem Bild und Ton schlugen bei fester Qualität fehl.",
+        "ru": "Исправлено: некоторые видео с раздельными изображением и звуком не скачивались при выборе качества.",
+        "date": "2026-12-26T22:54:27Z"
+      },
+      {
+        "plateforme": "windows",
+        "texte": "Accueil du navigateur refait : vos services à choisir, plus de sites, l'historique, et la file d'attente toujours visible en bas.",
+        "en": "New browser home: choose your services, more sites, history, and the queue always visible at the bottom.",
+        "es": "Nuevo inicio del navegador: elige tus servicios, más sitios, historial y la cola siempre visible abajo.",
+        "de": "Neue Browser-Startseite: eigene Dienste, mehr Seiten, Verlauf und die Warteschlange immer unten im Blick.",
+        "ru": "Новая стартовая страница браузера: выбор сервисов, больше сайтов, история и очередь всегда внизу.",
+        "date": "2026-12-26T22:54:27Z"
+      },
+      {
+        "plateforme": "windows",
+        "texte": "Programmé : Cinevo télécharge tout seul les nouveaux épisodes des séries, chaînes et playlists suivies, ou lance un téléchargement à l'heure choisie.",
+        "en": "Scheduled: Cinevo downloads new episodes of followed series, channels and playlists by itself, or starts a download at a chosen time.",
+        "es": "Programado: Cinevo descarga solo los nuevos episodios de lo que sigues, o inicia una descarga a la hora elegida.",
+        "de": "Geplant: Cinevo lädt neue Folgen verfolgter Serien, Kanäle und Playlists selbst oder startet einen Download zur gewählten Zeit.",
+        "ru": "Запланировано: Cinevo сам скачивает новые серии того, за чем вы следите, или начинает загрузку в выбранное время.",
+        "date": "2026-12-26T22:54:27Z"
+      },
+      {
+        "plateforme": "windows",
+        "texte": "Fenêtre de téléchargement : épisodes rangés par saison, codec, résolution avec débit et taille, langue du son et sous-titres.",
+        "en": "Download window: episodes sorted by season, codec, resolution with bitrate and size, audio language and subtitles.",
+        "es": "Ventana de descarga: episodios por temporada, códec, resolución con tasa y tamaño, idioma y subtítulos.",
+        "de": "Download-Fenster: Folgen nach Staffel, Codec, Auflösung mit Bitrate und Größe, Tonsprache und Untertitel.",
+        "ru": "Окно загрузки: серии по сезонам, кодек, разрешение с битрейтом и размером, язык звука и субтитры.",
+        "date": "2026-12-26T22:54:27Z"
+      },
+      {
+        "plateforme": "windows",
+        "texte": "Abonnements (Netflix, Prime Video, Disney+…) : ils s'ouvrent et se regardent maintenant dans Cinevo, dans un onglet. Connectez-vous une fois, la connexion est gardée.",
+        "en": "Subscriptions (Netflix, Prime Video, Disney+…): they now open and play inside Cinevo, in a tab. Sign in once, your sign-in is kept.",
+        "es": "Suscripciones (Netflix, Prime Video, Disney+…): ahora se abren y se ven dentro de Cinevo, en una pestaña. Inicia sesión una vez y se guarda.",
+        "de": "Abos (Netflix, Prime Video, Disney+…): Sie öffnen und laufen jetzt direkt in Cinevo, in einem Tab. Einmal anmelden genügt.",
+        "ru": "Подписки (Netflix, Prime Video, Disney+…): теперь открываются и воспроизводятся прямо в Cinevo, во вкладке. Достаточно войти один раз.",
+        "date": "2026-12-26T22:54:27Z"
+      },
       {
         "plateforme": "tous",
         "texte": "Profil vivant : touchez la photo pour l'agrandir ou la changer, le nom pour le modifier, le @pseudo pour le copier. L'anneau montre votre niveau.",
