@@ -1,6 +1,6 @@
-"""Sites proposés dans Cinevo : ceux qui s'ouvrent dans le navigateur intégré, et les abonnements
-(Netflix, Prime Video…) dont les vidéos sont protégées : on les ouvre dans le navigateur de
-l'ordinateur, où l'on peut se connecter et regarder normalement."""
+"""Sites proposés dans Cinevo : tous s'ouvrent dans le navigateur intégré, abonnements compris
+(Netflix, Prime Video…). Leurs vidéos sont verrouillées par DRM : on s'y connecte et on choisit ici,
+puis la lecture se fait dans le navigateur de l'ordinateur."""
 
 from PySide6.QtCore import QRect, Qt, QUrl
 from PySide6.QtGui import QColor, QDesktopServices, QFont, QIcon, QPainter, QPixmap
@@ -30,6 +30,14 @@ def service_for(address):
         if any(host == d or host.endswith("." + d) for d in service[3]):
             return service
     return None
+
+
+def is_watch_page(address):
+    """Vrai sur la page de lecture d'un abonnement (pas sur l'accueil, la connexion ou le catalogue)."""
+    if not service_for(address):
+        return False
+    parts = [p for p in QUrl(address).path().lower().split("/") if p]
+    return any(p in ("watch", "play", "player") for p in parts)
 
 
 def open_outside(address):

@@ -16,7 +16,7 @@ from PySide6.QtWidgets import (QFrame, QGridLayout, QHBoxLayout, QLabel, QLineEd
 
 from .. import theme
 from ..i18n import L
-from ..sites import SERVICES, SITES, badge, open_outside, service_for
+from ..sites import SERVICES, SITES, badge, is_watch_page, open_outside, service_for
 from ..util import glyph_icon, icon_button
 
 DARK = "#2B2E37"        # boutons posés sur la page : opaques, pour ne pas la recomposer à chaque image
@@ -159,12 +159,12 @@ class _StartPage(QScrollArea):
         layout.addWidget(self._tiles([(n, c, (lambda u=u: browser.load(u))) for n, u, c in SITES]))
         layout.addSpacing(10)
         layout.addWidget(self._section(L("Vos abonnements")))
-        hint = QLabel(L("Leurs vidéos sont protégées : connectez-vous et regardez dans le navigateur de votre ordinateur. "
-                        "Pour regarder sans connexion, utilisez le téléchargement de leur application officielle."))
+        hint = QLabel(L("Connectez-vous et parcourez leur catalogue ici : Cinevo garde votre connexion. Leurs vidéos sont verrouillées : "
+                        "la lecture s'ouvre dans le navigateur de votre ordinateur."))
         hint.setObjectName("subtitle")
         hint.setWordWrap(True)
         layout.addWidget(hint)
-        layout.addWidget(self._tiles([(s[0], s[2], (lambda u=s[1]: open_outside(u))) for s in SERVICES]))
+        layout.addWidget(self._tiles([(s[0], s[2], (lambda u=s[1]: browser.load(u))) for s in SERVICES]))
         layout.addStretch(1)
 
     @staticmethod
@@ -260,6 +260,8 @@ class BrowserPage(QWidget):
         self.download_button.clicked.connect(lambda: self.direct_download())
         self.download_more = QToolButton()
         self.download_more.setText("▾")
+        # Sans cela, Windows dessine une deuxième flèche par-dessus.
+        self.download_more.setStyleSheet("QToolButton::menu-indicator { image: none; width: 0; }")
         self.download_more.setToolTip(L("Choisir le format"))
         self.download_more.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
         self.download_more.setMenu(self._download_menu(self.download_more))
@@ -276,14 +278,14 @@ class BrowserPage(QWidget):
         self.loading.setValue(0)
         layout.addWidget(self.loading)
 
-        # Netflix, Prime Video… : leurs vidéos ne se lisent pas ici, on propose le bon endroit.
+        # Netflix, Prime Video… : au moment de lire une vidéo verrouillée, on propose le bon endroit.
         self.notice = QFrame()
         self.notice.setObjectName("notice")
         notice = QHBoxLayout(self.notice)
         notice.setContentsMargins(16, 10, 12, 10)
         self.notice_text = QLabel()
         self.notice_text.setWordWrap(True)
-        self.notice_button = QPushButton(L("Ouvrir dans mon navigateur"))
+        self.notice_button = QPushButton(L("Regarder dans mon navigateur"))
         self.notice_button.setObjectName("primary")
         self.notice_button.clicked.connect(lambda: open_outside(self.view.url().toString()))
         notice.addWidget(self.notice_text, 1)
@@ -560,10 +562,10 @@ class BrowserPage(QWidget):
         self.reload_button.setEnabled(not tab.blank)
         service = service_for(text) if text else None
         if service:
-            self.notice_text.setText(L("{name} protège ses vidéos : elles ne se lisent pas ici et ne peuvent pas être "
-                                       "téléchargées par Cinevo. Ouvrez-les dans votre navigateur pour les regarder.",
+            self.notice_text.setText(L("{name} verrouille ses vidéos : si celle-ci ne démarre pas, regardez-la dans votre navigateur. "
+                                       "Il faudra peut-être vous y connecter aussi.",
                                        name=service[0]))
-        self.notice.setVisible(bool(service))
+        self.notice.setVisible(bool(service) and is_watch_page(text))
         self._show_over(self.reels, bool(text) and self.is_reel_site(text))
         self._show_over(self.float_download, bool(text) and self.is_video_site(text))
         self.download_button.setEnabled(bool(text) and not service)
@@ -800,6 +802,9 @@ class BrowserPage(QWidget):
             # Sécurité : seules les connexions des sites de vidéos sont données au moteur
             # (et celles du site affiché), pas celles de tout ce qui a été visité.
             bare = domain.lstrip(".").lower()
+            # Les connexions des abonnements ne servent à aucun téléchargement : elles restent dans le navigateur.
+            if service_for("https://" + bare):
+                continue
             if not domain or not (media_domain(domain) or current == bare or current.endswith("." + bare)):
                 continue
             expiry = int(cookie.expirationDate().toSecsSinceEpoch()) if not cookie.isSessionCookie() else now + 86400 * 30

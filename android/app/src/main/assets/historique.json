@@ -1,12 +1,21 @@
 [
   {
-    "date": "2026-12-26T19:57:21Z",
+    "date": "2026-12-26T20:12:47Z",
     "titre": "Nouveautés du 26 décembre",
     "titre_en": "What's new on December 26",
     "titre_es": "Novedades del 26 de diciembre",
     "titre_de": "Neu am 26. Dezember",
     "titre_ru": "Новое 26 декабря",
     "items": [
+      {
+        "plateforme": "windows",
+        "texte": "Navigateur : Netflix, Prime Video, Disney+ et les autres abonnements s'ouvrent dans Cinevo, qui garde la connexion.",
+        "en": "Browser: Netflix, Prime Video, Disney+ and the other subscriptions open inside Cinevo, which keeps you signed in.",
+        "es": "Navegador: Netflix, Prime Video, Disney+ y las demás suscripciones se abren en Cinevo, que mantiene la sesión.",
+        "de": "Browser: Netflix, Prime Video, Disney+ und die anderen Abos öffnen sich in Cinevo, das Sie angemeldet hält.",
+        "ru": "Браузер: Netflix, Prime Video, Disney+ и другие подписки открываются в Cinevo, и вход сохраняется.",
+        "date": "2026-12-26T20:12:47Z"
+      },
       {
         "plateforme": "tous",
         "texte": "Nos applications : Fremote existe aussi pour Windows, avec ses mises à jour intégrées.",
