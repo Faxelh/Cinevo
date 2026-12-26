@@ -560,7 +560,7 @@ fun VideoScreen(onClose: () -> Unit) {
 
         // « Mot à mot » : le mot en cours s'illumine. Rien ne tourne quand c'est coupé ou en pause.
         if (Prefs.subtitleWordFollow.value) {
-            val spoken = MaterialTheme.colorScheme.primary.toArgb()
+            val spoken = accent.toArgb()
             LaunchedEffect(VideoState.isPlaying, playerRef, spoken) {
                 var last: IntRange? = null
                 while (VideoState.isPlaying) {
