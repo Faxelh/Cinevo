@@ -95,6 +95,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.FileProvider
 import com.faxel.app.R
+import com.faxel.app.data.Account
 import com.faxel.app.data.Entry
 import com.faxel.app.data.MySpace
 import com.faxel.app.data.PlayJournal
@@ -168,6 +169,13 @@ fun MySpacePage() {
         SpaceCard {
             SpaceHeader(76.dp, Modifier.padding(16.dp))
             SpaceRow(Icons.Rounded.Edit, stringResource(R.string.ms_edit), stringResource(R.string.ms_edit_text)) { SettingsNav.open(SettingsPage.Profile) }
+        }
+        LaunchedEffect(Engine.ready) { if (Engine.ready) Account.restore() }
+        SpaceTitle(stringResource(R.string.pro_name))
+        SpaceCard {
+            SpaceRow(Icons.Rounded.Language, stringResource(R.string.pro_row), Account.profile?.let { "@" + it.handle } ?: stringResource(R.string.pro_row_text), count(Account.requests)) {
+                SettingsNav.open(SettingsPage.AccountPro)
+            }
         }
         SpaceTitle(stringResource(R.string.ms_contents))
         SpaceCard {
@@ -342,6 +350,9 @@ fun ReviewDialog(entry: Entry, onClose: () -> Unit) {
     val known = MySpace.reviews[entry.path]
     var stars by remember(entry.path) { mutableIntStateOf(known?.stars ?: 0) }
     var text by remember(entry.path) { mutableStateOf(known?.text.orEmpty()) }
+    var share by remember(entry.path) { mutableStateOf(false) }
+    val context = LocalContext.current
+    LaunchedEffect(Unit) { Account.restore() }
     AlertDialog(
         onDismissRequest = onClose,
         title = { Text(stringResource(R.string.ms_my_review)) },
@@ -350,11 +361,21 @@ fun ReviewDialog(entry: Entry, onClose: () -> Unit) {
                 Text(entry.title, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 Stars(stars, 36.dp) { stars = it }
                 OutlinedTextField(text, { text = it.take(1000) }, modifier = Modifier.fillMaxWidth().heightIn(min = 110.dp), placeholder = { Text(stringResource(R.string.ms_review_hint)) })
-                Text("${text.length}/1000 · " + stringResource(R.string.ms_review_private), color = Muted, fontSize = 12.sp)
+                Text("${text.length}/1000 · " + stringResource(if (share) R.string.pro_share_on else R.string.ms_review_private), color = Muted, fontSize = 12.sp)
+                if (Account.profile != null && "/.coffre/" !in entry.path) Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(stringResource(R.string.pro_share), modifier = Modifier.weight(1f))
+                    Switch(share, { share = it })
+                }
             }
         },
         confirmButton = {
-            TextButton(enabled = stars > 0 || text.isNotBlank(), onClick = { MySpace.review(entry.path, entry.title, stars, text); onClose() }) { Text(stringResource(R.string.ms_save)) }
+            TextButton(enabled = stars > 0 || text.isNotBlank(), onClick = {
+                MySpace.review(entry.path, entry.title, stars, text)
+                if (share) Account.share(entry.title, !entry.isAudio, stars, text) { message ->
+                    android.widget.Toast.makeText(context, message ?: context.getString(R.string.pro_shared_ok), android.widget.Toast.LENGTH_LONG).show()
+                }
+                onClose()
+            }) { Text(stringResource(R.string.ms_save)) }
         },
         dismissButton = {
             Row {
@@ -708,7 +729,7 @@ fun AboutPage() {
 @Composable
 fun LegalPage() {
     val parts = listOf(
-        R.string.lg_keep to R.string.lg_keep_text, R.string.lg_out to R.string.lg_out_text, R.string.lg_login to R.string.lg_login_text,
+        R.string.lg_keep to R.string.lg_keep_text, R.string.pro_legal_title to R.string.pro_legal_text, R.string.lg_out to R.string.lg_out_text, R.string.lg_login to R.string.lg_login_text,
         R.string.lg_load to R.string.lg_load_text, R.string.lg_mark to R.string.lg_mark_text, R.string.lg_none to R.string.lg_none_text,
     )
     Column {

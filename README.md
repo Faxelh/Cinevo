@@ -47,6 +47,11 @@ Tous les fichiers sont dans les [**Releases**](https://github.com/Faxelh/Cinevo/
 - Couper un extrait, extraire le son, incruster des sous-titres. L'original n'est jamais modifié.
 - Mon espace : profil, historique de lecture, notes sur vos vidéos, statistiques et carte à partager. Sans compte, tout reste sur l'appareil.
 
+### 👥 Cinevo Pro
+
+- Un compte **facultatif** : ajoutez vos amis par leur @pseudo, partagez vos avis, bloquez ou signalez. Sans compte, tout marche pareil et rien ne part.
+- Vos fichiers, vos liens et le Coffre ne sont jamais envoyés.
+
 ### 🔄 Toujours à jour
 
 - Le moteur de téléchargement se met à jour **tout seul, chaque jour**, sans réinstaller l'app : il est essayé par GitHub, vérifié par son empreinte, et l'ancien revient si le nouveau ne s'ouvre pas.
@@ -109,6 +114,7 @@ Les numéros suivent la forme **année.mois.numéro** : `26.12.344` est la mise 
 ├── windows/            Application Windows (Python, Qt)
 ├── src/faxel/          Moteur commun : téléchargements et bibliothèque (Python, yt-dlp)
 ├── tests/              Tests du moteur
+├── supabase/           Base de données des comptes Cinevo Pro
 ├── scripts/            Veille quotidienne (sécurité, mise à jour du moteur) et source SideStore
 ├── moteur.json         Version du moteur que les apps reçoivent toutes seules
 ├── docs/               Guide SideStore

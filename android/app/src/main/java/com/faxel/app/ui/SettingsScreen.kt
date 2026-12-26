@@ -111,6 +111,7 @@ enum class SettingsPage(
     val detail: Int? = null,
 ) {
     Space(R.string.ms_title, Icons.Rounded.Person, Color(0xFF14B8A6), detail = R.string.ms_hint),
+    AccountPro(R.string.pro_name, Icons.Rounded.Person, Color(0xFF14B8A6), Space),
     Profile(R.string.ms_edit, Icons.Rounded.Person, Color(0xFF14B8A6), Space),
     PlayHistory(R.string.ms_history, Icons.Rounded.Schedule, Color(0xFF14B8A6), Space),
     Reviews(R.string.ms_reviews, Icons.Rounded.Brush, Color(0xFF14B8A6), Space),
@@ -362,6 +363,7 @@ private fun PageContent(page: SettingsPage) {
     Column {
         when (page) {
             SettingsPage.Space -> MySpacePage()
+            SettingsPage.AccountPro -> AccountPage()
             SettingsPage.Profile -> ProfilePage()
             SettingsPage.PlayHistory -> PlayHistoryPage()
             SettingsPage.Reviews -> ReviewsPage()

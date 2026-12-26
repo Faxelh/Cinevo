@@ -36,7 +36,7 @@ final class Updater: ObservableObject {
     static let repo = "Faxelh/Cinevo"
     static let appName = "Faxel"
     /// Nom montré à l'utilisateur (le nom de fichier de l'IPA reste « Faxel »).
-    static let displayName = "Cinevo"
+    static let displayName = "Cinevo Pro"
     static let source = "https://github.com/\(repo)/releases/download/ios-source/source.json"
 
     @Published private(set) var available: AvailableVersion?

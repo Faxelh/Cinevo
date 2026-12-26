@@ -5,7 +5,7 @@ import UIKit
 /// Toutes les pages des Réglages, de la plus utile à la plus rare : une page principale courte,
 /// puis des sous-pages (Téléchargements › Options avancées…).
 enum SettingsPage: String, Hashable, CaseIterable, Identifiable {
-    case space, profile, history, reviews, stats, card
+    case space, account, profile, history, reviews, stats, card
     case downloads, downloadsWhen, downloadsMore
     case playback, video, audio, playerLook
     case subtitles, subtitleStyle
@@ -21,7 +21,7 @@ enum SettingsPage: String, Hashable, CaseIterable, Identifiable {
     /// La page qui mène à celle-ci (nil : page principale).
     var parent: SettingsPage? {
         switch self {
-        case .profile, .history, .reviews, .stats, .card: return .space
+        case .account, .profile, .history, .reviews, .stats, .card: return .space
         case .legal: return .about
         case .downloadsWhen, .downloadsMore: return .downloads
         case .video, .audio, .playerLook: return .playback
@@ -39,6 +39,7 @@ enum SettingsPage: String, Hashable, CaseIterable, Identifiable {
     var title: String {
         switch self {
         case .space: return L("Mon espace")
+        case .account: return "Cinevo Pro"
         case .profile: return L("Modifier le profil")
         case .history: return L("Historique de lecture")
         case .reviews: return L("Mes notes et avis")
@@ -97,6 +98,7 @@ enum SettingsPage: String, Hashable, CaseIterable, Identifiable {
 
     var icon: String {
         switch self {
+        case .account: return "person.2.fill"
         case .space, .profile: return "person.crop.circle.fill"
         case .history: return "clock.arrow.circlepath"
         case .reviews: return "star.bubble.fill"
@@ -143,7 +145,7 @@ enum SettingsPage: String, Hashable, CaseIterable, Identifiable {
         case .audio, .text, .subtitleStyle: return .pink
         case .subtitles, .connected, .apps, .downloadsWhen: return .indigo
         case .browser, .browserHome, .home: return .blue
-        case .space, .profile, .history, .reviews, .stats, .card: return .brand
+        case .space, .account, .profile, .history, .reviews, .stats, .card: return .brand
         case .accounts, .updates: return .green
         case .look, .playerLook: return .purple
         case .library, .changelog: return .teal
@@ -225,6 +227,7 @@ struct SettingsPageView: View {
     var body: some View {
         switch page {
         case .space: MySpaceView()
+        case .account: AccountView()
         case .profile: ProfileSettings()
         case .history: PlayHistoryView()
         case .reviews: ReviewsView()

@@ -34,8 +34,9 @@ object JsEngine {
 
     @JvmStatic
     fun init(context: Context) {
+        // La WebView de secours ne s'ouvre que si elle sert : au démarrage, elle prenait de la mémoire pour rien
+        // et reliait l'app aux services Google.
         appContext = context.applicationContext
-        main.post { ensureWebView() }
     }
 
     @JvmStatic

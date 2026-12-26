@@ -1,0 +1,166 @@
+"""Cinevo Pro sur Windows : la session du compte (facultatif) et les appels au serveur.
+
+La session est chiffrée par Windows pour ce compte d'ordinateur (DPAPI) ; le mot de passe n'est jamais enregistré."""
+
+import base64
+import sys
+import time
+
+from PySide6.QtCore import QBuffer, QByteArray, QIODevice, QObject, QSettings, Qt, Signal
+from PySide6.QtGui import QImage
+
+from .i18n import L
+
+_KEY = "account/session"
+
+
+def _protect(data, reverse=False):
+    """Chiffre (ou déchiffre) avec la clé de la session Windows. Ailleurs (essais), rien n'est gardé sur le disque."""
+    if not sys.platform.startswith("win"):
+        return None
+    import ctypes
+    from ctypes import wintypes
+
+    class Blob(ctypes.Structure):
+        _fields_ = [("size", wintypes.DWORD), ("data", ctypes.POINTER(ctypes.c_char))]
+
+    crypt, kernel = ctypes.WinDLL("crypt32"), ctypes.WinDLL("kernel32")
+    kernel.LocalFree.argtypes = [ctypes.c_void_p]
+    buffer = ctypes.create_string_buffer(data, len(data))
+    source, target = Blob(len(data), ctypes.cast(buffer, ctypes.POINTER(ctypes.c_char))), Blob()
+    work = crypt.CryptUnprotectData if reverse else crypt.CryptProtectData
+    if not work(ctypes.byref(source), None, None, None, None, 1, ctypes.byref(target)):
+        return None
+    try:
+        return ctypes.string_at(target.data, target.size)
+    finally:
+        kernel.LocalFree(ctypes.cast(target.data, ctypes.c_void_p))
+
+
+def _load():
+    try:
+        clear = _protect(base64.b64decode(QSettings().value(_KEY, "") or ""), True)
+        return clear.decode() if clear else ""
+    except (ValueError, UnicodeDecodeError, OSError):
+        return ""
+
+
+def _store(session):
+    secret = _protect(session.encode()) if session else None
+    if secret:
+        QSettings().setValue(_KEY, base64.b64encode(secret).decode())
+    else:
+        QSettings().remove(_KEY)
+
+
+def message(code):
+    texts = {
+        "reseau": L("Pas de connexion au serveur. Réessayez."),
+        "identifiants": L("E-mail ou mot de passe incorrect."),
+        "a_confirmer": L("Confirmez d'abord votre e-mail : touchez le lien reçu."),
+        "deja_inscrit": L("Un compte existe déjà avec cet e-mail : connectez-vous."),
+        "mot_de_passe": L("Choisissez un mot de passe plus solide : 8 caractères au moins."),
+        "email": L("Cet e-mail n'est pas valide."),
+        "patience": L("Trop d'essais. Attendez quelques minutes."),
+        "trop": L("Trop d'essais. Attendez quelques minutes."),
+        "conditions": L("Cochez la case pour continuer."),
+        "pseudo_pris": L("Ce nom d'utilisateur est déjà pris."),
+        "pseudo_invalide": L("Nom d'utilisateur : 3 à 24 lettres sans accent, chiffres, points ou tirets bas."),
+        "introuvable": L("Cette personne est introuvable."),
+        "suspendu": L("Ce compte est suspendu."),
+        "connexion": L("Session terminée : reconnectez-vous."),
+    }
+    return texts.get(code) or L("Le serveur n'a pas répondu comme prévu. Réessayez.")
+
+
+class Account(QObject):
+    """Sans compte, rien ne part sur le réseau."""
+    changed = Signal()
+
+    def __init__(self, engine, space):
+        super().__init__()
+        self.engine, self.space = engine, space
+        self.session = _load()
+        self.signed, self.restored, self.loaded = bool(self.session), False, False
+        self.profile, self.email, self.requests = None, "", 0
+        self.people = {"friends": [], "incoming": [], "outgoing": [], "blocked": []}
+        self.posts = []
+
+    def call(self, action, done=None, **values):
+        """`done(réponse, message d'erreur ou None)`."""
+        def finish(result):
+            if "session" in result:
+                self.session = result["session"]
+                _store(self.session)
+            if "signed" in result:
+                self.signed, self.email = bool(result["signed"]), result.get("email") or ""
+                if not self.signed:
+                    self.profile, self.requests, self.loaded, self.posts = None, 0, False, []
+                    self.people = {key: [] for key in self.people}
+            if "profile" in result:
+                self.profile, self.requests, self.loaded = result["profile"], int(result.get("requests") or 0), True
+            code = result.get("failure") or ("serveur" if result.get("error") else None)
+            if done:
+                done(result, message(code) if code else None)
+            self.changed.emit()
+        self.engine.call_async("account", finish, **dict(values, do=action))
+
+    def restore(self, done=None):
+        if not self.signed:
+            return
+        if self.restored:
+            self.call("me", lambda _r, error: done and done(error))
+            return
+
+        def finish(_result, error):
+            self.restored = error is None
+            if done:
+                done(error)
+        self.call("restore", finish, session=self.session)
+
+    def load(self, done=None):
+        def people(result, error):
+            if not error:
+                self.people = {key: result.get(key) or [] for key in self.people}
+                self.requests = len(self.people["incoming"])
+            if done and error:
+                done(error)
+
+        def feed(result, error):
+            if not error:
+                self.posts = result.get("posts") or []
+            if done and error:
+                done(error)
+        self.share_recent()
+        self.call("friends", people)
+        self.call("feed", feed)
+
+    def start_sharing(self):
+        QSettings().setValue("account/activity", time.time())
+
+    def share_recent(self):
+        """Ce qui a été regardé depuis la dernière fois (une minute au moins), si la personne l'a demandé. Les titres seulement."""
+        if not self.profile or not self.profile.get("share_activity"):
+            return
+        since = float(QSettings().value("account/activity", 0) or 0)
+        self.start_sharing()
+        if since <= 0:
+            return
+        recent = [e for e in self.space.journal.events if e["start"] > since and e["seconds"] >= 60]
+        for event in recent[:5]:
+            self.call("post", None, kind="activity", title=event["title"], video=bool(event["video"]))
+
+
+def avatar(path):
+    """La photo de profil, réduite à une vignette."""
+    image = QImage(path) if path else QImage()
+    if image.isNull():
+        return ""
+    image = image.scaled(128, 128, Qt.AspectRatioMode.KeepAspectRatioByExpanding, Qt.TransformationMode.SmoothTransformation)
+    image = image.copy((image.width() - 128) // 2, (image.height() - 128) // 2, 128, 128)
+    data = QByteArray()
+    buffer = QBuffer(data)
+    buffer.open(QIODevice.OpenModeFlag.WriteOnly)
+    image.save(buffer, "JPG", 60)
+    text = base64.b64encode(bytes(data)).decode()
+    return text if len(text) <= 24000 else ""

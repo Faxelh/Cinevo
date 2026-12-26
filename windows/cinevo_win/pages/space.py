@@ -124,8 +124,20 @@ class ReviewDialog(QDialog):
         self.text.setPlaceholderText(L("Ce que vous en avez pensé…"))
         note = QLabel(L("Votre avis reste sur cet appareil."))
         note.setObjectName("subtitle")
-        for widget in (name, self.stars, self.text, note):
+        account = getattr(parent, "account", None) or getattr(parent.window(), "account", None) if parent else None
+        self.share = QCheckBox(L("Partager avec mes amis"))
+        self.share.setVisible(bool(account and account.profile) and ".coffre" not in path)
+        self.share.toggled.connect(lambda on: note.setText(L("Vos amis verront votre avis.") if on else L("Votre avis reste sur cet appareil.")))
+        for widget in (name, self.stars, self.text, self.share, note):
             layout.addWidget(widget)
+
+        def keep():
+            text = self.text.toPlainText()[:1000]
+            space.review(path, title, self.stars.value, text)
+            if self.share.isChecked():
+                account.call("post", lambda _r, error: QMessageBox.warning(parent, "Cinevo Pro", error) if error else None,
+                             kind="review", title=title, video=not is_audio({"filepath": path, "path": path}), stars=self.stars.value, text=text)
+            self.accept()
         row = QHBoxLayout()
         if known:
             remove = QPushButton(L("Retirer ma note"))
@@ -135,7 +147,7 @@ class ReviewDialog(QDialog):
         cancel, save = QPushButton(L("Annuler")), QPushButton(L("Enregistrer"))
         cancel.clicked.connect(self.reject)
         save.setObjectName("primary")
-        save.clicked.connect(lambda: [space.review(path, title, self.stars.value, self.text.toPlainText()[:1000]), self.accept()])
+        save.clicked.connect(keep)
         row.addWidget(cancel)
         row.addWidget(save)
         layout.addLayout(row)
@@ -420,6 +432,11 @@ class SpacePage(QWidget):
             names.addWidget(label)
         names.addStretch(1)
         buttons = QVBoxLayout()
+        self.friends = QPushButton(L("Compte et amis"))
+        self.friends.setObjectName("primary")
+        self.friends.clicked.connect(lambda _c=False: self._account())
+        buttons.addWidget(self.friends)
+        window.account.changed.connect(self._requests)
         for text, action in ((L("Modifier le profil"), self._edit), (L("Ma carte à partager"), self._card), (L("Donner mon avis"), self._feedback)):
             button = QPushButton(text)
             button.clicked.connect(lambda _c=False, a=action: a())
@@ -481,7 +498,7 @@ class SpacePage(QWidget):
         box.addWidget(hint)
         lists.addWidget(card, 1)
         layout.addLayout(lists)
-        private = QLabel(L("Tout reste sur cet appareil : ni compte, ni serveur. Le Coffre n'apparaît jamais ici."))
+        private = QLabel(L("Sans compte Cinevo Pro, tout reste sur cet appareil. Le Coffre n'apparaît jamais ici."))
         private.setObjectName("subtitle")
         layout.addWidget(private)
         layout.addStretch(1)
@@ -595,6 +612,15 @@ class SpacePage(QWidget):
 
     def _card(self):
         CardDialog(self.window_, self.space).exec()
+
+    def _account(self):
+        from .account import AccountDialog
+        AccountDialog(self.window_, self.window_.account).exec()
+        self.refresh()
+
+    def _requests(self):
+        waiting = self.window_.account.requests
+        self.friends.setText(L("Compte et amis") + (f" ({waiting})" if waiting else ""))
 
     def _feedback(self):
         FeedbackDialog(self, self.window_.version).exec()

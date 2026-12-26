@@ -52,6 +52,7 @@ struct SpaceHeader: View {
 struct MySpaceView: View {
     @EnvironmentObject private var model: AppModel
     @ObservedObject private var space = MySpace.shared
+    @ObservedObject private var account = AccountStore.shared
     @AppStorage("keepHistory") private var keepHistory = true
 
     var body: some View {
@@ -62,6 +63,12 @@ struct MySpaceView: View {
                     SpaceRow(icon: "pencil", title: L("Modifier le profil"), detail: L("Photo, nom, pseudo, bio"))
                 }
             }
+            Section {
+                NavigationLink(value: SettingsPage.account) {
+                    SpaceRow(icon: "person.2.fill", title: L("Compte et amis"),
+                             detail: account.profile.map { "@" + $0.handle } ?? L("Les avis de vos amis, avec un compte facultatif"), value: count(account.requests))
+                }
+            } header: { Text("Cinevo Pro") }
             Section {
                 Button { open([.favorites]) } label: {
                     SpaceRow(icon: "heart.fill", title: L("Favoris"), detail: L("Ce que vous avez aimé"), value: count(model.favorites.count))
@@ -90,7 +97,7 @@ struct MySpaceView: View {
                 }
                 .tint(.brand)
             } header: { Text(L("Confidentialité")) } footer: {
-                Text(L("Tout reste sur cet appareil : ni compte, ni serveur. Le Coffre n'apparaît jamais ici."))
+                Text(L("Sans compte Cinevo Pro, tout reste sur cet appareil. Le Coffre n'apparaît jamais ici."))
             }
             Section {
                 NavigationLink(value: SettingsPage.faq) {
@@ -106,6 +113,7 @@ struct MySpaceView: View {
         }
         .buttonStyle(.plain)
         .dockClearance()
+        .onAppear { account.restore() }
         .navigationTitle(L("Mon espace"))
         .navigationBarTitleDisplayMode(.inline)
     }
@@ -316,6 +324,9 @@ struct ReviewEditor: View {
     @Environment(\.dismiss) private var dismiss
     @State private var stars = 0
     @State private var text = ""
+    @State private var share = false
+    @ObservedObject private var account = AccountStore.shared
+    @EnvironmentObject private var model: AppModel
 
     var body: some View {
         NavigationStack {
@@ -331,7 +342,10 @@ struct ReviewEditor: View {
                     TextField(L("Ce que vous en avez pensé…"), text: $text, axis: .vertical)
                         .lineLimit(4...10)
                         .onChange(of: text) { value in if value.count > 1000 { text = String(value.prefix(1000)) } }
-                } footer: { Text("\(text.count)/1000 · " + L("Votre avis reste sur cet appareil.")) }
+                } footer: { Text("\(text.count)/1000 · " + (share ? L("Vos amis verront votre avis.") : L("Votre avis reste sur cet appareil."))) }
+                if account.profile != nil && !track.path.contains("/.coffre/") {
+                    Toggle(L("Partager avec mes amis"), isOn: $share).tint(.brand)
+                }
                 if MySpace.shared.review(track) != nil {
                     Button(L("Retirer ma note"), role: .destructive) {
                         MySpace.shared.setReview(track, stars: 0, text: "")
@@ -346,6 +360,11 @@ struct ReviewEditor: View {
                 ToolbarItem(placement: .confirmationAction) {
                     Button(L("Enregistrer")) {
                         MySpace.shared.setReview(track, stars: stars, text: text)
+                        if share {
+                            account.share(title: track.title, video: !track.isAudio, stars: stars, text: text) { message in
+                                model.show(message ?? L("Avis partagé avec vos amis."), message == nil ? .ok : .info)
+                            }
+                        }
                         dismiss()
                     }
                     .disabled(stars == 0 && text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
@@ -354,6 +373,7 @@ struct ReviewEditor: View {
         }
         .presentationDetents([.medium, .large])
         .onAppear {
+            account.restore()
             guard let known = MySpace.shared.review(track) else { return }
             stars = known.stars
             text = known.text

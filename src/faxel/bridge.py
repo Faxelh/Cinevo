@@ -115,6 +115,13 @@ def op_info(args):
     return info
 
 
+def op_account(args):
+    """Cinevo Pro : compte et amis. {"do": "login", …}"""
+    from faxel.core import account
+    values = {key: value for key, value in args.items() if key != "do"}
+    return account.run(str(args.get("do") or ""), values)
+
+
 def op_engine_rehearse(args):
     """Essais automatiques seulement : la mise à jour du moteur marcherait-elle sur ce système ?"""
     from faxel.core import config, engine_update

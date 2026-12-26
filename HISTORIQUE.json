@@ -1,5 +1,19 @@
 [
   {
+    "date": "2026-12-26T17:39:52Z",
+    "titre": "Cinevo Pro : compte et amis",
+    "items": [
+      {
+        "plateforme": "tous",
+        "texte": "supabase/cinevo_pro.sql (projet transferbox) : schéma « cinevo » non exposé, une seule porte public.cinevo(op, args) réservée à « authenticated ». core/account.py : client commun, session rendue à l'app pour le trousseau (iOS), les clés privées (Android) ou DPAPI (Windows)."
+      },
+      {
+        "plateforme": "android",
+        "texte": "JsEngine : la WebView de secours est créée à la demande."
+      }
+    ]
+  },
+  {
     "date": "2026-12-25T16:52:59Z",
     "titre": "Moteur qui se met à jour, Centre de contrôle, vœux, boutons vidéo",
     "items": [
@@ -26,6 +40,10 @@
       {
         "plateforme": "tous",
         "texte": "ENGINE_KEYS et validate_settings oubliaient audio_language."
+      },
+      {
+        "plateforme": "android",
+        "texte": "EmojiCompatInitializer retiré du manifeste : la dépendance au FontsProvider de com.google.android.gms faisait tuer l'app (« depends on provider … in dying proc »)."
       }
     ]
   },

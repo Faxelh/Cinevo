@@ -1,12 +1,58 @@
 [
   {
-    "date": "2026-12-25T16:52:59Z",
+    "date": "2026-12-26T17:39:52Z",
+    "titre": "Nouveautés du 26 décembre",
+    "titre_en": "What's new on December 26",
+    "titre_es": "Novedades del 26 de diciembre",
+    "titre_de": "Neu am 26. Dezember",
+    "titre_ru": "Новое 26 декабря",
+    "items": [
+      {
+        "plateforme": "tous",
+        "texte": "Cinevo devient Cinevo Pro : créez un compte, ajoutez vos amis par leur @pseudo et partagez vos avis avec eux. C'est facultatif, dans Mon espace › Compte et amis. Sans compte, rien ne change.",
+        "en": "Cinevo becomes Cinevo Pro: create an account, add your friends by their @username and share your reviews with them. It's optional, in My space › Account and friends. Without an account, nothing changes.",
+        "es": "Cinevo pasa a ser Cinevo Pro: cree una cuenta, añada a sus amigos por su @usuario y comparta sus opiniones con ellos. Es opcional, en Mi espacio › Cuenta y amigos. Sin cuenta, nada cambia.",
+        "de": "Cinevo wird Cinevo Pro: Erstellen Sie ein Konto, fügen Sie Freunde über ihren @Benutzernamen hinzu und teilen Sie Ihre Bewertungen. Freiwillig, unter Mein Bereich › Konto und Freunde. Ohne Konto ändert sich nichts.",
+        "ru": "Cinevo становится Cinevo Pro: создайте аккаунт, добавляйте друзей по @имени и делитесь с ними отзывами. Это необязательно, в разделе «Моё пространство › Аккаунт и друзья». Без аккаунта ничего не меняется.",
+        "date": "2026-12-26T17:39:52Z"
+      },
+      {
+        "plateforme": "tous",
+        "texte": "Vie privée : vos fichiers, vos liens et le Coffre ne partent jamais. Vous pouvez bloquer ou signaler une personne, et supprimer votre compte en un geste.",
+        "en": "Privacy: your files, links and the Vault never leave the device. You can block or report someone, and delete your account in one step.",
+        "es": "Privacidad: sus archivos, enlaces y la Caja fuerte nunca salen. Puede bloquear o denunciar a una persona y eliminar su cuenta en un gesto.",
+        "de": "Privatsphäre: Ihre Dateien, Links und der Tresor verlassen das Gerät nie. Sie können Personen blockieren oder melden und Ihr Konto mit einem Schritt löschen.",
+        "ru": "Приватность: файлы, ссылки и Сейф никогда не отправляются. Можно заблокировать человека, пожаловаться и удалить аккаунт одним действием.",
+        "date": "2026-12-26T17:39:52Z"
+      },
+      {
+        "plateforme": "android",
+        "texte": "Démarrage plus léger : Cinevo n'ouvre plus un navigateur invisible à chaque lancement.",
+        "en": "Lighter start: Cinevo no longer opens an invisible browser at every launch.",
+        "es": "Inicio más ligero: Cinevo ya no abre un navegador invisible en cada arranque.",
+        "de": "Leichterer Start: Cinevo öffnet nicht mehr bei jedem Start einen unsichtbaren Browser.",
+        "ru": "Более лёгкий запуск: Cinevo больше не открывает невидимый браузер при каждом старте.",
+        "date": "2026-12-26T17:39:52Z"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-25T17:08:12Z",
     "titre": "Nouveautés du 25 décembre",
     "titre_en": "What's new on December 25",
     "titre_es": "Novedades del 25 de diciembre",
     "titre_de": "Neu am 25. Dezember",
     "titre_ru": "Новое 25 декабря",
     "items": [
+      {
+        "plateforme": "android",
+        "texte": "Stabilité : Cinevo ne se ferme plus tout seul quand les services Google du téléphone se mettent à jour.",
+        "en": "Stability: Cinevo no longer closes by itself when the phone's Google services update.",
+        "es": "Estabilidad: Cinevo ya no se cierra solo cuando se actualizan los servicios de Google del teléfono.",
+        "de": "Stabilität: Cinevo schließt sich nicht mehr von selbst, wenn sich die Google-Dienste des Telefons aktualisieren.",
+        "ru": "Стабильность: Cinevo больше не закрывается сам, когда на телефоне обновляются службы Google.",
+        "date": "2026-12-25T17:08:12Z"
+      },
       {
         "plateforme": "tous",
         "texte": "Le moteur de téléchargement se met à jour tout seul, chaque jour, sans réinstaller Cinevo. Chaque nouvelle version est d'abord essayée, puis vérifiée par son empreinte ; si elle ne s'ouvre pas, l'ancienne revient. À voir dans Réglages › Mises à jour.",

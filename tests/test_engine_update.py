@@ -121,6 +121,8 @@ def test_refuses_wrong_fingerprint(folder):
 
 @pytest.mark.parametrize("name", ["yt_dlp/../../mechant.py", "yt_dlp/x.so", "yt_dlp/a\\b.py"])
 def test_refuses_strange_content(folder, name):
+    if "\\" in name and os.sep == "\\":
+        pytest.skip("sur Windows, zipfile lit « \\ » comme « / » : le fichier reste dans le dossier du paquet")
     data = wheel("yt_dlp", {"__init__.py": "", "!" + name: "x"})
     state = eu.check(force=True, get=serve(manifest(5, "2099.01.02", data), data))
     assert state["message"] == "erreur" and not (folder / "5").exists()

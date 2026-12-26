@@ -42,7 +42,7 @@ class MainWindow(QMainWindow):
     def __init__(self):
         super().__init__()
         self.version, self.build = app_version()
-        self.setWindowTitle(APP_NAME)
+        self.setWindowTitle("Cinevo Pro")
         self.setMinimumSize(QSize(980, 640))
         icon = resource("cinevo.ico")
         if os.path.exists(icon):
@@ -92,6 +92,9 @@ class MainWindow(QMainWindow):
         # « Mon espace » : ce que jouent les deux lecteurs entre dans le journal.
         from .journal import Space
         self.space = Space(os.path.join(data_dir(), "mon-espace"))
+        from .account import Account
+        self.account = Account(self.engine, self.space)
+        self.engine.ready.connect(lambda _info: self.account.restore())
         self.audio_engine.position_changed.connect(self._heard)
         self.home = HomePage(self)
         # Bibliothèque de reconnaissance : remplie peu à peu, une fois l'app tranquille.
