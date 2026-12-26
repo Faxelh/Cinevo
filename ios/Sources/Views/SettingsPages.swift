@@ -854,6 +854,7 @@ private struct HomeSettings: View {
             Section { SettingsLink(page: .shortcuts) }
             Section {
                 Toggle(L("Vœux des fêtes"), isOn: $seasonWishes)
+                    .onChange(of: seasonWishes) { on in if on { SeasonCenter.shared.turnedOn() } }
             } footer: {
                 Text(L("Du 24 décembre au 10 janvier : un nouveau message toutes les 5 minutes."))
             }

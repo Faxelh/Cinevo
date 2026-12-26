@@ -139,7 +139,7 @@ fun HomeScreen(onNavigate: (Tab) -> Unit, onSearch: () -> Unit, onCompression: (
                 }
             }
         }
-        if (season != null && SeasonCenter.hidden != season.key) item { SeasonBanner(season) }
+        if (season != null && SeasonCenter.hidden != season.today) item { SeasonBanner(season) }
         // Des tuiles colorées plutôt qu'une liste grise : deux par ligne.
         item {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {

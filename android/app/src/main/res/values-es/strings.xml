@@ -1223,4 +1223,21 @@
     <string name="pro_legal_text">Opcional. Si crea una cuenta, su correo, perfil público, amigos y las opiniones que comparte se guardan en un servidor Supabase en Alemania. Sus archivos, enlaces, favoritos y la Caja fuerte nunca van allí. Compartir títulos automáticamente está desactivado al principio. «Eliminar mi cuenta» borra todo esto.</string>
     <string name="pro_name">Cinevo Pro</string>
     <string name="pro_again">Reintentar</string>
+    <string name="pro_proof">Enlace o código recibido por correo</string>
+    <string name="pro_proof_help">Lo más sencillo: mantenga pulsado el enlace del correo, cópielo sin abrirlo y péguelo aquí. Solo sirve una vez.</string>
+    <string name="pro_new_password">Nueva contraseña</string>
+    <string name="pro_current">Contraseña actual</string>
+    <string name="pro_change">Cambiar la contraseña</string>
+    <string name="pro_do_confirm">Confirmar mi correo</string>
+    <string name="pro_resend">Reenviar el correo</string>
+    <string name="pro_resent">Correo reenviado.</string>
+    <string name="pro_security">Seguridad</string>
+    <string name="pro_changed">Contraseña cambiada.</string>
+    <string name="pro_new_email">Nuevo correo</string>
+    <string name="pro_change_email">Cambiar el correo</string>
+    <string name="pro_email_sent">Toque el enlace enviado a la nueva dirección para confirmar (y el de la antigua si recibe uno).</string>
+    <string name="pro_everywhere">Cerrar sesión en todos los dispositivos</string>
+    <string name="pro_f_lien">No es el enlace correcto. Pegue el enlace completo del correo, o el código.</string>
+    <string name="pro_f_lien_expire">Este enlace ya se ha usado o ha caducado. Pida uno nuevo.</string>
+    <string name="pro_f_meme_mot_de_passe">Elija una contraseña distinta de la anterior.</string>
 </resources>

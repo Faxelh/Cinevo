@@ -131,14 +131,30 @@ class AccountDialog(QDialog):
             settings = QWidget()
             inner = QVBoxLayout(settings)
             self._profile(inner)
+            inner.addWidget(_text(L("Sécurité"), "font-size:18px; font-weight:700; margin-top:8px;"))
             inner.addWidget(_text(account.email, muted=True))
+            self.current, self.renew, self.address = QLineEdit(), QLineEdit(), QLineEdit()
+            for field, hint in ((self.current, L("Mot de passe actuel")), (self.renew, L("Nouveau mot de passe"))):
+                field.setPlaceholderText(hint)
+                field.setEchoMode(QLineEdit.EchoMode.Password)
+            self.address.setPlaceholderText(L("Nouvel e-mail"))
+            self.changed = _text("", f"color:{theme.accent()}; font-weight:600;")
+            for widget in (self.current, self.renew,
+                           _button(L("Changer le mot de passe"), lambda: self._change("password", L("Mot de passe changé."), password=self.renew.text())), self.address,
+                           _button(L("Changer l'e-mail"), lambda: self._change("change_email", L("Touchez le lien envoyé à la nouvelle adresse pour confirmer (et celui de l'ancienne si vous en recevez un)."), email=self.address.text())),
+                           self.changed, _button(L("Se déconnecter de tous les appareils"), lambda: account.call("logout", everywhere=True))):
+                inner.addWidget(widget)
             row = QHBoxLayout()
             row.addWidget(_button(L("Se déconnecter"), lambda: account.call("logout")))
             row.addWidget(_button(L("Supprimer mon compte"), self._delete))
             inner.addLayout(row)
             inner.addWidget(_text(L("Vos vidéos, favoris et réglages restent sur l'appareil. Si vous utilisez aussi TransferBox, votre accès à TransferBox est gardé."), muted=True))
             inner.addStretch(1)
-            self.tabs.addTab(settings, L("Compte"))
+            scroll = QScrollArea()
+            scroll.setWidgetResizable(True)
+            scroll.setFrameShape(QFrame.Shape.NoFrame)
+            scroll.setWidget(settings)
+            self.tabs.addTab(scroll, L("Compte"))
             box.addWidget(self.tabs)
             self.query = ""
             self._fill()
@@ -162,7 +178,20 @@ class AccountDialog(QDialog):
         self.other = _button("", self._switch)
         self.forgot = _button(L("Mot de passe oublié"), self._forgot)
         self.info = _text("", f"color:{theme.accent()}; font-weight:600;")
-        for widget in (self.email, self.password, self.agree_row, self.send, self.info, self.other, self.forgot):
+        # Après une inscription ou un mot de passe oublié : le lien reçu par e-mail se colle ici.
+        self.step, self.proof, self.fresh = "", QLineEdit(), QLineEdit()
+        self.proof.setPlaceholderText(L("Lien ou code reçu par e-mail"))
+        self.fresh.setPlaceholderText(L("Nouveau mot de passe"))
+        self.fresh.setEchoMode(QLineEdit.EchoMode.Password)
+        self.prove = _button("", self._prove, True)
+        self.resend = _button(L("Renvoyer l'e-mail"), self._resend)
+        self.waiting = QWidget()
+        column = QVBoxLayout(self.waiting)
+        column.setContentsMargins(0, 0, 0, 0)
+        for widget in (self.proof, self.fresh, _text(L("Le plus simple : gardez le doigt sur le lien de l'e-mail, copiez-le sans l'ouvrir, puis collez-le ici. Il ne sert qu'une fois."), muted=True), self.prove, self.resend):
+            column.addWidget(widget)
+        self.waiting.hide()
+        for widget in (self.email, self.password, self.agree_row, self.send, self.info, self.waiting, self.other, self.forgot):
             box.addWidget(widget)
         box.addWidget(_text(L("Les comptes sont communs avec TransferBox, un autre service de Faxel : le même e-mail et le même mot de passe ouvrent les deux, et les e-mails reçus portent son nom."), muted=True))
         box.addStretch(1)
@@ -173,6 +202,30 @@ class AccountDialog(QDialog):
         self.forgot.setVisible(not self.creating)
         self.send.setText(L("Créer un compte") if self.creating else L("Se connecter"))
         self.other.setText(L("J'ai déjà un compte") if self.creating else L("Créer un compte"))
+
+    def _wait(self, step):
+        self.step = step
+        self.fresh.setVisible(step == "reset")
+        self.resend.setVisible(step == "confirm")
+        self.prove.setText(L("Changer le mot de passe") if step == "reset" else L("Confirmer mon e-mail"))
+        self.waiting.show()
+
+    def _prove(self):
+        def done(_result, error):
+            self._report(error)
+            if self.view == "login":
+                self.proof.clear()
+            if not error:
+                self.account.restored = True
+                self._restored(None)
+        self.account.call(self.step, done, email=self.email.text(), proof=self.proof.text(), password=self.fresh.text())
+
+    def _resend(self):
+        def done(_result, error):
+            self._report(error)
+            if not error and self.view == "login":
+                self.info.setText(L("E-mail renvoyé."))
+        self.account.call("resend", done, email=self.email.text())
 
     def _switch(self):
         self.creating = not self.creating
@@ -195,6 +248,7 @@ class AccountDialog(QDialog):
             if result.get("confirm"):
                 self.creating = False
                 self._mode()
+                self._wait("confirm")
                 self.info.setText(L("Un e-mail est parti à {email}. Touchez son lien pour confirmer, puis revenez vous connecter ici.", email=result["confirm"]))
             else:
                 self.account.restored = True
@@ -206,6 +260,7 @@ class AccountDialog(QDialog):
         def done(_result, error):
             self._report(error)
             if not error and self.view == "login":
+                self._wait("reset")
                 self.info.setText(L("Si un compte existe, un e-mail vient de partir pour changer le mot de passe."))
         self.account.call("recover", done, email=self.email.text())
 
@@ -246,6 +301,16 @@ class AccountDialog(QDialog):
                 self.account.load(self._report)
         self.account.call("save_profile", done, handle=self.handle.text(), name=self.name.text(), bio=self.bio.toPlainText().strip()[:160],
                           share_activity=self.share.isChecked(), avatar=avatar(profile()["photo"]))
+
+    def _change(self, action, success, **values):
+        def done(_result, error):
+            self._report(error)
+            if self.view == "tabs":
+                self.changed.setText("" if error else success)
+                if not error:
+                    for field in (self.current, self.renew, self.address):
+                        field.clear()
+        self.account.call(action, done, current=self.current.text(), **values)
 
     def _delete(self):
         question = L("Supprimer le compte et tout ce que vous avez partagé ? C'est définitif.")

@@ -1223,4 +1223,21 @@
     <string name="pro_legal_text">Freiwillig. Mit einem Konto werden E-Mail, öffentliches Profil, Freunde und geteilte Bewertungen auf einem Supabase-Server in Deutschland gespeichert. Dateien, Links, Favoriten und der Tresor kommen nie dorthin. Das automatische Teilen von Titeln ist anfangs aus. „Mein Konto löschen“ entfernt all das.</string>
     <string name="pro_name">Cinevo Pro</string>
     <string name="pro_again">Erneut versuchen</string>
+    <string name="pro_proof">Link oder Code aus der E-Mail</string>
+    <string name="pro_proof_help">Am einfachsten: Link in der E-Mail gedrückt halten, kopieren ohne zu öffnen und hier einfügen. Er gilt nur einmal.</string>
+    <string name="pro_new_password">Neues Passwort</string>
+    <string name="pro_current">Aktuelles Passwort</string>
+    <string name="pro_change">Passwort ändern</string>
+    <string name="pro_do_confirm">Meine E-Mail bestätigen</string>
+    <string name="pro_resend">E-Mail erneut senden</string>
+    <string name="pro_resent">E-Mail erneut gesendet.</string>
+    <string name="pro_security">Sicherheit</string>
+    <string name="pro_changed">Passwort geändert.</string>
+    <string name="pro_new_email">Neue E-Mail</string>
+    <string name="pro_change_email">E-Mail ändern</string>
+    <string name="pro_email_sent">Bestätigen Sie über den Link an die neue Adresse (und den an die alte, falls Sie einen erhalten).</string>
+    <string name="pro_everywhere">Auf allen Geräten abmelden</string>
+    <string name="pro_f_lien">Das ist nicht der richtige Link. Fügen Sie den ganzen Link aus der E-Mail oder den Code ein.</string>
+    <string name="pro_f_lien_expire">Dieser Link wurde schon benutzt oder ist abgelaufen. Fordern Sie einen neuen an.</string>
+    <string name="pro_f_meme_mot_de_passe">Wählen Sie ein anderes Passwort als das alte.</string>
 </resources>

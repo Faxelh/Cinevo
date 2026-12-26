@@ -1223,4 +1223,21 @@
     <string name="pro_legal_text">Необязательно. Если вы создадите аккаунт, почта, публичный профиль, друзья и отзывы хранятся на сервере Supabase в Германии. Файлы, ссылки, избранное и Сейф туда не попадают. Автоматическая отправка названий изначально выключена. «Удалить мой аккаунт» стирает всё это.</string>
     <string name="pro_name">Cinevo Pro</string>
     <string name="pro_again">Повторить</string>
+    <string name="pro_proof">Ссылка или код из письма</string>
+    <string name="pro_proof_help">Проще всего: удерживайте ссылку в письме, скопируйте её, не открывая, и вставьте сюда. Она действует один раз.</string>
+    <string name="pro_new_password">Новый пароль</string>
+    <string name="pro_current">Текущий пароль</string>
+    <string name="pro_change">Сменить пароль</string>
+    <string name="pro_do_confirm">Подтвердить почту</string>
+    <string name="pro_resend">Отправить письмо ещё раз</string>
+    <string name="pro_resent">Письмо отправлено ещё раз.</string>
+    <string name="pro_security">Безопасность</string>
+    <string name="pro_changed">Пароль изменён.</string>
+    <string name="pro_new_email">Новая почта</string>
+    <string name="pro_change_email">Сменить почту</string>
+    <string name="pro_email_sent">Подтвердите по ссылке из письма на новый адрес (и на старый, если оно придёт).</string>
+    <string name="pro_everywhere">Выйти на всех устройствах</string>
+    <string name="pro_f_lien">Это не та ссылка. Вставьте ссылку из письма целиком или код.</string>
+    <string name="pro_f_lien_expire">Ссылка уже использована или устарела. Запросите новую.</string>
+    <string name="pro_f_meme_mot_de_passe">Выберите пароль, отличный от старого.</string>
 </resources>

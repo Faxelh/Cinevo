@@ -67,6 +67,9 @@ def message(code):
         "pseudo_pris": L("Ce nom d'utilisateur est déjà pris."),
         "pseudo_invalide": L("Nom d'utilisateur : 3 à 24 lettres sans accent, chiffres, points ou tirets bas."),
         "introuvable": L("Cette personne est introuvable."),
+        "lien": L("Ce n'est pas le bon lien. Collez le lien entier de l'e-mail, ou le code."),
+        "lien_expire": L("Ce lien a déjà servi ou a expiré. Demandez-en un nouveau."),
+        "meme_mot_de_passe": L("Choisissez un mot de passe différent de l'ancien."),
         "suspendu": L("Ce compte est suspendu."),
         "connexion": L("Session terminée : reconnectez-vous."),
     }

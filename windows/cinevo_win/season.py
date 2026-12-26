@@ -51,6 +51,7 @@ class Season:
     def __init__(self, kind, year):
         self.kind, self.year = kind, year
         self.key = f"{kind}-{year}"
+        self.today = f"{self.key}-{datetime.date.today().isoformat()}"     # ce que la croix range
         self.snow = kind in ("noel", "fetes")
         self.colors = ("#0D5C3D", "#B8212E") if self.snow else ("#29216B", "#8C33C7")
         self.symbol = "❄" if self.snow else "✦"
@@ -130,7 +131,7 @@ class _Card(QFrame):
 
 
 class SeasonBanner(QWidget):
-    """Carte discrète de l'accueil : la toucher rouvre les vœux, la croix la range jusqu'à la prochaine fête."""
+    """Carte discrète de l'accueil : la toucher rouvre les vœux, la croix la range jusqu'à demain."""
 
     def __init__(self, open_wishes):
         super().__init__()
@@ -166,7 +167,7 @@ class SeasonBanner(QWidget):
 
     def refresh(self):
         season = current()
-        wanted = season is not None and QSettings().value("seasonHidden", "") != season.key
+        wanted = season is not None and QSettings().value("seasonHidden", "") != season.today
         self.setVisible(wanted)
         if not wanted or self.key == season.key:
             return
@@ -196,7 +197,7 @@ class SeasonBanner(QWidget):
         self.box.addWidget(card)
 
     def _dismiss(self, season):
-        QSettings().setValue("seasonHidden", season.key)
+        QSettings().setValue("seasonHidden", season.today)
         self.hide()
 
 
@@ -317,6 +318,14 @@ class SeasonWishes(QWidget):
         self.parentWidget().removeEventFilter(self)
         self.hide()
         self.deleteLater()
+
+
+def turned_on(window):
+    """Vœux rallumés dans les Réglages : la carte revient, et un message s'affiche tout de suite."""
+    QSettings().remove("seasonHidden")
+    season = current()
+    if season:
+        SeasonWishes(window.centralWidget(), season)
 
 
 def offer(window):

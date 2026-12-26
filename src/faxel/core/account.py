@@ -10,9 +10,11 @@ change, et l'app le range dans le trousseau du système.
 
 import json
 import logging
+import re
 import threading
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 
 log = logging.getLogger("faxel.compte")
@@ -34,12 +36,12 @@ class AccountError(Exception):
         self.code = code
 
 
-def _send(path, body, token=None):
+def _send(path, body, token=None, method="POST"):
     from faxel.core import net
     headers = {"apikey": KEY, "Content-Type": "application/json", "User-Agent": "Cinevo"}
     if token:
         headers["Authorization"] = "Bearer " + token
-    request = urllib.request.Request(BASE + path, data=json.dumps(body).encode(), headers=headers, method="POST")
+    request = urllib.request.Request(BASE + path, data=json.dumps(body).encode(), headers=headers, method=method)
     try:
         with urllib.request.urlopen(request, timeout=25, context=net.ssl_context()) as answer:
             data = answer.read(4 * 1024 * 1024)
@@ -60,7 +62,8 @@ def _failure(status, value):
     known = {"invalid_credentials": "identifiants", "invalid_grant": "identifiants", "email_not_confirmed": "a_confirmer",
              "user_already_exists": "deja_inscrit", "email_exists": "deja_inscrit", "weak_password": "mot_de_passe",
              "email_address_invalid": "email", "validation_failed": "email", "signup_disabled": "ferme",
-             "over_email_send_rate_limit": "patience", "over_request_rate_limit": "patience", "user_banned": "suspendu"}
+             "over_email_send_rate_limit": "patience", "over_request_rate_limit": "patience", "user_banned": "suspendu",
+             "otp_expired": "lien_expire", "same_password": "meme_mot_de_passe", "bad_jwt": "connexion"}
     if code in known:
         return AccountError(known[code])
     return AccountError("patience" if status == 429 else "serveur")
@@ -115,15 +118,84 @@ def _credentials(args):
     return email
 
 
+def _strong(password):
+    password = str(password or "")
+    if len(password) < 8:
+        raise AccountError("mot_de_passe")
+    return password
+
+
+def _proof(args, kind):
+    """Le lien reçu par e-mail (collé en entier) ou le code qu'il contient ouvre la session."""
+    text = str(args.get("proof") or "").strip()
+    body = {"type": kind}
+    if re.fullmatch(r"\d{6,10}", text.replace(" ", "")):
+        body.update(email=_credentials(args), token=text.replace(" ", ""))
+    else:
+        found = {}
+        for _ in range(3):          # certaines messageries enveloppent le lien dans le leur
+            parts = urllib.parse.urlsplit(text)
+            found = urllib.parse.parse_qs(parts.query + "&" + parts.fragment)
+            inner = next((v[0] for v in found.values() if v[0].startswith("https://")), "")
+            if "token" in found or "token_hash" in found or not inner:
+                break
+            text = inner
+        token = (found.get("token_hash") or found.get("token") or [""])[0]
+        if not re.fullmatch(r"[A-Za-z0-9_-]{20,128}", token):
+            raise AccountError("lien")
+        body["token_hash"] = token
+    status, value = _send("/auth/v1/verify", body)
+    if status != 200 or not value.get("access_token"):
+        raise AccountError("lien_expire") if status in (400, 401, 403, 422) else _failure(status, value)
+    _keep(value)
+
+
+def _change(values):
+    status, value = _send("/auth/v1/user", values, _token(), "PUT")
+    if status != 200:
+        raise _failure(status, value)
+
+
+def _check_password(args):
+    """Avant un changement sensible : la personne redonne son mot de passe."""
+    status, value = _send("/auth/v1/token?grant_type=password", {"email": _state["email"], "password": str(args.get("current") or "")})
+    if status != 200 or not value.get("access_token"):
+        raise _failure(status, value)
+    _keep(value)
+
+
 def _run(op, args):
+    if op == "confirm":
+        _proof(args, "signup")
+        return _social("me", {})
+    if op == "resend":
+        status, value = _send("/auth/v1/resend", {"type": "signup", "email": _credentials(args)})
+        if status != 200:
+            raise _failure(status, value)
+        return {"ok": True}
+    if op == "reset":
+        password = _strong(args.get("password"))
+        _proof(args, "recovery")
+        _change({"password": password})
+        return _social("me", {})
+    if op == "password":
+        password = _strong(args.get("password"))
+        _token()
+        _check_password(args)
+        _change({"password": password})
+        return {"ok": True}
+    if op == "change_email":
+        email = _credentials(args)
+        _token()
+        _check_password(args)
+        _change({"email": email})
+        return {"ok": True}
     if op == "restore":
         if args.get("session"):
             _state.update(refresh=str(args["session"]), access="", until=0.0)
         return _social("me", {}) if _state["refresh"] else {"profile": None, "requests": 0}
     if op == "signup":
-        email, password = _credentials(args), str(args.get("password") or "")
-        if len(password) < 8:
-            raise AccountError("mot_de_passe")
+        email, password = _credentials(args), _strong(args.get("password"))
         if not args.get("agreed"):
             raise AccountError("conditions")
         status, value = _send("/auth/v1/signup", {"email": email, "password": password, "data": {"app": "cinevo"}})
@@ -147,7 +219,7 @@ def _run(op, args):
         return {"ok": True}
     if op == "logout":
         try:
-            _send("/auth/v1/logout?scope=local", {}, _token())
+            _send("/auth/v1/logout?scope=" + ("global" if args.get("everywhere") else "local"), {}, _token())
         except AccountError:
             pass
         _forget()

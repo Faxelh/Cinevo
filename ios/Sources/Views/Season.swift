@@ -9,6 +9,9 @@ struct Season: Equatable {
 
     var key: String { kind.rawValue + "-" + String(year) }
 
+    /// Ce que la croix range : la fête, pour aujourd'hui seulement.
+    var today: String { key + "-" + String(Int(Calendar.current.startOfDay(for: Date()).timeIntervalSince1970)) }
+
     static let switchKey = "seasonWishes"
 
     /// La fête du jour, s'il y en a une. En russe, Noël est le 7 janvier.
@@ -131,7 +134,7 @@ final class SeasonCenter: ObservableObject {
         while !Task.isCancelled {
             let next = Wishes.start(of: Wishes.slot() + 1).timeIntervalSinceNow
             try? await Task.sleep(nanoseconds: UInt64(max(1, next) * 1_000_000_000))
-            guard !Task.isCancelled, let season = Season.current, hidden != season.key, shown == nil, !cardVisible else { continue }
+            guard !Task.isCancelled, let season = Season.current, hidden != season.today, shown == nil, !cardVisible else { continue }
             withAnimation(.spring(response: 0.45, dampingFraction: 0.85)) { passing = season }
             try? await Task.sleep(nanoseconds: 9_000_000_000)
             stopPassing()
@@ -162,10 +165,17 @@ final class SeasonCenter: ObservableObject {
         withAnimation(.easeOut(duration: 0.25)) { shown = nil }
     }
 
-    /// La carte de l'accueil est rangée jusqu'à la prochaine fête.
+    /// Vœux rallumés dans les Réglages : la carte revient, et un message s'affiche tout de suite.
+    func turnedOn() {
+        UserDefaults.standard.removeObject(forKey: "seasonHidden")
+        hidden = ""
+        if let season = Season.current { show(season) }
+    }
+
+    /// La carte de l'accueil est rangée jusqu'à demain.
     func hide(_ season: Season) {
-        UserDefaults.standard.set(season.key, forKey: "seasonHidden")
-        withAnimation(.easeOut(duration: 0.25)) { hidden = season.key }
+        UserDefaults.standard.set(season.today, forKey: "seasonHidden")
+        withAnimation(.easeOut(duration: 0.25)) { hidden = season.today }
     }
 }
 
@@ -295,7 +305,7 @@ struct SeasonBanner: View {
     @AppStorage(Season.switchKey) private var enabled = true
 
     var body: some View {
-        if enabled, let season = Season.current, center.hidden != season.key {
+        if enabled, let season = Season.current, center.hidden != season.today {
             HStack(spacing: 12) {
                 Button { center.show(season) } label: {
                     HStack(spacing: 12) {

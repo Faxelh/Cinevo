@@ -278,6 +278,9 @@ class SettingsPage(QWidget):
 
     def _wishes(self, on):
         QSettings().setValue("seasonWishes", on)
+        if on:
+            from ..season import turned_on
+            turned_on(self.window_)
         self.window_.home.refresh()
 
     def _help(self):

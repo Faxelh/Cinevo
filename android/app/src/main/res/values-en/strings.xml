@@ -1223,4 +1223,21 @@
     <string name="pro_legal_text">Optional. If you create an account, your email, public profile, friends and the reviews you share are kept on a Supabase server in Germany. Your files, links, favourites and the Vault never go there. Automatic sharing of titles is off by default. “Delete my account” erases all of this.</string>
     <string name="pro_name">Cinevo Pro</string>
     <string name="pro_again">Try again</string>
+    <string name="pro_proof">Link or code received by email</string>
+    <string name="pro_proof_help">The easiest way: press and hold the link in the email, copy it without opening it, then paste it here. It works only once.</string>
+    <string name="pro_new_password">New password</string>
+    <string name="pro_current">Current password</string>
+    <string name="pro_change">Change password</string>
+    <string name="pro_do_confirm">Confirm my email</string>
+    <string name="pro_resend">Send the email again</string>
+    <string name="pro_resent">Email sent again.</string>
+    <string name="pro_security">Security</string>
+    <string name="pro_changed">Password changed.</string>
+    <string name="pro_new_email">New email</string>
+    <string name="pro_change_email">Change email</string>
+    <string name="pro_email_sent">Tap the link sent to the new address to confirm (and the one sent to the old address if you get one).</string>
+    <string name="pro_everywhere">Sign out on all devices</string>
+    <string name="pro_f_lien">That\'s not the right link. Paste the whole link from the email, or the code.</string>
+    <string name="pro_f_lien_expire">This link has already been used or has expired. Request a new one.</string>
+    <string name="pro_f_meme_mot_de_passe">Choose a password different from the old one.</string>
 </resources>

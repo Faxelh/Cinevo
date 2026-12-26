@@ -89,6 +89,9 @@ data class Season(val kind: Kind, val year: Int) {
 
     val key: String get() = kind.name + "-" + year
 
+    /** Ce que la croix range : la fête, pour aujourd'hui seulement. */
+    val today: String get() = GregorianCalendar().let { key + "-" + it.get(Calendar.YEAR) + "-" + it.get(Calendar.DAY_OF_YEAR) }
+
     /** Remplace « Bonjour » sur l'accueil. */
     val hello: Int
         get() = when (kind) {
@@ -194,7 +197,7 @@ object SeasonCenter {
         while (true) {
             delay((Wishes.PERIOD - System.currentTimeMillis() % Wishes.PERIOD).coerceAtLeast(1_000))
             val season = current(context) ?: continue
-            if (hidden == season.key || shown != null || cardVisible) continue
+            if (hidden == season.today || shown != null || cardVisible) continue
             passing = season
             delay(9_000)
             passing = null
@@ -218,6 +221,11 @@ object SeasonCenter {
     fun change(context: Context, on: Boolean) {
         prefs(context).edit().putBoolean("enabled", on).apply()
         enabled = on
+        if (!on) return
+        // Rallumés dans les Réglages : la carte revient, et un message s'affiche tout de suite.
+        prefs(context).edit().putString("hidden", "").apply()
+        hidden = ""
+        current(context)?.let { show(it) }
     }
 
     fun current(context: Context): Season? =
@@ -238,10 +246,10 @@ object SeasonCenter {
 
     fun close() { shown = null }
 
-    /** La carte de l'accueil est rangée jusqu'à la prochaine fête. */
+    /** La carte de l'accueil est rangée jusqu'à demain. */
     fun hide(context: Context, season: Season) {
-        prefs(context).edit().putString("hidden", season.key).apply()
-        hidden = season.key
+        prefs(context).edit().putString("hidden", season.today).apply()
+        hidden = season.today
     }
 }
 

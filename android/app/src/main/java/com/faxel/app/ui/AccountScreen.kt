@@ -129,6 +129,11 @@ private fun SignIn() {
     var notice by remember { mutableStateOf<String?>(null) }
     val context = LocalContext.current
     val recovered = stringResource(R.string.pro_recover)
+    val resent = stringResource(R.string.pro_resent)
+    // « confirm » (inscription) ou « reset » (mot de passe oublié) : on attend le lien reçu par e-mail.
+    var step by remember { mutableStateOf("") }
+    var proof by remember { mutableStateOf("") }
+    var fresh by remember { mutableStateOf("") }
     ProCard {
         Text(stringResource(R.string.pro_hello), color = Ink, fontSize = 21.sp, fontWeight = FontWeight.Bold)
         Hint(stringResource(R.string.pro_hello_text))
@@ -158,6 +163,7 @@ private fun SignIn() {
                         if (result.has("confirm")) {
                             notice = context.getString(R.string.pro_confirm, result.optString("confirm"))
                             creating = false
+                            step = "confirm"
                         }
                     }
                 }
@@ -165,18 +171,46 @@ private fun SignIn() {
         ) { Text(stringResource(if (creating) R.string.pro_create else R.string.pro_login), fontWeight = FontWeight.Bold) }
         error?.let { Hint(it, warning) }
         notice?.let { Hint(it, accent) }
+        if (step.isNotEmpty()) {
+            OutlinedTextField(proof, { proof = it }, label = { Text(stringResource(R.string.pro_proof)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+            if (step == "reset") Secret(fresh, R.string.pro_new_password) { fresh = it }
+            Hint(stringResource(R.string.pro_proof_help))
+            Button(enabled = !busy && proof.isNotBlank(), modifier = Modifier.fillMaxWidth(), onClick = {
+                busy = true
+                error = null
+                Account.call(step, JSONObject().put("email", email).put("proof", proof).put("password", fresh)) { _, message ->
+                    busy = false
+                    error = message
+                    proof = ""
+                    if (message == null) fresh = ""
+                }
+            }) { Text(stringResource(if (step == "reset") R.string.pro_change else R.string.pro_do_confirm), fontWeight = FontWeight.Bold) }
+            if (step == "confirm") TextButton(onClick = {
+                Account.call("resend", JSONObject().put("email", email)) { _, message ->
+                    error = message
+                    if (message == null) notice = resent
+                }
+            }) { Text(stringResource(R.string.pro_resend)) }
+        }
         TextButton(onClick = { creating = !creating; error = null; notice = null }) { Text(stringResource(if (creating) R.string.pro_have else R.string.pro_create)) }
         if (!creating) TextButton(enabled = !busy && email.isNotBlank(), onClick = {
             busy = true
             Account.call("recover", JSONObject().put("email", email)) { _, message ->
                 busy = false
                 error = message
+                if (message == null) step = "reset"
                 notice = if (message == null) recovered else null
             }
         }) { Text(stringResource(R.string.pro_forgot)) }
         Hint(stringResource(R.string.pro_shared))
     }
 }
+
+@Composable
+private fun Secret(value: String, label: Int, onChange: (String) -> Unit) = OutlinedTextField(
+    value, onChange, label = { Text(stringResource(label)) }, singleLine = true, visualTransformation = PasswordVisualTransformation(),
+    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password), modifier = Modifier.fillMaxWidth(),
+)
 
 @Composable
 private fun ProfileForm() {
@@ -340,9 +374,38 @@ private fun Friends(report: (String?) -> Unit) {
 @Composable
 private fun AccountTab(report: (String?) -> Unit) {
     var confirm by remember { mutableStateOf(false) }
+    var current by remember { mutableStateOf("") }
+    var fresh by remember { mutableStateOf("") }
+    var address by remember { mutableStateOf("") }
+    var notice by remember { mutableStateOf<String?>(null) }
+    val changed = stringResource(R.string.pro_changed)
+    val sent = stringResource(R.string.pro_email_sent)
+    fun change(action: String, values: JSONObject, success: String) {
+        notice = null
+        Account.call(action, values.put("current", current)) { _, message ->
+            report(message)
+            if (message == null) {
+                notice = success
+                current = ""
+                fresh = ""
+                address = ""
+            }
+        }
+    }
     ProfileForm()
     ProCard {
+        Text(stringResource(R.string.pro_security), color = Ink, fontSize = 18.sp, fontWeight = FontWeight.Bold)
         Hint(Account.email)
+        Secret(current, R.string.pro_current) { current = it }
+        Secret(fresh, R.string.pro_new_password) { fresh = it }
+        Button(enabled = current.isNotEmpty() && fresh.isNotEmpty(), onClick = { change("password", JSONObject().put("password", fresh), changed) }) { Text(stringResource(R.string.pro_change)) }
+        OutlinedTextField(address, { address = it }, label = { Text(stringResource(R.string.pro_new_email)) }, singleLine = true,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email), modifier = Modifier.fillMaxWidth())
+        Button(enabled = current.isNotEmpty() && address.isNotBlank(), onClick = { change("change_email", JSONObject().put("email", address), sent) }) { Text(stringResource(R.string.pro_change_email)) }
+        notice?.let { Hint(it, accent) }
+    }
+    ProCard {
+        TextButton(onClick = { Account.call("logout", JSONObject().put("everywhere", true)) }) { Text(stringResource(R.string.pro_everywhere)) }
         TextButton(onClick = { Account.call("logout") }) { Text(stringResource(R.string.pro_logout)) }
         TextButton(onClick = { confirm = true }) { Text(stringResource(R.string.pro_delete), color = Color(0xFFE5484D)) }
         Hint(stringResource(R.string.pro_delete_text))

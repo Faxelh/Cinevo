@@ -1,12 +1,21 @@
 [
   {
-    "date": "2026-12-26T17:39:52Z",
+    "date": "2026-12-26T19:24:45Z",
     "titre": "Nouveautés du 26 décembre",
     "titre_en": "What's new on December 26",
     "titre_es": "Novedades del 26 de diciembre",
     "titre_de": "Neu am 26. Dezember",
     "titre_ru": "Новое 26 декабря",
     "items": [
+      {
+        "plateforme": "tous",
+        "texte": "Vœux des fêtes : la croix les range jusqu'au lendemain, et les rallumer dans les réglages les fait revenir tout de suite.",
+        "en": "Holiday wishes: the cross hides them until the next day, and turning them on again in the settings brings them back at once.",
+        "es": "Felicitaciones: la cruz las oculta hasta el día siguiente y, al activarlas de nuevo en los ajustes, vuelven enseguida.",
+        "de": "Festtagsgrüße: Das Kreuz blendet sie bis zum nächsten Tag aus; beim Wiedereinschalten in den Einstellungen sind sie sofort zurück.",
+        "ru": "Поздравления: крестик скрывает их до следующего дня, а повторное включение в настройках сразу возвращает.",
+        "date": "2026-12-26T19:24:45Z"
+      },
       {
         "plateforme": "tous",
         "texte": "Cinevo devient Cinevo Pro : créez un compte, ajoutez vos amis par leur @pseudo et partagez vos avis avec eux. C'est facultatif, dans Mon espace › Compte et amis. Sans compte, rien ne change.",

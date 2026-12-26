@@ -1225,4 +1225,21 @@
     <string name="pro_legal_text">Facultatif. Si vous créez un compte, votre e-mail, votre profil public, vos amis et les avis que vous partagez sont gardés sur un serveur Supabase, en Allemagne. Vos fichiers, vos liens, vos favoris et le Coffre n\'y vont jamais. Le partage automatique des titres est désactivé au départ. « Supprimer mon compte » efface tout cela.</string>
     <string name="pro_name">Cinevo Pro</string>
     <string name="pro_again">Réessayer</string>
+    <string name="pro_proof">Lien ou code reçu par e-mail</string>
+    <string name="pro_proof_help">Le plus simple : gardez le doigt sur le lien de l\'e-mail, copiez-le sans l\'ouvrir, puis collez-le ici. Il ne sert qu\'une fois.</string>
+    <string name="pro_new_password">Nouveau mot de passe</string>
+    <string name="pro_current">Mot de passe actuel</string>
+    <string name="pro_change">Changer le mot de passe</string>
+    <string name="pro_do_confirm">Confirmer mon e-mail</string>
+    <string name="pro_resend">Renvoyer l\'e-mail</string>
+    <string name="pro_resent">E-mail renvoyé.</string>
+    <string name="pro_security">Sécurité</string>
+    <string name="pro_changed">Mot de passe changé.</string>
+    <string name="pro_new_email">Nouvel e-mail</string>
+    <string name="pro_change_email">Changer l\'e-mail</string>
+    <string name="pro_email_sent">Touchez le lien envoyé à la nouvelle adresse pour confirmer (et celui de l\'ancienne si vous en recevez un).</string>
+    <string name="pro_everywhere">Se déconnecter de tous les appareils</string>
+    <string name="pro_f_lien">Ce n\'est pas le bon lien. Collez le lien entier de l\'e-mail, ou le code.</string>
+    <string name="pro_f_lien_expire">Ce lien a déjà servi ou a expiré. Demandez-en un nouveau.</string>
+    <string name="pro_f_meme_mot_de_passe">Choisissez un mot de passe différent de l\'ancien.</string>
 </resources>

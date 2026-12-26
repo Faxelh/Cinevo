@@ -94,6 +94,10 @@ private struct AccountSignIn: View {
     @State private var busy = false
     @State private var notice: String?
     @State private var error: String?
+    /// « confirm » (inscription) ou « reset » (mot de passe oublié) : on attend le lien reçu par e-mail.
+    @State private var step = ""
+    @State private var proof = ""
+    @State private var fresh = ""
 
     var body: some View {
         Form {
@@ -128,6 +132,24 @@ private struct AccountSignIn: View {
                 if let error { AccountNotice(text: error, bad: true) }
                 if let notice { AccountNotice(text: notice) }
             }
+            if !step.isEmpty {
+                Section {
+                    HStack {
+                        TextField(L("Lien ou code reçu par e-mail"), text: $proof).textInputAutocapitalization(.never).autocorrectionDisabled()
+                        PasteButton(payloadType: String.self) { texts in proof = texts.first ?? proof }.labelStyle(.iconOnly)
+                    }
+                    if step == "reset" { SecureField(L("Nouveau mot de passe"), text: $fresh).textContentType(.newPassword) }
+                    Button(step == "reset" ? L("Changer le mot de passe") : L("Confirmer mon e-mail"), action: prove).disabled(busy || proof.isEmpty)
+                    if step == "confirm" {
+                        Button(L("Renvoyer l'e-mail")) {
+                            store.call("resend", ["email": email]) { _, message in
+                                error = message
+                                if message == nil { notice = L("E-mail renvoyé.") }
+                            }
+                        }
+                    }
+                } footer: { Text(L("Le plus simple : gardez le doigt sur le lien de l'e-mail, copiez-le sans l'ouvrir, puis collez-le ici. Il ne sert qu'une fois.")) }
+            }
             Section {
                 Button(creating ? L("J'ai déjà un compte") : L("Créer un compte")) {
                     creating.toggle()
@@ -140,6 +162,7 @@ private struct AccountSignIn: View {
                         store.call("recover", ["email": email]) { _, message in
                             busy = false
                             error = message
+                            if message == nil { step = "reset" }
                             notice = message == nil ? L("Si un compte existe, un e-mail vient de partir pour changer le mot de passe.") : nil
                         }
                     }
@@ -163,7 +186,19 @@ private struct AccountSignIn: View {
             if let address = jsonString(result["confirm"]) {
                 notice = L("Un e-mail est parti à {email}. Touchez son lien pour confirmer, puis revenez vous connecter ici.", ["email": address])
                 creating = false
+                step = "confirm"
             }
+        }
+    }
+
+    private func prove() {
+        busy = true
+        error = nil
+        store.call(step, ["email": email, "proof": proof, "password": fresh]) { _, message in
+            busy = false
+            error = message
+            proof = ""
+            if message == nil { fresh = "" }
         }
     }
 }
@@ -415,11 +450,27 @@ private struct AccountSettings: View {
     @ObservedObject private var store = AccountStore.shared
     @Binding var error: String?
     @State private var confirm = false
+    @State private var current = ""
+    @State private var fresh = ""
+    @State private var address = ""
+    @State private var notice: String?
 
     var body: some View {
         AccountProfileForm()
-        Section {
+        Section(L("Sécurité")) {
             Text(store.email).foregroundColor(.secondary)
+            SecureField(L("Mot de passe actuel"), text: $current).textContentType(.password)
+            SecureField(L("Nouveau mot de passe"), text: $fresh).textContentType(.newPassword)
+            Button(L("Changer le mot de passe")) { change("password", ["password": fresh], L("Mot de passe changé.")) }.disabled(current.isEmpty || fresh.isEmpty)
+            TextField(L("Nouvel e-mail"), text: $address).keyboardType(.emailAddress).textInputAutocapitalization(.never).autocorrectionDisabled()
+            Button(L("Changer l'e-mail")) {
+                change("change_email", ["email": address], L("Touchez le lien envoyé à la nouvelle adresse pour confirmer (et celui de l'ancienne si vous en recevez un)."))
+            }
+            .disabled(current.isEmpty || address.isEmpty)
+            if let notice { AccountNotice(text: notice) }
+        }
+        Section {
+            Button(L("Se déconnecter de tous les appareils")) { store.call("logout", ["everywhere": true]) }
             Button(L("Se déconnecter")) { store.call("logout") }
             Button(L("Supprimer mon compte"), role: .destructive) { confirm = true }
         } footer: {
@@ -428,6 +479,18 @@ private struct AccountSettings: View {
         .confirmationDialog(L("Supprimer le compte et tout ce que vous avez partagé ? C'est définitif."), isPresented: $confirm, titleVisibility: .visible) {
             Button(L("Supprimer mon compte"), role: .destructive) { store.call("delete") { _, message in error = message } }
             Button(L("Annuler"), role: .cancel) {}
+        }
+    }
+
+    private func change(_ action: String, _ values: [String: Any], _ success: String) {
+        notice = nil
+        store.call(action, values.merging(["current": current]) { old, _ in old }) { _, message in
+            error = message
+            guard message == nil else { return }
+            notice = success
+            current = ""
+            fresh = ""
+            address = ""
         }
     }
 }
