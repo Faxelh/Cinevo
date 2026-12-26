@@ -12,10 +12,11 @@ import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -28,7 +29,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -180,10 +180,14 @@ fun UpdateHero(badge: String, title: String, subtitle: String) {
     }
 }
 
-/** Pastilles « 5 nouveautés · 2 correctifs ». */
+/** Pastilles « 5 nouveautés · 2 correctifs » : elles passent à la ligne au lieu d'être coupées. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ChangeChips(groups: Map<ChangeKind, List<String>>, extra: String? = null) {
-    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
         ChangeKind.entries.forEach { kind ->
             val lines = groups[kind].orEmpty()
             if (lines.isNotEmpty()) {
@@ -259,7 +263,8 @@ private fun details(context: Context, version: NewVersion): String {
     val parts = mutableListOf<String>()
     if (version.published > 0) {
         val ago = DateUtils.getRelativeTimeSpanString(version.published, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS)
-        parts += context.getString(R.string.upd_published, ago)
+        // « publiée il y a 3 minutes » : Android renvoie « Il y a » avec une majuscule.
+        parts += context.getString(R.string.upd_published, ago.toString().replaceFirstChar { it.lowercase() })
     }
     if (version.size > 0) parts += Formatter.formatShortFileSize(context, version.size)
     return parts.joinToString(" · ")
