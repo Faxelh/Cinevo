@@ -167,18 +167,18 @@ enum class SettingsPage(
             Downloads to listOf(R.string.default_type, R.string.default_quality, R.string.parallel, R.string.one_tap_share),
             DownloadsWhen to listOf(R.string.sch_wifi, R.string.sch_charge, R.string.sch_night),
             DownloadsMore to listOf(R.string.audio_language, R.string.allow_av1, R.string.skip_duplicates, R.string.clean_titles, R.string.auto_retry),
-            Playback to listOf(R.string.auto_pip, R.string.floating_bubble, R.string.rt_daily),
+            Playback to listOf(R.string.set_auto_next, R.string.auto_pip, R.string.floating_bubble, R.string.rt_daily),
             PlayerLook to listOf(
                 R.string.player_background, R.string.dim_player_background, R.string.player_cover, R.string.hide_cover,
                 R.string.visualizer, R.string.player_animations,
             ),
-            Subtitles to listOf(R.string.auto_subtitles, R.string.subtitle_polish, R.string.ss_title),
-            BrowserPage to listOf(R.string.ask_download, R.string.search_engine),
+            Subtitles to listOf(R.string.auto_subtitles, R.string.subtitle_polish, R.string.v_word_follow, R.string.v_pause_after_cue, R.string.ss_title),
+            BrowserPage to listOf(R.string.set_home_page, R.string.ask_download, R.string.search_engine),
             Accounts to listOf(R.string.browser_cookies, R.string.accounts_title),
             Look to listOf(R.string.theme_title, R.string.accent_color, R.string.language, R.string.settings_app_icon, R.string.appname_title),
             TextLook to listOf(R.string.font_title, R.string.text_size),
             HomeLook to listOf(R.string.home_title_size),
-            Files to listOf(R.string.storage_folder, R.string.rescan),
+            Files to listOf(R.string.storage_folder, R.string.rescan, R.string.bk_save, R.string.bk_restore),
             Updates to listOf(R.string.upd_check),
             Help to listOf(R.string.changelog_title, R.string.share_app, R.string.apps_title),
         )
@@ -395,6 +395,7 @@ private fun PageContent(page: SettingsPage) {
                 Toggle(stringResource(R.string.auto_subtitles), stringResource(R.string.auto_subtitles_hint), Prefs.autoSubtitles.value) { Prefs.autoSubtitles.value = it }
                 Toggle(stringResource(R.string.subtitle_polish), stringResource(R.string.subtitle_polish_hint), Prefs.subtitlePolish.value) { Prefs.subtitlePolish.value = it }
                 Toggle(stringResource(R.string.v_word_follow), stringResource(R.string.v_word_follow_hint), Prefs.subtitleWordFollow.value) { Prefs.subtitleWordFollow.value = it }
+                Toggle(stringResource(R.string.v_pause_after_cue), "", Prefs.pauseAfterCue.value) { Prefs.pauseAfterCue.value = it }
                 // Styles tout faits, police, fond, contour, position.
                 var styling by remember { mutableStateOf(false) }
                 Row2(stringResource(R.string.ss_title), "") { styling = true }
@@ -402,6 +403,10 @@ private fun PageContent(page: SettingsPage) {
             }
             SettingsPage.BrowserPage -> {
                 SettingsCard {
+                    ChoiceText(
+                        stringResource(R.string.set_home_page), listOf("" to stringResource(R.string.set_home_sites)) + sites.map { it.url to it.name },
+                        Prefs.homePage.value,
+                    ) { Prefs.homePage.value = it }
                     Toggle(stringResource(R.string.ask_download), stringResource(R.string.ask_download_hint), Prefs.askDownload.value) { Prefs.askDownload.value = it }
                     ChoiceText(
                         stringResource(R.string.search_engine),
@@ -534,6 +539,7 @@ private fun DownloadsMorePage() {
 private fun PlaybackPage() {
     val context = LocalContext.current
     SettingsCard {
+        Toggle(stringResource(R.string.set_auto_next), stringResource(R.string.set_auto_next_hint), Prefs.autoNextVideo.value) { Prefs.autoNextVideo.value = it }
         Toggle(stringResource(R.string.auto_pip), "", Prefs.autoPip.value) { Prefs.autoPip.value = it }
         Toggle(stringResource(R.string.floating_bubble), stringResource(R.string.floating_bubble_hint), Prefs.floatingBubble.value) { on ->
             Prefs.floatingBubble.value = on
@@ -714,6 +720,41 @@ private fun FilesPage() {
         }
     }
     SettingsCard { PageRow(SettingsPage.Sources) }
+    BackupCard()
+}
+
+/** Sauvegarde : liste de la bibliothèque, playlists et réglages de téléchargement (comme sur iPhone). */
+@Composable
+private fun BackupCard() {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val saved = stringResource(R.string.bk_saved)
+    val failed = stringResource(R.string.bk_failed)
+    val restored = stringResource(R.string.bk_restored)
+    val none = stringResource(R.string.bk_none)
+    var asking by remember { mutableStateOf(false) }
+    fun run(op: String, good: String, bad: String) = scope.launch {
+        val ok = Engine.call(op).optBoolean("ok")
+        if (ok && op == "restore") {
+            Engine.loadSettings()
+            Engine.refreshLibrary(force = true)
+        }
+        android.widget.Toast.makeText(context, if (ok) good else bad, android.widget.Toast.LENGTH_LONG).show()
+    }
+    if (asking) {
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { asking = false },
+            title = { Text(stringResource(R.string.bk_restore_ask)) },
+            text = { Text(stringResource(R.string.bk_restore_text)) },
+            confirmButton = { TextButton({ asking = false; run("restore", restored, none) }) { Text(stringResource(R.string.bk_restore)) } },
+            dismissButton = { TextButton({ asking = false }) { Text(stringResource(R.string.cancel)) } },
+        )
+    }
+    SettingsCard {
+        Row2(stringResource(R.string.bk_save), "") { run("backup", saved, failed) }
+        Row2(stringResource(R.string.bk_restore), "") { asking = true }
+        Text(stringResource(R.string.bk_hint), color = Muted, fontSize = 12.5.sp, lineHeight = 16.sp, modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp))
+    }
 }
 
 @Composable

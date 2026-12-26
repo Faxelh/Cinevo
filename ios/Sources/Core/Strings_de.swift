@@ -1757,4 +1757,7 @@ let DE: [String: String] = [
     "Un petit mot (facultatif)": "Kurze Nachricht (optional)",
     "Classement de la semaine": "Rangliste der Woche",
     "Vous": "Du",
+    "Se déconnecter de tous les sites ? Il faudra vous reconnecter à chacun.": "Von allen Seiten abmelden? Sie müssen sich überall neu anmelden.",
+    "Aucune publicité, compte facultatif": "Keine Werbung, Konto freiwillig",
+    "Photos refuse ce format vidéo et Cinevo n'a pas pu le convertir.": "Fotos akzeptiert dieses Videoformat nicht und Cinevo konnte es nicht umwandeln.",
 ]

@@ -874,12 +874,22 @@ object Browser {
 
     fun refreshThumb() { if (!home) storeCurrent(true) }
 
+    private var started = false
+
+    /** Première ouverture du navigateur : le site choisi dans les Réglages, s'il y en a un. */
+    fun start() {
+        if (started) return
+        started = true
+        if (home && pending == null && url.isBlank() && Prefs.homePage.value.isNotBlank()) load(Prefs.homePage.value)
+    }
+
     fun newTab(link: String? = null) {
         storeCurrent(true)
         tabs.add(WebTab(System.nanoTime()))
         current = tabs.lastIndex
         clearHistoryOnLoad = true
-        if (link.isNullOrBlank()) { home = true; url = ""; title = "" } else load(link)
+        val target = link?.ifBlank { null } ?: Prefs.homePage.value.ifBlank { null }
+        if (target == null) { home = true; url = ""; title = "" } else load(target)
     }
 
     fun selectTab(index: Int) {
@@ -1155,7 +1165,10 @@ fun BrowserScreen(onDownload: () -> Unit, visible: Boolean = true) {
     var panel by remember { mutableStateOf<String?>(null) }
     val wide = Layout.wide
 
-    LaunchedEffect(visible) { Browser.setVisible(visible) }
+    LaunchedEffect(visible) {
+        if (visible) Browser.start()
+        Browser.setVisible(visible)
+    }
 
     fun sendToDownload(link: String) {
         Browser.videoPageAddress(link) { selected ->

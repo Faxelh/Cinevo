@@ -6,7 +6,13 @@ import androidx.compose.runtime.mutableStateOf
 import org.json.JSONArray
 import org.json.JSONObject
 
-class StringPref(private val key: String, default: String) {
+/** Chaque réglage s'inscrit ici tout seul et est relu au démarrage : aucun ne peut plus être oublié. */
+interface StoredPref { fun load(p: SharedPreferences) }
+val storedPrefs = mutableListOf<StoredPref>()
+
+class StringPref(private val key: String, default: String) : StoredPref {
+    init { storedPrefs += this }
+
     private val state = mutableStateOf(default)
     var value: String
         get() = state.value
@@ -15,12 +21,14 @@ class StringPref(private val key: String, default: String) {
             Prefs.prefs.edit().putString(key, v).apply()
         }
 
-    fun load(p: SharedPreferences) {
+    override fun load(p: SharedPreferences) {
         state.value = p.getString(key, state.value) ?: state.value
     }
 }
 
-class FloatPref(private val key: String, default: Float) {
+class FloatPref(private val key: String, default: Float) : StoredPref {
+    init { storedPrefs += this }
+
     private val state = mutableStateOf(default)
     var value: Float
         get() = state.value
@@ -29,12 +37,14 @@ class FloatPref(private val key: String, default: Float) {
             Prefs.prefs.edit().putFloat(key, v).apply()
         }
 
-    fun load(p: SharedPreferences) {
+    override fun load(p: SharedPreferences) {
         state.value = p.getFloat(key, state.value)
     }
 }
 
-class BoolPref(private val key: String, default: Boolean) {
+class BoolPref(private val key: String, default: Boolean) : StoredPref {
+    init { storedPrefs += this }
+
     private val state = mutableStateOf(default)
     var value: Boolean
         get() = state.value
@@ -43,7 +53,7 @@ class BoolPref(private val key: String, default: Boolean) {
             Prefs.prefs.edit().putBoolean(key, v).apply()
         }
 
-    fun load(p: SharedPreferences) {
+    override fun load(p: SharedPreferences) {
         state.value = p.getBoolean(key, state.value)
     }
 }
@@ -77,7 +87,10 @@ object Prefs {
     val subtitleSounds = BoolPref("subtitleSounds", true)
     val autoPip = BoolPref("autoPip", true)
     val askedStorage = BoolPref("askedStorage", false)
+    /** Site ouvert avec le navigateur et chaque nouvel onglet (vide : la page des sites). */
     val homePage = StringPref("homePage", "")
+    /** À la fin d'une vidéo, la suivante de la liste démarre (compte à rebours). */
+    val autoNextVideo = BoolPref("autoNextVideo", true)
     val searchEngine = StringPref("searchEngine", "google")
     val playerCover = StringPref("playerCover", "cassette")
     val playerBackground = StringPref("playerBackground", "artwork")
@@ -142,17 +155,8 @@ object Prefs {
         if (prefs.getString("accent", null)?.uppercase()?.let { it in setOf("7C5CFF", "BF5AF2", "5E5CE6", "1D4ED8") } == true) {
             prefs.edit().putString("accent", "0EA5E9").apply()
         }
-        listOf(defaultMedia, defaultQuality, accent, appFont, subtitleColor, theme, homePage, searchEngine, playerCover, playerBackground,
-            playerBackgroundPhoto, visualizerStyle, autoCover, autoVisualizer, autoBackground, profilePhoto, profileName, profilePseudo, profileBio).forEach { it.load(prefs) }
-        homeTitleSize.load(prefs)
+        storedPrefs.forEach { it.load(prefs) }
         LinkedFolders.load()
-        textScale.load(prefs)
-        subtitleTextSize.load(prefs)
-        listOf(subtitlePreset, subtitleFontName, subtitlePosition).forEach { it.load(prefs) }
-        listOf(subtitleBgOpacity, subtitleOutline, subtitleMargin).forEach { it.load(prefs) }
-        subtitleBold.load(prefs)
-        subtitleAutoContrast.load(prefs)
-        listOf(askDownload, floatingBubble, downloadWifiOnly, downloadChargeOnly, downloadNightOnly, oneTapShare, autoSubtitles, subtitleSounds, subtitleWhisper, subtitleReview, autoPip, askedStorage, playerAnimations, dimPlayerBackground, hideCover, visualizerPermissionAsked, keepHistory).forEach { it.load(prefs) }
         bookmarks.value = readLinks("bookmarks")
         history.value = readLinks("history")
     }

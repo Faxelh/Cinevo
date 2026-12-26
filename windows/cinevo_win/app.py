@@ -7,7 +7,7 @@ import sys
 import tempfile
 import urllib.request
 
-from PySide6.QtCore import QSettings, QSize, Qt, QThread, QTimer, Signal
+from PySide6.QtCore import QProcess, QProcessEnvironment, QSettings, QSize, Qt, QThread, QTimer, Signal
 from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import (QApplication, QButtonGroup, QHBoxLayout, QLabel, QMainWindow, QMessageBox,
                                QPushButton, QStackedWidget, QVBoxLayout, QWidget)
@@ -369,12 +369,27 @@ class MainWindow(QMainWindow):
 
     # -- fermeture --------------------------------------------------------
 
+    def offer_restart(self, title, text):
+        """Certains réglages demandent un redémarrage : Cinevo s'en charge."""
+        box = QMessageBox(QMessageBox.Icon.Information, title, text, parent=self)
+        now = box.addButton(L("Redémarrer maintenant"), QMessageBox.ButtonRole.AcceptRole)
+        box.addButton(L("Plus tard"), QMessageBox.ButtonRole.RejectRole)
+        box.exec()
+        if box.clickedButton() is now:
+            self.restart = True
+            if not self.close():
+                self.restart = False
+
     def closeEvent(self, event):
+        if self.tools.busy() and QMessageBox.question(
+                self, L("Outils"), L("Une copie est en cours de création. Fermer Cinevo et l'abandonner ?")) != QMessageBox.StandardButton.Yes:
+            event.ignore()
+            return
         QSettings().setValue("geometry", self.saveGeometry())
         self.sounds.stop()
         self.space.save()
         self.download.recognize.stop()
-        self.tools.watermark.close_video()
+        self.tools.release()
         self.video.close_player()
         self.devices.release()
         self.browser.release()
@@ -444,4 +459,15 @@ def main():
     window = MainWindow()
     window.show()
     lock.activated.connect(window.bring_forward)
-    return app.exec()
+    code = app.exec()
+    if getattr(window, "restart", False):
+        lock.release()
+        # Une application construite avec PyInstaller doit repartir de zéro, pas comme un enfant de celle-ci.
+        environment = QProcessEnvironment.systemEnvironment()
+        environment.insert("PYINSTALLER_RESET_ENVIRONMENT", "1")
+        process = QProcess()
+        process.setProcessEnvironment(environment)
+        process.setProgram(sys.executable)
+        process.setArguments([] if getattr(sys, "frozen", False) else sys.orig_argv[1:])
+        process.startDetached()
+    return code

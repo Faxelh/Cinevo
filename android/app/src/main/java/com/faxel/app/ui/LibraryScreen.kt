@@ -414,7 +414,7 @@ private fun Header(context: Context, canSelect: Boolean) {
                     Text("${if (model.videoSort == sort) "✓  " else "    "}$label", color = if (model.videoSort == sort) accent else Ink,
                         fontSize = 16.sp, modifier = Modifier.fillMaxWidth().clickable { model.videoSort = sort; layoutMenu = false }.padding(vertical = 15.dp))
                 }
-                Text("Affichage", color = Ink, fontSize = 19.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 12.dp, bottom = 8.dp))
+                Text(stringResource(R.string.lib_display), color = Ink, fontSize = 19.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 12.dp, bottom = 8.dp))
                 listOf("grid2", "grid4", "grid6", "list", "detail").forEach { mode ->
                     val label = when (mode) {
                         "grid4" -> stringResource(R.string.layout_grid4)

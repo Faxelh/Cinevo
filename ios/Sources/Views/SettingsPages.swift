@@ -732,6 +732,7 @@ private struct BrowserHomePage: View {
 private struct AccountSettings: View {
     @EnvironmentObject private var model: AppModel
     @AppStorage("useCookies") private var useCookies = true
+    @State private var confirming = false
 
     var body: some View {
         SettingsForm(page: .accounts) {
@@ -744,8 +745,12 @@ private struct AccountSettings: View {
                 Text(L("Aucun compte n'est obligatoire. Une connexion sert seulement aux vidéos réservées aux personnes connectées."))
             }
             Section {
-                SettingsAction(title: L("Oublier les connexions"), icon: "person.crop.circle.badge.xmark", color: .red) { model.forgetCookies() }
+                SettingsAction(title: L("Oublier les connexions"), icon: "person.crop.circle.badge.xmark", color: .red) { confirming = true }
             }
+        }
+        .confirmationDialog(L("Se déconnecter de tous les sites ? Il faudra vous reconnecter à chacun."), isPresented: $confirming, titleVisibility: .visible) {
+            Button(L("Oublier les connexions"), role: .destructive) { model.forgetCookies() }
+            Button(L("Annuler"), role: .cancel) {}
         }
     }
 }
@@ -989,6 +994,7 @@ struct SettingsEffects: ViewModifier {
     @AppStorage("floatingWindow") private var floatingWindow = true
     @AppStorage("downloadChargeOnly") private var chargeOnly = false
     @AppStorage("downloadNightOnly") private var nightOnly = false
+    @AppStorage("downloadWifiOnly") private var wifiOnly = false
 
     /// Les réglages du moteur réunis : un seul envoi, quel que soit celui qui change.
     private var engine: String { "\(maxParallel)|\(skipDuplicates)|\(audioLanguage)|\(cleanTitles)|\(autoRetry)|\(allowAV1)" }
@@ -1010,6 +1016,6 @@ struct SettingsEffects: ViewModifier {
                 model.show(L("Connectez-vous à votre compte si besoin : Cinevo réutilisera cette connexion pour télécharger."), .info)
             }
             .onChange(of: floatingWindow) { _ in FloatingPlayer.shared.applySetting() }
-            .onChange(of: "\(chargeOnly)|\(nightOnly)") { _ in model.applySchedule() }
+            .onChange(of: "\(wifiOnly)|\(chargeOnly)|\(nightOnly)") { _ in model.applySchedule() }
     }
 }

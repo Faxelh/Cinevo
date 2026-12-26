@@ -41,7 +41,7 @@ class SqueezeJob(QObject):
         self.current, self.results, self.job = 0, [], None
 
     def start(self):
-        threading.Thread(target=self._run, daemon=True).start()
+        threading.Thread(target=self._run, name="outil", daemon=True).start()
 
     def cancel(self):
         self.cancelled = True
@@ -99,10 +99,14 @@ class SqueezeJob(QObject):
             filters.append(f"fps={aim.fps:g}")
         if (aim.width, aim.height) != (item.width, item.height):
             filters.append(f"scale={aim.width}:{aim.height}:flags=lanczos")
-        sound = ["-c:a", "aac", "-b:a", f"{max(48, aim.audio)}k"] if item.audio > aim.audio * 1.15 else ["-c:a", "copy"]
+        # Opus et Vorbis entrent dans un MP4, mais beaucoup de téléphones et de télés ne les lisent pas : ils sont refaits.
+        common = ffmpeg.probe(path).get("soundcodec") in ("aac", "mp3", "ac3", "eac3", "alac", None)
+        sound = ["-c:a", "aac", "-b:a", f"{max(48, aim.audio)}k"] if item.audio > aim.audio * 1.15 or not common else ["-c:a", "copy"]
         args = ["-i", path, "-map", "0:v:0", "-map", "0:a?", *(["-vf", ",".join(filters)] if filters else []),
                 *ffmpeg.rate_codec(aim.video, aim.hevc, gpu, steady), *sound, "-movflags", "+faststart"]
         self.job = ffmpeg.Job(args, item.duration, output)
+        if self.cancelled:
+            return False, "Annulé"
         done, count = self.current, len(self.paths)
         self.job.progress.connect(lambda value: self.progress.emit(min(.995, (done + value) / count)))
         ok, detail = self.job.work()

@@ -1,7 +1,22 @@
 package com.faxel.app.ui
 
 import com.faxel.app.R
+import android.content.Context
 import android.media.MediaCodec
+import android.net.Uri
+import android.os.Handler
+import android.os.Looper
+import androidx.media3.common.MediaItem
+import androidx.media3.common.MimeTypes
+import androidx.media3.transformer.Composition
+import androidx.media3.transformer.EditedMediaItem
+import androidx.media3.transformer.EditedMediaItemSequence
+import androidx.media3.transformer.ExportException
+import androidx.media3.transformer.ExportResult
+import androidx.media3.transformer.Transformer
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlin.coroutines.resume
+import kotlin.coroutines.resumeWithException
 import com.faxel.app.data.str
 import android.media.MediaExtractor
 import android.media.MediaFormat
@@ -45,6 +60,7 @@ import java.nio.ByteBuffer
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AudioEdit(entry: Entry, onClose: () -> Unit) {
+    val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val duration = remember(entry.path) { readAudioDurationSeconds(entry.path).coerceAtLeast(1f) }
     var removePart by remember(entry.path) { mutableStateOf(false) }
@@ -58,7 +74,7 @@ fun AudioEdit(entry: Entry, onClose: () -> Unit) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 22.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(str(R.string.va_edit_audio), color = Ink, fontSize = 20.sp, fontWeight = FontWeight.Bold)
             Text(entry.title, color = Color.LightGray, fontSize = 14.sp)
-            Text("L'original reste intact. Le montage sans perte accepte les fichiers MP3 et AAC/M4A.", color = accent, fontSize = 13.sp)
+            Text(str(R.string.va_original_safe), color = accent, fontSize = 13.sp)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                 Text(if (removePart) str(R.string.va_remove_part) else str(R.string.va_keep_part), color = Ink)
                 Switch(checked = removePart, onCheckedChange = { removePart = it })
@@ -66,7 +82,7 @@ fun AudioEdit(entry: Entry, onClose: () -> Unit) {
             Text(if (removePart) str(R.string.va_remove_desc) else str(R.string.va_keep_desc), color = Color.LightGray, fontSize = 13.sp)
             Text(str(R.string.va_start_at, clock(start)), color = Color.LightGray)
             Slider(value = start, onValueChange = { start = it.coerceAtMost(end - 0.25f) }, valueRange = 0f..(duration - 0.25f).coerceAtLeast(0.25f))
-            Text("Fin : ${clock(end)}", color = Color.LightGray)
+            Text(str(R.string.va_end_at, clock(end)), color = Color.LightGray)
             Slider(value = end, onValueChange = { end = it.coerceAtLeast(start + 0.25f) }, valueRange = (start + 0.25f).coerceAtMost(duration)..duration)
             error?.let { Text(it, color = Color(0xFFFF7373), fontSize = 13.sp) }
             result?.let { Text(str(R.string.va_file_created, it.name), color = Color(0xFF7BE0A3), fontSize = 13.sp) }
@@ -76,8 +92,14 @@ fun AudioEdit(entry: Entry, onClose: () -> Unit) {
                     working = true
                     error = null
                     scope.launch {
-                        val edited = withContext(Dispatchers.IO) {
-                            editAudioFile(entry.path, (start * 1_000_000f).toLong(), (end * 1_000_000f).toLong(), removePart)
+                        val from = (start * 1_000_000.0).toLong()
+                        val to = (end * 1_000_000.0).toLong()
+                        // MP3 et AAC : recopiés sans perte. Les autres (Opus, FLAC, WAV…) sont refaits en M4A.
+                        val edited = if (withContext(Dispatchers.IO) { soundMime(entry.path) } in lossless) {
+                            withContext(Dispatchers.IO) { editAudioFile(entry.path, from, to, removePart) }
+                        } else {
+                            val all = (duration * 1_000_000.0).toLong()
+                            encodeAudio(context, File(entry.path), if (removePart) listOf(0L to from, to to all) else listOf(from to to), removePart)
                         }
                         working = false
                         edited.onSuccess { file -> result = file; Engine.rescan() }
@@ -86,8 +108,8 @@ fun AudioEdit(entry: Entry, onClose: () -> Unit) {
                 },
                 enabled = !working && end > start && (!removePart || duration - (end - start) > 0.25f),
                 modifier = Modifier.fillMaxWidth(),
-            ) { Text(if (working) "Modification…" else if (removePart) str(R.string.va_remove_this) else str(R.string.va_make_clip)) }
-            TextButton(onClick = onClose, enabled = !working, modifier = Modifier.fillMaxWidth()) { Text("Fermer", color = Color.LightGray) }
+            ) { Text(if (working) str(R.string.va_working) else if (removePart) str(R.string.va_remove_this) else str(R.string.va_make_clip)) }
+            TextButton(onClick = onClose, enabled = !working, modifier = Modifier.fillMaxWidth()) { Text(str(R.string.close), color = Color.LightGray) }
             Spacer(Modifier.height(16.dp))
         }
     }
@@ -122,7 +144,7 @@ private fun editAudioFile(path: String, startUs: Long, endUs: Long, removePart: 
         val format = extractor.getTrackFormat(trackIndex)
         val mime = format.getString(MediaFormat.KEY_MIME)
         require(mime == "audio/mp4a-latm" || mime == "audio/mpeg") {
-            "Sur Android, le montage sans perte accepte les fichiers MP3 et AAC/M4A."
+            str(R.string.va_edit_failed)
         }
         val durationUs = if (format.containsKey(MediaFormat.KEY_DURATION)) format.getLong(MediaFormat.KEY_DURATION) else endUs
         val cutEnd = minOf(endUs, durationUs)
@@ -177,10 +199,62 @@ private fun editAudioFile(path: String, startUs: Long, endUs: Long, removePart: 
     }
 }
 
-private fun uniqueEditedAudioFile(input: File, removePart: Boolean): File {
+private val lossless = setOf(MediaFormat.MIMETYPE_AUDIO_AAC, MediaFormat.MIMETYPE_AUDIO_MPEG)
+
+/** Format du son d'un fichier, ou rien s'il est muet ou illisible. */
+private fun soundMime(path: String): String? = runCatching {
+    val extractor = MediaExtractor()
+    try {
+        extractor.setDataSource(path)
+        (0 until extractor.trackCount).firstNotNullOfOrNull { index ->
+            extractor.getTrackFormat(index).getString(MediaFormat.KEY_MIME)?.takeIf { it.startsWith("audio/") }
+        }
+    } finally { extractor.release() }
+}.getOrNull()
+
+/**
+ * Refait le son en AAC (M4A), à partir des passages donnés (microsecondes), collés l'un à l'autre.
+ * `removePart` : pour le nom du fichier ; rien quand le son vient d'une vidéo.
+ */
+@androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
+private suspend fun encodeAudio(context: Context, input: File, ranges: List<Pair<Long, Long>>, removePart: Boolean?): Result<File> = runCatching {
+    val output = if (removePart == null) uniqueAudioFile(input) else uniqueEditedAudioFile(input, removePart, "m4a")
+    val items = ranges.filter { (from, to) -> to - from > 100_000L }.map { (from, to) ->
+        val clip = MediaItem.ClippingConfiguration.Builder().setStartPositionMs(from / 1000)
+        if (to != Long.MAX_VALUE) clip.setEndPositionMs(to / 1000)
+        EditedMediaItem.Builder(MediaItem.Builder().setUri(Uri.fromFile(input)).setClippingConfiguration(clip.build()).build())
+            .setRemoveVideo(true).build()
+    }
+    require(items.isNotEmpty()) { context.getString(R.string.va_bad_range) }
+    // Transformer se pilote depuis le fil de l'interface ; il travaille dans le sien.
+    withContext(Dispatchers.Main) {
+        try {
+            suspendCancellableCoroutine<Unit> { waiting ->
+                val transformer = Transformer.Builder(context.applicationContext).setAudioMimeType(MimeTypes.AUDIO_AAC)
+                    .addListener(object : Transformer.Listener {
+                        override fun onCompleted(composition: Composition, result: ExportResult) {
+                            if (waiting.isActive) waiting.resume(Unit)
+                        }
+
+                        override fun onError(composition: Composition, result: ExportResult, exception: ExportException) {
+                            if (waiting.isActive) waiting.resumeWithException(exception)
+                        }
+                    }).build()
+                waiting.invokeOnCancellation { Handler(Looper.getMainLooper()).post { runCatching { transformer.cancel() } } }
+                transformer.start(Composition.Builder(listOf(EditedMediaItemSequence(items))).build(), output.absolutePath)
+            }
+        } catch (failure: Throwable) {
+            output.delete()
+            throw failure
+        }
+    }
+    output
+}
+
+private fun uniqueEditedAudioFile(input: File, removePart: Boolean, kind: String? = null): File {
     val parent = input.parentFile ?: input.absoluteFile.parentFile ?: error(str(R.string.va_no_folder))
-    val base = "${input.nameWithoutExtension} (${if (removePart) "audio modifié" else "extrait"})"
-    val extension = if (input.extension.equals("mp3", ignoreCase = true)) "mp3" else "m4a"
+    val base = "${input.nameWithoutExtension} (${str(if (removePart) R.string.va_name_edited else R.string.va_name_clip)})"
+    val extension = kind ?: if (soundMime(input.absolutePath) == MediaFormat.MIMETYPE_AUDIO_MPEG) "mp3" else "m4a"
     var file = File(parent, "$base.$extension")
     var suffix = 2
     while (file.exists()) file = File(parent, "$base ${suffix++}.$extension")
@@ -204,7 +278,7 @@ fun VideoAudioConversion(entry: Entry, onClose: () -> Unit) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 22.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(str(R.string.va_convert), color = Ink, fontSize = 20.sp, fontWeight = FontWeight.Bold)
             Text(entry.title, color = Color.LightGray, fontSize = 14.sp)
-            Text("Sortie : M4A (AAC, audio MP4)", color = accent, fontSize = 13.sp)
+            Text(str(R.string.va_output), color = accent, fontSize = 13.sp)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Text(str(R.string.va_whole_video), color = Ink)
                 Switch(checked = whole, onCheckedChange = { whole = it })
@@ -212,7 +286,7 @@ fun VideoAudioConversion(entry: Entry, onClose: () -> Unit) {
             if (!whole) {
                 Text(str(R.string.va_start_at, clock(start)), color = Color.LightGray)
                 Slider(value = start, onValueChange = { start = it.coerceAtMost(end - 0.25f) }, valueRange = 0f..(duration - 0.25f).coerceAtLeast(0.25f))
-                Text("Fin : ${clock(end)}", color = Color.LightGray)
+                Text(str(R.string.va_end_at, clock(end)), color = Color.LightGray)
                 Slider(value = end, onValueChange = { end = it.coerceAtLeast(start + 0.25f) }, valueRange = (start + 0.25f).coerceAtMost(duration)..duration)
             }
             error?.let { Text(it, color = Color(0xFFFF7373), fontSize = 13.sp) }
@@ -223,8 +297,13 @@ fun VideoAudioConversion(entry: Entry, onClose: () -> Unit) {
                     working = true
                     error = null
                     scope.launch {
-                        val converted = withContext(Dispatchers.IO) {
-                            extractAudio(entry.path, start.toLong() * 1_000_000L, if (whole) Long.MAX_VALUE else end.toLong() * 1_000_000L)
+                        val from = if (whole) 0L else (start * 1_000_000.0).toLong()
+                        val to = if (whole) Long.MAX_VALUE else (end * 1_000_000.0).toLong()
+                        // AAC : recopié sans perte. Opus, Vorbis, AC-3… (vidéos YouTube en WebM) : refaits en AAC.
+                        val converted = when (withContext(Dispatchers.IO) { soundMime(entry.path) }) {
+                            null -> Result.failure(IllegalStateException(context.getString(R.string.va_no_track_video)))
+                            MediaFormat.MIMETYPE_AUDIO_AAC -> withContext(Dispatchers.IO) { extractAudio(entry.path, from, to) }
+                            else -> encodeAudio(context, File(entry.path), listOf(from to to), null)
                         }
                         working = false
                         converted.onSuccess { file -> result = file; Engine.rescan() }
@@ -233,8 +312,8 @@ fun VideoAudioConversion(entry: Entry, onClose: () -> Unit) {
                 },
                 enabled = !working && (whole || end > start),
                 modifier = Modifier.fillMaxWidth(),
-            ) { Text(if (working) "Conversion…" else if (result == null) "Convertir" else "Recommencer") }
-            TextButton(onClick = onClose, enabled = !working, modifier = Modifier.fillMaxWidth()) { Text("Fermer", color = Color.LightGray) }
+            ) { Text(if (working) str(R.string.va_working) else if (result == null) str(R.string.va_convert) else str(R.string.va_again)) }
+            TextButton(onClick = onClose, enabled = !working, modifier = Modifier.fillMaxWidth()) { Text(str(R.string.close), color = Color.LightGray) }
             Spacer(Modifier.height(16.dp))
         }
     }

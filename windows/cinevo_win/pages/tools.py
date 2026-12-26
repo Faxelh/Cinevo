@@ -2,11 +2,13 @@
 incruster des sous-titres. Le fichier d'origine n'est jamais modifié : une copie est créée à côté."""
 
 import os
+import re
+import tempfile
 import threading
 import time
 
-from PySide6.QtCore import QSettings, Qt, Signal
-from PySide6.QtGui import QColor, QPixmap
+from PySide6.QtCore import QSettings, Qt, QTimer, Signal
+from PySide6.QtGui import QColor, QPixmap, QValidator
 from PySide6.QtWidgets import (QCheckBox, QComboBox, QDoubleSpinBox, QFileDialog, QFrame, QGridLayout, QHBoxLayout, QLabel,
                                QProgressBar, QPushButton, QSizePolicy, QStackedWidget, QVBoxLayout, QWidget)
 
@@ -16,12 +18,46 @@ from ..util import clock, size
 from .library import reveal
 from .watermark_panel import WatermarkPanel
 
+PLAIN_SOUND = ("aac", "mp3", "ac3", "eac3", "alac")       # sons qu'un MP4 garde tels quels et que tout le monde lit
+
+
+class _TimeBox(QDoubleSpinBox):
+    """Un instant, écrit comme dans le lecteur : 1:23,4. On peut aussi taper « 83 » ou « 1:23 »."""
+    TIME = re.compile(r"\s*(?:(\d+):)?(?:(\d+):)?(\d*)(?:[.,](\d*))?\s*")
+
+    def __init__(self):
+        super().__init__()
+        self.setDecimals(1)
+        self.setRange(0, 0)
+        self.setSingleStep(1)
+        self.setMinimumWidth(120)
+        self.setKeyboardTracking(False)
+
+    def textFromValue(self, value):
+        tenths = round(value * 10)
+        return f"{clock(tenths // 10)},{tenths % 10}"
+
+    def valueFromText(self, text):
+        match = self.TIME.fullmatch(text)
+        if not match:
+            return self.value()
+        first, second, last, rest = match.groups()
+        whole = [int(part) for part in (first, second, last) if part]
+        total = 0
+        for part in whole:
+            total = total * 60 + part
+        return total + float("0." + (rest or "0"))
+
+    def validate(self, text, at):
+        return (QValidator.State.Acceptable if self.TIME.fullmatch(text) and any(c.isdigit() for c in text)
+                else QValidator.State.Intermediate if self.TIME.fullmatch(text) else QValidator.State.Invalid, text, at)
+
 
 class _Drop(QFrame):
     """Zone où déposer (ou cliquer pour choisir) la vidéo."""
     dropped = Signal(list)
     clicked = Signal()
-    KINDS = (".mp4", ".mov", ".m4v", ".mkv", ".webm", ".avi", ".m4a", ".mp3", ".wav", ".flac")
+    KINDS = (".mp4", ".mov", ".m4v", ".mkv", ".webm", ".avi", ".ts", ".3gp", ".m4a", ".mp3", ".wav", ".flac", ".ogg", ".opus")
 
     def __init__(self):
         super().__init__()
@@ -114,7 +150,7 @@ class ToolsPage(QWidget):
         grid = QGridLayout()
         self.tools = [("compress", "\uE7B8", "#3B82F6", L("Compresser une copie"), L("Une ou plusieurs vidéos, taille au choix")),
                       ("clip", "\uE8C6", "#F59E0B", L("Couper un extrait…"), L("Garder seulement un passage")),
-                      ("audio", "\uE8D6", "#EC4899", L("Extraire le son"), L("La bande son en M4A ou MP3")),
+                      ("audio", "\uE8D6", "#EC4899", L("Extraire le son"), L("La bande son en M4A, MP3 ou WAV")),
                       ("watermark", "\uE771", "#8B5CF6", L("Retirer un filigrane…"), L("Effacer un logo ou un nom d'utilisateur")),
                       ("burn", "\uE7F0", "#10B981", L("Incruster les sous-titres"), L("Les sous-titres font partie de l'image"))]
         self.tool_buttons = {}
@@ -208,6 +244,10 @@ class ToolsPage(QWidget):
         layout.addStretch(1)
 
         run_row = QHBoxLayout()
+        self.why = QLabel("")
+        self.why.setObjectName("subtitle")
+        self.why.setWordWrap(True)
+        run_row.addWidget(self.why, 1)
         self.run_button = QPushButton(L("Créer la copie"))
         self.run_button.setObjectName("primary")
         self.run_button.setMinimumHeight(42)
@@ -217,7 +257,6 @@ class ToolsPage(QWidget):
         self.cancel_button.setMinimumHeight(42)
         self.cancel_button.clicked.connect(lambda: self.job and self.job.cancel())
         self.cancel_button.hide()
-        run_row.addStretch(1)
         run_row.addWidget(self.cancel_button)
         run_row.addWidget(self.run_button)
         layout.addLayout(run_row)
@@ -257,7 +296,7 @@ class ToolsPage(QWidget):
     def _compress_options(self):
         box, layout = self._box()
         layout.setSpacing(12)
-        self.choice = ("level", "balanced")
+        self.choice = self._last_choice()
         self.levels = {}
         row = QHBoxLayout()
         row.setSpacing(10)
@@ -310,7 +349,15 @@ class ToolsPage(QWidget):
 
     def _choose_size(self, choice):
         self.choice = choice
+        QSettings().setValue("toolsCompress", f"{choice[0]}|{choice[1]}")
         self._estimates()
+
+    @staticmethod
+    def _last_choice():
+        kind, _, value = str(QSettings().value("toolsCompress", "")).partition("|")
+        if kind == "limit" and value.replace(".", "").isdigit() and float(value) in (8e6, 16e6, 25e6, 50e6, 100e6):
+            return "limit", float(value)
+        return "level", value if value in ("light", "balanced", "high", "same") else "balanced"
 
     def _hevc_changed(self, on):
         QSettings().setValue("compressionHEVC", on)
@@ -332,35 +379,82 @@ class ToolsPage(QWidget):
             if choice == self.choice:
                 self.estimate.setText(text)
                 self.useful = useful or not items
+        if hasattr(self, "why"):
+            self._can_run()
 
     def _clip_options(self):
         box, layout = self._box()
         row = QHBoxLayout()
-        self.clip_start = QDoubleSpinBox()
-        self.clip_end = QDoubleSpinBox()
-        for spin in (self.clip_start, self.clip_end):
-            spin.setDecimals(1)
-            spin.setSuffix(" s")
-            spin.setRange(0, 86400)
-        row.addWidget(QLabel(L("Début")))
-        row.addWidget(self.clip_start)
-        row.addWidget(QLabel(L("Fin")))
-        row.addWidget(self.clip_end)
+        row.setSpacing(18)
+        self.clip_start, self.clip_end = _TimeBox(), _TimeBox()
+        self.clip_images = {}
+        for name, spin in ((L("Début"), self.clip_start), (L("Fin"), self.clip_end)):
+            image = QLabel()
+            image.setFixedSize(176, 99)
+            image.setAlignment(Qt.AlignmentFlag.AlignCenter)
+            column = QVBoxLayout()
+            column.addWidget(QLabel(name))
+            column.addWidget(spin)
+            column.addStretch(1)
+            row.addWidget(image)
+            row.addLayout(column)
+            self.clip_images[spin] = image
+            spin.valueChanged.connect(self._clip_changed)
+        row.addStretch(1)
         self.clip_hint = QLabel("")
-        self.clip_hint.setObjectName("subtitle")
+        self.clip_hint.setObjectName("section")
+        row.addWidget(self.clip_hint)
         layout.addLayout(row)
-        layout.addWidget(self.clip_hint)
-        layout.addStretch(1)
+        # Les images du début et de la fin suivent la saisie, sans bloquer la fenêtre.
+        self.clip_later = QTimer(self, singleShot=True, interval=250)
+        self.clip_later.timeout.connect(self._clip_preview)
+        self.clip_turn = 0
+        self.clip_ready.connect(self._clip_shown)
         return box
+
+    clip_ready = Signal(int, object, bytes)
+
+    def _clip_changed(self, _value=0):
+        length = self.clip_end.value() - self.clip_start.value()
+        self.clip_hint.setText(L("Extrait de {time}", time=clock(round(length))) if length > 0 else L("La fin doit être après le début."))
+        self.clip_later.start()
+        self._can_run()
+
+    def _clip_preview(self):
+        if self.tool != "clip" or not self.source or not self.info.get("width"):
+            return
+        self.clip_turn += 1
+        turn, path, last = self.clip_turn, self.source, max(0, (self.info.get("duration") or 0) - .15)
+        moments = [(spin, min(spin.value(), last)) for spin in self.clip_images]
+
+        def work():
+            for spin, at in moments:
+                if turn != self.clip_turn:
+                    return
+                try:
+                    data = ffmpeg.run(["-v", "error", "-ss", f"{at:.2f}", "-i", path, "-frames:v", "1", "-vf", "scale=352:-2",
+                                       "-f", "image2pipe", "-c:v", "mjpeg", "-"], timeout=20).stdout
+                except Exception:  # noqa: BLE001
+                    data = b""
+                self.clip_ready.emit(turn, spin, data)
+        threading.Thread(target=work, daemon=True).start()
+
+    def _clip_shown(self, turn, spin, data):
+        pixmap = QPixmap()
+        if turn == self.clip_turn and pixmap.loadFromData(data):
+            from ..util import rounded
+            self.clip_images[spin].setPixmap(rounded(pixmap, 176, 99, 10))
 
     def _audio_options(self):
         box, layout = self._box()
         self.audio_format = QComboBox()
-        self.audio_format.addItem("M4A (AAC)", "m4a")
-        self.audio_format.addItem("MP3", "mp3")
+        for name, key in ((L("M4A · lu partout, sans perte si la vidéo est déjà en AAC"), "m4a"), (L("MP3 · pour les vieux appareils"), "mp3"),
+                          (L("WAV · pour le montage, fichier lourd"), "wav")):
+            self.audio_format.addItem(name, key)
+        self.audio_format.setCurrentIndex(max(0, self.audio_format.findData(QSettings().value("toolsAudio", "m4a"))))
+        self.audio_format.currentIndexChanged.connect(lambda _i: QSettings().setValue("toolsAudio", self.audio_format.currentData()))
         layout.addWidget(QLabel(L("Format")))
         layout.addWidget(self.audio_format)
-        layout.addStretch(1)
         return box
 
     def _watermark_options(self):
@@ -371,7 +465,31 @@ class ToolsPage(QWidget):
         return box
 
     def _can_run(self):
-        self.run_button.setEnabled(bool(self.source) and (self.tool != "watermark" or bool(self.watermark.zones)))
+        why = self._obstacle()
+        self.run_button.setEnabled(not why)
+        self.why.setText(why if self.source else "")
+
+    def _obstacle(self):
+        """Pourquoi cet outil ne peut pas servir maintenant, ou une chaîne vide."""
+        if not ffmpeg.available():
+            return L("FFmpeg est introuvable : réinstallez Cinevo pour utiliser les outils.")
+        if not self.source:
+            return L("Choisissez d'abord un fichier.")
+        if not self.info.get("duration"):
+            return L("Ce fichier est abîmé ou incomplet.")
+        if self.tool == "audio":
+            return "" if self.info.get("audio") else L("Cette vidéo n'a pas de son.")
+        if self.tool == "clip":
+            return "" if self.clip_end.value() > self.clip_start.value() else L("La fin doit être après le début.")
+        if not self.info.get("width"):
+            return L("Cet outil est fait pour les vidéos : ce fichier ne contient que du son.")
+        if self.tool == "compress" and not self.useful:
+            return L("Déjà aussi légère que possible : l'original est gardé.")
+        if self.tool == "watermark" and not self.watermark.zones:
+            return L("Touchez le logo sur l'image pour continuer.") if self.watermark.idle else L("Recherche du filigrane…")
+        if self.tool == "burn" and not self.burn_path:
+            return L("Choisissez un fichier de sous-titres.")
+        return ""
 
     def _burn_options(self):
         box, layout = self._box()
@@ -384,16 +502,44 @@ class ToolsPage(QWidget):
         row.addWidget(pick)
         layout.addLayout(row)
         self.burn_size = QComboBox()
-        for points in (18, 22, 26, 32):
-            self.burn_size.addItem(str(points), points)
-        self.burn_size.setCurrentIndex(2)
-        layout.addWidget(QLabel(L("Taille du texte")))
-        layout.addWidget(self.burn_size)
-        layout.addStretch(1)
+        # Part de la hauteur de l'image : la même taille à l'œil en 480p et en 4K, en paysage et debout.
+        for name, share in ((L("Petite"), 12), (L("Moyenne"), 15), (L("Grande"), 19), (L("Très grande"), 24)):
+            self.burn_size.addItem(name, share)
+        self.burn_look = QComboBox()
+        for name, key in ((L("Contour"), "outline"), (L("Bandeau sombre"), "box"), (L("Jaune cinéma"), "yellow")):
+            self.burn_look.addItem(name, key)
+        self.burn_place = QComboBox()
+        for name, key in ((L("En bas"), 2), (L("En haut"), 8)):
+            self.burn_place.addItem(name, key)
+        line = QHBoxLayout()
+        for title, combo, key, normal in ((L("Taille du texte"), self.burn_size, "toolsBurnSize", 15),
+                                          (L("Style"), self.burn_look, "toolsBurnLook", "outline"),
+                                          (L("Position"), self.burn_place, "toolsBurnPlace", 2)):
+            combo.setCurrentIndex(max(0, combo.findData(QSettings().value(key, normal, type=type(normal)))))
+            combo.currentIndexChanged.connect(lambda _i, c=combo, k=key: QSettings().setValue(k, c.currentData()))
+            column = QVBoxLayout()
+            column.addWidget(QLabel(title))
+            column.addWidget(combo)
+            line.addLayout(column, 1)
+        layout.addLayout(line)
         self.burn_path = None
         return box
 
     # -- actions ----------------------------------------------------------------
+
+    def busy(self):
+        return self.job is not None
+
+    def release(self):
+        """Fermeture de Cinevo : le travail en cours s'arrête, sans laisser de copie à moitié faite."""
+        self.watermark.close_video()
+        job, self.job = self.job, None
+        if job:
+            job.finished.disconnect(self._done)
+            job.cancel()
+            end = time.monotonic() + 3
+            while time.monotonic() < end and any(t.name == "outil" and t.is_alive() for t in threading.enumerate()):
+                time.sleep(.05)
 
     def choose(self, key):
         self.tool = key
@@ -409,6 +555,8 @@ class ToolsPage(QWidget):
         self.preview.setVisible(key != "watermark" or not self.source)
         self.layout().setStretchFactor(self.options, 100 if key == "watermark" else 0)
         self._can_run()
+        if key == "clip":
+            self.clip_later.start()
         # La recherche du logo ne démarre que si on en a besoin.
         if key == "watermark" and self.source and self.watermark.path != self.source and self.info.get("width"):
             self.watermark.open(self.source, self.info, self.thumb)
@@ -423,7 +571,7 @@ class ToolsPage(QWidget):
     def pick(self):
         from ..engine import documents_dir
         paths, _ = QFileDialog.getOpenFileNames(self, L("Choisir un fichier"), documents_dir(),
-                                                L("Vidéos et sons") + " (*.mp4 *.mov *.m4v *.mkv *.webm *.m4a *.mp3 *.wav *.flac)")
+                                                L("Vidéos et sons") + " (" + " ".join("*" + kind for kind in _Drop.KINDS) + ")")
         if paths:
             self.set_sources(paths)
 
@@ -466,10 +614,13 @@ class ToolsPage(QWidget):
         self.source_detail.setText("  ·  ".join(details))
         self.pick_button.setText(L("Changer…"))
         self.run_card.hide()
-        self.run_button.setEnabled(True)
         self.preview.setPixmap(self._placeholder())
+        for spin in (self.clip_start, self.clip_end):
+            spin.setRange(0, duration)
+            self.clip_images[spin].setVisible(bool(self.info.get("width")))
+            self.clip_images[spin].clear()
+        self.clip_start.setValue(0)
         self.clip_end.setValue(duration)
-        self.clip_hint.setText(L("Durée de la vidéo : {time}", time=clock(duration)))
         from .. import subtitles
         found = subtitles.find(path)
         self.burn_path = found[0] if found else None
@@ -484,10 +635,11 @@ class ToolsPage(QWidget):
         self.choose(self.tool)
 
     def _pick_subtitles(self):
-        path, _ = QFileDialog.getOpenFileName(self, L("Sous-titres"), os.path.dirname(self.source or ""), "Sous-titres (*.srt *.vtt)")
+        path, _ = QFileDialog.getOpenFileName(self, L("Sous-titres"), os.path.dirname(self.source or ""), L("Sous-titres") + " (*.srt *.vtt)")
         if path:
             self.burn_path = path
             self.burn_file.setText(os.path.basename(path))
+            self._can_run()
 
     def run(self, _checked=False, gpu="auto"):
         if not self.source:
@@ -500,7 +652,7 @@ class ToolsPage(QWidget):
         self.used_gpu = gpu if self.tool != "audio" else None
         base, ext = os.path.splitext(self.source)
         duration = self.info.get("duration") or 1
-        job = None
+        job, folder = None, None
         if self.tool == "compress":
             if not self.sources:
                 self.window_.toast(L("Choisissez d'abord une vidéo."))
@@ -515,14 +667,23 @@ class ToolsPage(QWidget):
             if end <= start:
                 self.window_.toast(L("La fin doit être après le début."))
                 return
-            args = ["-ss", f"{start:.2f}", "-i", self.source, "-t", f"{end - start:.2f}",
-                    *ffmpeg.video_codec(20, "veryfast", gpu), "-c:a", "aac", "-movflags", "+faststart"]
+            cut = ["-ss", f"{start:.2f}", "-i", self.source, "-t", f"{end - start:.2f}"]
+            video = bool(self.info.get("width"))
+            if video:
+                args = [*cut, "-map", "0:v:0", "-map", "0:a:0?", *ffmpeg.video_codec(18, "veryfast", gpu), "-c:a", "aac", "-b:a", "192k",
+                        "-movflags", "+faststart"]
+            else:
+                self.used_gpu = None
+                args = [*cut, "-vn", *self._sound(ext.lstrip(".").lower())[0]]
             duration = end - start
-            output = ffmpeg.unique(base + f" (extrait {clock(start).replace(':', 'h')}).mp4")
+            kind = ".mp4" if video else "." + self._sound(ext.lstrip(".").lower())[1]
+            output = ffmpeg.unique(base + " " + L("(extrait {time})", time=clock(start).replace(":", "-")) + kind)
         elif self.tool == "audio":
             fmt = self.audio_format.currentData()
-            codec = ["-c:a", "aac", "-b:a", "192k"] if fmt == "m4a" else ["-c:a", "libmp3lame", "-q:a", "2"]
-            args = ["-i", self.source, "-vn", *codec]
+            codec, _kind = self._sound(fmt)
+            if fmt == "m4a" and self.info.get("soundcodec") == "aac":
+                codec = ["-c:a", "copy", "-movflags", "+faststart"]       # recopié tel quel : instantané et sans perte
+            args = ["-i", self.source, "-map", "0:a:0", "-vn", *codec]
             output = ffmpeg.unique(base + "." + fmt)
         elif self.tool == "watermark":
             if not self.watermark.zones:
@@ -534,12 +695,19 @@ class ToolsPage(QWidget):
             if not self.burn_path:
                 self.window_.toast(L("Choisissez un fichier de sous-titres."))
                 return
-            escaped = self.burn_path.replace("\\", "/").replace(":", "\\:").replace("'", "\\'")
-            style = f"FontName=Segoe UI,FontSize={self.burn_size.currentData()},Outline=2,Shadow=1,MarginV=28"
-            args = ["-i", self.source, "-vf", f"subtitles='{escaped}':force_style='{style}'",
-                    *ffmpeg.video_codec(20, gpu=gpu), "-c:a", "copy", "-movflags", "+faststart"]
-            output = ffmpeg.unique(base + " (sous-titres incrustés).mp4")
-        self.job = job or ffmpeg.Job(args, duration, output)
+            from .. import subtitles
+            cues = subtitles.load(self.burn_path)
+            if not cues:
+                self.window_.toast(L("Ce fichier de sous-titres est vide ou illisible."))
+                return
+            # Copie au nom simple : une apostrophe ou une virgule dans « L'été.srt » bloquait FFmpeg.
+            folder = tempfile.mkdtemp(prefix="cinevo-")
+            subtitles.write_srt(cues, os.path.join(folder, "st.srt"))
+            sound = ["-c:a", "copy"] if self.info.get("soundcodec") in PLAIN_SOUND else ["-c:a", "aac", "-b:a", "192k"]
+            args = ["-i", os.path.abspath(self.source), "-map", "0:v:0", "-map", "0:a:0?", "-vf", f"subtitles=st.srt:force_style='{self._burn_style()}'",
+                    *ffmpeg.video_codec(18, gpu=gpu), *sound, "-movflags", "+faststart"]
+            output = ffmpeg.unique(os.path.abspath(base) + " " + L("(sous-titres incrustés)") + ".mp4")
+        self.job = job or ffmpeg.Job(args, duration, output, folder)
         self.job.progress.connect(self._progress)
         self.job.finished.connect(self._done)
         self.started = time.monotonic()
@@ -556,6 +724,24 @@ class ToolsPage(QWidget):
         self.run_card.show()
         self.cancel_button.show()
         self.job.start()
+
+    @staticmethod
+    def _sound(kind):
+        """(options d'encodage, extension) pour un fichier son."""
+        return {"mp3": (["-c:a", "libmp3lame", "-q:a", "0"], "mp3"), "wav": (["-c:a", "pcm_s16le"], "wav"),
+                "flac": (["-c:a", "flac"], "flac")}.get(kind, (["-c:a", "aac", "-b:a", "256k", "-movflags", "+faststart"], "m4a"))
+
+    def _burn_style(self):
+        """Style des sous-titres. libass compte sur une image de 288 lignes : sur une vidéo debout, on réduit d'autant."""
+        width, height = self.info.get("width") or 16, self.info.get("height") or 9
+        upright = max(.5, min(1, width / height * 1.5))
+        look = self.burn_look.currentData()
+        parts = ["FontName=Segoe UI", f"FontSize={self.burn_size.currentData() * upright:.1f}", f"Alignment={self.burn_place.currentData()}",
+                 "MarginV=" + str(round(18 if height <= width else 40)), "MarginL=14", "MarginR=14",
+                 "PrimaryColour=" + ("&H0000E5FF" if look == "yellow" else "&H00FFFFFF")]
+        parts += ["BorderStyle=3", "Outline=3", "Shadow=0", "OutlineColour=&H70000000"] if look == "box" else \
+                 ["BorderStyle=1", "Outline=1.3", "Shadow=0.6", "OutlineColour=&H00000000", "BackColour=&H80000000"]
+        return ",".join(parts)
 
     def _progress(self, value):
         self.progress.setValue(int(value * 1000))
@@ -607,4 +793,4 @@ class ToolsPage(QWidget):
             return ""
         text = f"{size(before)} → {size(after)}  (−{round((1 - after / max(1, before)) * 100)} %)"
         kept = len(self.squeezed) - len(made)
-        return text + ("  ·  " + L("{count} vidéo(s) déjà légère(s), gardée(s) telles quelles", count=kept) if kept else "")
+        return text + (("  ·  " + L("{count} vidéo(s) déjà légère(s), gardée(s) telles quelles", count=kept)) if kept else "")

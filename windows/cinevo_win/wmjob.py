@@ -248,7 +248,7 @@ class WatermarkJob(QObject):
         self.processes = []
 
     def start(self):
-        threading.Thread(target=self._run, daemon=True).start()
+        threading.Thread(target=self._run, name="outil", daemon=True).start()
 
     def cancel(self):
         self.cancelled = True

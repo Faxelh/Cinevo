@@ -68,7 +68,7 @@ struct SubtitleTranslationView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Fermer") { dismiss() }.disabled(translating)
+                    Button(L("Fermer")) { dismiss() }.disabled(translating)
                 }
             }
         }

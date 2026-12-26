@@ -177,16 +177,17 @@ class Job(QObject):
     progress = Signal(float)
     finished = Signal(bool, str)
 
-    def __init__(self, args, duration, output):
+    def __init__(self, args, duration, output, folder=None):
         super().__init__()
         self.args = args
+        self.folder = folder            # dossier de travail effacé à la fin (sous-titres à incruster)
         self.duration = max(0.1, duration or 0.1)
         self.output = output
         self.process = None
         self.cancelled = False
 
     def start(self):
-        threading.Thread(target=self._run, daemon=True).start()
+        threading.Thread(target=self._run, name="outil", daemon=True).start()
 
     def cancel(self):
         self.cancelled = True
@@ -197,7 +198,10 @@ class Job(QObject):
                 pass
 
     def _run(self):
-        self.finished.emit(*self.work())
+        outcome = self.work()
+        if self.folder:
+            shutil.rmtree(self.folder, ignore_errors=True)
+        self.finished.emit(*outcome)
 
     def work(self):
         """Fait le travail dans le fil courant : (réussi, fichier ou raison)."""
@@ -206,10 +210,11 @@ class Job(QObject):
             return False, "FFmpeg introuvable"
         command = [tool, "-hide_banner", "-nostdin", "-y", "-progress", "pipe:1", "-nostats", *self.args, self.output]
         try:
-            self.process = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+            self.process = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.PIPE, cwd=self.folder,
                                             creationflags=_CREATE, text=True, encoding="utf-8", errors="replace")
             errors = []
-            threading.Thread(target=lambda: errors.extend(self.process.stderr.readlines()), daemon=True).start()
+            listener = threading.Thread(target=lambda: errors.extend(self.process.stderr.readlines()), daemon=True)
+            listener.start()
             for line in self.process.stdout:
                 if line.startswith("out_time_ms=") or line.startswith("out_time_us="):
                     try:
@@ -218,6 +223,7 @@ class Job(QObject):
                     except ValueError:
                         pass
             code = self.process.wait()
+            listener.join(2)
         except Exception as error:  # noqa: BLE001
             return False, str(error)
         ok = code == 0 and os.path.exists(self.output) and not self.cancelled
@@ -228,7 +234,23 @@ class Job(QObject):
                 pass
         if self.cancelled:
             return False, "Annulé"
-        return ok, self.output if ok else "".join(errors[-6:]).strip() or f"FFmpeg {code}"
+        return ok, self.output if ok else reason("".join(errors)) or f"FFmpeg {code}"
+
+
+def reason(text):
+    """Ce qui n'a pas marché, en mots simples ; sinon la dernière ligne utile d'FFmpeg."""
+    from .i18n import L
+    low = text.lower()
+    for signs, words in ((("no space left", "not enough space"), "Il n'y a plus assez de place sur le disque."),
+                         (("permission denied", "read-only"), "Windows refuse d'écrire dans ce dossier."),
+                         (("no such file",), "Le fichier a été déplacé ou supprimé."),
+                         (("does not contain any stream", "matches no streams"), "Ce fichier ne contient pas de son ou d'image à traiter."),
+                         (("invalid data found", "moov atom not found"), "Ce fichier est abîmé ou incomplet.")):
+        if any(sign in low for sign in signs):
+            return L(words)
+    lines = [re.sub(r"^\[[^\]]*\]\s*", "", line).strip() for line in text.splitlines()]
+    lines = [line for line in lines if line and not line.lower().startswith(("conversion failed", "metadata", "encoder", "stream #"))]
+    return lines[-1] if lines else ""
 
 
 def unique(path):

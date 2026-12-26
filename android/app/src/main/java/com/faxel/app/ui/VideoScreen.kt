@@ -800,7 +800,7 @@ fun VideoScreen(onClose: () -> Unit) {
 
         // Épisode suivant : 5, 4, 3, 2, 1 en vraies secondes (VideoState mène le compte).
         val remaining = ((duration - position) / VideoState.speed.coerceAtLeast(0.25f)).toLong()
-        val canNext = VideoState.hasNext && !VideoState.repeatOne && !VideoState.cancelAutoNext &&
+        val canNext = VideoState.hasNext && !VideoState.repeatOne && !VideoState.stopsAtEnd &&
             !VideoState.sleepAtEnd && duration > 30_000
         LaunchedEffect(canNext, remaining / 500, VideoState.isPlaying) {
             when {
@@ -1448,7 +1448,7 @@ private fun TrackMenu(open: Boolean, type: Int, allowOff: Boolean, onAi: () -> U
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(str(R.string.vs_translate_desc))
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("Depuis", modifier = Modifier.weight(1f))
+                        Text(str(R.string.vs_from), modifier = Modifier.weight(1f))
                         Box {
                             TextButton(onClick = { sourceMenu = true }) {
                                 Text(SubtitleTranslator.languages.firstOrNull { it.first == sourceLanguage }?.second ?: sourceLanguage)
@@ -1511,9 +1511,9 @@ private fun TrackMenu(open: Boolean, type: Int, allowOff: Boolean, onAi: () -> U
                             translationError = failure.localizedMessage ?: str(R.string.vs_translate_failed)
                         }
                     }
-                }) { Text(if (translating) "Traduction…" else "Traduire") }
+                }) { Text(str(if (translating) R.string.va_working else R.string.vs_translate_do)) }
             },
-            dismissButton = { TextButton(enabled = !translating, onClick = { translateDialog = false }) { Text("Fermer") } },
+            dismissButton = { TextButton(enabled = !translating, onClick = { translateDialog = false }) { Text(str(R.string.close)) } },
         )
     }
 }
@@ -1550,7 +1550,7 @@ private fun MoreMenu(
         when (page) {
             "speed" -> {
                 Column(Modifier.width(260.dp).padding(horizontal = 16.dp, vertical = 8.dp)) {
-                    Text("Vitesse : ${formatSpeed(VideoState.speed)}×", color = Color.White, fontWeight = FontWeight.SemiBold)
+                    Text("${str(R.string.ve_speed)} ${formatSpeed(VideoState.speed)}×", color = Color.White, fontWeight = FontWeight.SemiBold)
                     Slider(
                         value = VideoState.speed.coerceIn(0.5f, 2.5f),
                         onValueChange = { VideoState.setSpeed(it) },

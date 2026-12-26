@@ -85,9 +85,10 @@ final class SubtitleBurner: ObservableObject {
             finish(error: L("Export impossible pour cette vidéo."))
             return
         }
-        let target = Self.targetURL(for: source)
+        let mp4 = export.supportedFileTypes.contains(.mp4)
+        let target = Self.targetURL(for: source, kind: mp4 ? "mp4" : "mov")
         export.outputURL = target
-        export.outputFileType = export.supportedFileTypes.contains(.mp4) ? .mp4 : .mov
+        export.outputFileType = mp4 ? .mp4 : .mov
         export.videoComposition = composition
         export.shouldOptimizeForNetworkUse = true
         session = export
@@ -130,13 +131,13 @@ final class SubtitleBurner: ObservableObject {
     }
 
     /// « Ma vidéo (sous-titres).mp4 » à côté de l'original, sans écraser un fichier existant.
-    static func targetURL(for source: URL) -> URL {
+    static func targetURL(for source: URL, kind: String = "mp4") -> URL {
         let folder = source.deletingLastPathComponent()
         let base = source.deletingPathExtension().lastPathComponent + " (" + L("sous-titres") + ")"
-        var candidate = folder.appendingPathComponent(base + ".mp4")
+        var candidate = folder.appendingPathComponent(base + "." + kind)
         var n = 2
         while FileManager.default.fileExists(atPath: candidate.path) {
-            candidate = folder.appendingPathComponent(base + " \(n).mp4")
+            candidate = folder.appendingPathComponent(base + " \(n).\(kind)")
             n += 1
         }
         return candidate

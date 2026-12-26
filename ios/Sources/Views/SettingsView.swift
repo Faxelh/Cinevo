@@ -211,7 +211,7 @@ struct AboutView: View {
                     feature("arrow.down.circle.fill", L("Télécharger"), L("Vidéos et musiques, à la meilleure qualité"))
                     feature("play.circle.fill", L("Regarder"), L("Sous-titres, traduction, reprise"))
                     feature("wand.and.stars", L("Retoucher"), L("Filigrane, compression, extraits"))
-                    feature("lock.fill", L("Garder pour soi"), L("Ni compte, ni publicité, ni serveur"))
+                    feature("lock.fill", L("Garder pour soi"), L("Aucune publicité, compte facultatif"))
                 }
                 .listRowInsets(EdgeInsets())
                 .listRowBackground(Color.clear)

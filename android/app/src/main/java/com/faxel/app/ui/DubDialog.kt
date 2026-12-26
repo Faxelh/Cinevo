@@ -130,9 +130,7 @@ fun DubDialog(onClose: () -> Unit) {
                 androidx.compose.material3.HorizontalDivider()
                 StudioDubbingSettings()
                 Text(
-                    "À savoir\n" +
-                        "• La voix de synthèse n'imite pas les acteurs : ce n'est pas un vrai doublage de film comme sur Netflix, qui demande un service en ligne.\n" +
-                        "• Le modèle de traduction (quelques dizaines de Mo) est téléchargé une seule fois, au premier usage.\n" +
+                    str(R.string.db_know) + "\n" +
                         str(R.string.db_quality_note),
                     fontSize = 12.sp, color = Color.White.copy(alpha = 0.7f),
                 )
@@ -173,9 +171,9 @@ fun DubDialog(onClose: () -> Unit) {
                         error = failure.localizedMessage ?: str(R.string.db_failed)
                     }
                 }
-            }) { Text(if (working) "Patientez…" else str(R.string.db_dub_fr)) }
+            }) { Text(if (working) str(R.string.va_working) else str(R.string.db_dub_fr)) }
         },
-        dismissButton = { TextButton(enabled = !working, onClick = onClose) { Text("Fermer") } },
+        dismissButton = { TextButton(enabled = !working, onClick = onClose) { Text(str(R.string.close)) } },
     )
 }
 

@@ -1,12 +1,93 @@
 [
   {
-    "date": "2026-12-26T22:54:27Z",
+    "date": "2026-12-26T23:36:09Z",
     "titre": "Nouveautés du 26 décembre",
     "titre_en": "What's new on December 26",
     "titre_es": "Novedades del 26 de diciembre",
     "titre_de": "Neu am 26. Dezember",
     "titre_ru": "Новое 26 декабря",
     "items": [
+      {
+        "plateforme": "windows",
+        "texte": "Outils : incruster des sous-titres marche aussi quand le nom du fichier contient une apostrophe. Trois styles, quatre tailles, en haut ou en bas.",
+        "en": "Tools: burning subtitles now also works when the file name contains an apostrophe. Three styles, four sizes, top or bottom.",
+        "es": "Herramientas: incrustar subtítulos funciona aunque el nombre del archivo tenga un apóstrofo. Tres estilos, cuatro tamaños, arriba o abajo.",
+        "de": "Werkzeuge: Untertitel einbrennen klappt nun auch bei Dateinamen mit Apostroph. Drei Stile, vier Größen, oben oder unten.",
+        "ru": "Инструменты: вшивание субтитров работает и с апострофом в имени файла. Три стиля, четыре размера, сверху или снизу.",
+        "date": "2026-12-26T23:36:09Z"
+      },
+      {
+        "plateforme": "windows",
+        "texte": "Outils : couper un extrait montre l'image du début et de la fin, et accepte aussi les fichiers son.",
+        "en": "Tools: cutting a clip shows the first and last frame, and also accepts sound files.",
+        "es": "Herramientas: al cortar se ven la primera y la última imagen, y también admite archivos de sonido.",
+        "de": "Werkzeuge: Beim Schneiden sehen Sie Anfangs- und Endbild; auch Tondateien sind möglich.",
+        "ru": "Инструменты: при обрезке видны первый и последний кадры, поддерживаются и звуковые файлы.",
+        "date": "2026-12-26T23:36:09Z"
+      },
+      {
+        "plateforme": "windows",
+        "texte": "Outils : son en M4A, MP3 ou WAV, sans perte quand c'est possible, et la raison est écrite quand un outil ne peut pas servir.",
+        "en": "Tools: sound as M4A, MP3 or WAV, lossless when possible, and a clear reason when a tool cannot be used.",
+        "es": "Herramientas: sonido en M4A, MP3 o WAV, sin pérdida cuando es posible, y se explica por qué una herramienta no sirve.",
+        "de": "Werkzeuge: Ton als M4A, MP3 oder WAV, möglichst verlustfrei, und eine klare Erklärung, wenn ein Werkzeug nicht passt.",
+        "ru": "Инструменты: звук в M4A, MP3 или WAV, по возможности без потерь, и понятная причина, если инструмент недоступен.",
+        "date": "2026-12-26T23:36:09Z"
+      },
+      {
+        "plateforme": "windows",
+        "texte": "Réglages : recherche, reprise de la lecture, enchaînement des vidéos, langue du son, date de la sauvegarde et bouton pour redémarrer.",
+        "en": "Settings: search, resume playback, play in a row, audio language, backup date and a restart button.",
+        "es": "Ajustes: búsqueda, continuar la reproducción, encadenar vídeos, idioma del audio, fecha de la copia y botón para reiniciar.",
+        "de": "Einstellungen: Suche, Wiedergabe fortsetzen, Videos nacheinander, Tonsprache, Datum der Sicherung und Neustart-Knopf.",
+        "ru": "Настройки: поиск, продолжение просмотра, видео подряд, язык звука, дата копии и кнопка перезапуска.",
+        "date": "2026-12-26T23:36:09Z"
+      },
+      {
+        "plateforme": "android",
+        "texte": "Corrigé : trois réglages des sous-titres étaient oubliés à chaque fermeture de l'application.",
+        "en": "Fixed: three subtitle settings were forgotten each time the app was closed.",
+        "es": "Corregido: tres ajustes de subtítulos se olvidaban cada vez que se cerraba la aplicación.",
+        "de": "Behoben: Drei Untertitel-Einstellungen gingen bei jedem Schließen der App verloren.",
+        "ru": "Исправлено: три настройки субтитров сбрасывались при каждом закрытии приложения.",
+        "date": "2026-12-26T23:36:09Z"
+      },
+      {
+        "plateforme": "android",
+        "texte": "Réglages : page d'accueil du navigateur, enchaînement des vidéos, sauvegarde et restauration.",
+        "en": "Settings: browser home page, play videos in a row, backup and restore.",
+        "es": "Ajustes: página de inicio del navegador, encadenar vídeos, copia y restauración.",
+        "de": "Einstellungen: Startseite des Browsers, Videos nacheinander, Sichern und Wiederherstellen.",
+        "ru": "Настройки: стартовая страница браузера, видео подряд, резервная копия и восстановление.",
+        "date": "2026-12-26T23:36:09Z"
+      },
+      {
+        "plateforme": "android",
+        "texte": "Convertir ou couper le son accepte maintenant tous les formats lus par le téléphone, comme les vidéos WebM.",
+        "en": "Converting or cutting sound now accepts every format the phone can play, such as WebM videos.",
+        "es": "Convertir o cortar el sonido admite ahora todos los formatos que lee el teléfono, como los vídeos WebM.",
+        "de": "Ton umwandeln oder schneiden klappt nun mit allen Formaten, die das Telefon abspielt, etwa WebM.",
+        "ru": "Преобразование и обрезка звука работают со всеми форматами, которые читает телефон, например WebM.",
+        "date": "2026-12-26T23:36:09Z"
+      },
+      {
+        "plateforme": "android",
+        "texte": "Une vidéo coupée ou sous-titrée apparaît tout de suite dans la bibliothèque, et une copie annulée est effacée.",
+        "en": "A cut or subtitled video appears in the library right away, and a cancelled copy is deleted.",
+        "es": "Un vídeo cortado o subtitulado aparece enseguida en la biblioteca, y una copia cancelada se borra.",
+        "de": "Ein geschnittenes oder untertiteltes Video erscheint sofort in der Bibliothek; abgebrochene Kopien werden gelöscht.",
+        "ru": "Обрезанное видео или видео с субтитрами сразу появляется в медиатеке, а отменённая копия удаляется.",
+        "date": "2026-12-26T23:36:09Z"
+      },
+      {
+        "plateforme": "ios",
+        "texte": "Couper une vidéo continue quand on change d'application, et la durée annoncée tient compte de la vitesse et du passage retiré.",
+        "en": "Cutting a video continues when you switch apps, and the length shown accounts for speed and the removed part.",
+        "es": "El corte continúa al cambiar de aplicación, y la duración tiene en cuenta la velocidad y la parte eliminada.",
+        "de": "Das Schneiden läuft beim App-Wechsel weiter; die angezeigte Länge berücksichtigt Tempo und entfernten Teil.",
+        "ru": "Обрезка продолжается при смене приложения, а длительность учитывает скорость и удалённый фрагмент.",
+        "date": "2026-12-26T23:36:09Z"
+      },
       {
         "plateforme": "tous",
         "texte": "Corrigé : certaines vidéos dont l'image et le son sont séparés échouaient quand on choisissait une qualité précise.",

@@ -777,9 +777,11 @@ class BrowserPage(QWidget):
         self.notice.setVisible(bool(service) and not tab.edge and is_watch_page(text))
         self._show_over(self.reels, bool(text) and self.is_reel_site(text))
         self._show_over(self.float_download, bool(text) and self.is_video_site(text))
-        self.download_button.setEnabled(bool(text) and not service)
-        self.download_more.setEnabled(bool(text) and not service)
-        self.analyze_button.setEnabled(bool(text) and not service)
+        for button in (self.download_button, self.download_more):
+            button.setEnabled(bool(text))
+            button.setVisible(not service)
+        self.analyze_button.setEnabled(bool(text))
+        self.analyze_button.setVisible(not service)
         self._paint_foot(service)
 
     def _paint_foot(self, service=None):

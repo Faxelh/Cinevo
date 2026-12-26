@@ -172,6 +172,7 @@ class WatermarkPanel(QWidget):
         self.studio.learned.connect(self._learned)
         self.studio.shown.connect(self._shown)
         self.path, self.info, self.zones, self.images = None, {}, [], (None, None)
+        self.idle = False                 # plus rien ne cherche : à la personne de montrer le logo
         self.later = QTimer(self, singleShot=True, interval=350)
         self.later.timeout.connect(self._learn)
         self.moving = QTimer(self, singleShot=True, interval=180)
@@ -247,6 +248,7 @@ class WatermarkPanel(QWidget):
         self.path, self.info = path, info
         self.picture.image, self.picture.boxes, self.picture.chosen, self.zones, self.images = QImage(thumb) if thumb else None, [], None, [], (None, None)
         self.studio.stop()
+        self.idle = False
         self.ready.emit(False)
         if not info.get("width"):
             self._say(L("Cette vidéo ne peut pas être lue."), "")
@@ -261,7 +263,7 @@ class WatermarkPanel(QWidget):
         self.studio.stop()
 
     def _search(self):
-        self.zones = []
+        self.zones, self.idle = [], False
         self.ready.emit(False)
         self._controls(False)
         self._say(L("Cinevo cherche tout seul"), L("Il regarde ce qui ne bouge pas pendant que l'image change."), L("Recherche du filigrane…"))
@@ -269,7 +271,8 @@ class WatermarkPanel(QWidget):
 
     def _searched(self, found):
         if found is None:
-            self._say(L("Cette vidéo ne peut pas être lue."), "")
+            self._say(L("La recherche n'a pas abouti"), L("Cliquez sur « Chercher à nouveau », ou choisissez une autre vidéo."))
+            self.again.setEnabled(True)
             return
         self._controls(True)
         if found:
@@ -285,6 +288,7 @@ class WatermarkPanel(QWidget):
         self.remove.setEnabled(self.picture.chosen is not None)
         self.clear.setEnabled(bool(self.picture.boxes))
         self.zones = []
+        self.idle = not self.picture.boxes
         self.ready.emit(False)
         if not self.picture.boxes:
             self._say(L("Aucun filigrane trouvé tout seul"), L("Touchez le logo sur l'image : Cinevo reconnaît sa forme et n'efface que lui."))

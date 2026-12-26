@@ -51,6 +51,11 @@ struct ClipView: View {
 
     private var length: Double { max(0, to - from) }
 
+    /// Durée de la copie : passage gardé ou reste de la vidéo, à la vitesse choisie.
+    private var copyLength: Double {
+        (removePart ? (from > 0.1 ? from : 0) + (to < duration - 0.1 ? duration - to : 0) : length) / speed
+    }
+
     var body: some View {
         NavigationStack {
             ScrollView {
@@ -109,15 +114,22 @@ struct ClipView: View {
                         .frame(height: 74)
                 }
                 // Ce qui est gardé reste clair, le reste est assombri.
-                Rectangle()
-                    .fill(Color.black.opacity(0.55))
-                    .frame(width: proxy.size.width * CGFloat(min(1, from / total)), height: 74)
-                Rectangle()
-                    .fill(Color.black.opacity(0.55))
-                    .frame(width: proxy.size.width * CGFloat(max(0, 1 - to / total)), height: 74)
-                    .offset(x: proxy.size.width * CGFloat(min(1, to / total)))
+                if removePart {
+                    Rectangle()
+                        .fill(Color.black.opacity(0.65))
+                        .frame(width: proxy.size.width * CGFloat(min(1, length / total)), height: 74)
+                        .offset(x: proxy.size.width * CGFloat(min(1, from / total)))
+                } else {
+                    Rectangle()
+                        .fill(Color.black.opacity(0.55))
+                        .frame(width: proxy.size.width * CGFloat(min(1, from / total)), height: 74)
+                    Rectangle()
+                        .fill(Color.black.opacity(0.55))
+                        .frame(width: proxy.size.width * CGFloat(max(0, 1 - to / total)), height: 74)
+                        .offset(x: proxy.size.width * CGFloat(min(1, to / total)))
+                }
                 RoundedRectangle(cornerRadius: 10, style: .continuous)
-                    .stroke(Color.brand, lineWidth: 3)
+                    .stroke(removePart ? Color.red : Color.brand, lineWidth: 3)
                     .frame(width: max(6, proxy.size.width * CGFloat(min(1, length / total))), height: 74)
                     .offset(x: proxy.size.width * CGFloat(min(1, from / total)))
             }
@@ -187,7 +199,7 @@ struct ClipView: View {
                 Text(editing == 0 ? L("Image de début") : L("Image de fin"))
                     .font(.ui(size: 12))
                     .foregroundStyle(.secondary)
-                Text(L("Durée de l'extrait : {time}", ["time": Fmt.clock(length)]))
+                Text(L("Durée de l'extrait : {time}", ["time": Fmt.clock(copyLength)]))
                     .font(.ui(size: 15, weight: .semibold))
             }
             Spacer()
@@ -299,7 +311,7 @@ struct ClipView: View {
                         .padding(.vertical, 4)
                 }
                 .buttonStyle(.borderedProminent)
-                .disabled(length < 0.5)
+                .disabled(length < 0.5 || copyLength < 0.25)
             }
         }
     }
@@ -350,6 +362,7 @@ final class ClipExporter: ObservableObject {
 
     private var session: AVAssetExportSession?
     private var timer: Timer?
+    private let longTask = LongTask()
 
     func reset() {
         result = nil
@@ -473,9 +486,11 @@ final class ClipExporter: ObservableObject {
             failed = L("Extrait impossible pour cette vidéo.")
             return
         }
-        let target = ClipExporter.targetURL(for: source)
+        // Un fichier .mov nommé .mp4 est refusé par iOS : le nom suit le format obtenu.
+        let mp4 = export.supportedFileTypes.contains(.mp4)
+        let target = ClipExporter.targetURL(for: source, kind: mp4 ? "mp4" : "mov")
         export.outputURL = target
-        export.outputFileType = export.supportedFileTypes.contains(.mp4) ? .mp4 : .mov
+        export.outputFileType = mp4 ? .mp4 : .mov
         if let composition = composition {
             export.videoComposition = composition
         }
@@ -488,6 +503,8 @@ final class ClipExporter: ObservableObject {
         }
         export.shouldOptimizeForNetworkUse = true
         session = export
+        // L'extrait continue quand on change d'application, et l'écran reste allumé.
+        longTask.begin("clip")
         timer?.invalidate()
         timer = Timer.scheduledTimer(withTimeInterval: 0.3, repeats: true) { [weak self] _ in
             guard let self = self, let session = self.session else { return }
@@ -498,6 +515,7 @@ final class ClipExporter: ObservableObject {
                 guard let self = self else { return }
                 self.timer?.invalidate()
                 self.timer = nil
+                self.longTask.end()
                 self.running = false
                 switch export.status {
                 case .completed:
@@ -519,13 +537,13 @@ final class ClipExporter: ObservableObject {
     }
 
     /// « Ma vidéo (extrait).mp4 » à côté de l'original, sans écraser un fichier existant.
-    static func targetURL(for source: URL) -> URL {
+    static func targetURL(for source: URL, kind: String = "mp4") -> URL {
         let folder = source.deletingLastPathComponent()
         let base = source.deletingPathExtension().lastPathComponent + " (" + L("extrait") + ")"
-        var candidate = folder.appendingPathComponent(base + ".mp4")
+        var candidate = folder.appendingPathComponent(base + "." + kind)
         var n = 2
         while FileManager.default.fileExists(atPath: candidate.path) {
-            candidate = folder.appendingPathComponent(base + " \(n).mp4")
+            candidate = folder.appendingPathComponent(base + " \(n).\(kind)")
             n += 1
         }
         return candidate

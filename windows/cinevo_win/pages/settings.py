@@ -2,10 +2,12 @@
 
 import html
 import os
+import re
+import unicodedata
 
-from PySide6.QtCore import QSettings, QSize, Qt, QUrl
+from PySide6.QtCore import QLocale, QSettings, QSize, Qt, QUrl
 from PySide6.QtGui import QDesktopServices
-from PySide6.QtWidgets import (QCheckBox, QComboBox, QFileDialog, QFormLayout, QFrame, QHBoxLayout, QLabel,
+from PySide6.QtWidgets import (QCheckBox, QComboBox, QFileDialog, QFormLayout, QFrame, QHBoxLayout, QLabel, QLineEdit,
                                QListWidget, QListWidgetItem, QMessageBox, QPushButton, QScrollArea, QSpinBox,
                                QStackedWidget, QVBoxLayout, QWidget)
 
@@ -13,6 +15,16 @@ from .. import i18n, theme
 from ..i18n import L
 from ..util import glyph_icon
 from .download import QUALITIES, quality_label
+
+
+def fold(text):
+    """Minuscules sans accents : « memoire » trouve « Mémoire »."""
+    text = unicodedata.normalize("NFD", text.strip().lower())
+    return "".join(c for c in text if not unicodedata.combining(c))
+
+
+def plain(text):
+    return html.unescape(re.sub(r"<[^>]+>", " ", text))
 
 
 class SettingsPage(QWidget):
@@ -27,7 +39,15 @@ class SettingsPage(QWidget):
         outer.setSpacing(14)
         title = QLabel(L("Réglages"))
         title.setObjectName("title")
-        outer.addWidget(title)
+        self.search = QLineEdit()
+        self.search.setPlaceholderText(L("Rechercher un réglage"))
+        self.search.setClearButtonEnabled(True)
+        self.search.setFixedWidth(280)
+        self.search.textChanged.connect(self._find)
+        head = QHBoxLayout()
+        head.addWidget(title, 1)
+        head.addWidget(self.search)
+        outer.addLayout(head)
         columns = QHBoxLayout()
         columns.setSpacing(18)
         outer.addLayout(columns, 1)
@@ -46,6 +66,7 @@ class SettingsPage(QWidget):
                                   ("apps", "\uE71D", L("Nos applications")), ("help", "\uE897", L("Aide et à propos"))):
             item = QListWidgetItem(glyph_icon(glyph), label)
             item.setSizeHint(QSize(0, 44))
+            item.setData(Qt.ItemDataRole.UserRole, key)
             self.categories.addItem(item)
             scroll = QScrollArea()
             scroll.setWidgetResizable(True)
@@ -121,6 +142,13 @@ class SettingsPage(QWidget):
         self.quality.setCurrentIndex(max(0, self.quality.findData(QSettings().value("defaultQuality", "1080p"))))
         self.quality.currentIndexChanged.connect(lambda _i: QSettings().setValue("defaultQuality", self.quality.currentData()))
         form.addRow(L("Qualité par défaut"), self.quality)
+        self.voice = QComboBox()
+        self.voice.addItem(L("Voix d'origine"), "original")
+        for code in ("fr", "en", "es", "pt", "de", "it", "ar"):
+            self.voice.addItem(QLocale(code).nativeLanguageName().capitalize(), code)
+        self.voice.setToolTip(L("Quand le site propose plusieurs langues pour la même vidéo."))
+        self.voice.currentIndexChanged.connect(lambda _i: self._engine_setting("audio_language", self.voice.currentData()))
+        form.addRow(L("Langue du son"), self.voice)
         self.parallel = QSpinBox()
         self.parallel.setRange(1, 8)
         self.parallel.valueChanged.connect(lambda v: self._engine_setting("max_parallel", v))
@@ -151,13 +179,16 @@ class SettingsPage(QWidget):
         wishes.setChecked(QSettings().value("seasonWishes", True, type=bool))
         wishes.toggled.connect(self._wishes)
         accents = QHBoxLayout()
+        self.swatches = {}
         for color in theme.ACCENTS:
             swatch = QPushButton("")
             swatch.setFixedSize(26, 26)
-            swatch.setStyleSheet(f"background:{color}; border-radius:13px; border:none;")
+            swatch.setCursor(Qt.CursorShape.PointingHandCursor)
+            self.swatches[color] = swatch
             swatch.clicked.connect(lambda _c=False, value=color: self._accent(value))
             accents.addWidget(swatch)
         accents.addStretch(1)
+        self._paint_swatches()
         form.addRow(L("Couleur"), accents)
         form.addRow("", wishes)
         self.language = QComboBox()
@@ -196,7 +227,20 @@ class SettingsPage(QWidget):
         form.addRow(hint)
 
         # Lecture
-        _box, form = self._section("playback", L("Lecture"))
+        _box, form = self._section("playback", L("Vidéo"))
+        for key, label, tip in (("resumeVideo", L("Reprendre là où je m'étais arrêté"), ""),
+                                ("autoNextVideo", L("Enchaîner les vidéos"), L("À la fin, la vidéo suivante de la liste démarre toute seule."))):
+            box = QCheckBox(label)
+            box.setToolTip(tip)
+            box.setChecked(QSettings().value(key, True, type=bool))
+            box.toggled.connect(lambda on, k=key: QSettings().setValue(k, on))
+            form.addRow("", box)
+        _box, form = self._section("playback", L("Sous-titres"))
+        self.subtitle_size = QSpinBox()
+        self.subtitle_size.setRange(12, 60)
+        self.subtitle_size.setValue(int(QSettings().value("subtitleSize", 26)))
+        self.subtitle_size.valueChanged.connect(self._subtitle_size)
+        form.addRow(L("Taille des sous-titres"), self.subtitle_size)
         auto_subs = QCheckBox(L("Afficher les sous-titres trouvés à côté de la vidéo"))
         auto_subs.setChecked(QSettings().value("autoSubtitles", True, type=bool))
         auto_subs.toggled.connect(lambda on: QSettings().setValue("autoSubtitles", on))
@@ -205,6 +249,10 @@ class SettingsPage(QWidget):
         polish.setChecked(QSettings().value("subtitlePolish", True, type=bool))
         polish.toggled.connect(lambda on: QSettings().setValue("subtitlePolish", on))
         form.addRow("", polish)
+        follow = QCheckBox(L("Le mot en cours s'illumine"))
+        follow.setChecked(QSettings().value("subtitleWordFollow", False, type=bool))
+        follow.toggled.connect(self._word_follow)
+        form.addRow("", follow)
         learn = QCheckBox(L("Pause après chaque réplique"))
         learn.setChecked(QSettings().value("pauseAfterCue", False, type=bool))
         learn.toggled.connect(lambda on: QSettings().setValue("pauseAfterCue", on))
@@ -229,15 +277,19 @@ class SettingsPage(QWidget):
         _box, form = self._section("files", L("Données"))
         backup = QPushButton(L("Sauvegarder la bibliothèque"))
         backup.clicked.connect(lambda: self.engine.call_async(
-            "backup", lambda r: window.toast(L("Sauvegarde enregistrée.") if r.get("ok") else L("Sauvegarde impossible."))))
+            "backup", lambda r: [window.toast(L("Sauvegarde enregistrée.") if r.get("ok") else L("Sauvegarde impossible.")), self._show_backup()]))
+        self.backup_state = QLabel("")
+        self.backup_state.setObjectName("subtitle")
+        self.backup_state.setWordWrap(True)
+        self._show_backup()
         restore = QPushButton(L("Restaurer la sauvegarde"))
         restore.clicked.connect(self._restore)
         rescan = QPushButton(L("Relire le dossier"))
         rescan.clicked.connect(lambda: self.engine.refresh_library(force=True))
         logs = QPushButton(L("Ouvrir le dossier des journaux"))
         logs.clicked.connect(self._logs)
-        for button in (backup, restore, rescan, logs):
-            form.addRow("", button)
+        for widget in (self.backup_state, backup, restore, rescan, logs):
+            form.addRow("", widget)
         self._help()
         self.engine.ready.connect(lambda _i: self._load_engine_settings())
         if self.engine.started:
@@ -251,8 +303,9 @@ class SettingsPage(QWidget):
     def set_update(self, info):
         self.update_button.setText(L("Cinevo {version} est disponible · voir", version=info.get("version")))
         self.update_button.show()
-        row = self.categories.count() - 1
-        self.categories.item(row).setText("● " + L("Mises à jour"))
+        for row in range(self.categories.count()):
+            if self.categories.item(row).data(Qt.ItemDataRole.UserRole) == "updates":
+                self.categories.item(row).setText("● " + L("Mises à jour"))
 
     def _news(self):
         """Historique des nouveautés de Cinevo Windows, classées comme sur iPhone."""
@@ -348,10 +401,12 @@ class SettingsPage(QWidget):
 
     def _load_engine_settings(self):
         def done(values):
-            self._loading = True
             self.parallel.blockSignals(True)
-            self.parallel.setValue(int(values.get("max_parallel") or 3))
+            self.parallel.setValue(int(values.get("max_parallel") or 2))
             self.parallel.blockSignals(False)
+            self.voice.blockSignals(True)
+            self.voice.setCurrentIndex(max(0, self.voice.findData(values.get("audio_language") or "original")))
+            self.voice.blockSignals(False)
             for key, box in self.toggles.items():
                 box.blockSignals(True)
                 box.setChecked(bool(values.get(key)))
@@ -367,6 +422,9 @@ class SettingsPage(QWidget):
     def showEvent(self, event):
         super().showEvent(event)
         self._fill_accounts()
+        self.subtitle_size.blockSignals(True)          # peut avoir changé dans le lecteur
+        self.subtitle_size.setValue(self.window_.video.view.size_points)
+        self.subtitle_size.blockSignals(False)
 
     def _fill_accounts(self):
         while self.accounts.count():
@@ -402,7 +460,15 @@ class SettingsPage(QWidget):
         if path:
             QSettings().setValue("documents", path)
             self.folder.setText(path)
-            QMessageBox.information(self, L("Dossier"), L("Redémarrez Cinevo pour utiliser le nouveau dossier."))
+            self.window_.offer_restart(L("Dossier"), L("Redémarrez Cinevo pour utiliser le nouveau dossier."))
+
+    def _subtitle_size(self, value):
+        QSettings().setValue("subtitleSize", value)
+        self.window_.video.view.size_points = value
+
+    def _word_follow(self, on):
+        QSettings().setValue("subtitleWordFollow", on)
+        self.window_.video.word_follow = on
 
     def _theme(self):
         QSettings().setValue("theme", self.theme_choice.currentData())
@@ -411,17 +477,27 @@ class SettingsPage(QWidget):
     def _accent(self, color):
         QSettings().setValue("accent", color)
         self.window_.apply_theme()
+        self._paint_swatches()
+
+    def _paint_swatches(self):
+        """La couleur choisie porte une coche."""
+        for color, swatch in self.swatches.items():
+            swatch.setText("✓" if color == theme.accent() else "")
+            swatch.setStyleSheet(f"background:{color}; color:white; font-weight:700; padding:0; border-radius:13px; border:none;")
 
     def _language(self):
         i18n.set_language(self.language.currentData())
         self.engine.call_async("language", None, language=i18n.code())
-        QMessageBox.information(self, L("Langue"), L("Redémarrez Cinevo pour changer la langue partout."))
+        self.window_.offer_restart(L("Langue"), L("Redémarrez Cinevo pour changer la langue partout."))
 
     def _gpu(self, on):
         QSettings().setValue("browserGpu", on)
-        self.window_.toast(L("Redémarrez Cinevo pour appliquer ce réglage."))
+        self.window_.offer_restart(L("Navigateur"), L("Redémarrez Cinevo pour appliquer ce réglage."))
 
     def _forget(self):
+        if QMessageBox.question(self, L("Navigateur"), L("Se déconnecter de tous les sites ? Il faudra vous reconnecter à chacun.")) \
+                != QMessageBox.StandardButton.Yes:
+            return
         self.window_.browser.forget_cookies()
         self._fill_accounts()
         self.engine.call_async("forget_cookies", None)
@@ -433,6 +509,39 @@ class SettingsPage(QWidget):
             return
         self.engine.call_async("restore", lambda r: (self.engine.refresh_library(),
                                self.window_.toast(L("Bibliothèque restaurée.") if r.get("ok") else L("Aucune sauvegarde trouvée."))))
+
+    def _show_backup(self):
+        """La date de la sauvegarde, pour savoir ce que l'on restaurerait."""
+        from datetime import datetime
+        from faxel.bridge import BACKUP_NAME
+        from ..engine import documents_dir
+        try:
+            moment = datetime.fromtimestamp(os.path.getmtime(os.path.join(documents_dir(), BACKUP_NAME)))
+        except OSError:
+            self.backup_state.setText(L("Aucune sauvegarde pour l'instant."))
+            return
+        self.backup_state.setText(L("Dernière sauvegarde : {date}", date=moment.strftime("%d/%m/%Y %H:%M")))
+
+    def _find(self, text):
+        """Garde les catégories qui contiennent ces mots, et montre le premier réglage trouvé."""
+        words = fold(text)
+        first = None
+        for row in range(self.categories.count()):
+            scroll = self.stack.widget(row)
+            hits = [w for kind in (QCheckBox, QPushButton, QLabel) for w in scroll.widget().findChildren(kind)
+                    if words and words in fold(plain(w.text()))]
+            shown = not words or bool(hits) or words in fold(self.categories.item(row).text())
+            self.categories.item(row).setHidden(not shown)
+            if words and shown and first is None:
+                first = (row, scroll, hits[0] if hits else None)
+        if first:
+            row, scroll, hit = first
+            self.stack.setCurrentIndex(row)
+            self.categories.blockSignals(True)
+            self.categories.setCurrentRow(row)
+            self.categories.blockSignals(False)
+            if hit:
+                scroll.ensureWidgetVisible(hit, 0, 120)
 
     def _logs(self):
         from ..engine import data_dir

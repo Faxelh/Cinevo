@@ -37,6 +37,12 @@ class SingleInstance(QObject):
         self.server.newConnection.connect(self._again)
         self.server.listen(name)
 
+    def release(self):
+        """Laisse la place à la fenêtre qui va s'ouvrir (redémarrage)."""
+        if self.server:
+            self.server.close()
+            self.server = None
+
     def _again(self):
         while self.server.hasPendingConnections():
             self.server.nextPendingConnection().deleteLater()

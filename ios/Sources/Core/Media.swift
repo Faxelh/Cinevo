@@ -187,12 +187,12 @@ extension PhotoSaver {
         let preset = [AVAssetExportPreset1280x720, AVAssetExportPresetMediumQuality, AVAssetExportPresetHighestQuality]
             .first(where: { presets.contains($0) })
         guard let preset, let export = AVAssetExportSession(asset: asset, presetName: preset) else {
-            completion(nil, "Photos refuse ce format vidéo et Cinevo n'a pas pu le convertir.")
+            completion(nil, L("Photos refuse ce format vidéo et Cinevo n'a pas pu le convertir."))
             return
         }
         let type: AVFileType = export.supportedFileTypes.contains(.mp4) ? .mp4 : .mov
         guard export.supportedFileTypes.contains(type) else {
-            completion(nil, "Aucun format compatible avec Photos n'est disponible pour cette vidéo.")
+            completion(nil, L("Photos refuse ce format vidéo et Cinevo n'a pas pu le convertir."))
             return
         }
         let ext = type == .mp4 ? "mp4" : "mov"
@@ -211,7 +211,7 @@ extension PhotoSaver {
                         convertVideoForPhotos(source, retry: false, completion: completion)
                         return
                     }
-                    completion(nil, export.error?.localizedDescription ?? "La conversion vidéo a échoué.")
+                    completion(nil, export.error?.localizedDescription ?? L("Photos refuse ce format vidéo et Cinevo n'a pas pu le convertir."))
                     return
                 }
                 completion(target, nil)
@@ -243,12 +243,15 @@ enum MediaCompressor {
         export.outputFileType = .m4a
         export.shouldOptimizeForNetworkUse = true
         exportSession?(export)
+        let longTask = LongTask()
+        longTask.begin("audio")
         let progressTimer = Timer.scheduledTimer(withTimeInterval: 0.2, repeats: true) { _ in
             DispatchQueue.main.async { progress?(Double(export.progress)) }
         }
         export.exportAsynchronously {
             DispatchQueue.main.async {
                 progressTimer.invalidate()
+                longTask.end()
                 if export.status == .completed {
                     progress?(1)
                     completion(.success(()))

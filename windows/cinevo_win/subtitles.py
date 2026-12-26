@@ -82,9 +82,23 @@ def find(video_path):
             continue
         for other in sorted(names):
             low = other.lower()
-            if low.endswith(EXTENSIONS) and (low.startswith(stem) or place != folder):
-                found.append(os.path.join(place, other))
-    return found
+            # « Épisode 1 » ne prend pas les sous-titres de « Épisode 10 ».
+            same = low.startswith(stem) and not low[len(stem):len(stem) + 1].isalnum()
+            if low.endswith(EXTENSIONS) and (same or place != folder):
+                path = os.path.join(place, other)
+                if not any(os.path.normcase(path) == os.path.normcase(known) for _rank, known in found):
+                    found.append((0 if same else 1, path))
+    return [path for _rank, path in sorted(found, key=lambda item: item[0])]
+
+
+def write_srt(cues, path):
+    """Répliques en SRT UTF-8, quel que soit le fichier de départ (VTT, Windows-1252…)."""
+    def stamp(seconds):
+        ms = max(0, round(seconds * 1000))
+        return f"{ms // 3600000:02d}:{ms // 60000 % 60:02d}:{ms // 1000 % 60:02d},{ms % 1000:03d}"
+    with open(path, "w", encoding="utf-8", newline="\n") as handle:
+        for number, cue in enumerate(cues, 1):
+            handle.write(f"{number}\n{stamp(cue[0])} --> {stamp(cue[1])}\n{cue[2].strip()}\n\n")
 
 
 def text_at(cues, seconds):

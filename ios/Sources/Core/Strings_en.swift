@@ -1757,4 +1757,7 @@ let EN: [String: String] = [
     "Un petit mot (facultatif)": "A short note (optional)",
     "Classement de la semaine": "This week's ranking",
     "Vous": "You",
+    "Se déconnecter de tous les sites ? Il faudra vous reconnecter à chacun.": "Sign out of all sites? You will have to sign in again to each one.",
+    "Aucune publicité, compte facultatif": "No ads, account optional",
+    "Photos refuse ce format vidéo et Cinevo n'a pas pu le convertir.": "Photos does not accept this video format and Cinevo could not convert it.",
 ]

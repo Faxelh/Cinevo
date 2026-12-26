@@ -135,6 +135,14 @@ fun SubtitleBurnDialog(source: File, cues: List<SubtitleFormat.Cue>, onClose: ()
     var style by remember { mutableStateOf(false) }
     val usable = remember(cues) { cues.filter { it.end > it.start && SubtitleBurn.plain(it.text).isNotBlank() }.sortedBy { it.start } }
     val running = transformer != null
+    var making by remember { mutableStateOf<File?>(null) }
+
+    /** Annulé : la copie à moitié faite ne reste pas dans la bibliothèque. */
+    fun abandon() {
+        transformer?.cancel()
+        transformer = null
+        making?.delete()
+    }
 
     KeepScreenOn(transformer != null)
     LaunchedEffect(transformer) {
@@ -145,7 +153,7 @@ fun SubtitleBurnDialog(source: File, cues: List<SubtitleFormat.Cue>, onClose: ()
             delay(250)
         }
     }
-    DisposableEffect(Unit) { onDispose { transformer?.cancel() } }
+    DisposableEffect(Unit) { onDispose { if (transformer != null) abandon() } }
 
     AlertDialog(
         onDismissRequest = { if (!running) onClose() },
@@ -171,11 +179,12 @@ fun SubtitleBurnDialog(source: File, cues: List<SubtitleFormat.Cue>, onClose: ()
         },
         confirmButton = {
             when {
-                running -> TextButton(onClick = { transformer?.cancel(); transformer = null }) { Text(str(R.string.cancel)) }
+                running -> TextButton(onClick = { abandon() }) { Text(str(R.string.cancel)) }
                 done != null -> TextButton(onClick = onClose) { Text(str(R.string.close)) }
                 else -> TextButton(enabled = usable.isNotEmpty(), onClick = {
                     error = null
                     val target = SubtitleBurn.target(source)
+                    making = target
                     try {
                         val height = runCatching {
                             val r = MediaMetadataRetriever()
@@ -201,7 +210,7 @@ fun SubtitleBurnDialog(source: File, cues: List<SubtitleFormat.Cue>, onClose: ()
                                 override fun onCompleted(composition: Composition, result: ExportResult) {
                                     transformer = null
                                     done = target
-                                    runCatching { Engine.refreshLibrary() }
+                                    runCatching { Engine.rescan() }
                                 }
                                 override fun onError(composition: Composition, result: ExportResult, exception: ExportException) {
                                     transformer = null

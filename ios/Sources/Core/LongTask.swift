@@ -24,6 +24,12 @@ final class LongTask {
 
     deinit {
         let id = identifier
-        if id != .invalid { DispatchQueue.main.async { UIApplication.shared.endBackgroundTask(id) } }
+        guard id != .invalid else { return }
+        // Écran fermé en plein travail : sans ce décompte, le téléphone ne se mettait plus jamais en veille.
+        DispatchQueue.main.async {
+            UIApplication.shared.endBackgroundTask(id)
+            LongTask.active = max(0, LongTask.active - 1)
+            if LongTask.active == 0 { UIApplication.shared.isIdleTimerDisabled = false }
+        }
     }
 }

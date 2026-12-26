@@ -1757,4 +1757,7 @@ let RU: [String: String] = [
     "Un petit mot (facultatif)": "Короткая записка (необязательно)",
     "Classement de la semaine": "Рейтинг недели",
     "Vous": "Вы",
+    "Se déconnecter de tous les sites ? Il faudra vous reconnecter à chacun.": "Выйти со всех сайтов? Придётся снова войти на каждый.",
+    "Aucune publicité, compte facultatif": "Без рекламы, аккаунт по желанию",
+    "Photos refuse ce format vidéo et Cinevo n'a pas pu le convertir.": "Фото не принимает этот формат, и Cinevo не смог его преобразовать.",
 ]

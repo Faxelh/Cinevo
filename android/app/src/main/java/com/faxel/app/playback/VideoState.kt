@@ -49,6 +49,9 @@ object VideoState {
     /** « Épisode suivant » annulé pour cette vidéo. */
     var cancelAutoNext by mutableStateOf(false)
         private set
+
+    /** La vidéo suivante ne démarre pas seule : annulée cette fois, ou réglage désactivé. */
+    val stopsAtEnd: Boolean get() = cancelAutoNext || !Prefs.autoNextVideo.value
     var sleepEnd by mutableStateOf<Long?>(null)
         private set
     var sleepAtEnd by mutableStateOf(false)
@@ -153,7 +156,7 @@ object VideoState {
         exo.repeatMode = if (repeatOne) Player.REPEAT_MODE_ONE else Player.REPEAT_MODE_OFF
         handler.removeCallbacks(countdownTick)
         nextCountdown = null
-        exo.pauseAtEndOfMediaItems = false
+        exo.pauseAtEndOfMediaItems = sleepAtEnd || stopsAtEnd
         exo.setPlaybackSpeed(speed)
         exo.prepare()
         exo.play()
@@ -407,7 +410,7 @@ object VideoState {
                 handler.removeCallbacks(countdownTick)
                 nextCountdown = null
                 cancelAutoNext = false
-                player?.pauseAtEndOfMediaItems = sleepAtEnd
+                player?.pauseAtEndOfMediaItems = sleepAtEnd || stopsAtEnd
             }
         }
 
@@ -607,7 +610,7 @@ object VideoState {
                 handler.postDelayed(this, 1_000)
             } else {
                 stopCountdown()
-                if (exo.hasNextMediaItem() && !cancelAutoNext) {
+                if (exo.hasNextMediaItem() && !stopsAtEnd) {
                     exo.seekToNextMediaItem()
                     exo.play()
                 }
@@ -628,7 +631,7 @@ object VideoState {
         handler.removeCallbacks(countdownTick)
         if (nextCountdown != null) {
             nextCountdown = null
-            player?.pauseAtEndOfMediaItems = sleepAtEnd || cancelAutoNext
+            player?.pauseAtEndOfMediaItems = sleepAtEnd || stopsAtEnd
         }
     }
 
@@ -637,7 +640,7 @@ object VideoState {
         handler.removeCallbacks(sleepRunnable)
         sleepEnd = null
         sleepAtEnd = minutes == -1
-        player?.pauseAtEndOfMediaItems = sleepAtEnd || cancelAutoNext
+        player?.pauseAtEndOfMediaItems = sleepAtEnd || stopsAtEnd
         if (minutes > 0) {
             sleepEnd = System.currentTimeMillis() + minutes * 60_000L
             handler.postDelayed(sleepRunnable, minutes * 60_000L)

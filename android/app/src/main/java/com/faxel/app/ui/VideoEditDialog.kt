@@ -95,6 +95,7 @@ fun VideoEditDialog(file: File? = VideoState.current, onClose: () -> Unit) {
     var done by remember { mutableStateOf<File?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
     val running = transformer != null
+    var making by remember { mutableStateOf<File?>(null) }
 
     KeepScreenOn(transformer != null)
     LaunchedEffect(transformer) {
@@ -116,6 +117,9 @@ fun VideoEditDialog(file: File? = VideoState.current, onClose: () -> Unit) {
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(str(R.string.ve_keep, clock(range.start.toLong()), clock(range.endInclusive.toLong())), fontSize = 13.sp)
+                // Durée de la copie, vitesse et passage retiré compris.
+                val part = range.endInclusive - range.start
+                Text(str(R.string.ve_length, clock(((if (removePart) total - part else part) / speed).toLong())), fontSize = 15.sp, color = accent)
                 RangeSlider(
                     value = range,
                     onValueChange = { if (it.endInclusive - it.start >= 500f) range = it },
@@ -169,7 +173,7 @@ fun VideoEditDialog(file: File? = VideoState.current, onClose: () -> Unit) {
         },
         confirmButton = {
             if (running) {
-                TextButton(onClick = { transformer?.cancel(); transformer = null }) { Text(str(R.string.ai_stop)) }
+                TextButton(onClick = { transformer?.cancel(); transformer = null; making?.delete() }) { Text(str(R.string.ai_stop)) }
             } else {
                 Button(enabled = file != null, onClick = {
                     val input = file ?: return@Button
@@ -181,6 +185,7 @@ fun VideoEditDialog(file: File? = VideoState.current, onClose: () -> Unit) {
                     var n = 2
                     while (output.exists()) output = File(input.parentFile, "$stem ${n++}.mp4")
                     val target = output
+                    making = target
                     try {
                         fun clip(from: Long, to: Long): MediaItem = MediaItem.Builder()
                             .setUri(Uri.fromFile(input))
@@ -198,11 +203,9 @@ fun VideoEditDialog(file: File? = VideoState.current, onClose: () -> Unit) {
                         require(parts.isNotEmpty()) { str(R.string.ve_failed) }
                         val effects = mutableListOf<Effect>()
                         if (mirror) effects += ScaleAndRotateTransformation.Builder().setScale(-1f, 1f).build()
-                        val audio = mutableListOf<androidx.media3.common.audio.AudioProcessor>()
                         if (speed != 1f) {
                             // Vitesse : image accélérée ou ralentie, son ajusté sans changer de hauteur.
                             effects += androidx.media3.effect.SpeedChangeEffect(speed)
-                            audio += androidx.media3.common.audio.SonicAudioProcessor().apply { setSpeed(speed); setPitch(1f) }
                         }
                         // Media3 tourne dans le sens inverse des aiguilles d'une montre.
                         if (quarter != 0) effects += ScaleAndRotateTransformation.Builder()
@@ -211,7 +214,8 @@ fun VideoEditDialog(file: File? = VideoState.current, onClose: () -> Unit) {
                         val edited = parts.map { part ->
                             EditedMediaItem.Builder(part)
                                 .setRemoveAudio(mute)
-                                .setEffects(Effects(audio.toList(), effects.toList()))
+                                // Un réglage de vitesse par passage : partagé, il coupait le son du deuxième.
+                                .setEffects(Effects(tempo(speed), effects.toList()))
                                 .build()
                         }
                         val composition = Composition.Builder(listOf(androidx.media3.transformer.EditedMediaItemSequence(edited))).build()
@@ -222,7 +226,7 @@ fun VideoEditDialog(file: File? = VideoState.current, onClose: () -> Unit) {
                                 override fun onCompleted(composition: Composition, result: ExportResult) {
                                     transformer = null
                                     done = target
-                                    runCatching { Engine.refreshLibrary() }
+                                    runCatching { Engine.rescan() }
                                 }
                                 override fun onError(composition: Composition, result: ExportResult, exception: ExportException) {
                                     transformer = null
@@ -245,6 +249,12 @@ fun VideoEditDialog(file: File? = VideoState.current, onClose: () -> Unit) {
     )
 }
 
+
+/** Son accéléré ou ralenti sans changer de hauteur. */
+@OptIn(UnstableApi::class)
+private fun tempo(speed: Float): List<androidx.media3.common.audio.AudioProcessor> =
+    if (speed == 1f) emptyList()
+    else listOf(androidx.media3.common.audio.SonicAudioProcessor().apply { setSpeed(speed); setPitch(1f) })
 
 @Composable
 private fun Pill(label: String, on: Boolean, enabled: Boolean, onClick: () -> Unit) {

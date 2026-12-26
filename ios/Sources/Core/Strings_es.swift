@@ -1756,4 +1756,7 @@ let ES: [String: String] = [
     "Un petit mot (facultatif)": "Una nota (opcional)",
     "Classement de la semaine": "Clasificación de la semana",
     "Vous": "Tú",
+    "Se déconnecter de tous les sites ? Il faudra vous reconnecter à chacun.": "¿Cerrar sesión en todos los sitios? Tendrá que volver a iniciar sesión en cada uno.",
+    "Aucune publicité, compte facultatif": "Sin publicidad, cuenta opcional",
+    "Photos refuse ce format vidéo et Cinevo n'a pas pu le convertir.": "Fotos no acepta este formato y Cinevo no pudo convertirlo.",
 ]

@@ -482,7 +482,7 @@ class VideoPlayer(QWidget):
         self.seek.marks = []
         self.player.setSource(QUrl.fromEncoded(path.encode()) if online else QUrl.fromLocalFile(path))
         saved = int(QSettings().value("pos/" + path, 0))
-        self._resume_at = saved - 1500 if saved > 10_000 else None
+        self._resume_at = saved - 1500 if saved > 10_000 and QSettings().value("resumeVideo", True, type=bool) else None
         self.player.setPlaybackRate(float(QSettings().value("videoSpeed", 1.0)))
         self._update_speed_label()
         self.player.play()
@@ -550,7 +550,7 @@ class VideoPlayer(QWidget):
             self._resume_at = None
         elif status == QMediaPlayer.MediaStatus.EndOfMedia:
             QSettings().remove("pos/" + self.current())
-            if self.index < len(self.files) - 1:
+            if self.index < len(self.files) - 1 and QSettings().value("autoNextVideo", True, type=bool):
                 self.play_index(self.index + 1)
 
     def toggle(self):
