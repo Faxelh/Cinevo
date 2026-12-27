@@ -238,7 +238,7 @@ def op_import_text(args):
     from faxel.core import platforms
     urls, _dupes = platforms.dedupe(platforms.extract_urls(args.get("text") or ""))
     return op_import({"items": [{"url": url} for url in urls[:50]], "media_type": args.get("media_type"),
-                      "quality": args.get("quality")})
+                      "quality": args.get("quality"), "options": args.get("options")})
 
 
 def op_analyze(args):

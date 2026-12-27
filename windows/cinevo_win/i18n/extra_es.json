@@ -355,5 +355,8 @@
 "Il n'y a plus assez de place sur le disque.": "No queda espacio suficiente en el disco.",
 "Windows refuse d'écrire dans ce dossier.": "Windows no permite escribir en esta carpeta.",
 "Le fichier a été déplacé ou supprimé.": "El archivo se movió o se eliminó.",
-"Ce fichier ne contient pas de son ou d'image à traiter.": "Este archivo no contiene sonido ni imagen que procesar."
+"Ce fichier ne contient pas de son ou d'image à traiter.": "Este archivo no contiene sonido ni imagen que procesar.",
+"Doublage : lire à voix haute": "Doblaje: leer en voz alta",
+"Langue des sous-titres non reconnue.": "Idioma de los subtítulos no reconocido.",
+"Aucune voix « {langue} » sur ce PC. Ajoutez-la dans Windows : Paramètres › Heure et langue › Voix.": "No hay ninguna voz «{langue}» en este PC. Añádela en Windows: Configuración › Hora e idioma › Voz."
 }

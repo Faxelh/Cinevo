@@ -139,6 +139,8 @@ data class Analysis(
     val photoCount: Int,
     val platformName: String,
     val playlistUrl: String,
+    /** Voix que l'on peut demander au site, en plus de la voix d'origine. */
+    val voices: List<String>,
 ) {
     val isPlaylist: Boolean get() = kind == "playlist" || entries.size > 1
     val isPhoto: Boolean get() = kind == "photo" || photoCount > 0
@@ -163,6 +165,7 @@ data class Analysis(
                 photoCount = (o.num("photo_count") ?: 0.0).toInt(),
                 platformName = o.str("platform_name"),
                 playlistUrl = o.str("playlist_url"),
+                voices = o.optJSONArray("voices")?.let { v -> (0 until v.length()).map { v.optString(it) }.filter { it.isNotBlank() } } ?: emptyList(),
             )
         }
     }

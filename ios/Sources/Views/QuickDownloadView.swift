@@ -21,6 +21,7 @@ struct QuickDownloadSheet: View {
     @State private var message: String?
     @State private var media = UserDefaults.standard.string(forKey: "defaultMedia") ?? "video"
     @State private var quality = UserDefaults.standard.string(forKey: "defaultQuality") ?? "Meilleure"
+    @State private var voice = ""
     @State private var added = false
     @State private var playlistLoading = false
 
@@ -82,6 +83,10 @@ struct QuickDownloadSheet: View {
                                 }
                             }
                         }
+                    }
+
+                    if let info = analysis {
+                        VoicePicker(voices: info.voices, voice: $voice)
                     }
 
                     Button(action: start) {
@@ -202,9 +207,40 @@ struct QuickDownloadSheet: View {
     }
 
     private func enqueue(_ items: [[String: Any]]) {
-        model.quickDownload(items, media: media, quality: media == "audio" ? "Meilleure" : quality)
+        model.quickDownload(items, media: media, quality: media == "audio" ? "Meilleure" : quality, voice: voice)
         UINotificationFeedbackGenerator().notificationOccurred(.success)
         withAnimation { added = true }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.9) { dismiss() }
+    }
+}
+
+
+/// Voix à télécharger : celle d'origine, ou le doublage du site quand il en propose un.
+struct VoicePicker: View {
+    let voices: [String]
+    @Binding var voice: String
+
+    var body: some View {
+        if !voices.isEmpty {
+            VStack(alignment: .leading, spacing: 4) {
+                HStack {
+                    Label(L("Voix"), systemImage: "waveform")
+                        .font(.ui(size: 15, weight: .semibold))
+                    Spacer()
+                    Picker(L("Voix"), selection: $voice) {
+                        Text(L("Voix d'origine")).tag("")
+                        ForEach(voices, id: \.self) { code in
+                            Text(Locale.current.localizedString(forIdentifier: code)?.capitalized ?? code).tag(code)
+                        }
+                    }
+                    .labelsHidden()
+                }
+                if !voice.isEmpty {
+                    Text(L("Si le site n'a pas cette voix pour cette vidéo, la voix d'origine est gardée."))
+                        .font(.ui(size: 12))
+                        .foregroundColor(.secondary)
+                }
+            }
+        }
     }
 }

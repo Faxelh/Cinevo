@@ -81,12 +81,15 @@ object DownloadModel {
     var media by mutableStateOf(Prefs.defaultMedia.value)
     var quality by mutableStateOf(Prefs.defaultQuality.value)
     var sent by mutableStateOf<Int?>(null)
+    /** Voix demandée au site ; vide : la voix d'origine. */
+    var voice by mutableStateOf("")
 
     fun analyze(url: String, playlist: Boolean = false) {
         val clean = url.trim()
         if (clean.isBlank()) return
         link = clean
         analyzing = true
+        voice = ""
         analysis = null
         error = null
         sent = null
@@ -106,7 +109,7 @@ object DownloadModel {
     fun download(info: Analysis) {
         val items = if (info.isPlaylist && info.entries.isNotEmpty()) info.entries.map { Triple(it.first, it.second, null as String?) }
         else listOf(Triple(info.url.ifBlank { link }, info.title, null as String?))
-        Engine.download(items, media, if (media == "audio") BEST else quality) { count ->
+        Engine.download(items, media, if (media == "audio") BEST else quality, voice) { count ->
             sent = count
             analysis = null
             link = ""
@@ -265,6 +268,21 @@ private fun MediaChoice(info: Analysis?) {
     }
 }
 
+/** Voix d'origine, ou le doublage du site quand il en propose un. */
+@Composable
+private fun VoiceChoice(voices: List<String>) {
+    val model = DownloadModel
+    Column(Modifier.padding(top = 12.dp)) {
+        Text(stringResource(R.string.voice_title), color = Muted, fontSize = 13.sp)
+        Spacer(Modifier.height(6.dp))
+        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Chip(stringResource(R.string.voice_original), model.voice.isEmpty()) { model.voice = "" }
+            voices.forEach { code -> Chip(languageLabel(code), model.voice == code) { model.voice = code } }
+        }
+        if (model.voice.isNotEmpty()) Text(stringResource(R.string.voice_note), color = Muted, fontSize = 12.sp, modifier = Modifier.padding(top = 4.dp))
+    }
+}
+
 @Composable
 private fun AnalyzingCard() {
     Card(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp)) {
@@ -315,6 +333,7 @@ private fun AnalysisCard(info: Analysis) {
             }
             Spacer(Modifier.height(12.dp))
             if (!info.isPhoto) MediaChoice(info)
+            if (info.voices.isNotEmpty()) VoiceChoice(info.voices)
             Spacer(Modifier.height(12.dp))
             Button(
                 onClick = { model.download(info) },

@@ -377,8 +377,6 @@
     <string name="cp_from_photos">Video aus Fotos</string>
     <string name="cp_no_gallery">Galerie konnte nicht geöffnet werden</string>
     <string name="cp_no_video2">Video nicht gefunden.</string>
-    <string name="db_title_fr">Französische Synchronisation</string>
-    <string name="db_active">Die Synchronisation läuft: die Originalstimme ist stumm.</string>
     <string name="db_stop">Synchronisation beenden</string>
     <string name="db_no_subs_1">Keine Untertiteldatei für dieses Video. Cinevo kann die Stimme anhören und sie </string>
     <string name="db_no_subs_2">selbst auf diesem Telefon aufschreiben und dann synchronisieren. Rechnen Sie bei einem Film mit einigen Minuten.</string>
@@ -389,10 +387,9 @@
     <string name="db_language">Sprache des Videos</string>
     <string name="db_quality_note">• Die Qualität hängt von den Untertiteln ab: ein Video mit Musik oder Lärm oder ungenaue Untertitel ergeben eine weniger treffende Synchronisation.</string>
     <string name="db_listening">Video wird angehört: %1$s %%</string>
-    <string name="db_translating">Übersetzung ins Französische…</string>
+    <string name="db_translating">Übersetzung…</string>
     <string name="db_no_lines">Keine brauchbare Zeile in diesen Untertiteln.</string>
     <string name="db_failed">Die Synchronisation ist fehlgeschlagen.</string>
-    <string name="db_dub_fr">Auf Französisch synchronisieren</string>
     <string name="hm_convert">Video in Audio umwandeln</string>
     <string name="hm_compress">Video komprimieren</string>
     <string name="hm_free_space">Speicher freigeben</string>
@@ -1323,4 +1320,12 @@
     <string name="fe_reply">Antworten…</string>
     <string name="fe_edit">Meine Meinung ändern</string>
     <string name="pro_email_or_name">E-Mail oder Benutzername</string>
+    <string name="voice_title">Stimme</string>
+    <string name="voice_original">Originalstimme</string>
+    <string name="voice_note">Hat die Website diese Stimme für das Video nicht, bleibt die Originalstimme.</string>
+    <string name="db_title">Synchronisation</string>
+    <string name="db_active_in">Synchronisation aktiv: %1$s. Die Originalstimme ist stumm.</string>
+    <string name="db_voice_missing">Dieses Telefon hat keine Stimme „%1$s“. Installieren: Android-Einstellungen › Sprachausgabe.</string>
+    <string name="db_never_alone">Die Synchronisation startet nie von selbst: Das Video behält seine Originalstimme, bis Sie sie hier starten.</string>
+    <string name="db_dub_in">Synchronisieren: %1$s</string>
 </resources>

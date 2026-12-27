@@ -355,5 +355,8 @@
 "Il n'y a plus assez de place sur le disque.": "На диске недостаточно места.",
 "Windows refuse d'écrire dans ce dossier.": "Windows не разрешает запись в эту папку.",
 "Le fichier a été déplacé ou supprimé.": "Файл перемещён или удалён.",
-"Ce fichier ne contient pas de son ou d'image à traiter.": "В файле нет звука или изображения для обработки."
+"Ce fichier ne contient pas de son ou d'image à traiter.": "В файле нет звука или изображения для обработки.",
+"Doublage : lire à voix haute": "Дубляж: читать вслух",
+"Langue des sous-titres non reconnue.": "Язык субтитров не распознан.",
+"Aucune voix « {langue} » sur ce PC. Ajoutez-la dans Windows : Paramètres › Heure et langue › Voix.": "На этом ПК нет голоса «{langue}». Добавьте его в Windows: Параметры › Время и язык › Речь."
 }

@@ -1780,4 +1780,13 @@ let ES: [String: String] = [
     "E-mail ou nom d'utilisateur": "Correo o nombre de usuario",
     "Écrivez une question et au moins deux choix.": "Escriba una pregunta y al menos dos opciones.",
     "Identifiant ou mot de passe incorrect.": "Usuario, correo o contraseña incorrectos.",
+    "Si le site n'a pas cette voix pour cette vidéo, la voix d'origine est gardée.": "Si el sitio no tiene esta voz para este vídeo, se conserva la voz original.",
+    "Langues": "Idiomas",
+    "Doublage actif : {langue}": "Doblaje activo: {langue}",
+    "Le doublage ne démarre jamais tout seul : la vidéo garde sa voix d'origine tant que vous ne le lancez pas ici.": "El doblaje nunca empieza solo: el vídeo conserva su voz original hasta que lo inicies aquí.",
+    "Pour une voix bien plus naturelle sans Internet, téléchargez une voix « Premium » : Réglages › Accessibilité › Contenu énoncé › Voix › {langue}.": "Para una voz mucho más natural sin Internet, descarga una voz «Premium»: Ajustes › Accesibilidad › Contenido leído › Voces › {langue}.",
+    "Voix du doublage": "Voz del doblaje",
+    "Doubler en {langue}": "Doblar a: {langue}",
+    "Traduction en {langue}…": "Traduciendo a: {langue}…",
+    "iOS 18 ou plus est nécessaire pour la traduction sur l'iPhone. En dessous, seul un doublage à partir de sous-titres déjà dans la langue voulue est possible.": "Se necesita iOS 18 o posterior para traducir en el iPhone. Con versiones anteriores solo se puede doblar a partir de subtítulos ya en el idioma elegido.",
 ]

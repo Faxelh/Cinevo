@@ -18,7 +18,7 @@ from PySide6.QtWidgets import (QFileDialog, QFrame, QGraphicsDropShadowEffect, Q
                                QGraphicsView, QHBoxLayout, QLabel, QMenu, QPushButton, QSlider, QToolTip,
                                QVBoxLayout, QWidget)
 
-from . import series, subtitles, theme
+from . import series, subtitles, theme, voiceover
 from .i18n import L
 from .util import clock
 
@@ -229,6 +229,8 @@ class VideoPlayer(QWidget):
         self.audio = QAudioOutput(self)
         self.audio.setVolume(float(QSettings().value("videoVolume", 0.9)))
         self.player.setAudioOutput(self.audio)
+        self.voiceover = voiceover.Voiceover(self, self.audio)
+        self._voice_at = 0.0
         self.view = _VideoView()
         self.player.setVideoOutput(self.view.video)
         self.mini = None
@@ -455,6 +457,7 @@ class VideoPlayer(QWidget):
 
     def play_index(self, index):
         self._save_position()
+        self.voiceover.stop()
         self._countdown = None
         self.index = index
         path = self.files[index]
@@ -588,6 +591,7 @@ class VideoPlayer(QWidget):
         self._flash(f"{place} · {self.title.text()}")
 
     def close_player(self):
+        self.voiceover.stop()
         self.close_mini(resume=False)
         self._save_position()
         self._save_timer.stop()
@@ -684,6 +688,7 @@ class VideoPlayer(QWidget):
         playing = state == QMediaPlayer.PlaybackState.PlayingState
         self.play_button.setText(theme.ICON["pause" if playing else "play"])
         if not playing:
+            self.voiceover.hush()
             self.show_controls()
             self._hide_timer.stop()
         else:
@@ -698,6 +703,12 @@ class VideoPlayer(QWidget):
         if not self.cues and not self.second_cues:
             return
         at = seconds - self.delay
+        if self.voiceover.active:
+            if abs(at - self._voice_at) > 1.5 or self.player.playbackState() != QMediaPlayer.PlaybackState.PlayingState:
+                self.voiceover.hush()
+            else:
+                self.voiceover.follow(subtitles.cue_at(self.cues, at), at)
+            self._voice_at = at
         main = subtitles.text_at(self.cues, at) if self.cues else self._embedded_text
         second = subtitles.text_at(self.second_cues, at) if self.second_cues else ""
         if second == main:
@@ -789,6 +800,12 @@ class VideoPlayer(QWidget):
         for step in (-1.0, -0.5, -0.1, 0.1, 0.5, 1.0):
             delay.addAction(f"{step:+.1f} s".replace(".", ",")).triggered.connect(lambda _c=False, s=step: self._shift(s))
         delay.addAction(L("Remettre à zéro")).triggered.connect(lambda: self._shift(None))
+        dub = QAction(L("Doublage : lire à voix haute"), menu)
+        dub.setCheckable(True)
+        dub.setChecked(self.voiceover.active)
+        dub.setEnabled(bool(self.cues))
+        dub.toggled.connect(self._dub)
+        menu.addAction(dub)
         menu.addAction(L("Synchroniser automatiquement")).triggered.connect(self._auto_sync)
         size = menu.addMenu(L("Taille du texte"))
         for points in (18, 22, 26, 32, 40, 48):
@@ -816,12 +833,30 @@ class VideoPlayer(QWidget):
         QSettings().setValue("subtitleWordFollow", on)
         self._refresh_subtitles(self.player.position() / 1000)
 
+    def _dub(self, on):
+        if not on:
+            self.voiceover.stop()
+            self._flash(L("Voix d'origine"))
+            return
+        language = voiceover.language_of(self.cues, self.subtitle_path)
+        if not language:
+            self._flash(L("Langue des sous-titres non reconnue."))
+        elif self.voiceover.start(language):
+            self._voice_at = self.player.position() / 1000 - self.delay
+            self._flash(L("Doublage actif : {langue}", langue=voiceover.name(language)))
+        else:
+            self._flash(L("Aucune voix « {langue} » sur ce PC. Ajoutez-la dans Windows : Paramètres › Heure et langue › Voix.", langue=voiceover.name(language)))
+
     def _choose_subtitle(self, path):
+        again = self.voiceover.active
+        self.voiceover.stop()
         self.subtitle_path = path
         self.cues = subtitles.load(path) if path else []
         self._shown = None
         self.view.set_texts("")
         self._refresh_subtitles(self.player.position() / 1000)
+        if again and self.cues:             # doublage en cours : il suit la langue des nouveaux sous-titres
+            self._dub(True)
 
     def _choose_second(self, path):
         self.second_cues = subtitles.load(path) if path else []

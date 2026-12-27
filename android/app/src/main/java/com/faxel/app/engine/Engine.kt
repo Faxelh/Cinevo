@@ -262,12 +262,13 @@ object Engine {
         }
     }
 
-    fun download(items: List<Triple<String, String, String?>>, mediaType: String, quality: String, done: (Int) -> Unit = {}) {
+    fun download(items: List<Triple<String, String, String?>>, mediaType: String, quality: String, voice: String = "", done: (Int) -> Unit = {}) {
         val array = JSONArray()
         items.forEach { (url, title, platform) ->
             array.put(JSONObject().put("url", url).put("title", title).put("platform", platform ?: JSONObject.NULL))
         }
         val args = JSONObject().put("items", array).put("media_type", mediaType).put("quality", quality)
+        if (voice.isNotBlank()) args.put("options", JSONObject().put("audio", voice))
         scope.launch {
             items.firstOrNull()?.let { exportCookies(it.first) }
             val result = call("import", args)

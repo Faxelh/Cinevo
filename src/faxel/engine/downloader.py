@@ -19,7 +19,7 @@ import time
 import urllib.parse
 import urllib.request
 
-from faxel.core import config, errors, formats, mp4mux, naming, platforms, tiktok_photo
+from faxel.core import config, errors, formats, mp4mux, naming, platforms, tiktok_photo, voices
 from faxel.engine import jsc, private_session
 
 log = logging.getLogger("faxel.engine")
@@ -93,6 +93,29 @@ def base_options(logger, settings=None):
         if cookies:
             options["cookiefile"] = cookies
     return options
+
+
+def _in_right_voice(platform, choice, read):
+    """Facebook et Instagram choisissent la voix d'après la langue du visiteur : on se présente dans la bonne.
+    `read(langue)` lit la page ; relue une fois si la vidéo est dans une autre langue que celle annoncée."""
+    if platform not in voices.META:
+        return read("")
+    voices.prepare()
+    asked = choice or voices.app_language()
+    info = read(asked)
+    if not isinstance(info, dict) or info.get("_type") in ("playlist", "multi_video"):
+        return info
+    spoken = voices.spoken(info)
+    if not choice and spoken and spoken != asked:
+        log.info("Voix d'origine en « %s » : page relue dans cette langue", spoken)
+        try:
+            info, asked = read(spoken) or info, spoken
+        except Exception:  # noqa: BLE001 — la première lecture suffit
+            log.info("Relecture impossible, première réponse gardée")
+    info["cinevo_voice"] = choice or "original"
+    if spoken and not info.get("language"):
+        info["language"] = spoken
+    return info
 
 
 def _new_ydl(options):
@@ -204,8 +227,14 @@ def _video_result(info, real_url, details=False):
     detected_platform = platforms.detect_platform(info.get("webpage_url") or real_url)
     more = {"streams": formats.streams(fmts, info.get("duration")), "audio_languages": formats.audio_languages(fmts),
             "subtitles": _subtitle_languages(info)} if details else {}
+    offered = formats.audio_languages(fmts)
+    if detected_platform in voices.META:
+        spoken = voices.short(info.get("language"))
+        offered = [code for code in dict.fromkeys([*offered, *voices.OFFERED]) if code != spoken]
     return {
         **more,
+        # Voix que l'on peut demander, en plus de la voix d'origine.
+        "voices": offered if detected_platform in voices.META or len(offered) > 1 else [],
         "kind": "video", "url": real_url, "id": info.get("id"),
         "title": naming.clean_title(info, platform_name=platforms.platform_name(detected_platform)),
         "uploader": info.get("uploader") or info.get("channel") or "",
@@ -300,11 +329,13 @@ def _analyze_info(real_url, playlist=True, details=False):
         if client:
             options["extractor_args"] = {"youtube": {"player_client": list(client)}}
         try:
-            def work(options=options):
-                with _new_ydl(options) as ydl:
-                    return ydl.extract_info(real_url, download=False)
+            def read(voice, options=options):
+                def work():
+                    with _new_ydl({**options, "http_headers": voices.headers(voice)} if voice else options) as ydl:
+                        return ydl.extract_info(real_url, download=False)
+                return _with_timeout(work, EXTRACT_TIMEOUT)
 
-            info = _with_timeout(work, EXTRACT_TIMEOUT)
+            info = _in_right_voice(platform, voices.wanted(config.get_settings()), read)
             if info is not None:
                 single = info.get("_type") not in ("playlist", "multi_video")
                 # YouTube a répondu sans aucun format (protection anti-robots, défi non résolu) :
@@ -617,18 +648,20 @@ def _save_subtitles(info, languages, base, logger, stop):
     return saved
 
 
-def _extract(url, settings, logger, client=None, stop=None, subtitles=False):
+def _extract(url, settings, logger, client=None, stop=None, subtitles=False, voice=""):
     options = base_options(logger, settings)
     if subtitles:
         options["writesubtitles"] = True
     if client:
         options["extractor_args"] = {"youtube": {"player_client": list(client)}}
 
-    def work():
-        with _new_ydl(options) as ydl:
-            return ydl.extract_info(url, download=False)
+    def read(language):
+        def work():
+            with _new_ydl({**options, "http_headers": voices.headers(language)} if language else options) as ydl:
+                return ydl.extract_info(url, download=False)
+        return _with_timeout(work, EXTRACT_TIMEOUT, stop)
 
-    info = _with_timeout(work, EXTRACT_TIMEOUT, stop)
+    info = _in_right_voice(platforms.detect_platform(url), voice, read)
     if (info is not None and platforms.detect_platform(url) == "youtube"
             and info.get("_type") not in ("playlist", "multi_video")
             and not _playable_formats(info) and not info.get("url")):
@@ -888,12 +921,15 @@ def _download_once(job, emit, stop, history, real_url, settings, work_dir, clien
     wishes = job.get("options") if isinstance(job.get("options"), dict) else {}
 
     logger = _Logger()
+    voice = voices.wanted(settings, wishes)
     info = _cached_info(real_url) if client is None else None
+    if info is not None and info.get("cinevo_voice", voice or "original") != (voice or "original"):
+        info = None                 # analysée avec une autre voix que celle demandée maintenant
     if info is not None:
         log.info("Infos de l'analyse réutilisées pour %s", real_url)
         _forget_info(real_url)  # en cas d'échec, le nouvel essai relira la page
     else:
-        info = _extract(real_url, settings, logger, client, **({"subtitles": True} if wishes.get("subtitles") else {}))
+        info = _extract(real_url, settings, logger, client, voice=voice, **({"subtitles": True} if wishes.get("subtitles") else {}))
     if stop():
         raise Stop()
     if info is None:

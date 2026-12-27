@@ -305,9 +305,11 @@ class ChooserDialog(QDialog):
         self._fill_streams()
         self.language.clear()
         self.language.addItem(L("Voix d'origine"), None)
-        for code in info.get("audio_languages") or []:
+        offered = info.get("voices") or info.get("audio_languages") or []
+        for code in offered:
             self.language.addItem(language_name(code), code)
-        several = len(info.get("audio_languages") or []) > 1
+        self.language.setToolTip(L("Si le site n'a pas cette voix pour cette vidéo, la voix d'origine est gardée."))
+        several = bool(info.get("voices")) or len(offered) > 1
         self.language.setVisible(several)
         self.language_title.setVisible(several)
         self.subtitles.clear()

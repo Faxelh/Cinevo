@@ -377,8 +377,6 @@
     <string name="cp_from_photos">Видео из галереи</string>
     <string name="cp_no_gallery">Не удалось открыть галерею</string>
     <string name="cp_no_video2">Видео не найдено.</string>
-    <string name="db_title_fr">Дубляж на французский</string>
-    <string name="db_active">Дубляж включён: оригинальный голос отключён.</string>
     <string name="db_stop">Остановить дубляж</string>
     <string name="db_no_subs_1">Для этого видео нет файла субтитров. Cinevo может прослушать речь и записать её </string>
     <string name="db_no_subs_2">прямо на этом телефоне, а затем озвучить. Для фильма это займёт несколько минут.</string>
@@ -389,10 +387,9 @@
     <string name="db_language">Язык видео</string>
     <string name="db_quality_note">• Качество зависит от субтитров: видео с музыкой или шумом либо неточные субтитры дадут менее верный дубляж.</string>
     <string name="db_listening">Прослушивание видео: %1$s %%</string>
-    <string name="db_translating">Перевод на французский…</string>
+    <string name="db_translating">Перевод…</string>
     <string name="db_no_lines">В этих субтитрах нет пригодных строк.</string>
     <string name="db_failed">Не удалось выполнить дубляж.</string>
-    <string name="db_dub_fr">Озвучить на французском</string>
     <string name="hm_convert">Преобразовать видео в звук</string>
     <string name="hm_compress">Сжать видео</string>
     <string name="hm_free_space">Освободить место</string>
@@ -1323,4 +1320,12 @@
     <string name="fe_reply">Ответить…</string>
     <string name="fe_edit">Изменить мой отзыв</string>
     <string name="pro_email_or_name">Почта или имя пользователя</string>
+    <string name="voice_title">Голос</string>
+    <string name="voice_original">Оригинальный голос</string>
+    <string name="voice_note">Если на сайте нет этого голоса для видео, останется оригинальный.</string>
+    <string name="db_title">Дубляж</string>
+    <string name="db_active_in">Дубляж включён: %1$s. Оригинальный голос отключён.</string>
+    <string name="db_voice_missing">На телефоне нет голоса «%1$s». Установите: настройки Android › Синтез речи.</string>
+    <string name="db_never_alone">Дубляж никогда не включается сам: видео сохраняет оригинальный голос, пока вы не запустите его здесь.</string>
+    <string name="db_dub_in">Дублировать: %1$s</string>
 </resources>

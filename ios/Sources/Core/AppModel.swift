@@ -100,6 +100,8 @@ final class AppModel: ObservableObject {
         didSet { UserDefaults.standard.set(linkText, forKey: "linkText") }
     }
     @Published var media = UserDefaults.standard.string(forKey: "defaultMedia") ?? "video"
+    /// Voix demandée au site ; vide : la voix d'origine.
+    @Published var voice = ""
     @Published var quality = UserDefaults.standard.string(forKey: "defaultQuality") ?? "Meilleure"
     @Published private(set) var qualities = standardQualities
     @Published private(set) var analysis: Analysis?
@@ -595,6 +597,7 @@ final class AppModel: ObservableObject {
     func resetAnalysis() {
         analysisToken = UUID()
         analysis = nil
+        voice = ""
         analyzing = false
         analysisMessage = nil
         analysisIsError = false
@@ -804,8 +807,9 @@ final class AppModel: ObservableObject {
             show(L("Le moteur démarre, réessayez dans un instant."), .warn)
             return
         }
-        let args: [String: Any] = ["items": items, "media_type": media,
+        var args: [String: Any] = ["items": items, "media_type": media,
                                    "quality": media == "audio" ? "Meilleure" : quality]
+        if !voice.isEmpty { args["options"] = ["audio": voice] }
         if let reason = holdReason {
             show(L("Ajouté à la file.") + " " + reason, .warn)
         }
@@ -857,13 +861,15 @@ final class AppModel: ObservableObject {
         }
     }
 
-    func quickDownload(_ items: [[String: Any]], media: String, quality: String) {
+    func quickDownload(_ items: [[String: Any]], media: String, quality: String, voice: String = "") {
         guard engineReady else {
             show(L("Le moteur démarre, réessayez dans un instant."), .warn)
             return
         }
         reserveBackgroundDownload()
-        engine.run("import", ["items": items, "media_type": media, "quality": quality]) { [weak self] result in
+        var args: [String: Any] = ["items": items, "media_type": media, "quality": quality]
+        if !voice.isEmpty { args["options"] = ["audio": voice] }
+        engine.run("import", args) { [weak self] result in
             guard let self = self else { return }
             self.pendingDownloadAdds = max(0, self.pendingDownloadAdds - 1)
             let count = Int(jsonDouble(result["count"]) ?? 0)

@@ -46,7 +46,7 @@ a = Analysis(
 )
 # Allègement : modules Qt inutiles à Cinevo, et traductions de Qt limitées aux langues de l'app.
 UNUSED = ("3D", "Charts", "DataVisualization", "Graphs", "Quick3D", "Location", "Bluetooth", "Nfc", "Sensors",
-          "SerialPort", "SerialBus", "Scxml", "RemoteObjects", "TextToSpeech", "VirtualKeyboard", "Designer",
+          "SerialPort", "SerialBus", "Scxml", "RemoteObjects", "VirtualKeyboard", "Designer",
           "Help", "Test", "SpatialAudio", "HttpServer", "WebView", "Pdf", "Lottie", "ShaderTools")
 LANGS = ("_fr", "_en", "_es", "_de", "_ru", "fr.pak", "en-US.pak", "en-GB.pak", "es.pak", "de.pak", "ru.pak")
 

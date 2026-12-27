@@ -39,7 +39,7 @@ class FallbackTest(unittest.TestCase):
         real = downloader._extract
         clients = []
 
-        def flaky(url, settings, logger, client=None):
+        def flaky(url, settings, logger, client=None, **_more):
             clients.append(client)
             if len(clients) < 3:
                 raise Exception("ERROR: unable to download video data: HTTP Error 403: Forbidden")
@@ -54,7 +54,7 @@ class FallbackTest(unittest.TestCase):
     def test_definitive_errors_are_not_retried(self):
         clients = []
 
-        def gone(url, settings, logger, client=None):
+        def gone(url, settings, logger, client=None, **_more):
             clients.append(client)
             raise Exception("ERROR: [youtube] abc: Video unavailable. This video has been removed")
 
@@ -77,7 +77,7 @@ class FallbackTest(unittest.TestCase):
         video = {"id": "7312345678901234567", "desc": "Danse du jour", "uploader": "Créa", "handle": "crea",
                  "urls": ["https://v16.tiktokcdn.com/video.mp4"], "duration": 3, "thumbnail": None}
 
-        def blocked(url, settings, logger, client=None):
+        def blocked(url, settings, logger, client=None, **_more):
             raise Exception("ERROR: [TikTok] 731: Unable to extract webpage video data")
 
         with mock.patch.object(downloader, "_extract", blocked), \

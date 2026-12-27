@@ -377,8 +377,6 @@
     <string name="cp_from_photos">Video from Photos</string>
     <string name="cp_no_gallery">Could not open the gallery</string>
     <string name="cp_no_video2">Video not found.</string>
-    <string name="db_title_fr">French dubbing</string>
-    <string name="db_active">Dubbing is on: the original voice is muted.</string>
     <string name="db_stop">Stop dubbing</string>
     <string name="db_no_subs_1">No subtitle file for this video. Cinevo can listen to the speech and write it </string>
     <string name="db_no_subs_2">itself on this phone, then dub it. Allow a few minutes for a film.</string>
@@ -389,10 +387,9 @@
     <string name="db_language">Video language</string>
     <string name="db_quality_note">• Quality depends on the subtitles: a video with music or noise, or rough subtitles, gives a less accurate dub.</string>
     <string name="db_listening">Listening to the video: %1$s%%</string>
-    <string name="db_translating">Translating into French…</string>
+    <string name="db_translating">Translating…</string>
     <string name="db_no_lines">No usable line in these subtitles.</string>
     <string name="db_failed">Dubbing failed.</string>
-    <string name="db_dub_fr">Dub into French</string>
     <string name="hm_convert">Convert a video to audio</string>
     <string name="hm_compress">Compress a video</string>
     <string name="hm_free_space">Free up space</string>
@@ -1323,4 +1320,12 @@
     <string name="fe_reply">Reply…</string>
     <string name="fe_edit">Edit my review</string>
     <string name="pro_email_or_name">E-mail or username</string>
+    <string name="voice_title">Voice</string>
+    <string name="voice_original">Original voice</string>
+    <string name="voice_note">If the site doesn\'t have this voice for this video, the original voice is kept.</string>
+    <string name="db_title">Dubbing</string>
+    <string name="db_active_in">Dubbing on: %1$s. The original voice is muted.</string>
+    <string name="db_voice_missing">This phone has no “%1$s” voice. Install it: Android settings › Text-to-speech.</string>
+    <string name="db_never_alone">Dubbing never starts by itself: the video keeps its original voice until you start it here.</string>
+    <string name="db_dub_in">Dub into %1$s</string>
 </resources>

@@ -85,6 +85,9 @@ struct DownloadView: View {
 
                     if let info = model.analysis {
                         resultCard(info)
+                        VoicePicker(voices: info.voices, voice: $model.voice)
+                            .padding(.horizontal, 20)
+                            .padding(.bottom, 16)
                     }
 
                     Button {

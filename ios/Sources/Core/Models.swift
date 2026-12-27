@@ -243,6 +243,8 @@ struct Analysis {
     let platformName: String
     /// Vidéo regardée dans une playlist (ou un Mix YouTube) : lien de la playlist entière.
     let playlistURL: String
+    /// Voix que l'on peut demander au site, en plus de la voix d'origine (« en », « es »…).
+    let voices: [String]
 
     init(_ dict: [String: Any]) {
         kind = jsonString(dict["kind"]) ?? "video"
@@ -263,6 +265,7 @@ struct Analysis {
         hasMusic = jsonBool(dict["has_music"])
         platformName = jsonString(dict["platform_name"]) ?? ""
         playlistURL = jsonString(dict["playlist_url"]) ?? ""
+        voices = (dict["voices"] as? [Any] ?? []).compactMap { jsonString($0) }
     }
 
     var details: String {

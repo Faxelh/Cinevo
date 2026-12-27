@@ -1781,4 +1781,13 @@ let RU: [String: String] = [
     "E-mail ou nom d'utilisateur": "Почта или имя пользователя",
     "Écrivez une question et au moins deux choix.": "Напишите вопрос и не менее двух вариантов.",
     "Identifiant ou mot de passe incorrect.": "Неверное имя, почта или пароль.",
+    "Si le site n'a pas cette voix pour cette vidéo, la voix d'origine est gardée.": "Если на сайте нет этого голоса для видео, останется оригинальный.",
+    "Langues": "Языки",
+    "Doublage actif : {langue}": "Дубляж включён: {langue}",
+    "Le doublage ne démarre jamais tout seul : la vidéo garde sa voix d'origine tant que vous ne le lancez pas ici.": "Дубляж никогда не включается сам: видео сохраняет оригинальный голос, пока вы не запустите его здесь.",
+    "Pour une voix bien plus naturelle sans Internet, téléchargez une voix « Premium » : Réglages › Accessibilité › Contenu énoncé › Voix › {langue}.": "Для более естественного голоса без Интернета загрузите голос «Премиум»: Настройки › Универсальный доступ › Устный контент › Голоса › {langue}.",
+    "Voix du doublage": "Голос дубляжа",
+    "Doubler en {langue}": "Дублировать: {langue}",
+    "Traduction en {langue}…": "Перевод: {langue}…",
+    "iOS 18 ou plus est nécessaire pour la traduction sur l'iPhone. En dessous, seul un doublage à partir de sous-titres déjà dans la langue voulue est possible.": "Для перевода на iPhone нужна iOS 18 или новее. На более старых версиях возможен только дубляж по субтитрам уже на нужном языке.",
 ]

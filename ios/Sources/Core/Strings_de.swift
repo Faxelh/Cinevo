@@ -1781,4 +1781,13 @@ let DE: [String: String] = [
     "E-mail ou nom d'utilisateur": "E-Mail oder Benutzername",
     "Écrivez une question et au moins deux choix.": "Schreiben Sie eine Frage und mindestens zwei Auswahlmöglichkeiten.",
     "Identifiant ou mot de passe incorrect.": "Benutzername, E-Mail oder Passwort falsch.",
+    "Si le site n'a pas cette voix pour cette vidéo, la voix d'origine est gardée.": "Hat die Website diese Stimme für das Video nicht, bleibt die Originalstimme.",
+    "Langues": "Sprachen",
+    "Doublage actif : {langue}": "Synchronisation aktiv: {langue}",
+    "Le doublage ne démarre jamais tout seul : la vidéo garde sa voix d'origine tant que vous ne le lancez pas ici.": "Die Synchronisation startet nie von selbst: Das Video behält seine Originalstimme, bis Sie sie hier starten.",
+    "Pour une voix bien plus naturelle sans Internet, téléchargez une voix « Premium » : Réglages › Accessibilité › Contenu énoncé › Voix › {langue}.": "Für eine viel natürlichere Stimme ohne Internet laden Sie eine „Premium“-Stimme: Einstellungen › Bedienungshilfen › Gesprochene Inhalte › Stimmen › {langue}.",
+    "Voix du doublage": "Synchronstimme",
+    "Doubler en {langue}": "Synchronisieren: {langue}",
+    "Traduction en {langue}…": "Übersetzung: {langue}…",
+    "iOS 18 ou plus est nécessaire pour la traduction sur l'iPhone. En dessous, seul un doublage à partir de sous-titres déjà dans la langue voulue est possible.": "Für die Übersetzung auf dem iPhone ist iOS 18 oder neuer nötig. Darunter ist nur eine Synchronisation aus Untertiteln möglich, die schon in der gewünschten Sprache sind.",
 ]

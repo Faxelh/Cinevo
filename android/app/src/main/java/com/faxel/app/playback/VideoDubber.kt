@@ -21,7 +21,7 @@ import java.util.concurrent.ConcurrentHashMap
 import kotlin.math.abs
 
 /**
- * Doublage : lit à voix haute les sous-titres (traduits en français) pendant que la voix
+ * Doublage : lit à voix haute les sous-titres (traduits dans la langue choisie) pendant que la voix
  * d'origine de la vidéo est coupée. Deux moteurs : les voix IA en ligne (très naturelles,
  * préparées à l'avance), sinon la meilleure voix de synthèse installée sur le téléphone.
  */
@@ -36,8 +36,16 @@ object VideoDubber {
     var cloudError by mutableStateOf<String?>(null)
         private set
 
+    /** Langue parlée par le doublage. */
+    var language by mutableStateOf("fr")
+        private set
+
     private var tts: TextToSpeech? = null
     private var ready = false
+
+    /** Aucune voix de cette langue sur le téléphone : à installer dans les réglages d'Android. */
+    var voiceMissing by mutableStateOf(false)
+        private set
     private var mainVoice: Voice? = null
     private var otherVoice: Voice? = null
     private var cues: List<Cue> = emptyList()
@@ -61,12 +69,13 @@ object VideoDubber {
         }
     }
 
-    /** Démarre le doublage à partir d'un fichier .srt déjà en français. */
-    fun start(context: Context, subtitle: File): Boolean {
+    /** Démarre le doublage à partir d'un fichier .srt déjà écrit dans `code` (« fr », « es »…). */
+    fun start(context: Context, subtitle: File, code: String): Boolean {
         stop()
         val parsed = parse(subtitle)
         if (parsed.isEmpty()) return false
         cues = parsed
+        language = code
         lastIndex = -1
         lastPosition = 0L
         cloudError = null
@@ -103,20 +112,23 @@ object VideoDubber {
     }
 
     /**
-     * La meilleure voix française installée (qualité la plus haute, sans voix de secours), et une
+     * La meilleure voix installée dans la langue du doublage (qualité la plus haute, sans voix de secours), et une
      * deuxième voix différente pour la personne qui répond.
      */
     private fun chooseVoices() {
         val engine = tts ?: return
-        engine.language = Locale.FRANCE
-        val french = runCatching { engine.voices }.getOrNull().orEmpty()
-            .filter { it.locale.language == "fr" && !it.features.contains("notInstalled") }
+        val place = mapOf("fr" to "FR", "en" to "US", "es" to "ES", "pt" to "BR", "de" to "DE")[language].orEmpty()
+        val wanted = if (place.isEmpty()) Locale(language) else Locale(language, place)
+        val answer = runCatching { engine.setLanguage(wanted) }.getOrDefault(TextToSpeech.LANG_NOT_SUPPORTED)
+        voiceMissing = answer == TextToSpeech.LANG_MISSING_DATA || answer == TextToSpeech.LANG_NOT_SUPPORTED
+        val found = runCatching { engine.voices }.getOrNull().orEmpty()
+            .filter { it.locale.language == wanted.language && !it.features.contains("notInstalled") }
             .sortedWith(compareByDescending<Voice> { it.quality }
-                .thenBy { if (it.locale.country == "FR") 0 else 1 }
+                .thenBy { if (it.locale.country == place) 0 else 1 }
                 .thenBy { if (it.isNetworkConnectionRequired) 1 else 0 })
-        mainVoice = french.firstOrNull()
-        otherVoice = french.firstOrNull { it.name != mainVoice?.name && it.locale == mainVoice?.locale }
-            ?: french.getOrNull(1)
+        mainVoice = found.firstOrNull()
+        otherVoice = found.firstOrNull { it.name != mainVoice?.name && it.locale == mainVoice?.locale }
+            ?: found.getOrNull(1)
         mainVoice?.let { runCatching { engine.voice = it } }
     }
 
@@ -172,7 +184,7 @@ object VideoDubber {
             val voice = if (isOther(cue)) CloudVoice.otherVoice else CloudVoice.mainVoice
             scope.launch {
                 try {
-                    prepared[index] = CloudVoice.audio(folder, text, voice, "French")
+                    prepared[index] = CloudVoice.audio(folder, text, voice, Locale(language).getDisplayLanguage(Locale.ENGLISH))
                 } catch (error: Exception) {
                     handler.post {
                         cloudError = error.localizedMessage

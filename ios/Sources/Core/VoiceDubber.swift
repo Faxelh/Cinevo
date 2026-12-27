@@ -201,7 +201,7 @@ final class VoiceDubber: NSObject, ObservableObject {
         let utterance = AVSpeechUtterance(string: text)
         let all = Self.voices(for: languageCode)
         let saved = UserDefaults.standard.string(forKey: "dubVoiceId") ?? ""
-        let main = AVSpeechSynthesisVoice(identifier: saved) ?? all.first ?? AVSpeechSynthesisVoice(language: languageCode)
+        let main = all.first { $0.identifier == saved } ?? all.first ?? AVSpeechSynthesisVoice(language: languageCode)
         // Deux voix : un sous-titre qui commence par un tiret est une autre personne qui parle,
         // comme au cinéma. On prend alors une voix de l'autre genre, la meilleure disponible.
         if Self.isOtherSpeaker(cue), UserDefaults.standard.object(forKey: "dubTwoVoices") as? Bool ?? true {

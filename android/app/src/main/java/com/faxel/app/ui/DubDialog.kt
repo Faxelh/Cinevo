@@ -40,8 +40,12 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
+/** « es » → « Español » dans la langue de l'appareil. */
+fun languageLabel(code: String): String =
+    java.util.Locale(code).getDisplayLanguage(java.util.Locale.getDefault()).replaceFirstChar { it.titlecase() }
+
 /**
- * Doublage en français : traduit les sous-titres de la vidéo (traduction hors ligne de Google),
+ * Doublage dans la langue choisie : traduit les sous-titres de la vidéo (traduction hors ligne de Google),
  * puis les fait lire par la voix de synthèse d'Android. La voix d'origine est coupée.
  */
 @Composable
@@ -51,6 +55,8 @@ fun DubDialog(onClose: () -> Unit) {
     val current = VideoState.current
     val subtitle = remember(current) { current?.let { Subtitles.find(it).firstOrNull() } }
     var sourceLanguage by remember(subtitle) { mutableStateOf(subtitle?.language ?: "en") }
+    var target by remember { mutableStateOf(com.faxel.app.data.Prefs.prefs.getString("dubLanguage", "fr") ?: "fr") }
+    var targetMenu by remember { mutableStateOf(false) }
     var sourceMenu by remember { mutableStateOf(false) }
     var working by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
@@ -62,11 +68,12 @@ fun DubDialog(onClose: () -> Unit) {
 
     AlertDialog(
         onDismissRequest = { if (!working) onClose() },
-        title = { Text(str(R.string.db_title_fr)) },
+        title = { Text(str(R.string.db_title)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 if (VideoDubber.active) {
-                    Text(str(R.string.db_active), color = accent, fontSize = 13.sp)
+                    Text(str(R.string.db_active_in, languageLabel(VideoDubber.language)), color = accent, fontSize = 13.sp)
+                    if (VideoDubber.voiceMissing) Text(str(R.string.db_voice_missing, languageLabel(VideoDubber.language)), fontSize = 12.sp, color = Color(0xFFFFB84D))
                     OutlinedButton(onClick = { VideoDubber.stop() }) { Text(str(R.string.db_stop)) }
                 }
                 if (usable == null) {
@@ -126,6 +133,22 @@ fun DubDialog(onClose: () -> Unit) {
                         }
                     }
                 }
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(str(R.string.sd_language), fontSize = 13.sp)
+                    Box {
+                        OutlinedButton(onClick = { targetMenu = true }, enabled = !working) { Text(languageLabel(target)) }
+                        DropdownMenu(expanded = targetMenu, onDismissRequest = { targetMenu = false }) {
+                            SubtitleTranslator.languages.forEach { (code, _) ->
+                                DropdownMenuItem(text = { Text(languageLabel(code)) }, onClick = {
+                                    target = code
+                                    com.faxel.app.data.Prefs.prefs.edit().putString("dubLanguage", code).apply()
+                                    targetMenu = false
+                                })
+                            }
+                        }
+                    }
+                }
+                Text(str(R.string.db_never_alone), fontSize = 12.sp, color = Color.White.copy(alpha = 0.7f))
                 CloudVoiceSettings(enabled = !working)
                 androidx.compose.material3.HorizontalDivider()
                 StudioDubbingSettings()
@@ -155,13 +178,13 @@ fun DubDialog(onClose: () -> Unit) {
                 scope.launch {
                     val result = runCatching {
                         withContext(Dispatchers.IO) {
-                            if (sourceLanguage == "fr") source.file
-                            else SubtitleTranslator.translate(context, source.file, sourceLanguage, "fr")
+                            if (sourceLanguage == target) source.file
+                            else SubtitleTranslator.translate(context, source.file, sourceLanguage, target)
                         }
                     }
                     working = false
                     result.onSuccess { file ->
-                        if (VideoDubber.start(context, file)) {
+                        if (VideoDubber.start(context, file, target)) {
                             if (file != source.file) VideoState.attachTranslatedSubtitle(file)
                             onClose()
                         } else {
@@ -171,7 +194,7 @@ fun DubDialog(onClose: () -> Unit) {
                         error = failure.localizedMessage ?: str(R.string.db_failed)
                     }
                 }
-            }) { Text(if (working) str(R.string.va_working) else str(R.string.db_dub_fr)) }
+            }) { Text(if (working) str(R.string.va_working) else str(R.string.db_dub_in, languageLabel(target))) }
         },
         dismissButton = { TextButton(enabled = !working, onClick = onClose) { Text(str(R.string.close)) } },
     )

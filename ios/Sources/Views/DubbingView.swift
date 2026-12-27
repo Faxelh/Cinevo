@@ -12,7 +12,7 @@ struct DubRequest: Equatable {
     let cues: [SubtitleCue]
 }
 
-/// Doublage : transcrit la voix de la vidéo, traduit en français, puis lit la traduction
+/// Doublage : transcrit la voix de la vidéo, traduit dans la langue choisie, puis lit la traduction
 /// avec une voix de synthèse pendant que la voix d'origine est coupée.
 struct DubbingView: View {
     @EnvironmentObject var video: VideoPlayerModel
@@ -24,6 +24,8 @@ struct DubbingView: View {
     @State private var studioHasKey = StudioDubbing.apiKey != nil
 
     @AppStorage("videoSpeechLanguage") private var videoSpeechLanguage = "en-US"
+    /// Langue du doublage, choisie par la personne.
+    @AppStorage("dubLanguage") private var target = "fr-FR"
     @AppStorage("dubVoiceId") private var voiceId = ""
     @AppStorage("dubOriginalVolume") private var originalVolume = 0.0
     @AppStorage("dubCloud") private var cloud = false
@@ -42,14 +44,29 @@ struct DubbingView: View {
     /// Limites à connaître (affichées dans le panneau).
     private static let notes = [
         "La voix de synthèse n'imite pas les acteurs : ce n'est pas un vrai doublage de film comme sur Netflix, qui demande un service en ligne.",
-        "iOS 18 ou plus est nécessaire pour la traduction sur l'iPhone. En dessous, seul un doublage à partir de sous-titres déjà en français est possible.",
+        "iOS 18 ou plus est nécessaire pour la traduction sur l'iPhone. En dessous, seul un doublage à partir de sous-titres déjà dans la langue voulue est possible.",
         "Au premier usage, iOS télécharge les langues de traduction.",
         "La qualité dépend de la transcription : une vidéo avec de la musique ou du bruit sera moins bien reconnue.",
     ]
 
-    private var sourceCode: String {
-        if videoSpeechLanguage == "zh-CN" { return "zh-Hans" }
-        return String(videoSpeechLanguage.split(separator: "-").first ?? "en")
+    private static let targets = ["fr-FR", "en-US", "es-ES", "pt-BR", "de-DE", "it-IT", "nl-NL", "ru-RU", "ar-SA", "hi-IN", "ja-JP", "ko-KR", "zh-CN"]
+
+    private static func code(_ language: String) -> String {
+        if language == "zh-CN" { return "zh-Hans" }
+        return String(language.split(separator: "-").first ?? "en")
+    }
+
+    private static func name(_ language: String) -> String {
+        let short = String(language.prefix(2))
+        return Locale.current.localizedString(forLanguageCode: short)?.capitalized ?? short
+    }
+
+    private var sourceCode: String { Self.code(videoSpeechLanguage) }
+
+    /// Voix installées pour la langue du doublage ; une voix d'une autre langue n'est pas gardée.
+    private func loadVoices() {
+        voices = VoiceDubber.voices(for: target)
+        if !voices.contains(where: { $0.identifier == voiceId }) { voiceId = "" }
     }
 
     /// Doublage studio, comme les traductions Meta AI de Facebook : les voix d'origine sont
@@ -136,7 +153,7 @@ struct DubbingView: View {
             Form {
                 if video.dubber.isActive {
                     Section {
-                        Label(L("Le doublage en français est actif"), systemImage: "speaker.wave.2.fill")
+                        Label(L("Doublage actif : {langue}", ["langue": Self.name(video.dubber.languageCode)]), systemImage: "speaker.wave.2.fill")
                             .foregroundStyle(Color.brand)
                         Button(role: .destructive) {
                             video.dubber.stop(player: video.player)
@@ -162,8 +179,13 @@ struct DubbingView: View {
                     if !video.currentCues.isEmpty {
                         Toggle(L("Utiliser les sous-titres affichés"), isOn: $useCurrentSubtitles)
                     }
+                    Picker(L("Doubler en"), selection: $target) {
+                        ForEach(Self.targets, id: \.self) { Text(Self.name($0)).tag($0) }
+                    }
                 } header: {
-                    Text(L("Source"))
+                    Text(L("Langues"))
+                } footer: {
+                    Text(L("Le doublage ne démarre jamais tout seul : la vidéo garde sa voix d'origine tant que vous ne le lancez pas ici."))
                 }
                 studioSection
                 Section {
@@ -205,13 +227,13 @@ struct DubbingView: View {
                     Text(L("Voix IA"))
                 }
                 Section {
-                    if !VoiceDubber.hasNaturalVoice(for: "fr-FR") {
-                        Label(L("Pour une voix bien plus naturelle sans Internet, téléchargez une voix « Premium » : Réglages › Accessibilité › Contenu énoncé › Voix › Français."),
+                    if !VoiceDubber.hasNaturalVoice(for: target) {
+                        Label(L("Pour une voix bien plus naturelle sans Internet, téléchargez une voix « Premium » : Réglages › Accessibilité › Contenu énoncé › Voix › {langue}.", ["langue": Self.name(target)]),
                               systemImage: "arrow.down.circle")
                             .font(.ui(.footnote))
                             .foregroundStyle(.orange)
                     }
-                    Picker(L("Voix française"), selection: $voiceId) {
+                    Picker(L("Voix du doublage"), selection: $voiceId) {
                         Text(L("Automatique (la plus naturelle)")).tag("")
                         ForEach(voices, id: \.identifier) { voice in
                             Text(label(for: voice)).tag(voice.identifier)
@@ -239,7 +261,7 @@ struct DubbingView: View {
                         Text(errorText).font(.ui(.footnote)).foregroundStyle(.red)
                     }
                     Button { start() } label: {
-                        Label(L("Doubler en français"), systemImage: "person.wave.2.fill")
+                        Label(L("Doubler en {langue}", ["langue": Self.name(target)]), systemImage: "person.wave.2.fill")
                     }
                     .disabled(working)
                 }
@@ -256,9 +278,10 @@ struct DubbingView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button(L("Fermer")) { dismiss() }.disabled(working) } }
             .onAppear {
-                voices = VoiceDubber.voices()
+                loadVoices()
                 useCurrentSubtitles = !video.currentCues.isEmpty
             }
+            .onChange(of: target) { _ in loadVoices() }
             .background(translationHost)
         }
     }
@@ -322,7 +345,7 @@ struct DubbingView: View {
     }
 
     private func translateOrFinish(_ cues: [SubtitleCue]) {
-        if sourceCode == "fr" {
+        if sourceCode == Self.code(target) {
             finish(cues)
             return
         }
@@ -330,17 +353,17 @@ struct DubbingView: View {
             fail(L("La traduction locale nécessite iOS 18 ou une version ultérieure."))
             return
         }
-        stage = L("Traduction en français…")
-        request = DubRequest(source: sourceCode, target: "fr", cues: cues)
+        stage = L("Traduction en {langue}…", ["langue": Self.name(target)])
+        request = DubRequest(source: sourceCode, target: Self.code(target), cues: cues)
     }
 
     private func finish(_ cues: [SubtitleCue]) {
-        // Les sous-titres français sont aussi ajoutés au lecteur.
+        // Les sous-titres traduits sont aussi ajoutés au lecteur.
         if let url = Self.writeSRT(cues) {
-            video.importSubtitle(url, tag: "fr.ia")
+            video.importSubtitle(url, tag: "\(target.prefix(2)).ia")
             try? FileManager.default.removeItem(at: url)
         }
-        video.dubber.start(cues: cues, language: "fr-FR", player: video.player)
+        video.dubber.start(cues: cues, language: target, player: video.player)
         working = false
         dismiss()
     }
@@ -358,7 +381,7 @@ struct DubbingView: View {
         let body = cues.enumerated().map { i, cue in
             "\(i + 1)\n\(stamp(cue.start)) --> \(stamp(cue.end))\n\(cue.text)"
         }.joined(separator: "\n\n") + "\n"
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent("Faxel-doublage-\(UUID().uuidString).fr.srt")
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("Faxel-doublage-\(UUID().uuidString).srt")
         do { try body.write(to: url, atomically: true, encoding: .utf8) } catch { return nil }
         return url
     }

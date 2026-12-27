@@ -139,7 +139,7 @@ def _is_original(fmt):
     return 1 if "original" in note else 0
 
 
-_DUB_MARKERS = ("dub", "translat", "doubl", "ai-", "_ai", " ai ", "meta ai", "auto-generated", "synthetic")
+_DUB_MARKERS = ("dub", "translat", "doubl", "ai-", "_ai", " ai ", "meta ai", "auto-generated", "synthetic", "alternate")
 
 
 def _is_dubbed(fmt):

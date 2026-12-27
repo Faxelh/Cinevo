@@ -379,8 +379,6 @@
     <string name="cp_from_photos">Vidéo de Photos</string>
     <string name="cp_no_gallery">Impossible d\'ouvrir la galerie</string>
     <string name="cp_no_video2">Vidéo introuvable.</string>
-    <string name="db_title_fr">Doublage en français</string>
-    <string name="db_active">Le doublage est actif : la voix d\'origine est coupée.</string>
     <string name="db_stop">Arrêter le doublage</string>
     <string name="db_no_subs_1">Aucun fichier de sous-titres pour cette vidéo. Cinevo peut écouter la voix et l\'écrire </string>
     <string name="db_no_subs_2">lui-même sur ce téléphone, puis la doubler. Comptez quelques minutes pour un film.</string>
@@ -391,10 +389,9 @@
     <string name="db_language">Langue de la vidéo</string>
     <string name="db_quality_note">• La qualité dépend des sous-titres : une vidéo avec de la musique ou du bruit, ou des sous-titres approximatifs, donnera un doublage moins juste.</string>
     <string name="db_listening">Écoute de la vidéo : %1$s %%</string>
-    <string name="db_translating">Traduction en français…</string>
+    <string name="db_translating">Traduction…</string>
     <string name="db_no_lines">Aucune ligne exploitable dans ces sous-titres.</string>
     <string name="db_failed">Le doublage a échoué.</string>
-    <string name="db_dub_fr">Doubler en français</string>
     <string name="hm_convert">Convertir une vidéo en audio</string>
     <string name="hm_compress">Compresser une vidéo</string>
     <string name="hm_free_space">Libérer de l\'espace</string>
@@ -1325,4 +1322,12 @@
     <string name="fe_reply">Répondre…</string>
     <string name="fe_edit">Modifier mon avis</string>
     <string name="pro_email_or_name">E-mail ou nom d\'utilisateur</string>
+    <string name="voice_title">Voix</string>
+    <string name="voice_original">Voix d\'origine</string>
+    <string name="voice_note">Si le site n\'a pas cette voix pour cette vidéo, la voix d\'origine est gardée.</string>
+    <string name="db_title">Doublage</string>
+    <string name="db_active_in">Doublage actif : %1$s. La voix d\'origine est coupée.</string>
+    <string name="db_voice_missing">Ce téléphone n\'a pas de voix « %1$s ». Installez-la : Paramètres d\'Android › Synthèse vocale.</string>
+    <string name="db_never_alone">Le doublage ne démarre jamais tout seul : la vidéo garde sa voix d\'origine tant que vous ne le lancez pas ici.</string>
+    <string name="db_dub_in">Doubler en %1$s</string>
 </resources>

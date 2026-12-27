@@ -355,5 +355,8 @@
 "Il n'y a plus assez de place sur le disque.": "Nicht genug Speicherplatz auf dem Laufwerk.",
 "Windows refuse d'écrire dans ce dossier.": "Windows verweigert das Schreiben in diesen Ordner.",
 "Le fichier a été déplacé ou supprimé.": "Die Datei wurde verschoben oder gelöscht.",
-"Ce fichier ne contient pas de son ou d'image à traiter.": "Diese Datei enthält keinen Ton oder kein Bild zum Verarbeiten."
+"Ce fichier ne contient pas de son ou d'image à traiter.": "Diese Datei enthält keinen Ton oder kein Bild zum Verarbeiten.",
+"Doublage : lire à voix haute": "Synchronisation: laut vorlesen",
+"Langue des sous-titres non reconnue.": "Sprache der Untertitel nicht erkannt.",
+"Aucune voix « {langue} » sur ce PC. Ajoutez-la dans Windows : Paramètres › Heure et langue › Voix.": "Keine Stimme „{langue}“ auf diesem PC. In Windows hinzufügen: Einstellungen › Zeit und Sprache › Spracherkennung."
 }

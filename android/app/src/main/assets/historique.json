@@ -1,12 +1,57 @@
 [
   {
-    "date": "2026-12-27T00:17:57Z",
+    "date": "2026-12-27T07:47:24Z",
     "titre": "Nouveautés du 27 décembre",
     "titre_en": "What's new on December 27",
     "titre_es": "Novedades del 27 de diciembre",
     "titre_de": "Neu am 27. Dezember",
     "titre_ru": "Новое 27 декабря",
     "items": [
+      {
+        "plateforme": "tous",
+        "texte": "Facebook et Instagram : la voix d'origine est demandée par défaut, au lieu du doublage automatique du site.",
+        "en": "Facebook and Instagram: the original voice is requested by default, instead of the site's automatic dubbing.",
+        "es": "Facebook e Instagram: se pide por defecto la voz original, en lugar del doblaje automático del sitio.",
+        "de": "Facebook und Instagram: Standardmäßig wird die Originalstimme angefragt statt der automatischen Synchronisation der Website.",
+        "ru": "Facebook и Instagram: по умолчанию запрашивается оригинальный голос вместо автоматического дубляжа сайта.",
+        "date": "2026-12-27T07:47:24Z"
+      },
+      {
+        "plateforme": "tous",
+        "texte": "Choix de la voix avant de télécharger : voix d'origine, ou une autre langue quand le site la propose.",
+        "en": "Choose the voice before downloading: original voice, or another language when the site offers it.",
+        "es": "Elige la voz antes de descargar: la original u otro idioma cuando el sitio lo ofrece.",
+        "de": "Stimme vor dem Download wählen: Originalstimme oder eine andere Sprache, wenn die Website sie anbietet.",
+        "ru": "Выбор голоса перед загрузкой: оригинальный или другой язык, если сайт его предлагает.",
+        "date": "2026-12-27T07:47:24Z"
+      },
+      {
+        "plateforme": "ios",
+        "texte": "Doublage dans 13 langues au choix, et non plus seulement en français.",
+        "en": "Dubbing into 13 languages of your choice, no longer only French.",
+        "es": "Doblaje a 13 idiomas a elegir, ya no solo al francés.",
+        "de": "Synchronisation in 13 wählbare Sprachen, nicht mehr nur Französisch.",
+        "ru": "Дубляж на 13 языков на выбор, а не только на французский.",
+        "date": "2026-12-27T07:47:24Z"
+      },
+      {
+        "plateforme": "android",
+        "texte": "Doublage dans 12 langues au choix, et non plus seulement en français.",
+        "en": "Dubbing into 12 languages of your choice, no longer only French.",
+        "es": "Doblaje a 12 idiomas a elegir, ya no solo al francés.",
+        "de": "Synchronisation in 12 wählbare Sprachen, nicht mehr nur Französisch.",
+        "ru": "Дубляж на 12 языков на выбор, а не только на французский.",
+        "date": "2026-12-27T07:47:24Z"
+      },
+      {
+        "plateforme": "windows",
+        "texte": "Lecteur vidéo : doublage par lecture des sous-titres à voix haute, dans leur langue (bouton des sous-titres).",
+        "en": "Video player: dubbing by reading the subtitles aloud in their language (subtitles button).",
+        "es": "Reproductor de vídeo: doblaje leyendo los subtítulos en voz alta, en su idioma (botón de subtítulos).",
+        "de": "Videoplayer: Synchronisation durch Vorlesen der Untertitel in ihrer Sprache (Untertitel-Schaltfläche).",
+        "ru": "Видеоплеер: дубляж чтением субтитров вслух на их языке (кнопка субтитров).",
+        "date": "2026-12-27T07:47:24Z"
+      },
       {
         "plateforme": "tous",
         "texte": "Cinevo Pro : connectez-vous avec votre nom d'utilisateur ou votre e-mail.",

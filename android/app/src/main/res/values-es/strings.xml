@@ -377,8 +377,6 @@
     <string name="cp_from_photos">Vídeo de Fotos</string>
     <string name="cp_no_gallery">No se pudo abrir la galería</string>
     <string name="cp_no_video2">Vídeo no encontrado.</string>
-    <string name="db_title_fr">Doblaje en francés</string>
-    <string name="db_active">El doblaje está activo: la voz original se silencia.</string>
     <string name="db_stop">Detener el doblaje</string>
     <string name="db_no_subs_1">No hay archivo de subtítulos para este vídeo. Cinevo puede escuchar la voz y escribirla </string>
     <string name="db_no_subs_2">ella misma en este teléfono y luego doblarla. Cuente unos minutos para una película.</string>
@@ -389,10 +387,9 @@
     <string name="db_language">Idioma del vídeo</string>
     <string name="db_quality_note">• La calidad depende de los subtítulos: un vídeo con música o ruido, o subtítulos aproximados, dará un doblaje menos preciso.</string>
     <string name="db_listening">Escuchando el vídeo: %1$s %%</string>
-    <string name="db_translating">Traduciendo al francés…</string>
+    <string name="db_translating">Traduciendo…</string>
     <string name="db_no_lines">Ninguna línea utilizable en estos subtítulos.</string>
     <string name="db_failed">El doblaje falló.</string>
-    <string name="db_dub_fr">Doblar al francés</string>
     <string name="hm_convert">Convertir un vídeo en audio</string>
     <string name="hm_compress">Comprimir un vídeo</string>
     <string name="hm_free_space">Liberar espacio</string>
@@ -1323,4 +1320,12 @@
     <string name="fe_reply">Responder…</string>
     <string name="fe_edit">Editar mi opinión</string>
     <string name="pro_email_or_name">Correo o nombre de usuario</string>
+    <string name="voice_title">Voz</string>
+    <string name="voice_original">Voz original</string>
+    <string name="voice_note">Si el sitio no tiene esta voz para este vídeo, se conserva la voz original.</string>
+    <string name="db_title">Doblaje</string>
+    <string name="db_active_in">Doblaje activo: %1$s. La voz original está silenciada.</string>
+    <string name="db_voice_missing">Este teléfono no tiene voz «%1$s». Instálala: Ajustes de Android › Síntesis de voz.</string>
+    <string name="db_never_alone">El doblaje nunca empieza solo: el vídeo conserva su voz original hasta que lo inicies aquí.</string>
+    <string name="db_dub_in">Doblar a: %1$s</string>
 </resources>
