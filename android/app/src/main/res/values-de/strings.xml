@@ -1206,7 +1206,7 @@
     <string name="pro_delete_ask">Konto und alles Geteilte löschen? Das ist endgültig.</string>
     <string name="pro_delete_text">Ihre Videos, Favoriten und Einstellungen bleiben auf dem Gerät. Nutzen Sie auch TransferBox, bleibt Ihr Zugang dort erhalten.</string>
     <string name="pro_f_reseau">Keine Verbindung zum Server. Versuchen Sie es erneut.</string>
-    <string name="pro_f_identifiants">E-Mail oder Passwort falsch.</string>
+    <string name="pro_f_identifiants">Benutzername, E-Mail oder Passwort falsch.</string>
     <string name="pro_f_a_confirmer">Bestätigen Sie zuerst Ihre E-Mail über den erhaltenen Link.</string>
     <string name="pro_f_deja_inscrit">Mit dieser E-Mail gibt es schon ein Konto: Melden Sie sich an.</string>
     <string name="pro_f_mot_de_passe">Wählen Sie ein stärkeres Passwort: mindestens 8 Zeichen.</string>
@@ -1220,7 +1220,7 @@
     <string name="pro_f_connexion">Sitzung beendet: Melden Sie sich erneut an.</string>
     <string name="pro_f_serveur">Der Server hat unerwartet geantwortet. Versuchen Sie es erneut.</string>
     <string name="pro_legal_title">Cinevo-Pro-Konto</string>
-    <string name="pro_legal_text">Freiwillig. Mit einem Konto werden E-Mail, öffentliches Profil, Freunde und geteilte Bewertungen auf einem Supabase-Server in Deutschland gespeichert. Dateien, Links, Favoriten und der Tresor kommen nie dorthin. Das Teilen Ihrer Titel und Top-Listen (Titel und Zeit) ist anfangs aus. „Mein Konto löschen“ entfernt all das.</string>
+    <string name="pro_legal_text">Freiwillig. Mit einem Konto werden E-Mail, öffentliches Profil, Freunde, Bewertungen, Reaktionen, Antworten, Stimmungen und Stimmen auf einem Supabase-Server in Deutschland gespeichert. Dateien, Links, Favoriten und der Tresor kommen nie dorthin. Das Teilen Ihrer Titel und Top-Listen (Titel und Zeit) ist anfangs aus. „Mein Konto löschen“ entfernt all das.</string>
     <string name="pro_name">Cinevo Pro</string>
     <string name="pro_again">Erneut versuchen</string>
     <string name="pro_proof">Link oder Code aus der E-Mail</string>
@@ -1303,4 +1303,24 @@
     <string name="vs_translate_do">Übersetzen</string>
     <string name="vs_from">Von</string>
     <string name="lib_display">Ansicht</string>
+    <string name="fe_all">Alles</string>
+    <string name="fe_reviews">Meinungen</string>
+    <string name="fe_activity">Aktivität</string>
+    <string name="fe_me">Ich</string>
+    <string name="fe_later">Zu entdecken</string>
+    <string name="fe_news">Neues zu Ihren Meinungen</string>
+    <string name="fe_answered">%1$s hat geantwortet: %2$s</string>
+    <string name="fe_ask">Freunde fragen, was wir schauen</string>
+    <string name="fe_poll">Neue Umfrage</string>
+    <string name="fe_tonight">Was schauen wir heute Abend?</string>
+    <string name="fe_choice">Auswahl %1$d</string>
+    <string name="fe_poll_text">Ihre Freunde stimmen eine Woche lang ab. Sie sehen Summen, keine Namen.</string>
+    <string name="fe_votes">%1$d Stimme(n)</string>
+    <string name="fe_send">Senden</string>
+    <string name="fe_rating">Unter Freunden: ★ %1$s (%2$d Meinungen)</string>
+    <string name="fe_advise">Empfehlen</string>
+    <string name="fe_all_replies">Alle %1$d Antworten</string>
+    <string name="fe_reply">Antworten…</string>
+    <string name="fe_edit">Meine Meinung ändern</string>
+    <string name="pro_email_or_name">E-Mail oder Benutzername</string>
 </resources>

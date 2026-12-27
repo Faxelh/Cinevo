@@ -27,7 +27,8 @@ BASE = "https://alsehtonnrpptsdigvdb.supabase.co"
 KEY = "sb_publishable_hWaYk6Wfes2BXcPDgiu2xw_85agtmek"
 SOCIAL = {"me", "save_profile", "delete", "search", "friends", "feed", "post", "unpost", "ask", "accept",
           "remove", "block", "unblock", "report", "share_top", "circle", "friend",
-          "social", "react", "suggest", "dismiss", "mood"}
+          "social", "react", "suggest", "dismiss", "mood", "comment", "uncomment", "poll", "vote", "unpoll"}
+HANDLE = re.compile(r"@?[a-z0-9_.]{3,24}")
 
 _lock = threading.RLock()
 _state = {"access": "", "refresh": "", "until": 0.0, "email": ""}
@@ -121,6 +122,19 @@ def _credentials(args):
     if "@" not in email or "." not in email.rpartition("@")[2] or len(email) > 254 or " " in email:
         raise AccountError("email")
     return email
+
+
+def _who(args):
+    """(e-mail, nom d'utilisateur) : ce que la personne a écrit pour se connecter. L'un des deux est vide."""
+    text = str(args.get("email") or "").strip().lower()
+    if "@" not in text[1:] and HANDLE.fullmatch(text):
+        return "", text.lstrip("@")
+    return _credentials(args), ""
+
+
+def _by_handle(op, handle, password=""):
+    """La fonction serveur retrouve l'e-mail sans jamais nous le montrer (voir supabase/functions/cinevo-connexion)."""
+    return _send("/functions/v1/cinevo-connexion", {"op": op, "handle": handle, "password": password})
 
 
 def _strong(password):
@@ -253,14 +267,17 @@ def _run(op, args):
             return _social("me", {})
         return {"confirm": email}
     if op == "login":
-        status, value = _send("/auth/v1/token?grant_type=password",
-                              {"email": _credentials(args), "password": str(args.get("password") or "")})
+        email, handle = _who(args)
+        password = str(args.get("password") or "")
+        status, value = _by_handle("login", handle, password) if handle else \
+            _send("/auth/v1/token?grant_type=password", {"email": email, "password": password})
         if status != 200 or not value.get("access_token"):
             raise _failure(status, value)
         _keep(value)
         return _social("me", {})
     if op == "recover":
-        status, value = _send("/auth/v1/recover", {"email": _credentials(args)})
+        email, handle = _who(args)
+        status, value = _by_handle("recover", handle) if handle else _send("/auth/v1/recover", {"email": email})
         if status != 200:
             raise _failure(status, value)
         return {"ok": True}

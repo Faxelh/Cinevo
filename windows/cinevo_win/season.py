@@ -12,7 +12,7 @@ import sys
 import time
 
 from PySide6.QtCore import QElapsedTimer, QPointF, QRectF, QSettings, Qt, QTimer
-from PySide6.QtGui import QColor, QLinearGradient, QPainter
+from PySide6.QtGui import QColor, QLinearGradient, QPainter, QPen, QPixmap
 from PySide6.QtWidgets import QApplication, QFrame, QHBoxLayout, QLabel, QPushButton, QVBoxLayout, QWidget
 
 from . import i18n
@@ -98,6 +98,83 @@ def current():
     return season_on(datetime.date.today(), i18n.code() == "ru")
 
 
+def emblem(season, side):
+    """Le médaillon de la fête, dans la langue de l'app ; None s'il manque."""
+    from .app import resource
+    kind = "an" if season.kind == "nouvelAn" else season.kind
+    code = i18n.code() if i18n.code() in ("fr", "en", "es", "de", "ru") else "en"
+    picture = QPixmap(resource("fetes", f"fete_{kind}_{code}.png"))
+    if picture.isNull():
+        return None
+    ratio = QApplication.primaryScreen().devicePixelRatio() if QApplication.primaryScreen() else 1
+    picture = picture.scaled(int(side * ratio), int(side * ratio), Qt.AspectRatioMode.KeepAspectRatio, Qt.TransformationMode.SmoothTransformation)
+    picture.setDevicePixelRatio(ratio)
+    label = QLabel()
+    label.setPixmap(picture)
+    label.setFixedSize(side, side)
+    label.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
+    label.setAccessibleName(season.title)
+    return label
+
+
+class Snowfall(QWidget):
+    """Flocons (ou confettis) qui descendent doucement sur l'accueil, sans gêner les clics. Rien ne tourne quand la page est cachée."""
+
+    def __init__(self, parent, season):
+        super().__init__(parent)
+        self.season = season
+        self.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
+        self.flakes = [tuple((i + 1) * step % 1 for step in (0.618034, 0.414214, 0.732051, 0.236068, 0.302776, 0.541381)) for i in range(26)]
+        self.clock = QElapsedTimer()
+        self.clock.start()
+        self.timer = QTimer(self)
+        self.timer.setInterval(50)
+        self.timer.timeout.connect(self.update)
+        parent.installEventFilter(self)
+        self.setGeometry(parent.rect())
+
+    def eventFilter(self, _watched, event):
+        if event.type() == event.Type.Resize:
+            self.setGeometry(self.parentWidget().rect())
+        return False
+
+    def showEvent(self, event):
+        super().showEvent(event)
+        self.timer.start()
+
+    def hideEvent(self, event):
+        super().hideEvent(event)
+        self.timer.stop()
+
+    def paintEvent(self, _event):
+        from . import theme
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        now, dark = self.clock.elapsed() / 1000, theme.is_dark()
+        for x, y, size, speed, phase, hue in self.flakes:
+            fall = (y + now * (0.018 + speed * 0.03)) % 1.1 - 0.05
+            side = 5 + size * 8
+            painter.save()
+            painter.translate((x + math.sin(now * 0.5 + phase * 6.28) * 0.02) * self.width(), fall * self.height())
+            painter.rotate((now * 0.35 + phase * 6.28) * 57.3)
+            if self.season.snow:
+                pen = QPen(QColor(255, 255, 255, 105) if dark else QColor(120, 150, 200, 100), 1.4)
+                painter.setPen(pen)
+                for _ in range(3):
+                    painter.drawLine(QPointF(-side / 2, 0), QPointF(side / 2, 0))
+                    for end in (-1, 1):
+                        tip = end * side * .3
+                        painter.drawLine(QPointF(tip, 0), QPointF(tip + end * side * .13, side * .13))
+                        painter.drawLine(QPointF(tip, 0), QPointF(tip + end * side * .13, -side * .13))
+                    painter.rotate(60)
+            else:
+                painter.setPen(Qt.PenStyle.NoPen)
+                painter.setBrush(QColor.fromHsvF(hue, 0.6, 1, 0.55))
+                painter.drawRoundedRect(QRectF(-side * .4, -side * .18, side * .8, side * .36), 1.5, 1.5)
+            painter.restore()
+        painter.end()
+
+
 def _gradient(widget, colors):
     shade = QLinearGradient(0, 0, widget.width(), widget.height())
     shade.setColorAt(0, QColor(colors[0]))
@@ -180,7 +257,7 @@ class SeasonBanner(QWidget):
         row = QHBoxLayout(card)
         row.setContentsMargins(20, 14, 12, 14)
         row.setSpacing(16)
-        row.addWidget(_label(season.symbol, "font-size:28px;"))
+        row.addWidget(emblem(season, 118) or _label(season.symbol, "font-size:28px;"))
         texts = QVBoxLayout()
         texts.setSpacing(2)
         texts.addWidget(_label(season.title_with_name, "font-size:18px; font-weight:700;"))
@@ -218,7 +295,7 @@ class SeasonWishes(QWidget):
         box = QVBoxLayout(card)
         box.setContentsMargins(30, 26, 30, 24)
         box.setSpacing(12)
-        box.addWidget(_label(season.symbol, "font-size:44px;", center=True))
+        box.addWidget(emblem(season, 200) or _label(season.symbol, "font-size:44px;", center=True), 0, Qt.AlignmentFlag.AlignHCenter)
         self.words = _label(season.message(), "font-size:15px;", wrap=True, center=True)
         for label in (_label(season.title_with_name, "font-size:27px; font-weight:800;", wrap=True, center=True), self.words):
             label.setFixedWidth(340)

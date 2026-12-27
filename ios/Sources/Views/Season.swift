@@ -70,6 +70,12 @@ struct Season: Equatable {
         }
     }
 
+    /// Le médaillon illustré, dans la langue de l'app.
+    var emblem: String {
+        let code = ["fr", "en", "es", "de", "ru"].contains(Lang.code) ? Lang.code : "en"
+        return "fete_" + (kind == .nouvelAn ? "an" : kind.rawValue) + "_" + code
+    }
+
     var colors: [Color] {
         kind == .noel || kind == .fetes
             ? [Color(red: 0.05, green: 0.36, blue: 0.24), Color(red: 0.72, green: 0.13, blue: 0.18)]
@@ -243,11 +249,7 @@ private struct SeasonCard: View {
             SeasonParticles(snow: season.kind == .noel || season.kind == .fetes)
                 .ignoresSafeArea()
             VStack(spacing: 14) {
-                Image(systemName: season.icon)
-                    .font(.system(size: 40, weight: .semibold))
-                    .foregroundColor(.white)
-                    .frame(width: 84, height: 84)
-                    .background(Circle().fill(Color.white.opacity(0.16)))
+                Image(season.emblem).resizable().scaledToFit().frame(width: 196, height: 196).accessibilityHidden(true)
                 Text(season.titleWithName)
                     .font(.system(size: 30, weight: .heavy, design: .rounded))
                     .multilineTextAlignment(.center)
@@ -309,10 +311,7 @@ struct SeasonBanner: View {
             HStack(spacing: 12) {
                 Button { center.show(season) } label: {
                     HStack(spacing: 12) {
-                        Image(systemName: season.icon)
-                            .font(.system(size: 22, weight: .semibold))
-                            .frame(width: 46, height: 46)
-                            .background(Circle().fill(Color.white.opacity(0.18)))
+                        Image(season.emblem).resizable().scaledToFit().frame(width: 104, height: 104).accessibilityHidden(true)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(season.titleWithName).font(.ui(size: 17, weight: .bold)).lineLimit(1).minimumScaleFactor(0.7)
                             // Un nouveau message toutes les 5 minutes, seulement quand la carte est à l'écran.
@@ -335,13 +334,13 @@ struct SeasonBanner: View {
             }
             .buttonStyle(.plain)
             .foregroundColor(.white)
-            .padding(.leading, 14)
+            .padding(.leading, 8)
             .padding(.trailing, 8)
-            .padding(.vertical, 12)
-            .background(
-                RoundedRectangle(cornerRadius: 22, style: .continuous)
-                    .fill(LinearGradient(colors: season.colors, startPoint: .topLeading, endPoint: .bottomTrailing))
-            )
+            .padding(.vertical, 8)
+            // La neige ne tombe que quelques secondes à chaque passage sur l'accueil : l'iPhone ne chauffe pas.
+            .background(SeasonParticles(snow: season.kind == .noel || season.kind == .fetes))
+            .background(LinearGradient(colors: season.colors, startPoint: .topLeading, endPoint: .bottomTrailing))
+            .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
             .padding(.horizontal, 16)
             .onAppear { center.cardVisible = true }
             .onDisappear { center.cardVisible = false }

@@ -114,7 +114,7 @@ private struct AccountSignIn: View {
                 .padding(.vertical, 10)
             }
             Section {
-                TextField(L("E-mail"), text: $email)
+                TextField(creating ? L("E-mail") : L("E-mail ou nom d'utilisateur"), text: $email)
                     .keyboardType(.emailAddress).textContentType(.username).textInputAutocapitalization(.never).autocorrectionDisabled()
                 SecureField(L("Mot de passe"), text: $password).textContentType(creating ? .newPassword : .password)
                 if creating {
@@ -293,8 +293,13 @@ struct MemberPhoto: View {
 private struct AccountFeed: View {
     @ObservedObject private var store = AccountStore.shared
     @Binding var error: String?
+    @State private var filter = "all"
+    @State private var editing: FriendPost?
 
     var body: some View {
+        LaterSection()
+        NewsSection()
+        PollsSection(error: $error)
         SocialSections(error: $error)
         FriendsWeek(error: $error)
         if store.posts.isEmpty {
@@ -306,9 +311,15 @@ private struct AccountFeed: View {
             }
         } else {
             Section {
-                ForEach(store.posts) { post in row(post) }
+                FeedFilter(chosen: $filter)
+                ForEach(shown) { post in row(post) }
             }
+            .sheet(item: $editing) { ReviewSheet(post: $0) }
         }
+    }
+
+    private var shown: [FriendPost] {
+        store.posts.filter { filter == "all" || (filter == "mine" && $0.mine) || filter == ($0.activity ? "activity" : "review") }
     }
 
     private func row(_ post: FriendPost) -> some View {
@@ -324,13 +335,20 @@ private struct AccountFeed: View {
                 if post.stars > 0 {
                     Text(String(repeating: "★", count: post.stars) + String(repeating: "☆", count: 5 - post.stars)).foregroundColor(.brand)
                 }
+                if post.stars > 0, let circle = store.ratings[post.title.lowercased()] {
+                    Text(L("Entre amis : ★ {note} ({n} avis)", ["note": circle.average.formatted(.number.precision(.fractionLength(1))), "n": "\(circle.count)"]))
+                        .font(.ui(size: 12)).foregroundColor(.secondary)
+                }
                 if !post.text.isEmpty { Text(post.text).font(.ui(size: 14)).foregroundColor(.secondary) }
                 Text(post.date, format: .relative(presentation: .named)).font(.ui(size: 12)).foregroundColor(.secondary)
                 ReactionBar(post: post.id, error: $error)
+                PostTools(post: post, error: $error)
+                RepliesView(post: post.id, error: $error)
             }
             Spacer(minLength: 0)
             Menu {
                 if post.mine {
+                    if !post.activity { Button(L("Modifier mon avis")) { editing = post } }
                     Button(L("Supprimer"), role: .destructive) { act("unpost", ["post": post.id]) }
                 } else {
                     Button(L("Signaler")) { act("report", ["id": post.author.id, "post": post.id]) }

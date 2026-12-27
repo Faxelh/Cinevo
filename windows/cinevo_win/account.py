@@ -3,6 +3,7 @@
 La session est chiffrée par Windows pour ce compte d'ordinateur (DPAPI) ; le mot de passe n'est jamais enregistré."""
 
 import base64
+import json
 import sys
 import time
 
@@ -56,7 +57,7 @@ def _store(session):
 def message(code):
     texts = {
         "reseau": L("Pas de connexion au serveur. Réessayez."),
-        "identifiants": L("E-mail ou mot de passe incorrect."),
+        "identifiants": L("Identifiant ou mot de passe incorrect."),
         "a_confirmer": L("Confirmez d'abord votre e-mail : touchez le lien reçu."),
         "deja_inscrit": L("Un compte existe déjà avec cet e-mail : connectez-vous."),
         "mot_de_passe": L("Choisissez un mot de passe plus solide : 8 caractères au moins."),
@@ -153,6 +154,31 @@ class Account(QObject):
             if not error:
                 self.social = result
         self.call("social", finish)
+
+    # -- à découvrir (sur cet ordinateur seulement) -------------------------------------
+
+    @staticmethod
+    def later():
+        """Titres repérés chez ses amis, le plus récent d'abord."""
+        try:
+            return [str(title) for title in json.loads(QSettings().value("account/later", "[]") or "[]")]
+        except (TypeError, ValueError):
+            return []
+
+    def keep(self, title, on):
+        titles = [t for t in self.later() if t != title]
+        QSettings().setValue("account/later", json.dumps(([title] if on else []) + titles[:99]))
+        self.changed.emit()
+
+    def fresh_news(self):
+        """Ce que ses amis ont fait de ses avis depuis la dernière visite du fil."""
+        seen = float(QSettings().value("account/newsSeen", 0) or 0)
+        return [n for n in (self.social or {}).get("news") or [] if float(n.get("date") or 0) > seen]
+
+    def news_read(self):
+        dates = [float(n.get("date") or 0) for n in (self.social or {}).get("news") or []]
+        if dates:
+            QSettings().setValue("account/newsSeen", max(dates))
 
     def exchange(self, action, done=None, **values):
         """Réagir, donner son humeur, conseiller un titre… puis relire ce qui a changé."""

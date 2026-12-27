@@ -22,6 +22,11 @@ class Server:
             raise account.AccountError("reseau")
         if "refresh_token" in path:
             return self.grant() if body["refresh_token"] == self.valid else (400, {"error_code": "refresh_token_not_found"})
+        if "cinevo-connexion" in path:
+            self.asked = body
+            if body["op"] == "recover":
+                return 200, {}
+            return self.grant() if (body["handle"], body["password"]) == ("faxel_01", "bonmotdepasse") else (400, {"error_code": "invalid_credentials"})
         if "grant_type=password" in path:
             return self.grant() if body["password"] == "bonmotdepasse" else (400, {"error_code": "invalid_credentials"})
         if "verify" in path:
@@ -123,3 +128,16 @@ def test_password_and_email_need_current_password(server):
     assert account.run("change_email", {"current": "bonmotdepasse", "email": "c@d.fr"})["ok"]
     assert server.change == {"email": "c@d.fr"}
     assert account.run("confirm", {"email": "a@b.fr", "proof": "123456"})["signed"]
+
+
+def test_login_with_handle(server):
+    result = account.run("login", {"email": " @Faxel_01 ", "password": "bonmotdepasse"})
+    assert result["signed"] and result["session"] == "r1" and result["email"] == "a@b.fr"
+    assert server.asked == {"op": "login", "handle": "faxel_01", "password": "bonmotdepasse"}
+    assert not any("grant_type=password" in call for call in server.calls)
+    account._forget()
+    assert account.run("login", {"email": "faxel_01", "password": "non"})["failure"] == "identifiants"
+    assert account.run("login", {"email": "a b", "password": "x"})["failure"] == "email"
+    assert account.run("recover", {"email": "faxel_01"})["ok"] and server.asked["op"] == "recover"
+    # À l'inscription, il faut un vrai e-mail.
+    assert account.run("signup", {"email": "faxel_01", "password": "bonmotdepasse", "agreed": True})["failure"] == "email"

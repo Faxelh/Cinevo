@@ -1206,7 +1206,7 @@
     <string name="pro_delete_ask">Удалить аккаунт и всё, чем вы поделились? Это навсегда.</string>
     <string name="pro_delete_text">Видео, избранное и настройки остаются на устройстве. Если вы пользуетесь TransferBox, доступ к нему сохранится.</string>
     <string name="pro_f_reseau">Нет связи с сервером. Попробуйте ещё раз.</string>
-    <string name="pro_f_identifiants">Неверная почта или пароль.</string>
+    <string name="pro_f_identifiants">Неверное имя, почта или пароль.</string>
     <string name="pro_f_a_confirmer">Сначала подтвердите почту по ссылке из письма.</string>
     <string name="pro_f_deja_inscrit">Аккаунт с этой почтой уже есть: войдите.</string>
     <string name="pro_f_mot_de_passe">Выберите пароль надёжнее: не менее 8 символов.</string>
@@ -1220,7 +1220,7 @@
     <string name="pro_f_connexion">Сеанс завершён: войдите снова.</string>
     <string name="pro_f_serveur">Сервер ответил неожиданно. Попробуйте ещё раз.</string>
     <string name="pro_legal_title">Аккаунт Cinevo Pro</string>
-    <string name="pro_legal_text">Необязательно. Если вы создадите аккаунт, почта, публичный профиль, друзья и отзывы хранятся на сервере Supabase в Германии. Файлы, ссылки, избранное и Сейф туда не попадают. Отправка названий и вашего топа (названия и время) изначально выключена. «Удалить мой аккаунт» стирает всё это.</string>
+    <string name="pro_legal_text">Необязательно. Если вы создадите аккаунт, почта, публичный профиль, друзья, отзывы, реакции, ответы, настроения и голоса хранятся на сервере Supabase в Германии. Файлы, ссылки, избранное и Сейф туда не попадают. Отправка названий и вашего топа (названия и время) изначально выключена. «Удалить мой аккаунт» стирает всё это.</string>
     <string name="pro_name">Cinevo Pro</string>
     <string name="pro_again">Повторить</string>
     <string name="pro_proof">Ссылка или код из письма</string>
@@ -1303,4 +1303,24 @@
     <string name="vs_translate_do">Перевести</string>
     <string name="vs_from">С языка</string>
     <string name="lib_display">Вид</string>
+    <string name="fe_all">Всё</string>
+    <string name="fe_reviews">Отзывы</string>
+    <string name="fe_activity">Активность</string>
+    <string name="fe_me">Я</string>
+    <string name="fe_later">Посмотреть позже</string>
+    <string name="fe_news">Новое по вашим отзывам</string>
+    <string name="fe_answered">%1$s отвечает: %2$s</string>
+    <string name="fe_ask">Спросить друзей, что посмотреть</string>
+    <string name="fe_poll">Новый опрос</string>
+    <string name="fe_tonight">Что смотрим сегодня вечером?</string>
+    <string name="fe_choice">Вариант %1$d</string>
+    <string name="fe_poll_text">Друзья голосуют в течение недели. Видны только итоги, без имён.</string>
+    <string name="fe_votes">Голосов: %1$d</string>
+    <string name="fe_send">Отправить</string>
+    <string name="fe_rating">Среди друзей: ★ %1$s (отзывов: %2$d)</string>
+    <string name="fe_advise">Посоветовать</string>
+    <string name="fe_all_replies">Все ответы (%1$d)</string>
+    <string name="fe_reply">Ответить…</string>
+    <string name="fe_edit">Изменить мой отзыв</string>
+    <string name="pro_email_or_name">Почта или имя пользователя</string>
 </resources>

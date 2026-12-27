@@ -1206,7 +1206,7 @@
     <string name="pro_delete_ask">¿Eliminar la cuenta y todo lo que ha compartido? Es definitivo.</string>
     <string name="pro_delete_text">Sus vídeos, favoritos y ajustes se quedan en el dispositivo. Si también usa TransferBox, conserva su acceso.</string>
     <string name="pro_f_reseau">Sin conexión con el servidor. Inténtelo de nuevo.</string>
-    <string name="pro_f_identifiants">Correo o contraseña incorrectos.</string>
+    <string name="pro_f_identifiants">Usuario, correo o contraseña incorrectos.</string>
     <string name="pro_f_a_confirmer">Confirme primero su correo: toque el enlace recibido.</string>
     <string name="pro_f_deja_inscrit">Ya existe una cuenta con este correo: inicie sesión.</string>
     <string name="pro_f_mot_de_passe">Elija una contraseña más segura: al menos 8 caracteres.</string>
@@ -1220,7 +1220,7 @@
     <string name="pro_f_connexion">Sesión terminada: inicie sesión de nuevo.</string>
     <string name="pro_f_serveur">El servidor no respondió como se esperaba. Inténtelo de nuevo.</string>
     <string name="pro_legal_title">Cuenta Cinevo Pro</string>
-    <string name="pro_legal_text">Opcional. Si crea una cuenta, su correo, perfil público, amigos y las opiniones que comparte se guardan en un servidor Supabase en Alemania. Sus archivos, enlaces, favoritos y la Caja fuerte nunca van allí. Compartir sus títulos y favoritos (títulos y tiempo) está desactivado al principio. «Eliminar mi cuenta» borra todo esto.</string>
+    <string name="pro_legal_text">Opcional. Si crea una cuenta, su correo, perfil público, amigos, opiniones, reacciones, respuestas, estados de ánimo y votos se guardan en un servidor Supabase en Alemania. Sus archivos, enlaces, favoritos y la Caja fuerte nunca van allí. Compartir sus títulos y favoritos (títulos y tiempo) está desactivado al principio. «Eliminar mi cuenta» borra todo esto.</string>
     <string name="pro_name">Cinevo Pro</string>
     <string name="pro_again">Reintentar</string>
     <string name="pro_proof">Enlace o código recibido por correo</string>
@@ -1303,4 +1303,24 @@
     <string name="vs_translate_do">Traducir</string>
     <string name="vs_from">Desde</string>
     <string name="lib_display">Vista</string>
+    <string name="fe_all">Todo</string>
+    <string name="fe_reviews">Opiniones</string>
+    <string name="fe_activity">Actividad</string>
+    <string name="fe_me">Yo</string>
+    <string name="fe_later">Por descubrir</string>
+    <string name="fe_news">Novedades en sus opiniones</string>
+    <string name="fe_answered">%1$s respondió: %2$s</string>
+    <string name="fe_ask">Preguntar a mis amigos qué ver</string>
+    <string name="fe_poll">Nueva encuesta</string>
+    <string name="fe_tonight">¿Qué vemos esta noche?</string>
+    <string name="fe_choice">Opción %1$d</string>
+    <string name="fe_poll_text">Sus amigos votan durante una semana. Ven los totales, no los nombres.</string>
+    <string name="fe_votes">%1$d voto(s)</string>
+    <string name="fe_send">Enviar</string>
+    <string name="fe_rating">Entre amigos: ★ %1$s (%2$d opiniones)</string>
+    <string name="fe_advise">Recomendar</string>
+    <string name="fe_all_replies">Ver las %1$d respuestas</string>
+    <string name="fe_reply">Responder…</string>
+    <string name="fe_edit">Editar mi opinión</string>
+    <string name="pro_email_or_name">Correo o nombre de usuario</string>
 </resources>

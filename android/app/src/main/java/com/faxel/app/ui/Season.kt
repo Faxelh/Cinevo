@@ -10,6 +10,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -62,6 +63,7 @@ import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -108,6 +110,15 @@ data class Season(val kind: Kind, val year: Int) {
             Kind.Reveillon -> Icons.Rounded.NightsStay
             Kind.NouvelAn -> Icons.Rounded.AutoAwesome
         }
+
+    /** Le médaillon illustré, dans la langue de l'app. */
+    fun emblem(context: Context): Int = when (context.resources.configuration.locales[0].language) {
+        "fr" -> listOf(R.drawable.fete_noel_fr, R.drawable.fete_fetes_fr, R.drawable.fete_reveillon_fr, R.drawable.fete_an_fr)
+        "es" -> listOf(R.drawable.fete_noel_es, R.drawable.fete_fetes_es, R.drawable.fete_reveillon_es, R.drawable.fete_an_es)
+        "de" -> listOf(R.drawable.fete_noel_de, R.drawable.fete_fetes_de, R.drawable.fete_reveillon_de, R.drawable.fete_an_de)
+        "ru" -> listOf(R.drawable.fete_noel_ru, R.drawable.fete_fetes_ru, R.drawable.fete_reveillon_ru, R.drawable.fete_an_ru)
+        else -> listOf(R.drawable.fete_noel_en, R.drawable.fete_fetes_en, R.drawable.fete_reveillon_en, R.drawable.fete_an_en)
+    }[kind.ordinal]
 
     val colors: List<Color>
         get() = if (snow) listOf(Color(0xFF0D5C3D), Color(0xFFB8212E)) else listOf(Color(0xFF29216B), Color(0xFF8C33C7))
@@ -309,9 +320,7 @@ private fun SeasonCard(season: Season) {
                 verticalArrangement = Arrangement.spacedBy(12.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Box(Modifier.size(84.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.16f)), contentAlignment = Alignment.Center) {
-                    Icon(season.icon, null, tint = Color.White, modifier = Modifier.size(42.dp))
-                }
+                Image(painterResource(season.emblem(context)), null, modifier = Modifier.size(196.dp))
                 Text(season.titleWithName(context), color = Color.White, fontSize = 28.sp, lineHeight = 34.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)
                 Crossfade(message, label = "voeux") { text ->
                     Text(text, color = Color.White, fontSize = 16.sp, lineHeight = 23.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
@@ -359,15 +368,12 @@ fun SeasonBanner(season: Season, modifier: Modifier = Modifier) {
         SeasonCenter.cardVisible = true
         onDispose { SeasonCenter.cardVisible = false }
     }
-    Row(
-        modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(Brush.linearGradient(season.colors))
-            .clickable { SeasonCenter.show(season) }.padding(start = 14.dp, end = 6.dp, top = 12.dp, bottom = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Box(Modifier.size(46.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.18f)), contentAlignment = Alignment.Center) {
-            Icon(season.icon, null, tint = Color.White, modifier = Modifier.size(24.dp))
-        }
-        Spacer(Modifier.width(12.dp))
+    Box(modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(Brush.linearGradient(season.colors)).clickable { SeasonCenter.show(season) }) {
+    // La neige ne tombe que quelques secondes à chaque passage sur l'accueil : le téléphone ne chauffe pas.
+    SeasonParticles(season.snow, Modifier.matchParentSize())
+    Row(Modifier.fillMaxWidth().padding(start = 8.dp, end = 6.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Image(painterResource(season.emblem(context)), null, modifier = Modifier.size(104.dp))
+        Spacer(Modifier.width(10.dp))
         Column(Modifier.weight(1f)) {
             Text(season.titleWithName(context), color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Crossfade(season.message(context, slot + SeasonCenter.turned), label = "voeux") { text ->
@@ -378,6 +384,7 @@ fun SeasonBanner(season: Season, modifier: Modifier = Modifier) {
             Modifier.size(40.dp).clip(CircleShape).clickable { SeasonCenter.hide(context, season) },
             contentAlignment = Alignment.Center,
         ) { Icon(Icons.Rounded.Close, stringResource(R.string.close), tint = Color.White, modifier = Modifier.size(18.dp)) }
+    }
     }
 }
 

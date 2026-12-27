@@ -1206,7 +1206,7 @@
     <string name="pro_delete_ask">Delete the account and everything you shared? This is permanent.</string>
     <string name="pro_delete_text">Your videos, favourites and settings stay on the device. If you also use TransferBox, you keep your access to it.</string>
     <string name="pro_f_reseau">No connection to the server. Try again.</string>
-    <string name="pro_f_identifiants">Incorrect email or password.</string>
+    <string name="pro_f_identifiants">Incorrect username, e-mail or password.</string>
     <string name="pro_f_a_confirmer">Confirm your email first: tap the link you received.</string>
     <string name="pro_f_deja_inscrit">An account already exists with this email: sign in.</string>
     <string name="pro_f_mot_de_passe">Choose a stronger password: at least 8 characters.</string>
@@ -1220,7 +1220,7 @@
     <string name="pro_f_connexion">Session ended: sign in again.</string>
     <string name="pro_f_serveur">The server didn\'t respond as expected. Try again.</string>
     <string name="pro_legal_title">Cinevo Pro account</string>
-    <string name="pro_legal_text">Optional. If you create an account, your email, public profile, friends and the reviews you share are kept on a Supabase server in Germany. Your files, links, favourites and the Vault never go there. Sharing your titles and tops (titles and time spent) is off by default. “Delete my account” erases all of this.</string>
+    <string name="pro_legal_text">Optional. If you create an account, your email, public profile, friends, reviews, reactions, replies, moods and votes are kept on a Supabase server in Germany. Your files, links, favourites and the Vault never go there. Sharing your titles and tops (titles and time spent) is off by default. “Delete my account” erases all of this.</string>
     <string name="pro_name">Cinevo Pro</string>
     <string name="pro_again">Try again</string>
     <string name="pro_proof">Link or code received by email</string>
@@ -1303,4 +1303,24 @@
     <string name="vs_translate_do">Translate</string>
     <string name="vs_from">From</string>
     <string name="lib_display">Display</string>
+    <string name="fe_all">All</string>
+    <string name="fe_reviews">Reviews</string>
+    <string name="fe_activity">Activity</string>
+    <string name="fe_me">Me</string>
+    <string name="fe_later">To discover</string>
+    <string name="fe_news">New on your reviews</string>
+    <string name="fe_answered">%1$s replied: %2$s</string>
+    <string name="fe_ask">Ask my friends what to watch</string>
+    <string name="fe_poll">New poll</string>
+    <string name="fe_tonight">What are we watching tonight?</string>
+    <string name="fe_choice">Choice %1$d</string>
+    <string name="fe_poll_text">Your friends can vote for a week. They see totals, not names.</string>
+    <string name="fe_votes">%1$d vote(s)</string>
+    <string name="fe_send">Send</string>
+    <string name="fe_rating">Among friends: ★ %1$s (%2$d reviews)</string>
+    <string name="fe_advise">Recommend</string>
+    <string name="fe_all_replies">See all %1$d replies</string>
+    <string name="fe_reply">Reply…</string>
+    <string name="fe_edit">Edit my review</string>
+    <string name="pro_email_or_name">E-mail or username</string>
 </resources>

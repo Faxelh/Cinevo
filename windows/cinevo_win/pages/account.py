@@ -3,9 +3,9 @@
 import base64
 import datetime
 
-from PySide6.QtCore import QSettings, Qt
+from PySide6.QtCore import QSettings, Qt, QTimer
 from PySide6.QtGui import QColor, QImage, QPainter, QPixmap
-from PySide6.QtWidgets import (QCheckBox, QDialog, QFrame, QHBoxLayout, QLabel, QLineEdit, QListWidget, QListWidgetItem, QMenu, QMessageBox, QPlainTextEdit,
+from PySide6.QtWidgets import (QApplication, QCheckBox, QDialog, QFrame, QHBoxLayout, QLabel, QLineEdit, QListWidget, QListWidgetItem, QMenu, QMessageBox, QPlainTextEdit,
                                QPushButton, QScrollArea, QTabWidget, QVBoxLayout, QWidget)
 
 from .. import theme
@@ -198,12 +198,88 @@ class AdviseDialog(QDialog):
             layout.addWidget(widget)
 
 
+class PollDialog(QDialog):
+    """« On regarde quoi ce soir ? » : une question et deux à quatre titres."""
+
+    def __init__(self, parent, account):
+        super().__init__(parent)
+        self.setWindowTitle(L("Nouveau sondage"))
+        self.resize(420, 330)
+        layout = QVBoxLayout(self)
+        question, error = QLineEdit(L("On regarde quoi ce soir ?")), _text("", "color:#F59E0B;")
+        question.setMaxLength(120)
+        layout.addWidget(question)
+        choices = []
+        for number in range(1, 5):
+            field = QLineEdit()
+            field.setMaxLength(80)
+            field.setPlaceholderText(L("Choix {n}", n=number))
+            if number <= len(account.later()):
+                field.setText(account.later()[number - 1][:80])
+            choices.append(field)
+            layout.addWidget(field)
+
+        def done(message):
+            error.setText(message or "")
+            if not message:
+                self.accept()
+
+        def send():
+            options = [field.text().strip() for field in choices if field.text().strip()]
+            if len(options) < 2 or not question.text().strip():
+                error.setText(L("Écrivez une question et au moins deux choix."))
+                return
+            account.exchange("poll", done, question=question.text(), options=options)
+        layout.addWidget(error)
+        layout.addWidget(_text(L("Vos amis votent pendant une semaine. Ils voient les totaux, pas les noms."), "font-size:12px;", True))
+        layout.addWidget(_button(L("Envoyer"), send, True))
+
+
+class ReviewDialog(QDialog):
+    """Changer les étoiles ou le texte d'un avis déjà partagé."""
+
+    def __init__(self, parent, account, post, done):
+        super().__init__(parent)
+        self.setWindowTitle(L("Modifier mon avis"))
+        self.resize(420, 300)
+        layout, row = QVBoxLayout(self), QHBoxLayout()
+        self.stars, self.buttons = int(post.get("stars") or 0), []
+        words, error = QPlainTextEdit(post.get("text") or ""), _text("", "color:#F59E0B;")
+        layout.addWidget(_text(post.get("title") or "", "font-size:16px; font-weight:700;"))
+        for value in range(1, 6):
+            button = _button("", lambda v=value: self._rate(v))
+            button.setFlat(True)
+            self.buttons.append(button)
+            row.addWidget(button)
+        row.addStretch(1)
+        layout.addLayout(row)
+        layout.addWidget(words)
+        layout.addWidget(error)
+
+        def finish(_result, message):
+            error.setText(message or "")
+            if not message:
+                self.accept()
+                done(None)
+        layout.addWidget(_button(L("Enregistrer"), lambda: account.call(
+            "post", finish, kind="review", title=post.get("title"), video=bool(post.get("video")), stars=self.stars,
+            text=words.toPlainText().strip()[:500]), True))
+        self._rate(self.stars)
+
+    def _rate(self, value):
+        self.stars = value
+        for number, button in enumerate(self.buttons, 1):
+            button.setText("★" if number <= value else "☆")
+            button.setStyleSheet(f"font-size:26px; border:none; background:transparent; color:{theme.accent()};")
+
+
 class AccountDialog(QDialog):
     def __init__(self, window, account):
         super().__init__(window)
         self.account, self.window_ = account, window
         self.creating, self.view, self.tab = False, None, 0
         self.found, self.notice = None, ""
+        self.show_only, self.opened, self.drafts, self.news = "all", set(), {}, []
         self.setWindowTitle("Cinevo Pro")
         self.resize(560, 700)
         self.outer = QVBoxLayout(self)
@@ -311,7 +387,7 @@ class AccountDialog(QDialog):
         box.addWidget(_text(L("Vos amis dans Cinevo"), "font-size:22px; font-weight:800;"))
         box.addWidget(_text(L("Retrouvez vos amis et partagez vos avis. C'est facultatif : sans compte, Cinevo marche exactement pareil."), muted=True))
         self.email, self.password = QLineEdit(), QLineEdit()
-        self.email.setPlaceholderText(L("E-mail"))
+        self.email.setPlaceholderText(L("E-mail ou nom d'utilisateur"))
         self.password.setPlaceholderText(L("Mot de passe"))
         self.password.setEchoMode(QLineEdit.EchoMode.Password)
         self.password.returnPressed.connect(self._send)
@@ -348,6 +424,7 @@ class AccountDialog(QDialog):
     def _mode(self):
         self.agree_row.setVisible(self.creating)
         self.forgot.setVisible(not self.creating)
+        self.email.setPlaceholderText(L("E-mail") if self.creating else L("E-mail ou nom d'utilisateur"))
         self.send.setText(L("Créer un compte") if self.creating else L("Se connecter"))
         self.other.setText(L("J'ai déjà un compte") if self.creating else L("Créer un compte"))
 
@@ -468,6 +545,12 @@ class AccountDialog(QDialog):
     # -- fil et amis ------------------------------------------------------
 
     def _fill(self):
+        # Un message en cours d'écriture n'est jamais effacé par une réponse du serveur.
+        writing = QApplication.focusWidget()
+        if isinstance(writing, QLineEdit) and writing.property("reply") and writing.text():
+            self.drafts[writing.property("reply")] = writing.text()
+        writing = writing.property("reply") if isinstance(writing, QLineEdit) else None
+        place = self.lists[0].verticalScrollBar().value()
         requests = self.account.requests
         self.tabs.setTabText(1, L("Amis") + (f" ({requests})" if requests else ""))
         feed = QWidget()
@@ -484,10 +567,27 @@ class AccountDialog(QDialog):
         box.addWidget(self._consent())
         if not self.account.posts:
             box.addWidget(_text(L("Les avis de vos amis apparaîtront ici. Pour partager le vôtre : « Ma note », puis « Partager avec mes amis »."), muted=True))
-        for post in self.account.posts:
+        else:
+            row = QHBoxLayout()
+            for key, name in (("all", L("Tout")), ("review", L("Avis")), ("activity", L("Activité")), ("mine", L("Moi"))):
+                button = _button(name, lambda k=key: self._only(k))
+                button.setCheckable(True)
+                button.setChecked(self.show_only == key)
+                button.setStyleSheet(theme.toggle() + "QPushButton{padding:5px 14px; border-radius:11px;}")
+                row.addWidget(button)
+            row.addStretch(1)
+            box.addLayout(row)
+        shown = [post for post in self.account.posts if self.show_only == "all" or (self.show_only == "mine" and post.get("mine"))
+                 or self.show_only == ("activity" if post.get("kind") == "activity" else "review")]
+        for post in shown:
             box.addWidget(self._post(post))
         box.addStretch(1)
         self.lists[0].setWidget(feed)
+        QTimer.singleShot(0, lambda: self.lists[0].verticalScrollBar().setValue(place) if self.view == "tabs" else None)
+        if writing:
+            for field in feed.findChildren(QLineEdit):
+                if field.property("reply") == writing:
+                    field.setFocus()
 
         # La recherche garde ce qui est écrit, et le curseur.
         typing = hasattr(self, "field") and self.field.hasFocus() if self.lists[1].widget() else False
@@ -547,11 +647,114 @@ class AccountDialog(QDialog):
         row.addStretch(1)
         box.addLayout(row)
 
+    def _only(self, key):
+        self.show_only = key
+        self._fill()
+
+    def _find(self, title):
+        self.accept()
+        self.window_.open_page("download")
+        self.window_.download.search_for(title)
+
+    def _replies(self, box, post):
+        """Les réponses à un avis, et de quoi répondre."""
+        ident = str(post["id"])
+        replies = (self.account.social.get("comments") or {}).get(ident) or []
+        for reply in replies if ident in self.opened else replies[-2:]:
+            line = QHBoxLayout()
+            line.addWidget(_text(f'{L("Vous") if reply.get("mine") else reply["author"]["name"]} : {reply.get("text")}', "font-size:13px;"), 1)
+            if reply.get("can_delete"):
+                erase = _button("✕", lambda i=reply["id"]: self.account.exchange("uncomment", self._report, item=str(i)))
+                erase.setFixedSize(26, 26)
+                erase.setStyleSheet("padding:0; border:none; background:transparent;")
+                line.addWidget(erase)
+            box.addLayout(line)
+        if len(replies) > 2 and ident not in self.opened:
+            box.addWidget(_button(L("Voir les {n} réponses", n=len(replies)), lambda: (self.opened.add(ident), self._fill())), 0, Qt.AlignmentFlag.AlignLeft)
+        field = QLineEdit(self.drafts.get(ident, ""))
+        field.setMaxLength(300)
+        field.setProperty("reply", ident)
+        field.setPlaceholderText(L("Répondre…"))
+        field.textChanged.connect(lambda text: self.drafts.__setitem__(ident, text))
+
+        def send():
+            text = field.text().strip()
+            if text:
+                self.drafts.pop(ident, None)
+                self.opened.add(ident)
+                field.blockSignals(True)
+                field.clear()
+                self.account.exchange("comment", lambda error: (self._report(error), error and self.drafts.__setitem__(ident, text)), item=ident, text=text)
+        field.returnPressed.connect(send)
+        box.addWidget(field)
+
+    def _later(self, box):
+        titles = self.account.later()
+        if not titles:
+            return
+        card = QFrame()
+        card.setObjectName("card")
+        inner = QVBoxLayout(card)
+        inner.addWidget(_text(L("À découvrir"), "font-size:16px; font-weight:700;"))
+        for title in titles[:8]:
+            line = QHBoxLayout()
+            line.addWidget(_text(title), 1)
+            line.addWidget(_button(L("Chercher"), lambda t=title: self._find(t)))
+            line.addWidget(_button("✓", lambda t=title: self.account.keep(t, False)))
+            inner.addLayout(line)
+        box.addWidget(card)
+
+    def _poll(self, poll):
+        card = QFrame()
+        card.setObjectName("card")
+        inner, head = QVBoxLayout(card), QHBoxLayout()
+        head.addWidget(_photo(poll["author"], 34))
+        head.addWidget(_text(poll.get("question") or "", "font-size:15px; font-weight:700;"), 1)
+        if poll.get("mine"):
+            head.addWidget(self._more((L("Supprimer"), lambda: self.account.exchange("unpoll", self._report, item=str(poll["id"])))))
+        inner.addLayout(head)
+        counts, chosen = [int(c or 0) for c in poll.get("counts") or []], poll.get("choice")
+        total = sum(counts)
+        for k, option in enumerate(poll.get("options") or []):
+            count = counts[k] if k < len(counts) else 0
+            part = round(100 * count / total) if total else 0
+            words = f'{"✓  " if chosen == k else ""}{option}' + (f"     {part} %" if chosen is not None else "")
+            button = _button(words, lambda c=k: self.account.exchange("vote", self._report, item=str(poll["id"]), choice=c))
+            shade = QColor(theme.accent())
+            wash = f"rgba({shade.red()},{shade.green()},{shade.blue()},70)"
+            edge = part / 100 if chosen is not None else 0
+            button.setStyleSheet("QPushButton { text-align:left; padding:9px 14px; border-radius:10px;" + (
+                f" background:qlineargradient(x1:0,y1:0,x2:1,y2:0, stop:0 {wash}, stop:{max(0, edge - .001):.3f} {wash}, stop:{edge:.3f} rgba(127,127,127,30), stop:1 rgba(127,127,127,30));"
+                if 0 < edge < 1 else f" background:{wash if edge else 'rgba(127,127,127,30)'};") + " }")
+            inner.addWidget(button)
+        inner.addWidget(_text(L("{n} vote(s)", n=total), "font-size:12px;", True))
+        return card
+
     def _social(self, box):
-        """Humeur, conseils reçus et classement, en haut du fil."""
+        """Nouvelles, sondages, humeur, conseils reçus et classement, en haut du fil."""
+        self._later(box)
         social = self.account.social
         if not social:
             return
+        fresh = self.account.fresh_news()
+        if fresh:
+            self.news = fresh
+            self.account.news_read()
+        if self.news:
+            card = QFrame()
+            card.setObjectName("card")
+            inner = QVBoxLayout(card)
+            inner.addWidget(_text(L("Du nouveau sur vos avis"), "font-size:16px; font-weight:700;"))
+            emojis = dict(REACTIONS)
+            for item in self.news[:6]:
+                did = L("{name} a répondu : {text}", name=item["name"], text=item.get("text")) if item.get("kind") == "comment" \
+                    else f'{emojis.get(item.get("kind"), "")}  {item["name"]}'
+                inner.addWidget(_text(did, "font-weight:600;"))
+                inner.addWidget(_text(item.get("title") or "", "font-size:12px;", True))
+            box.addWidget(card)
+        for poll in social.get("polls") or []:
+            box.addWidget(self._poll(poll))
+        box.addWidget(_button("＋  " + L("Demander à mes amis quoi regarder"), lambda: PollDialog(self, self.account).open()))
 
         def card(title):
             frame = QFrame()
@@ -668,18 +871,47 @@ class AccountDialog(QDialog):
         stars = min(5, max(0, int(post.get("stars") or 0)))
         if stars:
             texts.addWidget(_text("★" * stars + "☆" * (5 - stars), f"color:{theme.accent()}; font-size:16px;"))
+        known = ((self.account.social or {}).get("ratings") or {}).get((post.get("title") or "").lower()) if stars else None
+        if known:
+            texts.addWidget(_text(L("Entre amis : ★ {note} ({n} avis)", note=str(known["average"]).replace(".", ","), n=known["count"]), "font-size:12px;", True))
         if post.get("text"):
             texts.addWidget(_text(post["text"], muted=True))
         texts.addWidget(_text(when, "font-size:11px;", True))
         self._reactions(texts, post)
+        title = post.get("title") or ""
+        tools = QHBoxLayout()
+        tools.addWidget(_button(L("Chercher"), lambda: self._find(title)))
+        kept = title in self.account.later()
+        tools.addWidget(_button(("✓  " if kept else "＋  ") + L("À découvrir"), lambda: self.account.keep(title, not kept)))
+        if self.account.social and self.account.people["friends"]:
+            tools.addWidget(self._advise(title, bool(post.get("video"))))
+        tools.addStretch(1)
+        texts.addLayout(tools)
+        if self.account.social:
+            self._replies(texts, post)
         row.addLayout(texts, 1)
         if post.get("mine"):
-            more = self._more((L("Supprimer"), lambda: self._act("unpost", post=post["id"])))
+            change = [(L("Modifier mon avis"), lambda: ReviewDialog(self, self.account, post, lambda _e: self.account.load(self._report)).open())] \
+                if post.get("kind") != "activity" else []
+            more = self._more(*change, (L("Supprimer"), lambda: self._act("unpost", post=post["id"])))
         else:
             more = self._more((L("Signaler"), lambda: self._act("report", id=author["id"], post=post["id"])),
                               (L("Bloquer"), lambda: self._act("block", id=author["id"])))
         row.addWidget(more, 0, Qt.AlignmentFlag.AlignTop)
         return card
+
+    def _advise(self, title, video):
+        """Envoyer ce titre à un ami en deux clics."""
+        button = QPushButton(L("Conseiller"))
+        menu = QMenu(button)
+
+        def send(friend):
+            self.account.exchange("suggest", lambda error: (self._report(error), error or self.window_.toast(L("Titre conseillé."))),
+                                  id=friend["id"], title=title[:160], video=video, note="")
+        for friend in self.account.people["friends"]:
+            menu.addAction(friend.get("name") or "", lambda f=friend: send(f))
+        button.clicked.connect(lambda _c=False: menu.exec(button.mapToGlobal(button.rect().bottomLeft())))
+        return button
 
     def _search(self):
         if len(self.query.strip(" @")) < 3:

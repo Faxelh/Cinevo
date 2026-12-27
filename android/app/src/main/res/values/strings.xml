@@ -1208,7 +1208,7 @@
     <string name="pro_delete_ask">Supprimer le compte et tout ce que vous avez partagé ? C\'est définitif.</string>
     <string name="pro_delete_text">Vos vidéos, favoris et réglages restent sur l\'appareil. Si vous utilisez aussi TransferBox, votre accès à TransferBox est gardé.</string>
     <string name="pro_f_reseau">Pas de connexion au serveur. Réessayez.</string>
-    <string name="pro_f_identifiants">E-mail ou mot de passe incorrect.</string>
+    <string name="pro_f_identifiants">Identifiant ou mot de passe incorrect.</string>
     <string name="pro_f_a_confirmer">Confirmez d\'abord votre e-mail : touchez le lien reçu.</string>
     <string name="pro_f_deja_inscrit">Un compte existe déjà avec cet e-mail : connectez-vous.</string>
     <string name="pro_f_mot_de_passe">Choisissez un mot de passe plus solide : 8 caractères au moins.</string>
@@ -1222,7 +1222,7 @@
     <string name="pro_f_connexion">Session terminée : reconnectez-vous.</string>
     <string name="pro_f_serveur">Le serveur n\'a pas répondu comme prévu. Réessayez.</string>
     <string name="pro_legal_title">Compte Cinevo Pro</string>
-    <string name="pro_legal_text">Facultatif. Si vous créez un compte, votre e-mail, votre profil public, vos amis et les avis que vous partagez sont gardés sur un serveur Supabase, en Allemagne. Vos fichiers, vos liens, vos favoris et le Coffre n\'y vont jamais. Le partage de vos titres et de vos tops (titres et temps passé) est désactivé au départ. « Supprimer mon compte » efface tout cela.</string>
+    <string name="pro_legal_text">Facultatif. Si vous créez un compte, votre e-mail, votre profil public, vos amis, vos avis, réactions, réponses, humeurs et votes sont gardés sur un serveur Supabase, en Allemagne. Vos fichiers, vos liens, vos favoris et le Coffre n\'y vont jamais. Le partage de vos titres et de vos tops (titres et temps passé) est désactivé au départ. « Supprimer mon compte » efface tout cela.</string>
     <string name="pro_name">Cinevo Pro</string>
     <string name="pro_again">Réessayer</string>
     <string name="pro_proof">Lien ou code reçu par e-mail</string>
@@ -1305,4 +1305,24 @@
     <string name="vs_translate_do">Traduire</string>
     <string name="vs_from">Depuis</string>
     <string name="lib_display">Affichage</string>
+    <string name="fe_all">Tout</string>
+    <string name="fe_reviews">Avis</string>
+    <string name="fe_activity">Activité</string>
+    <string name="fe_me">Moi</string>
+    <string name="fe_later">À découvrir</string>
+    <string name="fe_news">Du nouveau sur vos avis</string>
+    <string name="fe_answered">%1$s a répondu : %2$s</string>
+    <string name="fe_ask">Demander à mes amis quoi regarder</string>
+    <string name="fe_poll">Nouveau sondage</string>
+    <string name="fe_tonight">On regarde quoi ce soir ?</string>
+    <string name="fe_choice">Choix %1$d</string>
+    <string name="fe_poll_text">Vos amis votent pendant une semaine. Ils voient les totaux, pas les noms.</string>
+    <string name="fe_votes">%1$d vote(s)</string>
+    <string name="fe_send">Envoyer</string>
+    <string name="fe_rating">Entre amis : ★ %1$s (%2$d avis)</string>
+    <string name="fe_advise">Conseiller</string>
+    <string name="fe_all_replies">Voir les %1$d réponses</string>
+    <string name="fe_reply">Répondre…</string>
+    <string name="fe_edit">Modifier mon avis</string>
+    <string name="pro_email_or_name">E-mail ou nom d\'utilisateur</string>
 </resources>

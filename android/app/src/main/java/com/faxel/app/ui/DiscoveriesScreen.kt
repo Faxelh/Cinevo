@@ -363,7 +363,7 @@ fun LiveProfileHeader(modifier: Modifier = Modifier) {
 
 // MARK: Entre amis (visible seulement si le serveur le propose)
 
-private val reactions = listOf("love" to "❤️", "fire" to "🔥", "clap" to "👏", "laugh" to "😂", "wow" to "😮")
+internal val reactions = listOf("love" to "❤️", "fire" to "🔥", "clap" to "👏", "laugh" to "😂", "wow" to "😮")
 private val moods = listOf("🎧", "😍", "🔥", "🎬", "🕺", "😴", "😢", "💪")
 
 @Composable

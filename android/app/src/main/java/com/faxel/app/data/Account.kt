@@ -185,6 +185,25 @@ object Account {
         done(error)
     }
 
+    private var laterTitles by mutableStateOf<List<String>?>(null)
+
+    /** Titres repérés chez ses amis, gardés sur l'appareil, le plus récent d'abord. */
+    val later: List<String>
+        get() = laterTitles ?: runCatching {
+            JSONArray(Prefs.prefs.getString("accountLater", "[]")).let { list -> List(list.length()) { list.getString(it) } }
+        }.getOrDefault(emptyList())
+
+    fun keep(title: String, on: Boolean) {
+        val titles = ((if (on) listOf(title) else emptyList()) + later.filter { it != title }).take(100)
+        laterTitles = titles
+        Prefs.prefs.edit().putString("accountLater", JSONArray(titles).toString()).apply()
+    }
+
+    /** Date de la dernière nouvelle lue (réactions et réponses à ses avis). */
+    var newsSeen: Long
+        get() = Prefs.prefs.getLong("accountNewsSeen", 0L)
+        set(value) = Prefs.prefs.edit().putLong("accountNewsSeen", value).apply()
+
     fun loadSocial() = call("social") { result, error -> if (error == null) social = result }
 
     /** Réagir, donner son humeur, conseiller un titre… puis relire ce qui a changé. */

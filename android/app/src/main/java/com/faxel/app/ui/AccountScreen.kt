@@ -142,7 +142,7 @@ private fun SignIn() {
         Hint(stringResource(R.string.pro_hello_text))
     }
     ProCard {
-        OutlinedTextField(email, { email = it }, label = { Text(stringResource(R.string.pro_email)) }, singleLine = true,
+        OutlinedTextField(email, { email = it }, label = { Text(stringResource(if (creating) R.string.pro_email else R.string.pro_email_or_name)) }, singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email), modifier = Modifier.fillMaxWidth())
         OutlinedTextField(password, { password = it }, label = { Text(stringResource(R.string.pro_password)) }, singleLine = true,
             visualTransformation = PasswordVisualTransformation(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
@@ -286,6 +286,10 @@ private fun act(action: String, values: JSONObject, report: (String?) -> Unit, a
 
 @Composable
 private fun Feed(report: (String?) -> Unit) {
+    var filter by remember { mutableStateOf("all") }
+    LaterCard()
+    NewsCard()
+    Polls(report)
     SocialSections(report)
     if (Account.weekTop.isNotEmpty()) ProCard {
         Text(stringResource(R.string.pro_top_week), color = Ink, fontSize = 18.sp, fontWeight = FontWeight.Bold)
@@ -293,11 +297,15 @@ private fun Feed(report: (String?) -> Unit) {
     }
     if (!Account.shareTop) TopsConsent(report)
     if (Account.posts.isEmpty()) EmptyState(stringResource(R.string.ms_nothing), stringResource(R.string.pro_feed_empty), Icons.Rounded.Person)
-    Account.posts.forEach { post -> ProCard { PostRow(post, report) } }
+    else FeedFilter(filter) { filter = it }
+    Account.posts.filter { filter == "all" || (filter == "mine" && it.mine) || filter == (if (it.activity) "activity" else "review") }
+        .forEach { post -> androidx.compose.runtime.key(post.id) { ProCard { PostRow(post, report) } } }
 }
 
 @Composable
 private fun PostRow(post: FriendPost, report: (String?) -> Unit) {
+    var editing by remember { mutableStateOf(false) }
+    if (editing) ReviewDialog(post) { editing = false }
     Row {
         Photo(post.author)
         Spacer(Modifier.width(12.dp))
@@ -306,11 +314,17 @@ private fun PostRow(post: FriendPost, report: (String?) -> Unit) {
             Hint(stringResource(if (!post.activity) R.string.pro_did_review else if (post.video) R.string.pro_did_watch else R.string.pro_did_listen))
             Text(post.title, color = Ink, fontSize = 15.sp, fontWeight = FontWeight.Medium, maxLines = 3, overflow = TextOverflow.Ellipsis)
             if (post.stars > 0) Text("★".repeat(post.stars) + "☆".repeat(5 - post.stars), color = accent)
+            CircleRating(post)
             if (post.text.isNotEmpty()) Text(post.text, color = Muted, fontSize = 14.sp)
             Hint(DateUtils.getRelativeTimeSpanString(post.date).toString())
             ReactionBar(post.id, report)
+            PostTools(post, report)
+            Replies(post, report)
         }
-        if (post.mine) More(R.string.delete to { act("unpost", JSONObject().put("post", post.id), report) })
+        if (post.mine) {
+            val erase = R.string.delete to { act("unpost", JSONObject().put("post", post.id), report) }
+            if (post.activity) More(erase) else More(R.string.fe_edit to { editing = true }, erase)
+        }
         else More(
             R.string.pro_report to { act("report", JSONObject().put("id", post.author.id).put("post", post.id), report) },
             R.string.pro_block to { act("block", JSONObject().put("id", post.author.id), report) },

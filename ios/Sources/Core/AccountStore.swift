@@ -83,6 +83,35 @@ struct Advice: Identifiable {
     let author: Member
 }
 
+/// Une réponse à un avis.
+struct FriendReply: Identifiable {
+    let id: String
+    let name: String
+    let text: String
+    let mine: Bool
+    let canDelete: Bool
+}
+
+struct FriendPoll: Identifiable {
+    let id: String
+    let question: String
+    let options: [String]
+    let counts: [Int]
+    let choice: Int?
+    let mine: Bool
+    let author: Member
+}
+
+/// Ce qu'un ami a fait d'un de mes avis. `kind` : une réaction, ou « comment ».
+struct FriendNews: Identifiable {
+    let id: String
+    let name: String
+    let title: String
+    let kind: String
+    let text: String
+    let date: Double
+}
+
 struct Ranked: Identifiable {
     let id: String
     let name: String
@@ -144,6 +173,14 @@ final class AccountStore: ObservableObject {
     @Published private(set) var moods: [String: FriendMood] = [:]
     @Published private(set) var inbox: [Advice] = []
     @Published private(set) var ranking: [Ranked] = []
+    @Published private(set) var replies: [String: [FriendReply]] = [:]
+    @Published private(set) var polls: [FriendPoll] = []
+    /// Note moyenne du cercle, par titre en minuscules.
+    @Published private(set) var ratings: [String: (average: Double, count: Int)] = [:]
+    /// Réactions et réponses reçues depuis la dernière visite du fil.
+    @Published private(set) var freshNews: [FriendNews] = []
+    /// Titres repérés chez ses amis, gardés sur l'iPhone, le plus récent d'abord.
+    @Published private(set) var later = UserDefaults.standard.stringArray(forKey: "accountLater") ?? []
     private var restored = false
 
     // MARK: Trousseau
@@ -211,6 +248,10 @@ final class AccountStore: ObservableObject {
         moods = [:]
         inbox = []
         ranking = []
+        replies = [:]
+        polls = []
+        ratings = [:]
+        freshNews = []
         requests = 0
         loaded = false
     }
@@ -268,9 +309,50 @@ final class AccountStore: ObservableObject {
                 guard let id = jsonString(value["id"]) else { return nil }
                 return Ranked(id: id, name: jsonString(value["name"]) ?? "", seconds: jsonDouble(value["seconds"]) ?? 0, mine: jsonBool(value["mine"]))
             }
+            self.replies = (result["comments"] as? [String: Any] ?? [:]).mapValues { list in
+                (list as? [[String: Any]] ?? []).compactMap { value in
+                    guard let id = jsonString(value["id"]) else { return nil }
+                    return FriendReply(id: id, name: jsonString((value["author"] as? [String: Any])?["name"]) ?? "", text: jsonString(value["text"]) ?? "",
+                                       mine: jsonBool(value["mine"]), canDelete: jsonBool(value["can_delete"]))
+                }
+            }
+            self.polls = (result["polls"] as? [[String: Any]] ?? []).compactMap { value in
+                guard let id = jsonString(value["id"]), let author = Member(value["author"]) else { return nil }
+                return FriendPoll(id: id, question: jsonString(value["question"]) ?? "", options: value["options"] as? [String] ?? [],
+                                  counts: (value["counts"] as? [Any] ?? []).map { Int(jsonDouble($0) ?? 0) },
+                                  choice: jsonDouble(value["choice"]).map { Int($0) }, mine: jsonBool(value["mine"]), author: author)
+            }
+            self.ratings = (result["ratings"] as? [String: Any] ?? [:]).compactMapValues { value in
+                guard let value = value as? [String: Any], let average = jsonDouble(value["average"]) else { return nil }
+                return (average: average, count: Int(jsonDouble(value["count"]) ?? 0))
+            }
+            self.readNews(result["news"] as? [[String: Any]] ?? [])
             self.social = true
         }
     }
+
+    private func readNews(_ list: [[String: Any]]) {
+        let key = "accountNewsSeen", seen = UserDefaults.standard.double(forKey: key)
+        let news = list.enumerated().map { index, value in
+            FriendNews(id: "\(index)-" + (jsonString(value["post"]) ?? ""), name: jsonString(value["name"]) ?? "", title: jsonString(value["title"]) ?? "",
+                       kind: jsonString(value["kind"]) ?? "", text: jsonString(value["text"]) ?? "", date: jsonDouble(value["date"]) ?? 0)
+        }
+        let fresh = news.filter { $0.date > seen }
+        guard !fresh.isEmpty else { return }
+        freshNews = fresh
+        UserDefaults.standard.set(news.map(\.date).max() ?? seen, forKey: key)
+    }
+
+    func keep(_ title: String, _ on: Bool) {
+        later = Array(((on ? [title] : []) + later.filter { $0 != title }).prefix(100))
+        UserDefaults.standard.set(later, forKey: "accountLater")
+    }
+
+    func reply(_ post: String, _ text: String, done: @escaping (String?) -> Void) { exchange("comment", ["item": post, "text": text], done) }
+    func removeReply(_ id: String, done: @escaping (String?) -> Void) { exchange("uncomment", ["item": id], done) }
+    func ask(_ question: String, _ options: [String], done: @escaping (String?) -> Void) { exchange("poll", ["question": question, "options": options], done) }
+    func vote(_ id: String, _ choice: Int, done: @escaping (String?) -> Void) { exchange("vote", ["item": id, "choice": choice], done) }
+    func removePoll(_ id: String, done: @escaping (String?) -> Void) { exchange("unpoll", ["item": id], done) }
 
     private func exchange(_ action: String, _ values: [String: Any], _ done: @escaping (String?) -> Void) {
         call(action, values) { [weak self] _, error in
@@ -375,7 +457,7 @@ final class AccountStore: ObservableObject {
         guard let code else { return nil }
         switch code {
         case "reseau": return L("Pas de connexion au serveur. Réessayez.")
-        case "identifiants": return L("E-mail ou mot de passe incorrect.")
+        case "identifiants": return L("Identifiant ou mot de passe incorrect.")
         case "a_confirmer": return L("Confirmez d'abord votre e-mail : touchez le lien reçu.")
         case "deja_inscrit": return L("Un compte existe déjà avec cet e-mail : connectez-vous.")
         case "mot_de_passe": return L("Choisissez un mot de passe plus solide : 8 caractères au moins.")

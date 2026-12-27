@@ -1,5 +1,78 @@
 [
   {
+    "date": "2026-12-27T00:17:57Z",
+    "titre": "Nouveautés du 27 décembre",
+    "titre_en": "What's new on December 27",
+    "titre_es": "Novedades del 27 de diciembre",
+    "titre_de": "Neu am 27. Dezember",
+    "titre_ru": "Новое 27 декабря",
+    "items": [
+      {
+        "plateforme": "tous",
+        "texte": "Cinevo Pro : connectez-vous avec votre nom d'utilisateur ou votre e-mail.",
+        "en": "Cinevo Pro: sign in with your username or your e-mail.",
+        "es": "Cinevo Pro: inicie sesión con su nombre de usuario o su correo.",
+        "de": "Cinevo Pro: Anmeldung mit Benutzername oder E-Mail.",
+        "ru": "Cinevo Pro: вход по имени пользователя или по почте.",
+        "date": "2026-12-27T00:17:57Z"
+      },
+      {
+        "plateforme": "tous",
+        "texte": "Fil d'amis : réagissez à un avis, répondez-y et voyez ce que vos amis ont fait des vôtres.",
+        "en": "Friends feed: react to a review, reply to it and see what your friends did with yours.",
+        "es": "Amigos: reaccione a una opinión, responda y vea qué hicieron sus amigos con las suyas.",
+        "de": "Freunde: auf Meinungen reagieren, antworten und sehen, was Freunde mit Ihren gemacht haben.",
+        "ru": "Лента друзей: реагируйте на отзывы, отвечайте и смотрите, что друзья сделали с вашими.",
+        "date": "2026-12-27T00:17:57Z"
+      },
+      {
+        "plateforme": "tous",
+        "texte": "Sondages entre amis : « On regarde quoi ce soir ? », avec les résultats en direct.",
+        "en": "Polls with friends: “What are we watching tonight?”, with the results.",
+        "es": "Encuestas entre amigos: «¿Qué vemos esta noche?», con los resultados.",
+        "de": "Umfragen unter Freunden: „Was schauen wir heute Abend?“ mit Ergebnis.",
+        "ru": "Опросы с друзьями: «Что смотрим сегодня вечером?» с результатами.",
+        "date": "2026-12-27T00:17:57Z"
+      },
+      {
+        "plateforme": "tous",
+        "texte": "Depuis le fil : cherchez le titre, gardez-le dans « À découvrir » ou conseillez-le à un ami en deux touches.",
+        "en": "From the feed: search the title, keep it in “To discover” or recommend it to a friend in two taps.",
+        "es": "Desde el muro: busque el título, guárdelo en «Por descubrir» o recomiéndelo a un amigo en dos toques.",
+        "de": "Aus dem Feed: Titel suchen, unter „Zu entdecken“ merken oder mit zwei Klicks empfehlen.",
+        "ru": "Из ленты: найдите название, сохраните в «Посмотреть позже» или посоветуйте другу в два касания.",
+        "date": "2026-12-27T00:17:57Z"
+      },
+      {
+        "plateforme": "tous",
+        "texte": "Modifiez un avis déjà partagé, voyez la note moyenne entre amis et triez le fil.",
+        "en": "Edit a review you already shared, see the average rating among friends and filter the feed.",
+        "es": "Edite una opinión ya compartida, vea la nota media entre amigos y filtre el muro.",
+        "de": "Geteilte Meinungen ändern, Durchschnitt unter Freunden sehen und den Feed filtern.",
+        "ru": "Изменяйте опубликованный отзыв, смотрите среднюю оценку друзей и фильтруйте ленту.",
+        "date": "2026-12-27T00:17:57Z"
+      },
+      {
+        "plateforme": "tous",
+        "texte": "Humeur du jour et classement de la semaine avec vos amis.",
+        "en": "Mood of the day and weekly ranking with your friends.",
+        "es": "Estado de ánimo del día y clasificación semanal con sus amigos.",
+        "de": "Stimmung des Tages und Wochenrangliste mit Freunden.",
+        "ru": "Настроение дня и рейтинг недели с друзьями.",
+        "date": "2026-12-27T00:17:57Z"
+      },
+      {
+        "plateforme": "tous",
+        "texte": "Vœux des fêtes : un médaillon illustré dans votre langue, et de la neige ou des confettis sur l'accueil.",
+        "en": "Season's greetings: an illustrated emblem in your language, with snow or confetti on the home page.",
+        "es": "Felicitaciones: un emblema ilustrado en su idioma, con nieve o confeti en el inicio.",
+        "de": "Festtagsgrüße: ein gezeichnetes Emblem in Ihrer Sprache, mit Schnee oder Konfetti auf der Startseite.",
+        "ru": "Праздничные поздравления: рисованная эмблема на вашем языке, снег или конфетти на главной.",
+        "date": "2026-12-27T00:17:57Z"
+      }
+    ]
+  },
+  {
     "date": "2026-12-26T23:36:09Z",
     "titre": "Nouveautés du 26 décembre",
     "titre_en": "What's new on December 26",

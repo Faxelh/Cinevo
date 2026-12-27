@@ -13,6 +13,7 @@ datas = [
     ("cinevo.ico", "."),
     ("cinevo.png", "."),
     ("icons/*", "icons"),
+    ("fetes/*.png", "fetes"),
     ("edge/*.dll", "edge"),
     ("../ios/Resources/historique.json", "."),
     ("../ios/Resources/voeux.json", "."),

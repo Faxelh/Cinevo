@@ -9,7 +9,7 @@ from PySide6.QtWidgets import (QFrame, QGridLayout, QHBoxLayout, QLabel, QLineEd
 
 from .. import i18n
 from ..i18n import L
-from ..season import SeasonBanner, SeasonWishes, current as current_season
+from ..season import SeasonBanner, SeasonWishes, Snowfall, current as current_season
 from ..util import clock, glyph_icon, is_audio, placeholder, rounded, size
 
 CARD = QSize(232, 131)
@@ -160,6 +160,7 @@ class HomePage(QWidget):
         row.addWidget(go)
         box.addLayout(row)
         layout.addWidget(hero)
+        self.snowfall = None
         self.season = SeasonBanner(lambda season: SeasonWishes(window.centralWidget(), season))
         layout.addWidget(self.season)
 
@@ -229,6 +230,15 @@ class HomePage(QWidget):
         season = current_season()
         self.hello.setText(season.hello if season else L("Bonjour") if 5 <= now.hour < 18 else L("Bonsoir"))
         self.season.refresh()
+        # De la neige (ou des confettis) descend doucement sur l'accueil pendant les fêtes.
+        if self.snowfall and (season is None or self.snowfall.season.key != season.key):
+            self.snowfall.hide()
+            self.snowfall.deleteLater()
+            self.snowfall = None
+        if season and not self.snowfall:
+            self.snowfall = Snowfall(self, season)
+            self.snowfall.show()
+            self.snowfall.raise_()
         entries = [e for e in (self.engine.library or {}).get("entries") or [] if e.get("exists")]
         sounds = sum(1 for e in entries if is_audio(e))
         total = sum(float(e.get("filesize") or 0) for e in entries)
