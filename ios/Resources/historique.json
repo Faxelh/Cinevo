@@ -1,12 +1,39 @@
 [
   {
-    "date": "2026-12-27T07:47:24Z",
+    "date": "2026-12-27T09:52:45Z",
     "titre": "Nouveautés du 27 décembre",
     "titre_en": "What's new on December 27",
     "titre_es": "Novedades del 27 de diciembre",
     "titre_de": "Neu am 27. Dezember",
     "titre_ru": "Новое 27 декабря",
     "items": [
+      {
+        "plateforme": "tous",
+        "texte": "Reels : les publicités en image sont reconnues même quand le site déguise la mention « Sponsorisée ».",
+        "en": "Reels: image ads are recognised even when the site disguises the “Sponsored” label.",
+        "es": "Reels: los anuncios con imagen se reconocen aunque el sitio disfrace la etiqueta «Publicidad».",
+        "de": "Reels: Bildanzeigen werden erkannt, auch wenn die Website den Hinweis „Gesponsert“ verschleiert.",
+        "ru": "Reels: реклама с картинкой распознаётся, даже если сайт маскирует пометку «Реклама».",
+        "date": "2026-12-27T09:52:45Z"
+      },
+      {
+        "plateforme": "tous",
+        "texte": "Reels : les boutons Suivant et Précédent passent par-dessus les publicités, dans le bon sens.",
+        "en": "Reels: the Next and Previous buttons jump over ads, in the right direction.",
+        "es": "Reels: los botones Siguiente y Anterior saltan los anuncios, en la dirección correcta.",
+        "de": "Reels: „Weiter“ und „Zurück“ überspringen Werbung in der richtigen Richtung.",
+        "ru": "Reels: кнопки «Далее» и «Назад» перескакивают рекламу в нужном направлении.",
+        "date": "2026-12-27T09:52:45Z"
+      },
+      {
+        "plateforme": "tous",
+        "texte": "Reels : deux appuis rapides avancent de deux reels, et chaque reel s'arrête bien en place.",
+        "en": "Reels: two quick taps move two reels ahead, and each reel stops exactly in place.",
+        "es": "Reels: dos toques rápidos avanzan dos reels y cada reel se detiene en su sitio.",
+        "de": "Reels: Zweimal schnell tippen springt zwei Reels weiter, und jedes Reel hält genau an seinem Platz.",
+        "ru": "Reels: два быстрых нажатия листают два ролика, и каждый останавливается ровно на месте.",
+        "date": "2026-12-27T09:52:45Z"
+      },
       {
         "plateforme": "tous",
         "texte": "Facebook et Instagram : la voix d'origine est demandée par défaut, au lieu du doublage automatique du site.",

@@ -982,7 +982,7 @@ class BrowserPage(QWidget):
         script = (self.reel_js.replace("__DIR__", "0").replace("__AUTO__", "true" if self.reel_auto else "false")
                   .replace("__ADS__", "true" if self.reel_ads else "false"))
         self.view.page().runJavaScript(
-            "if(!(window.__cinevoReels&&window.__cinevoReels.version===5)){" + script + "}", 0)
+            "if(!(window.__cinevoReels&&window.__cinevoReels.version===6)){" + script + "}", 0)
 
     def reel_step(self, direction):
         self._run_reel(direction)
