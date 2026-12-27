@@ -1331,4 +1331,7 @@
     <string name="search_songs">Название, исполнитель, альбом…</string>
     <string name="your_name">Ваше имя</string>
     <string name="first_name">Ваше имя</string>
+    <string name="season_save">Сохранить как изображение</string>
+    <string name="season_not_saved">Не удалось сохранить изображение.</string>
+    <string name="season_saved">Изображение сохранено в Галерее.</string>
 </resources>

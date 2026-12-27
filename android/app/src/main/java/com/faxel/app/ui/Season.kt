@@ -59,6 +59,8 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import kotlinx.coroutines.launch
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
@@ -304,6 +306,60 @@ private fun SeasonParticles(snow: Boolean, modifier: Modifier) {
     }
 }
 
+/** La carte de vœux en image, sans les boutons, dans la Galerie. */
+private suspend fun savePicture(context: Context, season: Season, message: String): Boolean {
+    val file = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+        runCatching {
+            val width = 1200
+            val margin = 90f
+            fun text(value: String, size: Float, bold: Boolean, alpha: Int = 255): android.text.StaticLayout {
+                val paint = android.text.TextPaint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+                    color = android.graphics.Color.WHITE
+                    this.alpha = alpha
+                    textSize = size
+                    typeface = if (bold) android.graphics.Typeface.DEFAULT_BOLD else android.graphics.Typeface.DEFAULT
+                }
+                return android.text.StaticLayout.Builder.obtain(value, 0, value.length, paint, (width - 2 * margin).toInt())
+                    .setAlignment(android.text.Layout.Alignment.ALIGN_CENTER).setLineSpacing(0f, 1.15f).build()
+            }
+            val parts = listOf(
+                text(season.titleWithName(context), 96f, true),
+                text(message, 54f, false),
+                text(context.getString(R.string.season_sign, FaxelApps.ME), 42f, true, 215),
+            )
+            val side = 720
+            val gap = 48f
+            val height = (margin * 2 + side + parts.sumOf { it.height } + gap * parts.size).toInt()
+            val picture = android.graphics.Bitmap.createBitmap(width, height, android.graphics.Bitmap.Config.ARGB_8888)
+            val canvas = android.graphics.Canvas(picture)
+            canvas.drawPaint(android.graphics.Paint().apply {
+                shader = android.graphics.LinearGradient(0f, 0f, width.toFloat(), height.toFloat(),
+                    season.colors.first().toArgb(), season.colors.last().toArgb(), android.graphics.Shader.TileMode.CLAMP)
+            })
+            val emblem = android.graphics.BitmapFactory.decodeResource(context.resources, season.emblem(context))
+            val left = (width - side) / 2
+            canvas.drawBitmap(emblem, null, android.graphics.Rect(left, margin.toInt(), left + side, margin.toInt() + side),
+                android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG))
+            var top = margin + side + gap
+            for (part in parts) {
+                canvas.save()
+                canvas.translate(margin, top)
+                part.draw(canvas)
+                canvas.restore()
+                top += part.height + gap
+            }
+            java.io.File(context.cacheDir, "Voeux_Cinevo_${System.currentTimeMillis()}.png").also { out ->
+                out.outputStream().use { picture.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+            }
+        }.getOrNull()
+    } ?: return false
+    return try {
+        Exporter.toGallery(context, listOf(file)) == 1
+    } finally {
+        file.delete()
+    }
+}
+
 /** Les vœux en plein écran, au premier passage ou en touchant la carte de l'accueil. */
 @Composable
 private fun SeasonCard(season: Season) {
@@ -313,6 +369,8 @@ private fun SeasonCard(season: Season) {
     val message = season.message(context, opened + SeasonCenter.turned)
     var asking by remember { mutableStateOf(Prefs.profileName.value.isBlank()) }
     var typed by remember { mutableStateOf("") }
+    var saving by remember { mutableStateOf(false) }
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
     Dialog(onDismissRequest = { SeasonCenter.close() }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             SeasonParticles(season.snow, Modifier.fillMaxSize())
@@ -360,6 +418,14 @@ private fun SeasonCard(season: Season) {
                     modifier = Modifier.fillMaxWidth().height(48.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = season.colors.first()),
                 ) { Text(stringResource(R.string.season_thanks), fontWeight = FontWeight.Bold, fontSize = 16.sp) }
+                TextButton(enabled = !saving, onClick = {
+                    saving = true
+                    scope.launch {
+                        val ok = savePicture(context, season, message)
+                        saving = false
+                        android.widget.Toast.makeText(context, if (ok) R.string.season_saved else R.string.season_not_saved, android.widget.Toast.LENGTH_LONG).show()
+                    }
+                }) { Text(stringResource(R.string.season_save), color = Color.White, fontWeight = FontWeight.SemiBold) }
                 TextButton(onClick = {
                     val send = Intent(Intent.ACTION_SEND).setType("text/plain")
                         .putExtra(Intent.EXTRA_TEXT, season.title(context) + " !\n" + message)

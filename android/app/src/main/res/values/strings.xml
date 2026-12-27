@@ -1333,4 +1333,7 @@
     <string name="search_songs">Titre, artiste, album…</string>
     <string name="your_name">Votre nom</string>
     <string name="first_name">Votre prénom</string>
+    <string name="season_save">Enregistrer en image</string>
+    <string name="season_not_saved">L\'image n\'a pas pu être enregistrée.</string>
+    <string name="season_saved">Image enregistrée dans la Galerie.</string>
 </resources>

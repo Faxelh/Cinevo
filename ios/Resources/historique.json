@@ -1,12 +1,21 @@
 [
   {
-    "date": "2026-12-27T20:39:35Z",
+    "date": "2026-12-27T21:11:19Z",
     "titre": "Nouveautés du 27 décembre",
     "titre_en": "What's new on December 27",
     "titre_es": "Novedades del 27 de diciembre",
     "titre_de": "Neu am 27. Dezember",
     "titre_ru": "Новое 27 декабря",
     "items": [
+      {
+        "plateforme": "tous",
+        "texte": "Vœux des fêtes : bouton « Enregistrer en image », avec votre nom, à garder ou à envoyer.",
+        "en": "Holiday wishes: “Save as image” button, with your name, to keep or send.",
+        "es": "Felicitaciones: botón «Guardar como imagen», con tu nombre, para conservarla o enviarla.",
+        "de": "Festtagsgrüße: Schaltfläche „Als Bild speichern“, mit Ihrem Namen, zum Behalten oder Verschicken.",
+        "ru": "Поздравления: кнопка «Сохранить как изображение», с вашим именем, чтобы сохранить или отправить.",
+        "date": "2026-12-27T21:11:19Z"
+      },
       {
         "plateforme": "tous",
         "texte": "Vœux des fêtes : ils sont à votre nom, et c'est Cinevo qui vous les souhaite. Sans nom choisi, votre prénom est demandé une fois.",

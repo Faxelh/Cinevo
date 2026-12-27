@@ -11,9 +11,9 @@ import os
 import sys
 import time
 
-from PySide6.QtCore import QElapsedTimer, QPointF, QRectF, QSettings, Qt, QTimer
-from PySide6.QtGui import QColor, QLinearGradient, QPainter, QPen, QPixmap
-from PySide6.QtWidgets import QApplication, QFrame, QHBoxLayout, QLabel, QLineEdit, QPushButton, QVBoxLayout, QWidget
+from PySide6.QtCore import QElapsedTimer, QPointF, QRect, QRectF, QSettings, QStandardPaths, Qt, QTimer
+from PySide6.QtGui import QColor, QFont, QFontMetrics, QImage, QLinearGradient, QPainter, QPen, QPixmap
+from PySide6.QtWidgets import QApplication, QFileDialog, QFrame, QHBoxLayout, QLabel, QLineEdit, QPushButton, QVBoxLayout, QWidget
 
 from . import i18n
 from .i18n import L
@@ -96,6 +96,41 @@ def current():
     if not QSettings().value("seasonWishes", True, type=bool):
         return None
     return season_on(datetime.date.today(), i18n.code() == "ru")
+
+
+def picture(season, message):
+    """La carte de vœux en image (1200 px de large), sans les boutons."""
+    from .app import resource
+    width, margin, side, gap = 1200, 90, 720, 44
+    room, flags = width - 2 * margin, int(Qt.AlignmentFlag.AlignHCenter | Qt.TextFlag.TextWordWrap)
+    parts, height = [], margin * 2 + side
+    for text, points, weight, shade in ((season.title_with_name, 92, 800, 255), (message, 52, 400, 255),
+                                        (L("{app} vous souhaite le meilleur", app=APP), 40, 600, 215)):
+        font = QFont(QApplication.font())
+        font.setPixelSize(points)
+        font.setWeight(QFont.Weight(weight))
+        tall = QFontMetrics(font).boundingRect(QRect(0, 0, room, 9999), flags, text).height()
+        parts.append((text, font, shade, tall))
+        height += tall + gap
+    image = QImage(width, height, QImage.Format.Format_RGB32)
+    painter = QPainter(image)
+    painter.setRenderHints(QPainter.RenderHint.Antialiasing | QPainter.RenderHint.SmoothPixmapTransform)
+    fill = QLinearGradient(0, 0, width, height)
+    fill.setColorAt(0, QColor(season.colors[0]))
+    fill.setColorAt(1, QColor(season.colors[1]))
+    painter.fillRect(image.rect(), fill)
+    code = i18n.code() if i18n.code() in ("fr", "en", "es", "de", "ru") else "en"
+    seal = QImage(resource("fetes", f"fete_{'an' if season.kind == 'nouvelAn' else season.kind}_{code}.png"))
+    if not seal.isNull():
+        painter.drawImage(QRect((width - side) // 2, margin, side, side), seal)
+    top = margin + side + gap
+    for text, font, shade, tall in parts:
+        painter.setFont(font)
+        painter.setPen(QColor(255, 255, 255, shade))
+        painter.drawText(QRect(margin, top, room, tall + 8), flags, text)
+        top += tall + gap
+    painter.end()
+    return image
 
 
 def emblem(season, side):
@@ -327,6 +362,11 @@ class SeasonWishes(QWidget):
                                   " font-size:15px; font-weight:700; }")
         self.button.clicked.connect(self.close_wishes)
         box.addWidget(self.button)
+        save = QPushButton(L("Enregistrer en image"))
+        save.setStyleSheet("QPushButton { background:transparent; color:white; border:none; font-weight:600; }")
+        save.setCursor(Qt.CursorShape.PointingHandCursor)
+        save.clicked.connect(lambda: self._save(save))
+        box.addWidget(save)
         copy = QPushButton(L("Copier mes vœux"))
         copy.setStyleSheet("QPushButton { background:transparent; color:white; border:none; font-weight:600; }")
         copy.setCursor(Qt.CursorShape.PointingHandCursor)
@@ -347,6 +387,17 @@ class SeasonWishes(QWidget):
     def _height(label):
         label.ensurePolished()
         label.setMinimumHeight(label.heightForWidth(340) + 4)  # sinon Qt coupe la première et la dernière ligne
+
+    def _save(self, button):
+        folder = QStandardPaths.writableLocation(QStandardPaths.StandardLocation.PicturesLocation) or os.path.expanduser("~")
+        name = f"Voeux Cinevo {self.season.year}.png"
+        path, _kind = QFileDialog.getSaveFileName(self, L("Enregistrer en image"), os.path.join(folder, name), "PNG (*.png)")
+        if not path:
+            return
+        path += "" if path.lower().endswith(".png") else ".png"
+        ok = picture(self.season, self.words.text()).save(path, "PNG")
+        button.setText(L("Image enregistrée.") if ok else L("L'image n'a pas pu être enregistrée."))
+        QTimer.singleShot(4000, button, lambda: button.setText(L("Enregistrer en image")))
 
     def _keep_name(self):
         name = self.who.text().strip()

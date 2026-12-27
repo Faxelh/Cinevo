@@ -232,6 +232,29 @@ private struct SeasonParticles: View {
     }
 }
 
+/// Les vœux à garder ou à envoyer en image : même carte, sans les boutons.
+private struct SeasonPicture: View {
+    let season: Season
+    let name: String
+    let message: String
+
+    var body: some View {
+        VStack(spacing: 16) {
+            Image(season.emblem).resizable().scaledToFit().frame(width: 240, height: 240)
+            Text(name.isEmpty ? season.title : season.title + ", " + name)
+                .font(.system(size: 32, weight: .heavy, design: .rounded))
+            Text(message).font(.system(size: 18))
+            Text(season.signature).font(.system(size: 14, weight: .semibold)).opacity(0.85)
+        }
+        .multilineTextAlignment(.center)
+        .fixedSize(horizontal: false, vertical: true)
+        .foregroundColor(.white)
+        .padding(30)
+        .frame(width: 400)
+        .background(LinearGradient(colors: season.colors, startPoint: .topLeading, endPoint: .bottomTrailing))
+    }
+}
+
 /// Les vœux en plein écran, au premier passage ou en touchant la carte de l'accueil.
 private struct SeasonCard: View {
     let season: Season
@@ -240,6 +263,8 @@ private struct SeasonCard: View {
     @State private var opened = Date()
     @AppStorage("faxelProfileName") private var name = ""
     @State private var typed = ""
+    @State private var saving = false
+    @State private var notice: String?
     @State private var asking = (UserDefaults.standard.string(forKey: "faxelProfileName") ?? "").isEmpty
 
     private func keepName() {
@@ -249,6 +274,27 @@ private struct SeasonCard: View {
     }
 
     private var message: String { season.message(center.slot(opened)) }
+
+    /// La carte en image, sans les boutons, dans l'app Photos.
+    @MainActor private func savePicture() {
+        let renderer = ImageRenderer(content: SeasonPicture(season: season, name: name, message: message))
+        renderer.scale = 3
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent("Voeux-Cinevo-\(Int(Date().timeIntervalSince1970)).png")
+        guard let data = renderer.uiImage?.pngData(), (try? data.write(to: file)) != nil else {
+            notice = L("L'image n'a pas pu être enregistrée.")
+            return
+        }
+        saving = true
+        PhotoSaver.save(video: nil, images: [file]) { ok, _ in
+            DispatchQueue.main.async {
+                try? FileManager.default.removeItem(at: file)
+                saving = false
+                notice = ok ? L("Image enregistrée dans Photos.") : L("Autorisez Cinevo à ajouter des photos dans les Réglages de l'iPhone.")
+                if ok { UINotificationFeedbackGenerator().notificationOccurred(.success) }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 4) { notice = nil }
+            }
+        }
+    }
 
     var body: some View {
         ZStack {
@@ -302,6 +348,12 @@ private struct SeasonCard: View {
                         .background(Capsule().fill(Color.white))
                 }
                 .padding(.top, 6)
+                Button(action: savePicture) {
+                    Label(notice ?? L("Enregistrer en image"), systemImage: notice == nil ? "photo.badge.arrow.down" : "info.circle")
+                        .font(.ui(size: 15, weight: .semibold))
+                        .frame(height: 36)
+                }
+                .disabled(saving)
                 ShareLink(item: season.title + " !\n" + message) {
                     Label(L("Partager mes vœux"), systemImage: "square.and.arrow.up")
                         .font(.ui(size: 15, weight: .semibold))

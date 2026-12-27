@@ -1795,4 +1795,7 @@ let ES: [String: String] = [
     "{app} vous souhaite le meilleur": "{app} te desea lo mejor",
     "Votre nom": "Tu nombre",
     "Votre prénom": "Tu nombre de pila",
+    "Enregistrer en image": "Guardar como imagen",
+    "L'image n'a pas pu être enregistrée.": "No se pudo guardar la imagen.",
+    "Autorisez Cinevo à ajouter des photos dans les Réglages de l'iPhone.": "Permite que Cinevo añada fotos en los Ajustes del iPhone.",
 ]
