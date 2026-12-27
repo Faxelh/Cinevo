@@ -1790,4 +1790,8 @@ let RU: [String: String] = [
     "Doubler en {langue}": "Дублировать: {langue}",
     "Traduction en {langue}…": "Перевод: {langue}…",
     "iOS 18 ou plus est nécessaire pour la traduction sur l'iPhone. En dessous, seul un doublage à partir de sous-titres déjà dans la langue voulue est possible.": "Для перевода на iPhone нужна iOS 18 или новее. На более старых версиях возможен только дубляж по субтитрам уже на нужном языке.",
+    "Titre, artiste, album…": "Название, исполнитель, альбом…",
+    "Rechercher un artiste": "Найти исполнителя",
+    "Rechercher un album": "Найти альбом",
+    "Playlist, titre ou artiste": "Плейлист, песня или исполнитель",
 ]

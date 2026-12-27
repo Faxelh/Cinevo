@@ -1789,4 +1789,8 @@ let ES: [String: String] = [
     "Doubler en {langue}": "Doblar a: {langue}",
     "Traduction en {langue}…": "Traduciendo a: {langue}…",
     "iOS 18 ou plus est nécessaire pour la traduction sur l'iPhone. En dessous, seul un doublage à partir de sous-titres déjà dans la langue voulue est possible.": "Se necesita iOS 18 o posterior para traducir en el iPhone. Con versiones anteriores solo se puede doblar a partir de subtítulos ya en el idioma elegido.",
+    "Titre, artiste, album…": "Canción, artista, álbum…",
+    "Rechercher un artiste": "Buscar un artista",
+    "Rechercher un album": "Buscar un álbum",
+    "Playlist, titre ou artiste": "Playlist, canción o artista",
 ]

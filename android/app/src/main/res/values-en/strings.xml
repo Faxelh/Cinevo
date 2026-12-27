@@ -1328,4 +1328,5 @@
     <string name="db_voice_missing">This phone has no “%1$s” voice. Install it: Android settings › Text-to-speech.</string>
     <string name="db_never_alone">Dubbing never starts by itself: the video keeps its original voice until you start it here.</string>
     <string name="db_dub_in">Dub into %1$s</string>
+    <string name="search_songs">Song, artist, album…</string>
 </resources>

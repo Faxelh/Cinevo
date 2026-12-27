@@ -337,7 +337,7 @@ struct ChangelogView: View {
             }
         }
         .dockClearance()
-        .searchable(text: $search, prompt: L("Rechercher dans les nouveautés"))
+        .topSearch($search, L("Rechercher dans les nouveautés"))
         .navigationTitle(L("Historique des nouveautés"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

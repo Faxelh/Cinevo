@@ -265,7 +265,7 @@ struct HomeView: View {
                                 }
                             }
                         }
-                        .searchable(text: $conversionSearch, prompt: L("Rechercher une vidéo ou un dossier"))
+                        .topSearch($conversionSearch, L("Rechercher une vidéo ou un dossier"))
                         .navigationTitle(L("Choisir une vidéo"))
                         .navigationBarTitleDisplayMode(.inline)
                         .toolbar { ToolbarItem(placement: .confirmationAction) {

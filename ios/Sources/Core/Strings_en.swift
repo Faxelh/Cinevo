@@ -1790,4 +1790,8 @@ let EN: [String: String] = [
     "Doubler en {langue}": "Dub into {langue}",
     "Traduction en {langue}…": "Translating into {langue}…",
     "iOS 18 ou plus est nécessaire pour la traduction sur l'iPhone. En dessous, seul un doublage à partir de sous-titres déjà dans la langue voulue est possible.": "iOS 18 or later is needed for translation on iPhone. Below that, only dubbing from subtitles already in the chosen language is possible.",
+    "Titre, artiste, album…": "Song, artist, album…",
+    "Rechercher un artiste": "Search for an artist",
+    "Rechercher un album": "Search for an album",
+    "Playlist, titre ou artiste": "Playlist, song or artist",
 ]

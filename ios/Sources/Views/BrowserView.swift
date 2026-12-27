@@ -2385,7 +2385,7 @@ struct BrowserTabsView: View {
                 .onAppear { proxy.scrollTo(browser.currentTab.id, anchor: .center) }
             }
             .background(Color(.systemGroupedBackground).ignoresSafeArea())
-            .searchable(text: $query, prompt: L("Chercher dans les onglets"))
+            .topSearch($query, L("Chercher dans les onglets"))
             .navigationTitle(L("{count} onglet(s)", ["count": "\(browser.tabs.count)"]))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

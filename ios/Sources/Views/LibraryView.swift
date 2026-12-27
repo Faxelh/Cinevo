@@ -18,6 +18,7 @@ struct LibraryView: View {
     @AppStorage("libraryHidden") private var hiddenRaw = ""
     @State private var customizing = false
     @State private var phraseSearch = false
+    @State private var query = ""
     @State private var picking: Track?
     @State private var deleting: Track?
 
@@ -61,6 +62,9 @@ struct LibraryView: View {
     var body: some View {
         NavigationStack(path: $model.libraryPath) {
             List {
+                if !Find(query).isEmpty {
+                    LibraryResults(query: query, picking: $picking, deleting: $deleting, tellsEmpty: true)
+                } else {
                 if let error = model.engineError {
                     Section {
                         EngineErrorCard(message: error)
@@ -114,7 +118,9 @@ struct LibraryView: View {
                         .foregroundColor(.primary)
                         .textCase(nil)
                 }
+                }
             }
+            .topSearch($query, L("Titre, artiste, vidéo…"))
             .dockClearance()
             .listStyle(.plain)
             .sheet(isPresented: $phraseSearch) {
@@ -362,6 +368,7 @@ extension View {
 
 struct PlaylistsListView: View {
     @EnvironmentObject var model: AppModel
+    @State private var query = ""
     @State private var creating = false
     @State private var newName = ""
 
@@ -386,7 +393,9 @@ struct PlaylistsListView: View {
                             artwork: model.favoriteTracks.lazy.compactMap { MediaLibrary.shared.artwork($0) }.first,
                             seed: "favoris", icon: "heart.fill")
             }
-            ForEach(model.playlists) { playlist in
+            ForEach(model.playlists.filter { list in
+                Find(query).isEmpty || Find(query).hits(list.name) || list.items.contains { MediaLibrary.shared.found($0, Find(query)) }
+            }) { playlist in
                 NavigationLink(value: LibraryRoute.playlist(playlist.id)) {
                     playlistRow(playlist.name, detail: L("{count} élément(s)", ["count": "\(playlist.items.count)"]),
                                 artwork: playlist.items.lazy.compactMap { MediaLibrary.shared.artwork($0) }.first,
@@ -404,6 +413,7 @@ struct PlaylistsListView: View {
         .dockClearance()
         .listStyle(.plain)
         .navigationTitle(L("Playlists"))
+        .topSearch($query, L("Playlist, titre ou artiste"))
         .alert(L("Nouvelle playlist"), isPresented: $creating) {
             TextField(L("Nom de la playlist"), text: $newName)
             Button(L("Annuler"), role: .cancel) {}
@@ -441,13 +451,8 @@ struct SongsView: View {
 
     private var songs: [Track] {
         var list = model.songs
-        let text = query.trimmingCharacters(in: .whitespaces).lowercased()
-        if !text.isEmpty {
-            list = list.filter {
-                library.title($0).lowercased().contains(text) || library.artist($0).lowercased().contains(text)
-                    || (library.album($0)?.lowercased().contains(text) ?? false)
-            }
-        }
+        let find = Find(query)
+        if !find.isEmpty { list = list.filter { library.found($0, find) } }
         switch sort {
         case "artist":
             return list.sorted {
@@ -516,7 +521,7 @@ struct SongsView: View {
         .dockClearance()
         .listStyle(.plain)
         .navigationTitle(L("Morceaux"))
-        .searchable(text: $query, prompt: L("Rechercher dans les morceaux"))
+        .topSearch($query, L("Titre, artiste, album…"))
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if selection.active { SelectionBar(selection: selection, all: list) }
         }
@@ -615,9 +620,9 @@ struct VideosView: View {
             list = list.filter { VideoFolder.name(of: $0) == folder }
             if sort == "recent" { list = VideoFolder.episodeOrder(list) }
         }
-        let text = query.trimmingCharacters(in: .whitespaces).lowercased()
-        guard !text.isEmpty else { return list }
-        return list.filter { library.title($0).lowercased().contains(text) || $0.platformName.lowercased().contains(text) }
+        let find = Find(query)
+        guard !find.isEmpty else { return list }
+        return list.filter { library.found($0, find) }
     }
 
     var body: some View {
@@ -705,7 +710,7 @@ struct VideosView: View {
         }
         .dockClearance()
         .navigationTitle(folder.isEmpty ? L("Vidéos") : folder)
-        .searchable(text: $query, prompt: L("Rechercher dans les vidéos"))
+        .topSearch($query, L("Rechercher dans les vidéos"))
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if selection.active { SelectionBar(selection: selection, all: list, onSeries: { assigning = $0 }) }
         }
@@ -939,12 +944,14 @@ struct LoopingVideo: UIViewRepresentable {
 struct ArtistsView: View {
     @EnvironmentObject var model: AppModel
     @ObservedObject private var library = MediaLibrary.shared
+    @State private var query = ""
 
     var body: some View {
-        let artists = library.artists(model.songs)
+        let find = Find(query)
+        let artists = library.artists(model.songs).filter { find.hits($0.name) }
         List {
             if artists.isEmpty {
-                EmptyState(icon: "music.mic", title: L("Aucun artiste"))
+                EmptyState(icon: "music.mic", title: query.isEmpty ? L("Aucun artiste") : L("Aucun résultat"))
                     .listRowSeparator(.hidden)
             }
             ForEach(artists) { artist in
@@ -964,6 +971,7 @@ struct ArtistsView: View {
         }
         .dockClearance()
         .listStyle(.plain)
+        .topSearch($query, L("Rechercher un artiste"))
         .navigationTitle(L("Artistes"))
     }
 }
@@ -971,13 +979,15 @@ struct ArtistsView: View {
 struct AlbumsView: View {
     @EnvironmentObject var model: AppModel
     @ObservedObject private var library = MediaLibrary.shared
+    @State private var query = ""
 
     var body: some View {
-        let albums = library.albums(model.songs)
+        let find = Find(query)
+        let albums = library.albums(model.songs).filter { find.hits($0.name, $0.subtitle) }
         ScrollView {
             if albums.isEmpty {
-                EmptyState(icon: "square.stack", title: L("Aucun album"),
-                           subtitle: L("Les albums viennent des informations des fichiers (balises album)."))
+                EmptyState(icon: "square.stack", title: query.isEmpty ? L("Aucun album") : L("Aucun résultat"),
+                           subtitle: !query.isEmpty ? "" : L("Les albums viennent des informations des fichiers (balises album)."))
             }
             LazyVGrid(columns: [GridItem(.flexible(), spacing: 14), GridItem(.flexible(), spacing: 14)],
                       alignment: .leading, spacing: 20) {
@@ -995,6 +1005,7 @@ struct AlbumsView: View {
             .padding(16)
         }
         .dockClearance()
+        .topSearch($query, L("Rechercher un album"))
         .navigationTitle(L("Albums"))
     }
 }
@@ -1123,6 +1134,7 @@ struct DownloadsListView: View {
     @State private var memo = Memo<String, [Track]>()
     @AppStorage("downloadsFilter") private var filter = "all"
     @AppStorage("downloadsSort") private var sort = "recent"
+    @State private var query = ""
     @State private var picking: Track?
     @State private var deleting: Track?
     @State private var confirmClear = false
@@ -1132,12 +1144,14 @@ struct DownloadsListView: View {
     @State private var newFolderName = ""
 
     private var shown: [Track] {
-        let filtered: [Track]
+        var filtered: [Track]
         switch filter {
         case "video": filtered = model.downloads.filter { $0.kind != "audio" }
         case "audio": filtered = model.downloads.filter { $0.kind == "audio" }
         default: filtered = model.downloads
         }
+        let find = Find(query)
+        if !find.isEmpty { filtered = filtered.filter { MediaLibrary.shared.found($0, find) } }
         switch sort {
         case "title": return filtered.sorted { $0.title.localizedCaseInsensitiveCompare($1.title) == .orderedAscending }
         case "size": return sortedBySize(filtered)
@@ -1147,7 +1161,7 @@ struct DownloadsListView: View {
     }
 
     var body: some View {
-        let list = memo.value(for: "\(model.tracksRevision)|\(filter)|\(sort)") { shown }
+        let list = memo.value(for: "\(model.tracksRevision)|\(filter)|\(sort)|\(query)") { shown }
         List {
             Picker("", selection: $filter) {
                 Text(L("Tout")).tag("all")
@@ -1164,8 +1178,8 @@ struct DownloadsListView: View {
             }
             .listRowSeparator(.hidden)
             if list.isEmpty {
-                EmptyState(icon: "arrow.down.circle", title: L("Vos téléchargements apparaîtront ici."),
-                           subtitle: L("Collez un lien dans l'onglet Télécharger."))
+                EmptyState(icon: "arrow.down.circle", title: query.isEmpty ? L("Vos téléchargements apparaîtront ici.") : L("Aucun résultat"),
+                           subtitle: query.isEmpty ? L("Collez un lien dans l'onglet Télécharger.") : "")
                     .listRowSeparator(.hidden)
             }
             let byFolder = Dictionary(grouping: list) { $0.fileURL.deletingLastPathComponent().path }
@@ -1196,6 +1210,7 @@ struct DownloadsListView: View {
         .dockClearance()
         .listStyle(.plain)
         .navigationTitle(L("Téléchargés"))
+        .topSearch($query, L("Titre, artiste, album…"))
         .toolbar {
             ToolbarItem(placement: .navigationBarTrailing) {
                 Menu {
@@ -1260,6 +1275,8 @@ struct CollectionView: View {
     @EnvironmentObject var model: AppModel
     @Environment(\.dismiss) private var dismiss
     let route: LibraryRoute
+    @ObservedObject private var library = MediaLibrary.shared
+    @State private var query = ""
     @State private var picking: Track?
     @State private var deleting: Track?
     @State private var renaming = false
@@ -1318,14 +1335,14 @@ struct CollectionView: View {
                         .foregroundColor(.secondary)
                         .listRowSeparator(.hidden)
                 }
-                let list = tracks
+                let list = Find(query).isEmpty ? tracks : tracks.filter { library.found($0, Find(query)) }
                 if !list.isEmpty {
                     PlayShuffleButtons(tracks: list)
                         .listRowSeparator(.hidden)
                         .listRowBackground(Color.clear)
                 }
                 if list.isEmpty {
-                    EmptyState(icon: isVault ? "lock" : "rectangle.stack", title: L("Aucun élément"), subtitle: emptyText)
+                    EmptyState(icon: isVault ? "lock" : "rectangle.stack", title: query.isEmpty ? L("Aucun élément") : L("Aucun résultat"), subtitle: query.isEmpty ? emptyText : "")
                         .listRowSeparator(.hidden)
                 } else {
                     ForEach(Array(list.enumerated()), id: \.element.id) { index, track in
@@ -1336,6 +1353,7 @@ struct CollectionView: View {
         }
         .dockClearance()
         .listStyle(.plain)
+        .topSearch($query, L("Titre, artiste, album…"))
         .navigationTitle(title)
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if selectingFavorites {
@@ -1517,6 +1535,7 @@ struct CollectionView: View {
 struct FilesView: View {
     @EnvironmentObject var model: AppModel
     let path: String
+    @State private var query = ""
     @State private var entries: [URL] = []
     /// Dossiers et nombre d'éléments, calculés une fois au chargement (pas à chaque affichage).
     @State private var folderCounts: [URL: Int] = [:]
@@ -1528,12 +1547,13 @@ struct FilesView: View {
     }
 
     var body: some View {
+        let shown = entries.filter { Find(query).hits($0.lastPathComponent) }
         List {
-            if entries.isEmpty {
-                EmptyState(icon: "folder", title: L("Dossier vide"))
+            if shown.isEmpty {
+                EmptyState(icon: "folder", title: query.isEmpty ? L("Dossier vide") : L("Aucun résultat"))
                     .listRowSeparator(.hidden)
             } else {
-                ForEach(entries, id: \.self) { url in
+                ForEach(shown, id: \.self) { url in
                     if folderCounts[url] != nil {
                         NavigationLink(value: LibraryRoute.files(url.path)) {
                             fileRow(url, icon: "folder.fill", color: .blue,
@@ -1559,6 +1579,7 @@ struct FilesView: View {
         .dockClearance()
         .listStyle(.insetGrouped)
         .navigationTitle(title)
+        .topSearch($query, L("Rechercher"))
         .toolbar {
             ToolbarItem(placement: .navigationBarTrailing) {
                 Menu {

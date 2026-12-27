@@ -1328,4 +1328,5 @@
     <string name="db_voice_missing">Dieses Telefon hat keine Stimme „%1$s“. Installieren: Android-Einstellungen › Sprachausgabe.</string>
     <string name="db_never_alone">Die Synchronisation startet nie von selbst: Das Video behält seine Originalstimme, bis Sie sie hier starten.</string>
     <string name="db_dub_in">Synchronisieren: %1$s</string>
+    <string name="search_songs">Titel, Künstler, Album…</string>
 </resources>

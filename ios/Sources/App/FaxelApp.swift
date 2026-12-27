@@ -343,6 +343,16 @@ struct RootView: View {
                 }
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
+                // Nombres en cours : tout en haut, sinon l'icône colorée passait par-dessus et les rendait illisibles.
+                HStack(spacing: 0) {
+                    ForEach(entries) { entry in
+                        dockBadge(entry.badge).frame(width: cell, height: 46)
+                    }
+                }
+                .padding(.horizontal, 5)
+                .padding(.top, 5)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
             }
             .frame(width: geo.size.width, height: 56, alignment: .topLeading)
             .contentShape(Capsule())
@@ -396,6 +406,25 @@ struct RootView: View {
         min(max(Int(((x - 5) / max(cell, 1)).rounded(.down)), 0), count - 1)
     }
 
+    /// Accroché au coin de l'icône, sans la cacher.
+    @ViewBuilder
+    private func dockBadge(_ count: Int) -> some View {
+        if count > 0 {
+            Text(count > 99 ? "99+" : "\(count)")
+                .font(.uiFixed(size: 10, weight: .bold))
+                .monospacedDigit()
+                .foregroundStyle(.white)
+                .fixedSize()
+                .padding(.horizontal, 4)
+                .frame(minWidth: 16, minHeight: 16)
+                .background(Color.red, in: Capsule())
+                .overlay(Capsule().stroke(darkDock ? Color.black.opacity(0.55) : Color.white, lineWidth: 1.2))
+                .offset(x: 17, y: -15)
+        } else {
+            Color.clear
+        }
+    }
+
     private func dockCell(_ entry: DockEntry, tinted: Bool) -> some View {
         VStack(spacing: 2) {
             Group {
@@ -414,19 +443,8 @@ struct RootView: View {
                 .minimumScaleFactor(0.7)
         }
         .foregroundStyle(tinted ? Color.brand : Color.primary.opacity(0.62))
-        .overlay(alignment: .topTrailing) {
-            if entry.badge > 0 && !tinted {
-                Text(entry.badge > 99 ? "99+" : "\(entry.badge)")
-                    .font(.uiFixed(size: 10, weight: .bold))
-                    .foregroundStyle(.white)
-                    .padding(.horizontal, 5)
-                    .frame(minWidth: 18, minHeight: 18)
-                    .background(Color.red, in: Capsule())
-                    .offset(x: -8, y: 2)
-            }
-        }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(entry.label)
+        .accessibilityLabel(entry.badge > 0 ? "\(entry.label), \(entry.badge)" : entry.label)
         .accessibilityAddTraits(entry.selected ? [.isButton, .isSelected] : .isButton)
         .accessibilityAction { entry.action() }
     }

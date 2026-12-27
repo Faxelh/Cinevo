@@ -336,6 +336,7 @@ struct VirtualFolderView: View {
     let id: String
 
     @AppStorage("virtualGrid") private var grid = true
+    @State private var query = ""
     @State private var picking: Track?
     @State private var deleting: Track?
     @State private var adding = false
@@ -356,11 +357,14 @@ struct VirtualFolderView: View {
     }
 
     private func content(_ folder: VirtualFolder) -> some View {
-        let items = VideoFolder.episodeOrder(store.items(folder, in: model.tracks))
+        let find = Find(query)
+        let items = VideoFolder.episodeOrder(store.items(folder, in: model.tracks)).filter { find.isEmpty || library.found($0, find) }
         let videos = items.filter { $0.isVideo }
         return ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                if items.isEmpty {
+                if items.isEmpty && !find.isEmpty {
+                    EmptyState(icon: "magnifyingglass", title: L("Aucun résultat")).padding(.top, 40)
+                } else if items.isEmpty {
                     VStack(spacing: 14) {
                         EmptyState(icon: "folder.badge.plus", title: L("Aucun élément"),
                                    subtitle: L("Ajoutez des vidéos ou des musiques de la bibliothèque, ou des fichiers de l'app Fichiers."))
@@ -425,6 +429,7 @@ struct VirtualFolderView: View {
         }
         .dockClearance()
         .navigationTitle(folder.name)
+        .topSearch($query, L("Titre, artiste, album…"))
         .toolbar {
             ToolbarItemGroup(placement: .navigationBarTrailing) {
                 Button {
@@ -506,9 +511,9 @@ struct LibraryPicker: View {
         default: break
         }
         list.sort { $0.addedDate > $1.addedDate }
-        let text = query.trimmingCharacters(in: .whitespaces).lowercased()
-        guard !text.isEmpty else { return list }
-        return list.filter { library.title($0).lowercased().contains(text) || $0.platformName.lowercased().contains(text) }
+        let find = Find(query)
+        guard !find.isEmpty else { return list }
+        return list.filter { library.found($0, find) }
     }
 
     var body: some View {
@@ -554,7 +559,7 @@ struct LibraryPicker: View {
                 }
                 .listStyle(.plain)
             }
-            .searchable(text: $query, prompt: L("Rechercher"))
+            .topSearch($query, L("Rechercher"))
             .navigationTitle(L("Ajouter à « {name} »", ["name": folder.name]))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

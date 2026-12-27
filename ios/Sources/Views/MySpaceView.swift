@@ -302,7 +302,7 @@ struct ReviewsView: View {
     }
 
     private var chooser: some View {
-        let found = search.isEmpty ? model.recentlyAdded : model.recentlyAdded.filter { $0.title.localizedStandardContains(search) }
+        let found = model.recentlyAdded.filter { Find(search).hits($0.title, $0.uploader) }
         return NavigationStack {
             List(found.prefix(200)) { track in
                 Button {
@@ -316,7 +316,7 @@ struct ReviewsView: View {
                     }
                 }
             }
-            .searchable(text: $search)
+            .topSearch($search, L("Rechercher"))
             .navigationTitle(L("Noter une vidéo ou un morceau"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button(L("Fermer")) { choosing = false } } }

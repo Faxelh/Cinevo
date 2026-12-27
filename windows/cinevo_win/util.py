@@ -1,5 +1,6 @@
 """Petits outils communs : vignettes, formats, notifications, boutons à icône."""
 
+import unicodedata
 import hashlib
 import os
 
@@ -11,6 +12,18 @@ from PySide6.QtWidgets import QLabel, QLayout, QToolButton, QWidget
 from . import theme
 
 AUDIO_EXT = {".m4a", ".mp3", ".aac", ".wav", ".flac", ".aif", ".aiff", ".caf", ".m4b", ".ogg", ".opus", ".wma"}
+
+
+def plain(text):
+    """Sans accents, majuscules ni apostrophe courbe : « Beyoncé » et « beyonce » se valent."""
+    text = unicodedata.normalize("NFD", str(text or "")).replace("’", "'")
+    return "".join(c for c in text if not unicodedata.combining(c)).lower()
+
+
+def found(entry, words):
+    """Tous les mots, dans n'importe quel ordre : titre, artiste, album (dossier) ou nom du fichier."""
+    text = plain(" ".join(str(entry.get(key) or "") for key in ("title", "uploader", "platform_name", "filepath")))
+    return all(word in text for word in words)
 
 
 def is_audio(entry):

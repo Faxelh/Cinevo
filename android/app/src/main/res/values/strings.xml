@@ -1330,4 +1330,5 @@
     <string name="db_voice_missing">Ce téléphone n\'a pas de voix « %1$s ». Installez-la : Paramètres d\'Android › Synthèse vocale.</string>
     <string name="db_never_alone">Le doublage ne démarre jamais tout seul : la vidéo garde sa voix d\'origine tant que vous ne le lancez pas ici.</string>
     <string name="db_dub_in">Doubler en %1$s</string>
+    <string name="search_songs">Titre, artiste, album…</string>
 </resources>

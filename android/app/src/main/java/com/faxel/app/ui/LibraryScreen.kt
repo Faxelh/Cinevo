@@ -213,10 +213,11 @@ fun LibraryScreen(onOpenAudio: () -> Unit) {
     LaunchedEffect(Unit) { if (model.videoLayout == "grid8") model.videoLayout = "grid6" }
     // Filtré seulement quand la bibliothèque ou la recherche change (pas à chaque recomposition).
     val entries = Engine.entries
-    val all = remember(entries, query) {
-        entries.filter { it.exists }.filter {
-            query.isEmpty() || it.title.contains(query, true) || it.uploader.contains(query, true) || it.folder.contains(query, true)
-        }
+    val tags = com.faxel.app.data.AudioTags
+    LaunchedEffect(entries, model.section, query.isEmpty()) { if (query.isNotEmpty() || model.section == Section.Music) tags.read(entries) }
+    val all = remember(entries, query, if (query.isEmpty()) 0 else tags.revision) {
+        val find = com.faxel.app.data.Find(query)
+        entries.filter { it.exists && (find.isEmpty || find.hits(it.title, it.uploader, it.folder, File(it.path).name, tags.of(it))) }
     }
     val minCell = if (Layout.wide) 200.dp else 160.dp
     val gridCells = when {
@@ -388,11 +389,15 @@ private fun Header(context: Context, canSelect: Boolean) {
             IconButton(onClick = { phraseSearch = true }) { Icon(Icons.Rounded.ManageSearch, null, tint = accent) }
             IconButton(onClick = { Engine.rescan() }) { Icon(Icons.Rounded.Refresh, null, tint = accent) }
         }
-        if (model.searching) {
+        // Dans Musique, le champ est toujours là : titre, artiste ou album.
+        if (model.searching || model.section == Section.Music || model.query.isNotEmpty()) {
             OutlinedTextField(
                 value = model.query, onValueChange = { model.query = it }, singleLine = true,
-                placeholder = { Text(stringResource(R.string.search_library)) },
-                trailingIcon = { IconButton(onClick = { model.query = ""; model.searching = false }) { Icon(Icons.Rounded.Close, null) } },
+                placeholder = { Text(stringResource(if (model.section == Section.Music) R.string.search_songs else R.string.search_library)) },
+                leadingIcon = { Icon(Icons.Rounded.Search, null, tint = Muted) },
+                trailingIcon = {
+                    if (model.searching || model.query.isNotEmpty()) IconButton(onClick = { model.query = ""; model.searching = false }) { Icon(Icons.Rounded.Close, null) }
+                },
                 shape = RoundedCornerShape(14.dp),
                 colors = OutlinedTextFieldDefaults.colors(unfocusedContainerColor = Surface1, focusedContainerColor = Surface1),
                 modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
@@ -767,7 +772,7 @@ private fun VideoCard(entry: Entry, list: List<Entry>, context: Context) {
 
 private fun LazyGridScope.list(entries: List<Entry>, context: Context, onAudio: () -> Unit, showPlayAll: Boolean, playlistId: String? = null) {
     if (entries.isEmpty()) {
-        full { EmptyState(stringResourceSafe(R.string.nothing_here), "", Icons.Rounded.MusicNote) }
+        full { EmptyState(stringResourceSafe(if (LibraryModel.query.isBlank()) R.string.nothing_here else R.string.no_results), "", Icons.Rounded.MusicNote) }
         return
     }
     val sounds = entries.filter { it.isAudio }

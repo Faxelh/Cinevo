@@ -1328,4 +1328,5 @@
     <string name="db_voice_missing">На телефоне нет голоса «%1$s». Установите: настройки Android › Синтез речи.</string>
     <string name="db_never_alone">Дубляж никогда не включается сам: видео сохраняет оригинальный голос, пока вы не запустите его здесь.</string>
     <string name="db_dub_in">Дублировать: %1$s</string>
+    <string name="search_songs">Название, исполнитель, альбом…</string>
 </resources>

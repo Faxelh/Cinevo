@@ -163,7 +163,7 @@ struct HelpView: View {
                 }
             }
         }
-        .searchable(text: $search)
+        .topSearch($search, L("Rechercher"))
         .dockClearance()
         .navigationTitle(L("Centre d'aide"))
         .navigationBarTitleDisplayMode(.inline)

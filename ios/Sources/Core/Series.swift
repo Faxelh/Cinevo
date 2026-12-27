@@ -389,12 +389,16 @@ struct SeriesView: View {
     @EnvironmentObject var model: AppModel
     @ObservedObject private var store = SeriesStore.shared
 
+    @State private var query = ""
+
     var body: some View {
-        let groups = store.groups(from: model.videos)
+        let groups = store.groups(from: model.videos).filter { group in
+            Find(query).isEmpty || Find(query).hits(group.name) || group.episodes.contains { MediaLibrary.shared.found($0.track, Find(query)) }
+        }
         ScrollView {
             if groups.isEmpty {
-                EmptyState(icon: "rectangle.stack.badge.play", title: L("Aucune série"),
-                           subtitle: L("Les vidéos nommées S01E01, S02E05… sont rangées toutes seules. Tu peux aussi choisir des vidéos et les ranger dans une série."))
+                EmptyState(icon: "rectangle.stack.badge.play", title: query.isEmpty ? L("Aucune série") : L("Aucun résultat"),
+                           subtitle: query.isEmpty ? L("Les vidéos nommées S01E01, S02E05… sont rangées toutes seules. Tu peux aussi choisir des vidéos et les ranger dans une série.") : "")
                     .padding(.top, 40)
             } else {
                 LazyVGrid(columns: [GridItem(.flexible(), spacing: 14), GridItem(.flexible(), spacing: 14)],
@@ -411,6 +415,7 @@ struct SeriesView: View {
         }
         .dockClearance()
         .navigationTitle(L("Séries"))
+        .topSearch($query, L("Rechercher"))
     }
 }
 

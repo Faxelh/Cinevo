@@ -1790,4 +1790,8 @@ let DE: [String: String] = [
     "Doubler en {langue}": "Synchronisieren: {langue}",
     "Traduction en {langue}…": "Übersetzung: {langue}…",
     "iOS 18 ou plus est nécessaire pour la traduction sur l'iPhone. En dessous, seul un doublage à partir de sous-titres déjà dans la langue voulue est possible.": "Für die Übersetzung auf dem iPhone ist iOS 18 oder neuer nötig. Darunter ist nur eine Synchronisation aus Untertiteln möglich, die schon in der gewünschten Sprache sind.",
+    "Titre, artiste, album…": "Titel, Künstler, Album…",
+    "Rechercher un artiste": "Künstler suchen",
+    "Rechercher un album": "Album suchen",
+    "Playlist, titre ou artiste": "Playlist, Titel oder Künstler",
 ]

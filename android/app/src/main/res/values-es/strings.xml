@@ -1328,4 +1328,5 @@
     <string name="db_voice_missing">Este teléfono no tiene voz «%1$s». Instálala: Ajustes de Android › Síntesis de voz.</string>
     <string name="db_never_alone">El doblaje nunca empieza solo: el vídeo conserva su voz original hasta que lo inicies aquí.</string>
     <string name="db_dub_in">Doblar a: %1$s</string>
+    <string name="search_songs">Canción, artista, álbum…</string>
 </resources>

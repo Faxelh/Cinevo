@@ -70,9 +70,9 @@ struct FilmsView: View {
     }
 
     var body: some View {
-        let text = query.trimmingCharacters(in: .whitespaces).lowercased()
+        let find = Find(query)
         let all = store.films(from: model.videos)
-            .filter { text.isEmpty || library.title($0).lowercased().contains(text) }
+            .filter { find.isEmpty || library.found($0, find) }
             .sorted { $0.addedDate > $1.addedDate }
         let watching = all.filter { !series.isWatched($0) && (progress($0) ?? 0) > 0.02 }
         let toWatch = all.filter { !series.isWatched($0) && (progress($0) ?? 0) <= 0.02 }
@@ -91,7 +91,7 @@ struct FilmsView: View {
                 .padding(.vertical, 16)
             }
         }
-        .searchable(text: $query, prompt: L("Rechercher un film"))
+        .topSearch($query, L("Rechercher un film"))
         .navigationTitle(L("Films"))
         .trackSheets(picking: $picking, deleting: $deleting)
     }

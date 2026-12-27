@@ -351,6 +351,11 @@ final class MediaLibrary: ObservableObject {
         return uploader.isEmpty ? nil : uploader
     }
 
+    /// Titre, artiste, album, site ou nom du fichier.
+    func found(_ track: Track, _ find: Find) -> Bool {
+        find.hits(title(track), track.isAudio ? artist(track) : track.uploader, album(track), track.platformName, track.fileURL.lastPathComponent)
+    }
+
     func artist(_ track: Track) -> String {
         if let known = knownArtist(track) { return known }
         // Morceau sans balises : l'artiste est souvent dans le nom (« Artiste - Titre »).

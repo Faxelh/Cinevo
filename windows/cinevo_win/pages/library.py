@@ -16,7 +16,7 @@ from PySide6.QtWidgets import (QComboBox, QHBoxLayout, QInputDialog, QLabel, QLi
 
 from .. import theme
 from ..i18n import L
-from ..util import clock, is_audio, placeholder, rounded, size
+from ..util import clock, found, is_audio, plain, placeholder, rounded, size
 from .space import ReviewDialog
 
 ROW_HEIGHT = 72
@@ -206,7 +206,8 @@ class LibraryPage(QWidget):
 
         tools = QHBoxLayout()
         self.search = QLineEdit()
-        self.search.setPlaceholderText(L("Rechercher dans la bibliothèque"))
+        self.search.setPlaceholderText(L("Titre, artiste, album…"))
+        self.search.setClearButtonEnabled(True)
         self.search.textChanged.connect(lambda _t: self.refresh())
         self.sort = QComboBox()
         for label, key in ((L("Plus récents"), "recent"), (L("Titre"), "title"), (L("Taille"), "size"),
@@ -352,10 +353,9 @@ class LibraryPage(QWidget):
                 self.tabs.setCurrentIndex(0)
                 return
             shown = [dict(item, exists=os.path.exists(item.get("filepath") or "")) for item in library.get("vault") or []]
-        query = self.search.text().strip().lower()
-        if query:
-            shown = [e for e in shown if query in (e.get("title") or "").lower()
-                     or query in (e.get("uploader") or "").lower() or query in (e.get("filepath") or "").lower()]
+        words = plain(self.search.text()).split()
+        if words:
+            shown = [e for e in shown if found(e, words)]
         key = self.sort.currentData()
         if tab not in ("playlists", "series"):
             if key == "title":

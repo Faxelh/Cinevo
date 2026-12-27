@@ -1,12 +1,48 @@
 [
   {
-    "date": "2026-12-27T09:52:45Z",
+    "date": "2026-12-27T17:54:20Z",
     "titre": "Nouveautés du 27 décembre",
     "titre_en": "What's new on December 27",
     "titre_es": "Novedades del 27 de diciembre",
     "titre_de": "Neu am 27. Dezember",
     "titre_ru": "Новое 27 декабря",
     "items": [
+      {
+        "plateforme": "ios",
+        "texte": "Barre du bas : le nombre de téléchargements en cours n'est plus caché derrière l'icône.",
+        "en": "Bottom bar: the number of active downloads is no longer hidden behind the icon.",
+        "es": "Barra inferior: el número de descargas en curso ya no queda oculto tras el icono.",
+        "de": "Untere Leiste: Die Zahl der laufenden Downloads wird nicht mehr vom Symbol verdeckt.",
+        "ru": "Нижняя панель: число активных загрузок больше не скрыто за значком.",
+        "date": "2026-12-27T17:54:20Z"
+      },
+      {
+        "plateforme": "ios",
+        "texte": "Bibliothèque : le champ de recherche est toujours visible en haut (morceaux, artistes, albums, playlists, vidéos, séries, films, téléchargés, fichiers, dossiers).",
+        "en": "Library: the search field is always visible at the top (songs, artists, albums, playlists, videos, series, films, downloads, files, folders).",
+        "es": "Biblioteca: el campo de búsqueda está siempre visible arriba (canciones, artistas, álbumes, playlists, vídeos, series, películas, descargas, archivos, carpetas).",
+        "de": "Mediathek: Das Suchfeld ist immer oben sichtbar (Titel, Künstler, Alben, Playlists, Videos, Serien, Filme, Downloads, Dateien, Ordner).",
+        "ru": "Медиатека: поле поиска всегда видно вверху (песни, исполнители, альбомы, плейлисты, видео, сериалы, фильмы, загрузки, файлы, папки).",
+        "date": "2026-12-27T17:46:27Z"
+      },
+      {
+        "plateforme": "android",
+        "texte": "Bibliothèque › Musique : champ de recherche toujours affiché ; l'artiste et l'album écrits dans le fichier sont aussi trouvés.",
+        "en": "Library › Music: search field always shown; the artist and album stored in the file are found too.",
+        "es": "Biblioteca › Música: campo de búsqueda siempre visible; también se encuentran el artista y el álbum guardados en el archivo.",
+        "de": "Mediathek › Musik: Suchfeld immer sichtbar; auch Künstler und Album aus der Datei werden gefunden.",
+        "ru": "Медиатека › Музыка: поле поиска всегда на экране; находятся также исполнитель и альбом, записанные в файле.",
+        "date": "2026-12-27T17:46:27Z"
+      },
+      {
+        "plateforme": "tous",
+        "texte": "Recherche plus souple : plusieurs mots dans n'importe quel ordre, avec ou sans accents (« beyonce halo »).",
+        "en": "More flexible search: several words in any order, with or without accents (“beyonce halo”).",
+        "es": "Búsqueda más flexible: varias palabras en cualquier orden, con o sin acentos («beyonce halo»).",
+        "de": "Flexiblere Suche: mehrere Wörter in beliebiger Reihenfolge, mit oder ohne Akzente („beyonce halo“).",
+        "ru": "Более гибкий поиск: несколько слов в любом порядке, с диакритикой и без («beyonce halo»).",
+        "date": "2026-12-27T17:46:27Z"
+      },
       {
         "plateforme": "tous",
         "texte": "Reels : les publicités en image sont reconnues même quand le site déguise la mention « Sponsorisée ».",

@@ -23,7 +23,7 @@ struct SearchView: View {
                                subtitle: L("Les résultats de votre bibliothèque s'affichent en tapant ; touchez « Rechercher » pour YouTube, puis « Télécharger »."))
                         .listRowSeparator(.hidden)
                 } else {
-                    libraryResults
+                    LibraryResults(query: query, picking: $picking, deleting: $deleting)
                     onlineSection
                 }
             }
@@ -81,16 +81,36 @@ struct SearchView: View {
         }
     }
 
-    // MARK: - Bibliothèque
+    private func header(_ title: String) -> some View {
+        Text(title)
+            .font(.ui(size: 20, weight: .bold))
+            .foregroundColor(.primary)
+            .textCase(nil)
+    }
+}
 
-    @ViewBuilder
-    private var libraryResults: some View {
-        if !text.isEmpty {
-            let songs = model.songs.filter { matches($0) }
-            let videos = model.videos.filter { matches($0) }
-            let artists = library.artists(model.songs).filter { $0.name.lowercased().contains(text) }
+/// Ce que la bibliothèque contient pour ces mots : artistes, albums, morceaux et vidéos.
+struct LibraryResults: View {
+    @EnvironmentObject var model: AppModel
+    @ObservedObject private var library = MediaLibrary.shared
+    let query: String
+    @Binding var picking: Track?
+    @Binding var deleting: Track?
+    /// Dit « Aucun résultat » quand rien n'est trouvé (inutile là où la recherche continue sur YouTube).
+    var tellsEmpty = false
+
+    var body: some View {
+        let find = Find(query)
+        if !find.isEmpty {
+            let songs = model.songs.filter { library.found($0, find) }
+            let videos = model.videos.filter { library.found($0, find) }
+            let artists = library.artists(model.songs).filter { find.hits($0.name) }
             let albums = library.albums(model.songs).filter {
-                $0.name.lowercased().contains(text) || $0.subtitle.lowercased().contains(text)
+                find.hits($0.name, $0.subtitle)
+            }
+            if tellsEmpty && artists.isEmpty && albums.isEmpty && songs.isEmpty && videos.isEmpty {
+                EmptyState(icon: "magnifyingglass", title: L("Aucun résultat"))
+                    .listRowSeparator(.hidden)
             }
             if !artists.isEmpty {
                 Section(header: header(L("Artistes"))) {
@@ -142,13 +162,6 @@ struct SearchView: View {
                 }
             }
         }
-    }
-
-    private func matches(_ track: Track) -> Bool {
-        library.title(track).lowercased().contains(text)
-            || library.artist(track).lowercased().contains(text)
-            || (library.album(track)?.lowercased().contains(text) ?? false)
-            || track.platformName.lowercased().contains(text)
     }
 
     private func header(_ title: String) -> some View {
