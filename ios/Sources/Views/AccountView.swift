@@ -209,7 +209,7 @@ private struct AccountSignIn: View {
 
 private struct AccountProfileForm: View {
     @ObservedObject private var store = AccountStore.shared
-    @AppStorage("faxelProfileName") private var localName = "Faxel"
+    @AppStorage("faxelProfileName") private var localName = ""
     @AppStorage("profilePseudo") private var pseudo = ""
     @AppStorage("profileBio") private var localBio = ""
     @State private var handle = ""

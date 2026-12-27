@@ -97,7 +97,7 @@
   "fin": [
    "Merci d'être là, avec {app}.",
    "Prenez soin de vous et de ceux que vous aimez.",
-   "Toute l'amitié de Faxel, créateur de {app}.",
+   "Toute l'amitié de {app}.",
    "Partagez ce message avec quelqu'un qui compte.",
    "Et si vous appeliez un proche aujourd'hui ?",
    "Un bon film, une bonne chanson, et la fête continue.",
@@ -206,7 +206,7 @@
   "fin": [
    "Thank you for being here with {app}.",
    "Take care of yourself and those you love.",
-   "Warm regards from Faxel, creator of {app}.",
+   "Warm regards from {app}.",
    "Share this message with someone who matters.",
    "How about calling a loved one today?",
    "A good film, a good song, and the party goes on.",
@@ -315,7 +315,7 @@
   "fin": [
    "Gracias por estar aquí, con {app}.",
    "Cuídese y cuide a quienes ama.",
-   "Un saludo afectuoso de Faxel, creador de {app}.",
+   "Un saludo afectuoso de {app}.",
    "Comparta este mensaje con alguien importante.",
    "¿Y si llamara hoy a un ser querido?",
    "Una buena película, una buena canción, y la fiesta sigue.",
@@ -424,7 +424,7 @@
   "fin": [
    "Danke, dass Sie mit {app} dabei sind.",
    "Passen Sie gut auf sich und Ihre Lieben auf.",
-   "Herzliche Grüße von Faxel, dem Entwickler von {app}.",
+   "Herzliche Grüße von {app}.",
    "Teilen Sie diese Nachricht mit einem wichtigen Menschen.",
    "Wie wäre es heute mit einem Anruf bei Ihren Lieben?",
    "Ein guter Film, ein gutes Lied, und das Fest geht weiter.",
@@ -533,7 +533,7 @@
   "fin": [
    "Спасибо, что вы с {app}.",
    "Берегите себя и тех, кого любите.",
-   "С теплом, Faxel, создатель {app}.",
+   "С теплом, {app}.",
    "Поделитесь этим сообщением с дорогим человеком.",
    "Может быть, позвонить сегодня близким?",
    "Хороший фильм, хорошая песня, и праздник продолжается.",

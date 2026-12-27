@@ -40,7 +40,7 @@ struct HomeView: View {
     @State private var cachedConversionGroups: [ConversionFolderGroup] = []
     @State private var cachedConversionVideos: [Track] = []
     @State private var conversionSearchIndex: [String: String] = [:]
-    @AppStorage("faxelProfileName") private var profileName = "Faxel"
+    @AppStorage("faxelProfileName") private var profileName = ""
     @AppStorage("homeTitleSize") private var titleSize = 30.0
     @AppStorage("homeShortcuts") private var shortcutsRaw = HomeShortcut.defaultRaw
 
@@ -104,10 +104,9 @@ struct HomeView: View {
         }, uniquingKeysWith: { _, newest in newest })
     }
 
-    /// Nom affiché : jamais vide, sans espaces superflus.
+    /// Le nom choisi par la personne, sans espaces superflus (vide : on salue sans nom).
     private var displayName: String {
-        let name = profileName.trimmingCharacters(in: .whitespacesAndNewlines)
-        return name.isEmpty ? "Faxel" : name
+        profileName.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
     private var welcomeHeader: some View {
@@ -119,15 +118,18 @@ struct HomeView: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
                 VStack(alignment: .leading, spacing: 0) {
-                    Text(greeting)
-                        .font(.system(size: CGFloat(titleSize) * 0.62, weight: .semibold, design: .rounded))
-                        .foregroundStyle(.secondary)
+                    Text(displayName.isEmpty ? greeting.trimmingCharacters(in: CharacterSet(charactersIn: ", ")) : greeting)
+                        .font(.system(size: CGFloat(titleSize) * (displayName.isEmpty ? 1 : 0.62), weight: displayName.isEmpty ? .bold : .semibold, design: .rounded))
+                        .foregroundStyle(displayName.isEmpty ? Color.primary : Color.secondary)
                         .lineLimit(1)
-                    Text(displayName)
-                        .font(.system(size: CGFloat(titleSize), weight: .bold, design: .rounded))
-                        .foregroundStyle(.primary)
-                        .lineLimit(2)
-                        .minimumScaleFactor(0.55)
+                        .minimumScaleFactor(0.6)
+                    if !displayName.isEmpty {
+                        Text(displayName)
+                            .font(.system(size: CGFloat(titleSize), weight: .bold, design: .rounded))
+                            .foregroundStyle(.primary)
+                            .lineLimit(2)
+                            .minimumScaleFactor(0.55)
+                    }
                 }
                 .accessibilityElement(children: .combine)
             }

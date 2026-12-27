@@ -404,7 +404,7 @@ struct EditablePhoto: View {
 struct LiveProfileHeader: View {
     @EnvironmentObject private var model: AppModel
     @ObservedObject private var center = InsightCenter.shared
-    @AppStorage("faxelProfileName") private var name = "Faxel"
+    @AppStorage("faxelProfileName") private var name = ""
     @AppStorage("profilePseudo") private var pseudo = ""
     @AppStorage("profileBio") private var bio = ""
 
@@ -414,7 +414,7 @@ struct LiveProfileHeader: View {
             VStack(alignment: .leading, spacing: 4) {
                 Button { SettingsNavigator.shared.path.append(.profile) } label: {
                     HStack(spacing: 6) {
-                        Text(name).font(.ui(size: 21, weight: .bold)).lineLimit(1)
+                        Text(name.isEmpty ? L("Votre nom") : name).font(.ui(size: 21, weight: .bold)).lineLimit(1)
                         Image(systemName: "pencil").font(.ui(size: 13, weight: .semibold)).foregroundColor(.secondary)
                     }
                     .contentShape(Rectangle())

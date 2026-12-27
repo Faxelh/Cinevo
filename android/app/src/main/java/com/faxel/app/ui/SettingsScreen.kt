@@ -780,7 +780,7 @@ private fun PublishProfile() {
         TextButton(enabled = !sending, onClick = {
             sending = true
             // Le nom d'utilisateur public ne change que dans Cinevo Pro › Compte.
-            val values = JSONObject().put("handle", mine.handle).put("name", Prefs.profileName.value).put("bio", Prefs.profileBio.value)
+            val values = JSONObject().put("handle", mine.handle).put("name", Prefs.profileName.value.ifBlank { mine.name }).put("bio", Prefs.profileBio.value)
                 .put("avatar", com.faxel.app.data.Account.avatar(context))
             com.faxel.app.data.Account.call("save_profile", values) { _, message ->
                 sending = false
@@ -804,7 +804,7 @@ private fun ProfileSection() {
             EditablePhoto(84.dp)
             Spacer(Modifier.size(14.dp))
             Column(Modifier.weight(1f)) {
-                Text(Prefs.profileName.value, color = Ink, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                Text(Prefs.profileName.value.ifBlank { stringResource(R.string.your_name) }, color = Ink, fontSize = 18.sp, fontWeight = FontWeight.Bold)
                 Text(profileStats(), color = Muted, fontSize = 12.sp)
                 Hint(stringResource(R.string.pf_touch))
             }

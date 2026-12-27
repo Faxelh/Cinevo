@@ -353,7 +353,7 @@ func savePhoto(_ item: PhotosPickerItem?, key: String, side: CGFloat, done: @esc
 
 private struct ProfileSettings: View {
     @EnvironmentObject private var model: AppModel
-    @AppStorage("faxelProfileName") private var profileName = "Faxel"
+    @AppStorage("faxelProfileName") private var profileName = ""
     @AppStorage("profilePseudo") private var pseudo = ""
     @AppStorage("profileBio") private var bio = ""
     @ObservedObject private var account = AccountStore.shared
@@ -423,14 +423,14 @@ private struct ProfileSettings: View {
     private func publish(_ mine: Member) {
         keepName()
         sending = true
-        account.call("save_profile", ["handle": mine.handle, "name": profileName, "bio": bio, "avatar": AccountStore.avatar()]) { _, message in
+        account.call("save_profile", ["handle": mine.handle, "name": profileName.isEmpty ? mine.name : profileName, "bio": bio, "avatar": AccountStore.avatar()]) { _, message in
             sending = false
             notice = message ?? L("Profil mis à jour.")
         }
     }
 
     private func keepName() {
-        if profileName.trimmingCharacters(in: .whitespaces).isEmpty { profileName = "Faxel" }
+        profileName = profileName.trimmingCharacters(in: .whitespaces)
     }
 }
 

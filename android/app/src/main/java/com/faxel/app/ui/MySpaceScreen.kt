@@ -153,7 +153,7 @@ fun SpaceHeader(size: Dp, modifier: Modifier = Modifier) {
         ProfilePhoto(size)
         Spacer(Modifier.width(15.dp))
         Column(Modifier.weight(1f)) {
-            Text(Prefs.profileName.value.ifBlank { "Faxel" }, color = Ink, fontSize = 20.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(Prefs.profileName.value.ifBlank { stringResource(R.string.your_name) }, color = Ink, fontSize = 20.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (Prefs.profilePseudo.value.isNotBlank()) Text("@" + Prefs.profilePseudo.value, color = accent, fontSize = 14.sp, fontWeight = FontWeight.Medium, maxLines = 1)
             if (Prefs.profileBio.value.isNotBlank()) Text(Prefs.profileBio.value, color = Muted, fontSize = 13.sp, maxLines = 3, overflow = TextOverflow.Ellipsis)
         }
@@ -518,7 +518,7 @@ private fun drawCard(context: Context, brand: Int, figures: List<Pair<String, St
         StaticLayout.Builder.obtain(text, 0, text.length, paint, room).setMaxLines(lines).setEllipsize(TextUtils.TruncateAt.END).setAlignment(Layout.Alignment.ALIGN_NORMAL).build()
 
     val room = (width - 2 * margin).toInt()
-    val name = Prefs.profileName.value.ifBlank { "Faxel" }
+    val name = Prefs.profileName.value.ifBlank { "Cinevo" }
     val pseudo = Prefs.profilePseudo.value
     val bio = Prefs.profileBio.value.takeIf { it.isNotBlank() }?.let { layout(it, paint(42f, false, 230), room, 3) }
     val best = favorite?.let { layout(it, paint(48f, true), room, 2) }

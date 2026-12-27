@@ -225,6 +225,10 @@ final class AccountStore: ObservableObject {
             }
             if result.keys.contains("profile") {
                 self.profile = Member(result["profile"])
+                // Aucun nom choisi sur cet iPhone : celui du compte sert partout (accueil, vœux…).
+                if let name = self.profile?.name, !name.isEmpty, (UserDefaults.standard.string(forKey: "faxelProfileName") ?? "").isEmpty {
+                    UserDefaults.standard.set(name, forKey: "faxelProfileName")
+                }
                 self.shareActivity = jsonBool((result["profile"] as? [String: Any])?["share_activity"])
                 self.requests = Int(jsonDouble(result["requests"]) ?? 0)
                 self.loaded = true

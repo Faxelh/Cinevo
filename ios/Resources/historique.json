@@ -1,12 +1,30 @@
 [
   {
-    "date": "2026-12-27T17:54:20Z",
+    "date": "2026-12-27T20:39:35Z",
     "titre": "Nouveautés du 27 décembre",
     "titre_en": "What's new on December 27",
     "titre_es": "Novedades del 27 de diciembre",
     "titre_de": "Neu am 27. Dezember",
     "titre_ru": "Новое 27 декабря",
     "items": [
+      {
+        "plateforme": "tous",
+        "texte": "Vœux des fêtes : ils sont à votre nom, et c'est Cinevo qui vous les souhaite. Sans nom choisi, votre prénom est demandé une fois.",
+        "en": "Holiday wishes: addressed to you by name, and sent by Cinevo. If no name is set, your first name is asked once.",
+        "es": "Felicitaciones: llevan tu nombre y te las desea Cinevo. Si no hay nombre, se te pide una vez.",
+        "de": "Festtagsgrüße: mit Ihrem Namen und von Cinevo. Ohne Namen wird einmal nach dem Vornamen gefragt.",
+        "ru": "Поздравления: обращены к вам по имени, от Cinevo. Если имя не указано, приложение спросит его один раз.",
+        "date": "2026-12-27T20:39:35Z"
+      },
+      {
+        "plateforme": "tous",
+        "texte": "Accueil et profil : le nom de départ « Faxel » n'est plus affiché ; celui de votre compte est repris.",
+        "en": "Home and profile: the default name “Faxel” is no longer shown; your account name is used.",
+        "es": "Inicio y perfil: ya no aparece el nombre inicial «Faxel»; se usa el de tu cuenta.",
+        "de": "Startseite und Profil: Der Anfangsname „Faxel“ erscheint nicht mehr; der Name Ihres Kontos wird verwendet.",
+        "ru": "Главная и профиль: исходное имя «Faxel» больше не показывается; берётся имя вашего аккаунта.",
+        "date": "2026-12-27T20:39:35Z"
+      },
       {
         "plateforme": "ios",
         "texte": "Barre du bas : le nombre de téléchargements en cours n'est plus caché derrière l'icône.",

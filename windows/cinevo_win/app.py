@@ -426,9 +426,19 @@ def self_test(report):
     return 0 if outcome.get("ok") else 1
 
 
+def own_name_only():
+    """« Faxel » était le nom de départ pour tout le monde : chacun retrouve le sien, ou aucun."""
+    settings = QSettings()
+    if not settings.value("ownNameOnly", False, type=bool):
+        settings.setValue("ownNameOnly", True)
+        if settings.value("profile/name", "") == "Faxel":
+            settings.remove("profile/name")
+
+
 def main():
     QApplication.setOrganizationName("Faxel")
     QApplication.setApplicationName(APP_NAME)
+    own_name_only()
     if "--self-test" in sys.argv:
         index = sys.argv.index("--self-test")
         return self_test(sys.argv[index + 1] if len(sys.argv) > index + 1 else "self-test.json")

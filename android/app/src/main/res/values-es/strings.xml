@@ -958,7 +958,7 @@
     <string name="season_nouvelan">Feliz año nuevo</string>
     <string name="season_nouvelan_year">Feliz año nuevo %1$s</string>
     <string name="season_nouvelan_text">Salud, alegría y éxito para usted y los suyos. Gracias por formar parte de la aventura %1$s.</string>
-    <string name="season_sign">Faxel, creador de %1$s</string>
+    <string name="season_sign">%1$s te desea lo mejor</string>
     <string name="season_thanks">¡Gracias!</string>
     <string name="season_share">Compartir mis deseos</string>
     <string name="season_setting">Felicitaciones de fiestas</string>
@@ -1329,4 +1329,6 @@
     <string name="db_never_alone">El doblaje nunca empieza solo: el vídeo conserva su voz original hasta que lo inicies aquí.</string>
     <string name="db_dub_in">Doblar a: %1$s</string>
     <string name="search_songs">Canción, artista, álbum…</string>
+    <string name="your_name">Tu nombre</string>
+    <string name="first_name">Tu nombre de pila</string>
 </resources>

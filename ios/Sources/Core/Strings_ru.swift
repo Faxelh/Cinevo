@@ -1454,7 +1454,6 @@ let RU: [String: String] = [
     "Bonne année": "С Новым годом",
     "Bonne année {year}": "С Новым {year} годом",
     "Santé, joie et réussite, pour vous et pour vos proches. Merci de faire partie de l'aventure {app}.": "Здоровья, радости и успехов вам и вашим близким. Спасибо, что вы с {app}.",
-    "Faxel, créateur de {app}": "Faxel, создатель {app}",
     "Merci !": "Спасибо!",
     "Partager mes vœux": "Поделиться поздравлением",
     "Vœux des fêtes": "Праздничные поздравления",
@@ -1794,4 +1793,7 @@ let RU: [String: String] = [
     "Rechercher un artiste": "Найти исполнителя",
     "Rechercher un album": "Найти альбом",
     "Playlist, titre ou artiste": "Плейлист, песня или исполнитель",
+    "{app} vous souhaite le meilleur": "{app} желает вам всего наилучшего",
+    "Votre nom": "Ваше имя",
+    "Votre prénom": "Ваше имя",
 ]

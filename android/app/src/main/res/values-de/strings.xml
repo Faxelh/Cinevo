@@ -958,7 +958,7 @@
     <string name="season_nouvelan">Frohes neues Jahr</string>
     <string name="season_nouvelan_year">Frohes neues Jahr %1$s</string>
     <string name="season_nouvelan_text">Gesundheit, Freude und Erfolg für Sie und Ihre Lieben. Danke, dass Sie Teil des Abenteuers %1$s sind.</string>
-    <string name="season_sign">Faxel, Entwickler von %1$s</string>
+    <string name="season_sign">%1$s wünscht Ihnen alles Gute</string>
     <string name="season_thanks">Danke!</string>
     <string name="season_share">Meine Wünsche teilen</string>
     <string name="season_setting">Festtagsgrüße</string>
@@ -1329,4 +1329,6 @@
     <string name="db_never_alone">Die Synchronisation startet nie von selbst: Das Video behält seine Originalstimme, bis Sie sie hier starten.</string>
     <string name="db_dub_in">Synchronisieren: %1$s</string>
     <string name="search_songs">Titel, Künstler, Album…</string>
+    <string name="your_name">Ihr Name</string>
+    <string name="first_name">Ihr Vorname</string>
 </resources>

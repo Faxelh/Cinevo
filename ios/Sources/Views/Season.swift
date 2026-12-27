@@ -55,11 +55,11 @@ struct Season: Equatable {
 
     /// Avec le nom choisi dans « Mon espace », s'il y en a un.
     var titleWithName: String {
-        let name = (UserDefaults.standard.string(forKey: "faxelProfileName") ?? "Faxel").trimmingCharacters(in: .whitespaces)
+        let name = (UserDefaults.standard.string(forKey: "faxelProfileName") ?? "").trimmingCharacters(in: .whitespaces)
         return name.isEmpty ? title : title + ", " + name
     }
 
-    var signature: String { L("Faxel, créateur de {app}", ["app": FaxelApps.me]) }
+    var signature: String { L("{app} vous souhaite le meilleur", ["app": FaxelApps.me]) }
 
     var icon: String {
         switch kind {
@@ -238,6 +238,15 @@ private struct SeasonCard: View {
     @ObservedObject private var center = SeasonCenter.shared
     /// Le message ne change pas sous les yeux de qui le lit : seulement avec « Un autre message ».
     @State private var opened = Date()
+    @AppStorage("faxelProfileName") private var name = ""
+    @State private var typed = ""
+    @State private var asking = (UserDefaults.standard.string(forKey: "faxelProfileName") ?? "").isEmpty
+
+    private func keepName() {
+        let clean = String(typed.trimmingCharacters(in: .whitespacesAndNewlines).prefix(24))
+        guard !clean.isEmpty else { return }
+        withAnimation { name = clean; asking = false }
+    }
 
     private var message: String { season.message(center.slot(opened)) }
 
@@ -250,10 +259,23 @@ private struct SeasonCard: View {
                 .ignoresSafeArea()
             VStack(spacing: 14) {
                 Image(season.emblem).resizable().scaledToFit().frame(width: 196, height: 196).accessibilityHidden(true)
-                Text(season.titleWithName)
+                Text(name.isEmpty ? season.title : season.title + ", " + name)
                     .font(.system(size: 30, weight: .heavy, design: .rounded))
                     .multilineTextAlignment(.center)
                     .minimumScaleFactor(0.6)
+                // Pas encore de nom : on le demande ici, une fois, pour des vœux à son nom.
+                if asking {
+                    HStack(spacing: 8) {
+                        TextField("", text: $typed, prompt: Text(L("Votre prénom")).foregroundColor(.white.opacity(0.7)))
+                            .textContentType(.givenName)
+                            .submitLabel(.done)
+                            .onSubmit(keepName)
+                        Button(L("OK"), action: keepName).font(.ui(size: 15, weight: .bold))
+                    }
+                    .padding(.horizontal, 14)
+                    .frame(height: 42)
+                    .background(Capsule().fill(Color.white.opacity(0.18)))
+                }
                 Text(message)
                     .font(.ui(size: 16))
                     .multilineTextAlignment(.center)

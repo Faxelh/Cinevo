@@ -345,7 +345,7 @@ fun LiveProfileHeader(modifier: Modifier = Modifier) {
         Spacer(Modifier.width(13.dp))
         Column(Modifier.weight(1f)) {
             Row(Modifier.clip(RoundedCornerShape(8.dp)).clickable { SettingsNav.open(SettingsPage.Profile) }.padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(Prefs.profileName.value.ifBlank { "Faxel" }, color = Ink, fontSize = 20.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                Text(Prefs.profileName.value.ifBlank { stringResource(R.string.your_name) }, color = Ink, fontSize = 20.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
                 Icon(Icons.Rounded.Edit, stringResource(R.string.ms_edit), tint = Muted, modifier = Modifier.padding(start = 6.dp).size(15.dp))
             }
             val pseudo = Prefs.profilePseudo.value

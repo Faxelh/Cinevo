@@ -101,7 +101,7 @@ object Prefs {
     val autoVisualizer = StringPref("autoVisualizer", "0")
     val autoBackground = StringPref("autoBackground", "0")
     val profilePhoto = StringPref("profilePhoto", "")
-    val profileName = StringPref("profileName", "Faxel")
+    val profileName = StringPref("profileName", "")
     val profilePseudo = StringPref("profilePseudo", "")
     val profileBio = StringPref("profileBio", "")
     /** « Mon espace » : garder l'historique de lecture. */
@@ -154,6 +154,12 @@ object Prefs {
         // Bleu ciel par défaut : les anciennes couleurs par défaut (violets, bleu foncé) sont remplacées.
         if (prefs.getString("accent", null)?.uppercase()?.let { it in setOf("7C5CFF", "BF5AF2", "5E5CE6", "1D4ED8") } == true) {
             prefs.edit().putString("accent", "0EA5E9").apply()
+        }
+        // « Faxel » était le nom de départ pour tout le monde : chacun retrouve le sien, ou aucun.
+        if (!prefs.getBoolean("ownNameOnly", false)) {
+            val edit = prefs.edit().putBoolean("ownNameOnly", true)
+            if (prefs.getString("profileName", "") == "Faxel") edit.remove("profileName")
+            edit.apply()
         }
         storedPrefs.forEach { it.load(prefs) }
         LinkedFolders.load()

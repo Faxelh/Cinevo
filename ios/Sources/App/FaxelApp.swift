@@ -13,6 +13,11 @@ struct FaxelApp: App {
     @Environment(\.scenePhase) private var scenePhase
 
     init() {
+        // « Faxel » était le nom de départ pour tout le monde : chacun retrouve le sien, ou aucun.
+        if !UserDefaults.standard.bool(forKey: "ownNameOnly") {
+            UserDefaults.standard.set(true, forKey: "ownNameOnly")
+            if UserDefaults.standard.string(forKey: "faxelProfileName") == "Faxel" { UserDefaults.standard.removeObject(forKey: "faxelProfileName") }
+        }
         let storedAccent = UserDefaults.standard.string(forKey: "faxelAccentHex")
         let legacyPurpleAccents: Set<String> = ["8B5CF6", "5E5CE6", "AF52DE"]
         // Ancien bleu profond par défaut (et anciens violets) : remplacés par le bleu ciel.

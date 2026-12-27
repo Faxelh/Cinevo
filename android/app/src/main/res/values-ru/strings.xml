@@ -958,7 +958,7 @@
     <string name="season_nouvelan">С Новым годом</string>
     <string name="season_nouvelan_year">С Новым %1$s годом</string>
     <string name="season_nouvelan_text">Здоровья, радости и успехов вам и вашим близким. Спасибо, что вы с %1$s.</string>
-    <string name="season_sign">Faxel, создатель %1$s</string>
+    <string name="season_sign">%1$s желает вам всего наилучшего</string>
     <string name="season_thanks">Спасибо!</string>
     <string name="season_share">Поделиться поздравлением</string>
     <string name="season_setting">Праздничные поздравления</string>
@@ -1329,4 +1329,6 @@
     <string name="db_never_alone">Дубляж никогда не включается сам: видео сохраняет оригинальный голос, пока вы не запустите его здесь.</string>
     <string name="db_dub_in">Дублировать: %1$s</string>
     <string name="search_songs">Название, исполнитель, альбом…</string>
+    <string name="your_name">Ваше имя</string>
+    <string name="first_name">Ваше имя</string>
 </resources>

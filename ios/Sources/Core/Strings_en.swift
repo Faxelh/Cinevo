@@ -1454,7 +1454,6 @@ let EN: [String: String] = [
     "Bonne année": "Happy New Year",
     "Bonne année {year}": "Happy New Year {year}",
     "Santé, joie et réussite, pour vous et pour vos proches. Merci de faire partie de l'aventure {app}.": "Health, joy and success to you and your loved ones. Thank you for being part of the {app} adventure.",
-    "Faxel, créateur de {app}": "Faxel, creator of {app}",
     "Merci !": "Thank you!",
     "Partager mes vœux": "Share my wishes",
     "Vœux des fêtes": "Holiday wishes",
@@ -1794,4 +1793,7 @@ let EN: [String: String] = [
     "Rechercher un artiste": "Search for an artist",
     "Rechercher un album": "Search for an album",
     "Playlist, titre ou artiste": "Playlist, song or artist",
+    "{app} vous souhaite le meilleur": "{app} wishes you all the best",
+    "Votre nom": "Your name",
+    "Votre prénom": "Your first name",
 ]

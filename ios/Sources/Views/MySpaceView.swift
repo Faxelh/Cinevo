@@ -29,7 +29,7 @@ struct SpaceRow: View {
 
 /// Le profil, en grand : photo, nom, pseudo et bio.
 struct SpaceHeader: View {
-    @AppStorage("faxelProfileName") private var name = "Faxel"
+    @AppStorage("faxelProfileName") private var name = ""
     @AppStorage("profilePseudo") private var pseudo = ""
     @AppStorage("profileBio") private var bio = ""
     var size: CGFloat = 78
@@ -39,7 +39,7 @@ struct SpaceHeader: View {
             ProfilePhoto(size: size)
                 .overlay(Circle().stroke(Color.brand, lineWidth: 2.5))
             VStack(alignment: .leading, spacing: 3) {
-                Text(name).font(.ui(size: 21, weight: .bold)).lineLimit(1)
+                Text(name.isEmpty ? L("Votre nom") : name).font(.ui(size: 21, weight: .bold)).lineLimit(1)
                 if !pseudo.isEmpty { Text("@" + pseudo).font(.ui(size: 14, weight: .medium)).foregroundColor(.brand).lineLimit(1) }
                 if !bio.isEmpty { Text(bio).font(.ui(size: 13)).foregroundColor(.secondary).lineLimit(3) }
             }
@@ -501,7 +501,7 @@ struct MyStatsView: View {
 
 struct ShareCardView: View {
     @EnvironmentObject private var model: AppModel
-    @AppStorage("faxelProfileName") private var name = "Faxel"
+    @AppStorage("faxelProfileName") private var name = ""
     @AppStorage("profilePseudo") private var pseudo = ""
     @AppStorage("profileBio") private var bio = ""
     @AppStorage("faxelProfilePhotoPath") private var photo = ""
@@ -575,7 +575,7 @@ private struct ShareCard: View {
                 .clipShape(Circle())
                 .overlay(Circle().stroke(Color.white, lineWidth: 2.5))
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(name).font(.system(size: 24, weight: .bold, design: .rounded)).lineLimit(1).minimumScaleFactor(0.6)
+                    Text(name.isEmpty ? "Cinevo" : name).font(.system(size: 24, weight: .bold, design: .rounded)).lineLimit(1).minimumScaleFactor(0.6)
                     if !pseudo.isEmpty { Text("@" + pseudo).font(.system(size: 14, weight: .semibold)).opacity(0.85) }
                 }
                 Spacer(minLength: 0)

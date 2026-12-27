@@ -311,6 +311,8 @@ private fun SeasonCard(season: Season) {
     // Le message ne change pas sous les yeux de qui le lit : seulement avec « Un autre message ».
     val opened = remember { Wishes.slot() }
     val message = season.message(context, opened + SeasonCenter.turned)
+    var asking by remember { mutableStateOf(Prefs.profileName.value.isBlank()) }
+    var typed by remember { mutableStateOf("") }
     Dialog(onDismissRequest = { SeasonCenter.close() }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             SeasonParticles(season.snow, Modifier.fillMaxSize())
@@ -322,6 +324,22 @@ private fun SeasonCard(season: Season) {
             ) {
                 Image(painterResource(season.emblem(context)), null, modifier = Modifier.size(196.dp))
                 Text(season.titleWithName(context), color = Color.White, fontSize = 28.sp, lineHeight = 34.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)
+                // Pas encore de nom : on le demande ici, une fois, pour des vœux à son nom.
+                if (asking) {
+                    val keep = {
+                        val clean = typed.trim()
+                        if (clean.isNotEmpty()) { Prefs.profileName.value = clean; asking = false }
+                    }
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        androidx.compose.material3.OutlinedTextField(
+                            value = typed, onValueChange = { typed = it.take(32) }, singleLine = true,
+                            placeholder = { Text(stringResource(R.string.first_name), color = Color.White.copy(alpha = 0.7f)) },
+                            textStyle = androidx.compose.ui.text.TextStyle(color = Color.White, fontSize = 16.sp),
+                            shape = RoundedCornerShape(50), modifier = Modifier.weight(1f),
+                        )
+                        TextButton(onClick = keep) { Text("OK", color = Color.White, fontWeight = FontWeight.Bold) }
+                    }
+                }
                 Crossfade(message, label = "voeux") { text ->
                     Text(text, color = Color.White, fontSize = 16.sp, lineHeight = 23.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
                 }

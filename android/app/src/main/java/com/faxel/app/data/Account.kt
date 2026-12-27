@@ -122,6 +122,8 @@ object Account {
             if (result.has("profile")) {
                 val found = result.optJSONObject("profile")
                 profile = found?.let { Member(it) }
+                // Aucun nom choisi sur ce téléphone : celui du compte sert partout (accueil, vœux…).
+                profile?.name?.takeIf { it.isNotBlank() && Prefs.profileName.value.isBlank() }?.let { Prefs.profileName.value = it }
                 shareActivity = found?.optBoolean("share_activity") ?: false
                 requests = result.optInt("requests")
                 loaded = true

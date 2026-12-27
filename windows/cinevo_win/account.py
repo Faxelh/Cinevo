@@ -109,6 +109,9 @@ class Account(QObject):
                     self.share_top, self.week_top, self.week_of, self.social = False, [], {}, None
             if "profile" in result:
                 self.profile, self.requests, self.loaded = result["profile"], int(result.get("requests") or 0), True
+                # Aucun nom choisi sur ce PC : celui du compte sert partout (accueil, vœux…).
+                if self.profile and self.profile.get("name") and not QSettings().value("profile/name", ""):
+                    QSettings().setValue("profile/name", self.profile["name"])
             code = result.get("failure") or ("serveur" if result.get("error") else None)
             if done:
                 done(result, message(code) if code else None)

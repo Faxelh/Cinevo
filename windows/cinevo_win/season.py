@@ -13,7 +13,7 @@ import time
 
 from PySide6.QtCore import QElapsedTimer, QPointF, QRectF, QSettings, Qt, QTimer
 from PySide6.QtGui import QColor, QLinearGradient, QPainter, QPen, QPixmap
-from PySide6.QtWidgets import QApplication, QFrame, QHBoxLayout, QLabel, QPushButton, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QApplication, QFrame, QHBoxLayout, QLabel, QLineEdit, QPushButton, QVBoxLayout, QWidget
 
 from . import i18n
 from .i18n import L
@@ -66,7 +66,7 @@ class Season:
 
     @property
     def title_with_name(self):
-        name = str(QSettings().value("profile/name", "Faxel") or "").strip()
+        name = str(QSettings().value("profile/name", "") or "").strip()
         return f"{self.title}, {name}" if name else self.title
 
     def message(self, number=None):
@@ -297,10 +297,20 @@ class SeasonWishes(QWidget):
         box.setSpacing(12)
         box.addWidget(emblem(season, 200) or _label(season.symbol, "font-size:44px;", center=True), 0, Qt.AlignmentFlag.AlignHCenter)
         self.words = _label(season.message(), "font-size:15px;", wrap=True, center=True)
-        for label in (_label(season.title_with_name, "font-size:27px; font-weight:800;", wrap=True, center=True), self.words):
+        self.heading = _label(season.title_with_name, "font-size:27px; font-weight:800;", wrap=True, center=True)
+        for label in (self.heading, self.words):
             label.setFixedWidth(340)
             box.addWidget(label, 0, Qt.AlignmentFlag.AlignHCenter)
             self._height(label)
+        # Pas encore de nom : on le demande ici, une fois, pour des vœux à son nom.
+        self.who = QLineEdit()
+        self.who.setPlaceholderText(L("Votre prénom"))
+        self.who.setMaxLength(32)
+        self.who.setFixedSize(240, 38)
+        self.who.setStyleSheet("QLineEdit { background:rgba(255,255,255,46); color:white; border:none; border-radius:19px; padding:0 16px; font-size:14px; }")
+        self.who.returnPressed.connect(self._keep_name)
+        self.who.setVisible(season.title == season.title_with_name)
+        box.insertWidget(2, self.who, 0, Qt.AlignmentFlag.AlignHCenter)
         self.other = QPushButton("⟳  " + L("Un autre message"))
         self.other.setCursor(Qt.CursorShape.PointingHandCursor)
         self.other.setFixedHeight(34)
@@ -309,7 +319,7 @@ class SeasonWishes(QWidget):
                                  "QPushButton:hover { background:rgba(255,255,255,80); }")
         self.other.clicked.connect(self._another)
         box.addWidget(self.other, 0, Qt.AlignmentFlag.AlignHCenter)
-        box.addWidget(_label(L("Faxel, créateur de {app}", app=APP), "font-size:12px; font-weight:600;", center=True))
+        box.addWidget(_label(L("{app} vous souhaite le meilleur", app=APP), "font-size:12px; font-weight:600;", center=True))
         self.button = QPushButton(L("Merci !"))
         self.button.setFixedHeight(44)
         self.button.setCursor(Qt.CursorShape.PointingHandCursor)
@@ -337,6 +347,17 @@ class SeasonWishes(QWidget):
     def _height(label):
         label.ensurePolished()
         label.setMinimumHeight(label.heightForWidth(340) + 4)  # sinon Qt coupe la première et la dernière ligne
+
+    def _keep_name(self):
+        name = self.who.text().strip()
+        if not name:
+            return
+        QSettings().setValue("profile/name", name)
+        self.who.hide()
+        self.heading.setText(self.season.title_with_name)
+        self.heading.setMinimumHeight(0)
+        self._height(self.heading)
+        self._fit()
 
     def _another(self):
         another()

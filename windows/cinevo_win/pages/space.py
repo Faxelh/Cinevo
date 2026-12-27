@@ -30,7 +30,7 @@ def spent(seconds):
 
 def profile():
     settings = QSettings()
-    return {key: settings.value("profile/" + key, default) for key, default in (("name", "Faxel"), ("pseudo", ""), ("bio", ""), ("photo", ""))}
+    return {key: settings.value("profile/" + key, default) for key, default in (("name", ""), ("pseudo", ""), ("bio", ""), ("photo", ""))}
 
 
 def portrait(size, progress=None):
@@ -262,7 +262,7 @@ class ProfileDialog(QDialog):
 
     def _save(self):
         settings = QSettings()
-        settings.setValue("profile/name", self.name.text().strip() or "Faxel")
+        settings.setValue("profile/name", self.name.text().strip())
         settings.setValue("profile/pseudo", "".join(c for c in self.pseudo.text().lower() if c.isalnum() or c in "_."))
         settings.setValue("profile/bio", self.bio.toPlainText().strip())
         self.accept()

@@ -228,7 +228,9 @@ class HomePage(QWidget):
         now = datetime.datetime.now()
         self.date.setText(QLocale(i18n.code()).toString(now.date(), "dddd d MMMM").upper())
         season = current_season()
-        self.hello.setText(season.hello if season else L("Bonjour") if 5 <= now.hour < 18 else L("Bonsoir"))
+        hello = season.hello if season else L("Bonjour") if 5 <= now.hour < 18 else L("Bonsoir")
+        name = str(QSettings().value("profile/name", "") or "").strip()
+        self.hello.setText(f"{hello}, {name}" if name else hello)
         self.season.refresh()
         # De la neige (ou des confettis) descend doucement sur l'accueil pendant les fêtes.
         if self.snowfall and (season is None or self.snowfall.season.key != season.key):

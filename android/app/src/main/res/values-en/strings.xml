@@ -958,7 +958,7 @@
     <string name="season_nouvelan">Happy New Year</string>
     <string name="season_nouvelan_year">Happy New Year %1$s</string>
     <string name="season_nouvelan_text">Health, joy and success to you and your loved ones. Thank you for being part of the %1$s adventure.</string>
-    <string name="season_sign">Faxel, creator of %1$s</string>
+    <string name="season_sign">%1$s wishes you all the best</string>
     <string name="season_thanks">Thank you!</string>
     <string name="season_share">Share my wishes</string>
     <string name="season_setting">Holiday wishes</string>
@@ -1329,4 +1329,6 @@
     <string name="db_never_alone">Dubbing never starts by itself: the video keeps its original voice until you start it here.</string>
     <string name="db_dub_in">Dub into %1$s</string>
     <string name="search_songs">Song, artist, album…</string>
+    <string name="your_name">Your name</string>
+    <string name="first_name">Your first name</string>
 </resources>
