@@ -1355,4 +1355,24 @@
     <string name="bud_about">Etwa %1$s</string>
     <string name="bud_too_big">Mehr als übrig ist: Die Warteschlange stoppt beim Limit.</string>
     <string name="bud_advice">Empfohlene Qualität: %1$s</string>
+    <string name="dev_title">Meine Geräte</string>
+    <string name="dev_detail">Koppeln, überall weitersehen</string>
+    <string name="dev_resume">Überall weitersehen</string>
+    <string name="dev_pair">Gerät koppeln</string>
+    <string name="dev_sync">Jetzt synchronisieren</string>
+    <string name="dev_name">Name dieses Geräts</string>
+    <string name="dev_resume_hint">Beginnen Sie ein Video auf einem Gerät und sehen Sie auf dem anderen an derselben Stelle weiter, mit derselben Sprache und denselben Untertiteln. Das Video muss auf beiden Geräten mit demselben Namen vorhanden sein.</string>
+    <string name="dev_forget">Vergessen</string>
+    <string name="dev_none">Kein gekoppeltes Gerät.</string>
+    <string name="dev_nobody">Kein Gerät gefunden. Öffnen Sie Cinevo auf dem anderen Gerät im selben WLAN.</string>
+    <string name="dev_synced">Synchronisiert.</string>
+    <string name="dev_show">Code anzeigen</string>
+    <string name="dev_code_hint">Geben Sie diesen Code auf dem anderen Gerät ein. Er gilt einmal, %1$d Min. lang.</string>
+    <string name="dev_other_code">Code des anderen Geräts</string>
+    <string name="dev_join">Koppeln</string>
+    <string name="dev_safety">Beide Geräte müssen im selben WLAN sein und Cinevo geöffnet haben. Der Austausch ist verschlüsselt und läuft über keinen Server. Der Tresor wird nie geteilt.</string>
+    <string name="dev_joined">Gekoppelt mit „%1$s“.</string>
+    <string name="dev_bad">Dieser Code ist unvollständig.</string>
+    <string name="dev_missing">Gerät nicht gefunden. Prüfen Sie Code und WLAN und ob Cinevo auf dem anderen Gerät geöffnet ist.</string>
+    <string name="dev_resumed">Fortgesetzt von „%1$s“</string>
 </resources>

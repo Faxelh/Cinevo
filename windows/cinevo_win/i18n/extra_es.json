@@ -364,5 +364,6 @@
 "Après 3 jours sans regarder une vidéo commencée, un rappel de 30 secondes est proposé. Il n'utilise que des passages déjà vus, trouvés avec les sous-titres : sans eux, rien n'est proposé.": "Si pasas 3 días sin ver un vídeo empezado, se ofrece un resumen de hasta 30 segundos. Solo usa partes ya vistas, encontradas con los subtítulos: sin ellos, no se ofrece nada.",
 "Windows ne dit pas si cette connexion est limitée : rien n'est compté.": "Windows no indica si esta conexión es de uso medido: no se cuenta nada.",
 "Connexion limitée en ce moment : les téléchargements sont comptés.": "Conexión de uso medido en este momento: las descargas se cuentan.",
-"Connexion non limitée en ce moment : rien n'est compté. Pour un partage de connexion, activez « Connexion limitée » dans Windows : Paramètres › Réseau et Internet.": "Conexión sin medir en este momento: no se cuenta nada. Para un punto de acceso, activa «Conexión de uso medido» en Windows: Configuración › Red e Internet."
+"Connexion non limitée en ce moment : rien n'est compté. Pour un partage de connexion, activez « Connexion limitée » dans Windows : Paramètres › Réseau et Internet.": "Conexión sin medir en este momento: no se cuenta nada. Para un punto de acceso, activa «Conexión de uso medido» en Windows: Configuración › Red e Internet.",
+"Continuer les vidéos d'un appareil à l'autre": "Continuar los vídeos de un dispositivo a otro"
 }

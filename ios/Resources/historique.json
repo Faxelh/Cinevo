@@ -1,12 +1,21 @@
 [
   {
-    "date": "2026-12-29T17:34:59Z",
+    "date": "2026-12-29T17:52:55Z",
     "titre": "Nouveautés du 29 décembre",
     "titre_en": "What's new on December 29",
     "titre_es": "Novedades del 29 de diciembre",
     "titre_de": "Neu am 29. Dezember",
     "titre_ru": "Новое 29 декабря",
     "items": [
+      {
+        "plateforme": "tous",
+        "texte": "Reprise partout : associez vos appareils avec un code (Réglages › Mes appareils), et continuez une vidéo sur l'autre au même endroit, avec la même langue et les mêmes sous-titres. En Wi-Fi local, chiffré, sans serveur ; le Coffre n'est jamais partagé.",
+        "en": "Resume everywhere: pair your devices with a code (Settings › My devices) and continue a video on the other one at the same place, with the same language and subtitles. Local Wi-Fi, encrypted, no server; the Vault is never shared.",
+        "es": "Seguir en todas partes: vincula tus dispositivos con un código (Ajustes › Mis dispositivos) y continúa un vídeo en el otro en el mismo punto, con el mismo idioma y subtítulos. Wi-Fi local, cifrado, sin servidor; la Caja fuerte nunca se comparte.",
+        "de": "Überall weitersehen: Koppeln Sie Ihre Geräte mit einem Code (Einstellungen › Meine Geräte) und sehen Sie ein Video auf dem anderen an derselben Stelle mit derselben Sprache und denselben Untertiteln weiter. Lokales WLAN, verschlüsselt, ohne Server; der Tresor wird nie geteilt.",
+        "ru": "Продолжить везде: свяжите устройства кодом («Настройки › Мои устройства») и продолжайте видео на другом с того же места, с тем же языком и субтитрами. Локальный Wi-Fi, шифрование, без серверов; сейф никогда не передаётся.",
+        "date": "2026-12-29T17:52:55Z"
+      },
       {
         "plateforme": "tous",
         "texte": "Budget Internet : Réglages › Téléchargements montre les données utilisées ce mois-ci sur une connexion comptée. Avec un plafond, la taille est annoncée avant de télécharger, une qualité est conseillée, et la file s'arrête puis repart toute seule en Wi-Fi.",

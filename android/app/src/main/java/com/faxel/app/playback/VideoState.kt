@@ -169,6 +169,51 @@ object VideoState {
         title = files[index].nameWithoutExtension
         open = true
         if (asked == null && saved > 10_000) prepareRecall(files[index], saved)
+        if (asked == null) resumeFromElsewhere(files[index])
+    }
+
+    // --- Reprise partout -------------------------------------------------------------------------
+
+    private fun languageOf(type: Int): String? =
+        choices(type).firstOrNull { it.selected }?.let { it.group.getFormat(it.index).language.orEmpty() }
+
+    private fun tellDevices(path: String, position: Long, duration: Long, now: Boolean) {
+        if (!com.faxel.app.data.DeviceLink.isOn) return
+        com.faxel.app.data.DeviceLink.mark(path, position / 1000.0, duration.coerceAtLeast(0L) / 1000.0, languageOf(C.TRACK_TYPE_AUDIO).orEmpty(),
+            languageOf(C.TRACK_TYPE_TEXT) ?: "off", now)
+    }
+
+    /** Un autre appareil associé est allé ailleurs dans cette vidéo depuis la dernière fois : on continue là-bas. */
+    private fun resumeFromElsewhere(file: File) {
+        if (!com.faxel.app.data.DeviceLink.isOn) return
+        val path = file.absolutePath
+        val since = lastSeen(path)
+        // La durée et les pistes sont connues un instant après l'ouverture.
+        handler.postDelayed({
+            val shown = player ?: return@postDelayed
+            if (current?.absolutePath != path) return@postDelayed
+            val opened = shown.currentPosition
+            com.faxel.app.data.DeviceLink.newer(path, shown.duration.coerceAtLeast(0L) / 1000.0, since) { mark ->
+                val exo = player ?: return@newer
+                // On n'interrompt pas quelqu'un qui a déjà avancé, ou qui regarde le rappel.
+                if (current?.absolutePath != path || recallStep != null || kotlin.math.abs(exo.currentPosition - opened) > 8_000) return@newer
+                val target = (mark.position * 1000).toLong()
+                if (kotlin.math.abs(target - exo.currentPosition) > 5_000) {
+                    resetRecall()
+                    exo.seekTo(if (target > 10_000) target else 0L)
+                    if (target > 10_000) notice = "link:" + mark.name
+                }
+                useLanguage(C.TRACK_TYPE_AUDIO, mark.audio)
+                if (mark.subtitles == "off") select(C.TRACK_TYPE_TEXT, null) else useLanguage(C.TRACK_TYPE_TEXT, mark.subtitles)
+            }
+        }, 1_200)
+    }
+
+    private fun useLanguage(type: Int, wanted: String) {
+        if (wanted.isBlank()) return
+        val all = choices(type)
+        fun same(choice: TrackChoice) = choice.group.getFormat(choice.index).language.orEmpty().take(2).equals(wanted.take(2), ignoreCase = true)
+        if (all.none { it.selected && same(it) }) all.firstOrNull { same(it) }?.let { select(type, it) }
     }
 
     // --- « Où en étais-je ? » ------------------------------------------------------------------
@@ -536,6 +581,7 @@ object VideoState {
             if (state == Player.STATE_ENDED) {
                 player?.currentMediaItem?.mediaId?.let {
                     positions.edit().remove(it).apply()
+                    tellDevices(it, 0L, player?.duration ?: 0L, now = true)
                     // Vidéo regardée jusqu'au bout : comptée comme vue (suivi des séries, nettoyage).
                     com.faxel.app.data.SeriesStore.markWatched(it)
                 }
@@ -607,6 +653,7 @@ object VideoState {
         if (duration > 0 && position > duration - 30_000) editor.remove(id) else editor.putLong(id, position)
         editor.apply()
         rememberSeen(id, position)
+        if (openedAt < 0 && duration > 60_000) tellDevices(id, if (position > duration - 30_000) 0L else position, duration, now = !exo.isPlaying)
     }
 
     fun pause() {

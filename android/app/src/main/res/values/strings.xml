@@ -1357,4 +1357,24 @@
     <string name="bud_about">Environ %1$s</string>
     <string name="bud_too_big">Plus que ce qui reste : la file s\'arrêtera au plafond.</string>
     <string name="bud_advice">Qualité conseillée : %1$s</string>
+    <string name="dev_title">Mes appareils</string>
+    <string name="dev_detail">Associer, reprendre la lecture partout</string>
+    <string name="dev_resume">Reprise partout</string>
+    <string name="dev_pair">Associer un appareil</string>
+    <string name="dev_sync">Synchroniser maintenant</string>
+    <string name="dev_name">Nom de cet appareil</string>
+    <string name="dev_resume_hint">Commencez une vidéo sur un appareil et continuez-la sur l\'autre, au même endroit, avec la même langue et les mêmes sous-titres. La vidéo doit être sur les deux appareils, avec le même nom.</string>
+    <string name="dev_forget">Oublier</string>
+    <string name="dev_none">Aucun appareil associé.</string>
+    <string name="dev_nobody">Aucun appareil trouvé. Ouvrez Cinevo sur l\'autre appareil, sur le même Wi-Fi.</string>
+    <string name="dev_synced">Synchronisé.</string>
+    <string name="dev_show">Afficher un code</string>
+    <string name="dev_code_hint">Tapez ce code sur l\'autre appareil. Il sert une seule fois, pendant %1$d min.</string>
+    <string name="dev_other_code">Code de l\'autre appareil</string>
+    <string name="dev_join">Associer</string>
+    <string name="dev_safety">Les deux appareils doivent être sur le même Wi-Fi, avec Cinevo ouvert. Les échanges sont chiffrés et ne passent par aucun serveur. Le Coffre n\'est jamais partagé.</string>
+    <string name="dev_joined">Associé à « %1$s ».</string>
+    <string name="dev_bad">Ce code n\'est pas complet.</string>
+    <string name="dev_missing">Appareil introuvable. Vérifiez le code, le Wi-Fi, et que Cinevo est ouvert sur l\'autre appareil.</string>
+    <string name="dev_resumed">Repris depuis « %1$s »</string>
 </resources>

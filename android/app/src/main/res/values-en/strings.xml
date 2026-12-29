@@ -1355,4 +1355,24 @@
     <string name="bud_about">About %1$s</string>
     <string name="bud_too_big">More than what is left: the queue will stop at the cap.</string>
     <string name="bud_advice">Suggested quality: %1$s</string>
+    <string name="dev_title">My devices</string>
+    <string name="dev_detail">Pair, resume playback everywhere</string>
+    <string name="dev_resume">Resume everywhere</string>
+    <string name="dev_pair">Pair a device</string>
+    <string name="dev_sync">Sync now</string>
+    <string name="dev_name">Name of this device</string>
+    <string name="dev_resume_hint">Start a video on one device and continue it on the other, at the same place, with the same language and subtitles. The video must be on both devices, with the same name.</string>
+    <string name="dev_forget">Forget</string>
+    <string name="dev_none">No paired device.</string>
+    <string name="dev_nobody">No device found. Open Cinevo on the other device, on the same Wi-Fi.</string>
+    <string name="dev_synced">Synced.</string>
+    <string name="dev_show">Show a code</string>
+    <string name="dev_code_hint">Type this code on the other device. It works once, for %1$d min.</string>
+    <string name="dev_other_code">Code from the other device</string>
+    <string name="dev_join">Pair</string>
+    <string name="dev_safety">Both devices must be on the same Wi-Fi, with Cinevo open. Exchanges are encrypted and go through no server. The Vault is never shared.</string>
+    <string name="dev_joined">Paired with “%1$s”.</string>
+    <string name="dev_bad">This code is not complete.</string>
+    <string name="dev_missing">Device not found. Check the code, the Wi-Fi, and that Cinevo is open on the other device.</string>
+    <string name="dev_resumed">Resumed from “%1$s”</string>
 </resources>

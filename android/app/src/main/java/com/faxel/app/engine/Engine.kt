@@ -173,6 +173,7 @@ object Engine {
                     if (active != wasActive) updateService()
                 }
                 applySchedule()
+                com.faxel.app.data.DeviceLink.tick(foreground, startedAt)
                 // Rien en cours : le moteur est réveillé de moins en moins souvent (batterie, chauffe) ;
                 // un nouveau téléchargement ou le retour dans l'app le réveille tout de suite.
                 quiet = if (active) 0 else quiet + 1
@@ -189,6 +190,7 @@ object Engine {
 
     /** La file est mise en pause par le programme (Wi-Fi, charge, nuit) et non par l'utilisateur. */
     private var heldFor = ""
+    private val startedAt = System.currentTimeMillis()
     private var metered: Boolean? = null
     var scheduleHold by mutableStateOf<String?>(null)
         private set

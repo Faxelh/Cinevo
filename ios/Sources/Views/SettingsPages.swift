@@ -11,7 +11,7 @@ enum SettingsPage: String, Hashable, CaseIterable, Identifiable {
     case subtitles, subtitleStyle
     case browser, browserHome, accounts, connected
     case look, text, home, shortcuts, icon, name
-    case library, sources, backup
+    case library, sources, backup, devices
     case privacy
     case updates
     case help, faq, changelog, rate, apps, log, about, legal
@@ -70,6 +70,7 @@ enum SettingsPage: String, Hashable, CaseIterable, Identifiable {
         case .library: return L("Bibliothèque et stockage")
         case .sources: return L("Sources")
         case .backup: return L("Sauvegarde")
+        case .devices: return L("Mes appareils")
         case .privacy: return L("Confidentialité")
         case .updates: return L("Mises à jour")
         case .help: return L("Aide et à propos")
@@ -93,6 +94,7 @@ enum SettingsPage: String, Hashable, CaseIterable, Identifiable {
         case .look: return L("Thème, couleur, police, icône, langue")
         case .library: return L("Importer, nettoyer, sources, sauvegarde")
         case .privacy: return L("Verrouillage et Coffre")
+        case .devices: return L("Associer, reprendre la lecture partout")
         case .help: return L("Aide, nouveautés, avis, nos applications")
         default: return nil
         }
@@ -130,6 +132,7 @@ enum SettingsPage: String, Hashable, CaseIterable, Identifiable {
         case .library: return "folder.fill"
         case .sources: return "externaldrive.connected.to.line.below.fill"
         case .backup: return "externaldrive.fill"
+        case .devices: return "laptopcomputer.and.iphone"
         case .privacy: return "lock.fill"
         case .updates: return "arrow.triangle.2.circlepath"
         case .help: return "questionmark.circle.fill"
@@ -148,7 +151,7 @@ enum SettingsPage: String, Hashable, CaseIterable, Identifiable {
         case .playback, .video, .rate, .budget: return .orange
         case .audio, .text, .subtitleStyle: return .pink
         case .subtitles, .connected, .apps, .downloadsWhen: return .indigo
-        case .browser, .browserHome, .home: return .blue
+        case .browser, .browserHome, .home, .devices: return .blue
         case .space, .account, .profile, .history, .reviews, .stats, .discover, .card: return .brand
         case .accounts, .updates: return .green
         case .look, .playerLook: return .purple
@@ -174,7 +177,7 @@ enum SettingsPage: String, Hashable, CaseIterable, Identifiable {
     static let menu: [SettingsGroup] = [
         SettingsGroup(title: "Au quotidien", pages: [.downloads, .playback, .subtitles, .browser]),
         SettingsGroup(title: "Personnaliser", pages: [.look]),
-        SettingsGroup(title: "Vos fichiers", pages: [.library, .privacy]),
+        SettingsGroup(title: "Vos fichiers", pages: [.library, .devices, .privacy]),
         SettingsGroup(title: "L'application", pages: [.updates, .help]),
     ]
 
@@ -199,6 +202,7 @@ enum SettingsPage: String, Hashable, CaseIterable, Identifiable {
             SettingsEntry.on(.home, ["Taille du titre"]),
             SettingsEntry.on(.library, ["Importer depuis Fichiers", "Transfert Wi-Fi depuis l'ordinateur", "Actualiser la bibliothèque", "Nettoyer la bibliothèque", "Ouvrir dans Fichiers"]),
             SettingsEntry.on(.backup, ["Sauvegarder", "Restaurer"]),
+            SettingsEntry.on(.devices, ["Reprise partout", "Associer un appareil", "Synchroniser maintenant"]),
             SettingsEntry.on(.privacy, ["Verrouiller Cinevo à l'ouverture", "Coffre"]),
             SettingsEntry.on(.updates, ["Gardien d'expiration", "Me prévenir 48 h et 24 h avant"]),
             SettingsEntry.on(.help, ["Partager Cinevo"]),
@@ -264,6 +268,7 @@ struct SettingsPageView: View {
         case .library: LibrarySettings()
         case .sources: SourcesView().dockClearance()
         case .backup: BackupSettings()
+        case .devices: DevicesSettings()
         case .privacy: PrivacySettings()
         case .updates: UpdatesView().dockClearance()
         case .help: HelpSettings()

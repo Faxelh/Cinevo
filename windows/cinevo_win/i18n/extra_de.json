@@ -364,5 +364,6 @@
 "Après 3 jours sans regarder une vidéo commencée, un rappel de 30 secondes est proposé. Il n'utilise que des passages déjà vus, trouvés avec les sous-titres : sans eux, rien n'est proposé.": "Wenn Sie ein begonnenes Video 3 Tage nicht angesehen haben, wird ein Rückblick von höchstens 30 Sekunden angeboten. Er nutzt nur bereits gesehene Stellen aus den Untertiteln: Ohne sie wird nichts angeboten.",
 "Windows ne dit pas si cette connexion est limitée : rien n'est compté.": "Windows gibt nicht an, ob diese Verbindung getaktet ist: Es wird nichts gezählt.",
 "Connexion limitée en ce moment : les téléchargements sont comptés.": "Derzeit getaktete Verbindung: Downloads werden gezählt.",
-"Connexion non limitée en ce moment : rien n'est compté. Pour un partage de connexion, activez « Connexion limitée » dans Windows : Paramètres › Réseau et Internet.": "Derzeit nicht getaktet: Es wird nichts gezählt. Für einen Hotspot „Getaktete Verbindung“ in Windows aktivieren: Einstellungen › Netzwerk und Internet."
+"Connexion non limitée en ce moment : rien n'est compté. Pour un partage de connexion, activez « Connexion limitée » dans Windows : Paramètres › Réseau et Internet.": "Derzeit nicht getaktet: Es wird nichts gezählt. Für einen Hotspot „Getaktete Verbindung“ in Windows aktivieren: Einstellungen › Netzwerk und Internet.",
+"Continuer les vidéos d'un appareil à l'autre": "Videos geräteübergreifend weitersehen"
 }

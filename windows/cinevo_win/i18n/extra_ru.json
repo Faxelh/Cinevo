@@ -364,5 +364,6 @@
 "Après 3 jours sans regarder une vidéo commencée, un rappel de 30 secondes est proposé. Il n'utilise que des passages déjà vus, trouvés avec les sous-titres : sans eux, rien n'est proposé.": "Если начатое видео не смотрели 3 дня, предлагается напоминание до 30 секунд. В нём только уже просмотренные фрагменты, найденные по субтитрам: без них ничего не предлагается.",
 "Windows ne dit pas si cette connexion est limitée : rien n'est compté.": "Windows не сообщает, лимитное ли это подключение: ничего не учитывается.",
 "Connexion limitée en ce moment : les téléchargements sont comptés.": "Сейчас лимитное подключение: загрузки учитываются.",
-"Connexion non limitée en ce moment : rien n'est compté. Pour un partage de connexion, activez « Connexion limitée » dans Windows : Paramètres › Réseau et Internet.": "Сейчас подключение не лимитное: ничего не учитывается. Для точки доступа включите «Лимитное подключение» в Windows: Параметры › Сеть и Интернет."
+"Connexion non limitée en ce moment : rien n'est compté. Pour un partage de connexion, activez « Connexion limitée » dans Windows : Paramètres › Réseau et Internet.": "Сейчас подключение не лимитное: ничего не учитывается. Для точки доступа включите «Лимитное подключение» в Windows: Параметры › Сеть и Интернет.",
+"Continuer les vidéos d'un appareil à l'autre": "Продолжать видео с одного устройства на другом"
 }

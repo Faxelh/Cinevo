@@ -1355,4 +1355,24 @@
     <string name="bud_about">Около %1$s</string>
     <string name="bud_too_big">Больше, чем осталось: очередь остановится на лимите.</string>
     <string name="bud_advice">Рекомендуемое качество: %1$s</string>
+    <string name="dev_title">Мои устройства</string>
+    <string name="dev_detail">Связать и продолжать просмотр везде</string>
+    <string name="dev_resume">Продолжить везде</string>
+    <string name="dev_pair">Связать устройство</string>
+    <string name="dev_sync">Синхронизировать сейчас</string>
+    <string name="dev_name">Имя этого устройства</string>
+    <string name="dev_resume_hint">Начните видео на одном устройстве и продолжите на другом с того же места, с тем же языком и субтитрами. Видео должно быть на обоих устройствах с одинаковым именем.</string>
+    <string name="dev_forget">Забыть</string>
+    <string name="dev_none">Нет связанных устройств.</string>
+    <string name="dev_nobody">Устройство не найдено. Откройте Cinevo на другом устройстве в той же сети Wi-Fi.</string>
+    <string name="dev_synced">Синхронизировано.</string>
+    <string name="dev_show">Показать код</string>
+    <string name="dev_code_hint">Введите этот код на другом устройстве. Он одноразовый и действует %1$d мин.</string>
+    <string name="dev_other_code">Код с другого устройства</string>
+    <string name="dev_join">Связать</string>
+    <string name="dev_safety">Оба устройства должны быть в одной сети Wi-Fi с открытым Cinevo. Обмен шифруется и идёт без серверов. Сейф никогда не передаётся.</string>
+    <string name="dev_joined">Связано с «%1$s».</string>
+    <string name="dev_bad">Код введён не полностью.</string>
+    <string name="dev_missing">Устройство не найдено. Проверьте код, Wi-Fi и что Cinevo открыт на другом устройстве.</string>
+    <string name="dev_resumed">Продолжено с «%1$s»</string>
 </resources>

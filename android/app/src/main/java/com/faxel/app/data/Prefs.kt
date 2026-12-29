@@ -93,6 +93,8 @@ object Prefs {
     val autoNextVideo = BoolPref("autoNextVideo", true)
     /** « Où en étais-je ? » : rappel proposé après trois jours. */
     val recallOffer = BoolPref("recallOffer", true)
+    /** « Reprise partout » allumée (le reste est gardé par le moteur). */
+    val deviceLink = BoolPref("deviceLink", false)
     val searchEngine = StringPref("searchEngine", "google")
     val playerCover = StringPref("playerCover", "cassette")
     val playerBackground = StringPref("playerBackground", "artwork")

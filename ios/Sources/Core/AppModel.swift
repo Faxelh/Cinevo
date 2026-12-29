@@ -197,6 +197,7 @@ final class AppModel: ObservableObject {
                 AccountStore.shared.keepTopsFresh()
                 self.watchNetwork()
                 self.applyEngineSettings()
+                DispatchQueue.main.asyncAfter(deadline: .now() + 10) { DeviceLink.shared.wake() }
                 self.refreshLibrary()
                 // Dossiers reliés : lus en arrière-plan, puis ajoutés à la bibliothèque.
                 LinkedFolders.shared.scan { [weak self] in self?.refreshLibrary() }
@@ -1293,8 +1294,11 @@ final class AppModel: ObservableObject {
                 appLocked = true
             }
             beginBackgroundWork()
+            DeviceLink.shared.sleep()
         case .active:
             endBackgroundWork()
+            // Retour dans l'app (à l'ouverture, le moteur n'est pas encore prêt : voir start).
+            if engineReady { DeviceLink.shared.wake() }
             if appLocked {
                 unlockApp()
             }

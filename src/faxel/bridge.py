@@ -32,6 +32,7 @@ SEARCH_LIMIT = 25
 
 class _State:
     manager = None
+    link = None
     history = None
     playlists = None
     settings = None
@@ -271,6 +272,56 @@ def op_budget(args):
                            allow=args.get("allow"), reset=bool(args.get("reset")))
     S.manager.set_hold(S.manager.hold)          # le changement agit tout de suite
     return result
+
+
+def _link():
+    """Lien entre appareils (créé au premier besoin, jamais au démarrage)."""
+    from faxel.core import config, link
+    with S.lock:
+        if S.link is None:
+            S.link = link.Link(config.DATA_DIR)
+        return S.link
+
+
+def _hidden(path):
+    """Le Coffre et les vidéos en ligne ne quittent jamais l'appareil."""
+    return not path or "://" in path or ".coffre" in path or path in S.playlists.vault_paths()
+
+
+def op_link(args):
+    """Appareils associés et « Reprise partout ». {"do": …} ; renvoie toujours l'état."""
+    from faxel.core.link import LinkError
+    item, action, answer = _link(), args.get("do"), {}
+    if args.get("device") and not os.path.isfile(item.path):
+        item.configure(name=args["device"])                  # premier nom : celui de l'appareil
+    if action == "set":
+        item.configure(on=args.get("on"), name=args.get("name"))
+    elif action == "code":
+        item.configure(on=True)
+        answer["ok"] = item.show_code()
+    elif action == "cancel":
+        item.hide_code()
+    elif action == "join":
+        try:
+            answer["joined"] = item.join(args.get("code") or "")
+        except LinkError as error:
+            answer["failed"] = str(error)
+    elif action == "forget":
+        item.forget(args.get("peer"))
+    elif action == "sleep":                                  # l'app n'est plus à l'écran
+        item.stop()
+    elif action == "sync":
+        if item.on and item.peers:
+            item.listen()
+            answer["reached"] = item.sync()
+    elif action == "mark":
+        path = args.get("path") or ""
+        if not _hidden(path):
+            item.mark(path, args.get("position") or 0, args.get("duration"), args.get("audio"), args.get("subtitles"))
+    elif action == "newer":
+        path = args.get("path") or ""
+        answer["mark"] = None if _hidden(path) else item.newer(path, args.get("duration"), args.get("since"))
+    return {**item.status(), **answer}
 
 
 def op_hold(args):

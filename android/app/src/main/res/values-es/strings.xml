@@ -1355,4 +1355,24 @@
     <string name="bud_about">Unos %1$s</string>
     <string name="bud_too_big">Más de lo que queda: la cola se detendrá en el límite.</string>
     <string name="bud_advice">Calidad recomendada: %1$s</string>
+    <string name="dev_title">Mis dispositivos</string>
+    <string name="dev_detail">Vincular, seguir viendo en todas partes</string>
+    <string name="dev_resume">Seguir en todas partes</string>
+    <string name="dev_pair">Vincular un dispositivo</string>
+    <string name="dev_sync">Sincronizar ahora</string>
+    <string name="dev_name">Nombre de este dispositivo</string>
+    <string name="dev_resume_hint">Empieza un vídeo en un dispositivo y continúa en el otro, en el mismo punto, con el mismo idioma y los mismos subtítulos. El vídeo debe estar en los dos dispositivos, con el mismo nombre.</string>
+    <string name="dev_forget">Olvidar</string>
+    <string name="dev_none">Ningún dispositivo vinculado.</string>
+    <string name="dev_nobody">No se encontró ningún dispositivo. Abre Cinevo en el otro dispositivo, en el mismo Wi-Fi.</string>
+    <string name="dev_synced">Sincronizado.</string>
+    <string name="dev_show">Mostrar un código</string>
+    <string name="dev_code_hint">Escribe este código en el otro dispositivo. Sirve una sola vez, durante %1$d min.</string>
+    <string name="dev_other_code">Código del otro dispositivo</string>
+    <string name="dev_join">Vincular</string>
+    <string name="dev_safety">Los dos dispositivos deben estar en el mismo Wi-Fi, con Cinevo abierto. Los intercambios van cifrados y no pasan por ningún servidor. La Caja fuerte nunca se comparte.</string>
+    <string name="dev_joined">Vinculado a «%1$s».</string>
+    <string name="dev_bad">Este código no está completo.</string>
+    <string name="dev_missing">Dispositivo no encontrado. Comprueba el código, el Wi-Fi y que Cinevo esté abierto en el otro dispositivo.</string>
+    <string name="dev_resumed">Reanudado desde «%1$s»</string>
 </resources>

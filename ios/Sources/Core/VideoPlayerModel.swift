@@ -263,6 +263,7 @@ final class VideoPlayerModel: NSObject, ObservableObject, AVPictureInPictureCont
         }
         loadSelectionGroups(item.asset, item: item, path: track.path)
 
+        let opensHere = VideoPlayerModel.pendingStart?.path != track.path
         if let pending = VideoPlayerModel.pendingStart, pending.path == track.path {
             // Ouverte depuis « Trouver une réplique » : on démarre juste avant la phrase.
             VideoPlayerModel.pendingStart = nil
@@ -278,6 +279,7 @@ final class VideoPlayerModel: NSObject, ObservableObject, AVPictureInPictureCont
         player.play()
         player.rate = rate
         updateNowPlaying()
+        if opensHere { resumeFromElsewhere(track) }
     }
 
     private func loadSelectionGroups(_ asset: AVAsset, item: AVPlayerItem, path: String) {
@@ -352,7 +354,7 @@ final class VideoPlayerModel: NSObject, ObservableObject, AVPictureInPictureCont
 
     func pause() {
         player.pause()
-        savePosition()
+        savePosition(leaving: true)
     }
 
     /// Deux personnes sur une même ligne (« - Tu viens ? - Oui. ») : une ligne chacune, comme à la télévision.
@@ -633,7 +635,7 @@ final class VideoPlayerModel: NSObject, ObservableObject, AVPictureInPictureCont
         stopCountdown()
         closed = true
         dismissedForPiP = false
-        savePosition()
+        savePosition(leaving: true)
         if pip?.isPictureInPictureActive == true {
             pip?.stopPictureInPicture()
         }
@@ -960,7 +962,8 @@ final class VideoPlayerModel: NSObject, ObservableObject, AVPictureInPictureCont
         VideoPlayerModel.savedPosition(forPath: track.path)
     }
 
-    func savePosition() {
+    /// `leaving` : pause ou fermeture (les autres appareils sont prévenus tout de suite).
+    func savePosition(leaving: Bool = false) {
         lastSave = Date()
         guard let track = current, duration > 60 else { return }
         var positions = VideoPlayerModel.positionsStore
@@ -969,6 +972,7 @@ final class VideoPlayerModel: NSObject, ObservableObject, AVPictureInPictureCont
         if position > 10 && position < duration - 15 {
             positions[track.path] = position
             rememberSeen(track.path, at: position)
+            if openedAt == nil { tellDevices(track, position: position, now: leaving) }
         } else {
             positions.removeValue(forKey: track.path)
         }
@@ -979,6 +983,61 @@ final class VideoPlayerModel: NSObject, ObservableObject, AVPictureInPictureCont
             positions = kept
         }
         VideoPlayerModel.positionsStore = positions
+    }
+
+    // MARK: - Reprise partout
+
+    private func tellDevices(_ track: Track, position: Double, now: Bool) {
+        let subtitles = selectedExternal.map { Self.language(of: $0) } ?? selectedEmbedded.map { $0.extendedLanguageTag ?? "" } ?? "off"
+        DeviceLink.shared.mark(track.path, position: position, duration: duration, audio: selectedAudio?.extendedLanguageTag ?? "",
+                               subtitles: subtitles, now: now)
+    }
+
+    /// « Film.fr.srt » → « fr ».
+    private static func language(of file: URL) -> String {
+        let parts = file.deletingPathExtension().lastPathComponent.split(separator: ".")
+        guard parts.count > 1 else { return "" }
+        return parts.dropFirst().map(String.init).last { $0.count == 2 || $0.count == 3 } ?? ""
+    }
+
+    /// Un autre appareil associé est allé ailleurs dans cette vidéo depuis la dernière fois : on continue là-bas.
+    private func resumeFromElsewhere(_ track: Track) {
+        let opened = currentTime
+        DeviceLink.shared.newer(track.path, duration: duration, since: Self.lastSeen(track.path) ?? 0) { [weak self] mark in
+            // On n'interrompt pas quelqu'un qui a déjà avancé, ou qui regarde le rappel.
+            guard let self, let mark, self.current?.path == track.path, self.recallStep == nil, abs(self.currentTime - opened) < 8 else { return }
+            if abs(mark.position - self.currentTime) > 5 {
+                self.seek(to: mark.position > 10 ? mark.position : 0)
+                self.recallOffered = false
+                self.openedAt = nil
+                if mark.position > 10 {
+                    self.notice = L("Repris depuis « {name} » à {time}", ["name": mark.name, "time": Fmt.clock(mark.position)])
+                }
+            }
+            // Les pistes de la vidéo sont connues un instant après l'ouverture.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { [weak self] in
+                guard let self, self.current?.path == track.path else { return }
+                self.useLanguages(audio: mark.audio, subtitles: mark.subtitles)
+            }
+        }
+    }
+
+    private func useLanguages(audio: String, subtitles: String) {
+        func same(_ tag: String?, _ wanted: String) -> Bool {
+            guard let tag, !tag.isEmpty, !wanted.isEmpty else { return false }
+            return tag.prefix(2).lowercased() == wanted.prefix(2).lowercased()
+        }
+        if !same(selectedAudio?.extendedLanguageTag, audio), let option = audioOptions.first(where: { same($0.extendedLanguageTag, audio) }) {
+            selectAudio(option)
+        }
+        if subtitles == "off" {
+            if hasSubtitles { subtitlesOff() }
+        } else if let file = externalSubtitles.first(where: { same(Self.language(of: $0), subtitles) }) {
+            if selectedExternal != file { selectExternal(file) }
+        } else if !same(selectedEmbedded?.extendedLanguageTag, subtitles),
+                  let option = embeddedSubtitles.first(where: { same($0.extendedLanguageTag, subtitles) }) {
+            selectEmbedded(option)
+        }
     }
 
     // MARK: - « Où en étais-je ? »
@@ -1080,6 +1139,7 @@ final class VideoPlayerModel: NSObject, ObservableObject, AVPictureInPictureCont
 
     private func forgetPosition() {
         guard let track = current else { return }
+        tellDevices(track, position: 0, now: true)
         var positions = VideoPlayerModel.positionsStore
         positions.removeValue(forKey: track.path)
         VideoPlayerModel.positionsStore = positions

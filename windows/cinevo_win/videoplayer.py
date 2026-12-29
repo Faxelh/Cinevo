@@ -11,7 +11,7 @@ import os
 import threading
 import time
 
-from PySide6.QtCore import QEvent, QPoint, QRectF, QSettings, QSizeF, QStandardPaths, Qt, QTimer, QUrl, Signal
+from PySide6.QtCore import QEvent, QLocale, QPoint, QRectF, QSettings, QSizeF, QStandardPaths, Qt, QTimer, QUrl, Signal
 from PySide6.QtGui import QAction, QColor, QFont, QKeySequence, QLinearGradient, QPainter, QShortcut
 from PySide6.QtMultimedia import QAudioOutput, QMediaMetaData, QMediaPlayer
 from PySide6.QtMultimediaWidgets import QGraphicsVideoItem, QVideoWidget
@@ -218,6 +218,7 @@ class VideoPlayer(QWidget):
     closed = Signal()
     analysed = Signal(str)
     recalled = Signal(str, object)
+    watched = Signal(dict, bool)                 # où on en est, et s'il faut prévenir tout de suite les autres appareils
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -249,6 +250,7 @@ class VideoPlayer(QWidget):
             pass
         self.titles = {}
         # « Où en étais-je ? »
+        self.elsewhere = lambda _path, _duration, _since, _done: None    # un autre appareil est-il allé plus loin ?
         self.last_seen = lambda _path: None          # dernière lecture d'après l'historique (donnée par l'application)
         self.recall_clips, self.recall_step, self.recall_offered = [], None, False
         self._recall_stop, self._recall_moving, self._opened_at = 0, False, None
@@ -277,7 +279,7 @@ class VideoPlayer(QWidget):
         self._click_timer.timeout.connect(self.toggle)
         self._save_timer = QTimer(self)
         self._save_timer.setInterval(5000)
-        self._save_timer.timeout.connect(self._save_position)
+        self._save_timer.timeout.connect(lambda: self._save_position())
         self._countdown = None
 
     # -- construction -----------------------------------------------------
@@ -509,6 +511,62 @@ class VideoPlayer(QWidget):
         self.show_controls()
         self._analyse_opening(path)
 
+    # -- reprise partout -------------------------------------------------------
+
+    @staticmethod
+    def _language(value):
+        name = getattr(value, "name", "")
+        return QLocale.languageToCode(value) if name and name not in ("AnyLanguage", "C") else ""
+
+    def _tell(self, position, now):
+        path = self.current()
+        if not path or self._online(path):
+            return
+        track = self.player.activeAudioTrack()
+        tracks = self.player.audioTracks()
+        audio = self._language(tracks[track].value(QMediaMetaData.Key.Language)) if 0 <= track < len(tracks) else ""
+        shown = voiceover.language_of(self.cues, self.subtitle_path) if self.cues else ""
+        self.watched.emit({"path": path, "position": position / 1000, "duration": self.player.duration() / 1000, "audio": audio,
+                           "subtitles": (shown or "") if self.cues or self.player.activeSubtitleTrack() >= 0 else "off"}, now)
+
+    def _look_elsewhere(self):
+        path = self.current()
+        if not path or self._online(path):
+            return
+        place = self._opened_at or 0
+        since = float(QSettings().value("posDate/" + path, 0) or 0) or self.last_seen(path) or 0
+
+        def found(mark):
+            # On n'interrompt pas quelqu'un qui a déjà avancé, ou qui regarde le rappel.
+            now = self.player.position()
+            if not mark or path != self.current() or self.recall_step is not None or abs(now - place) > 10_000:
+                return
+            target = int(mark["position"] * 1000)
+            if abs(target - now) > 5000:
+                self._reset_recall()
+                self.player.setPosition(target if target > 10_000 else 0)
+                if target > 10_000:
+                    self._flash(L("Repris depuis « {name} » à {time}", name=mark["name"], time=clock(target / 1000)), 3.5)
+            self._use_languages(mark)
+        self.elsewhere(path, self.player.duration() / 1000, since, found)
+
+    def _use_languages(self, mark):
+        for index, track in enumerate(self.player.audioTracks()):
+            code = self._language(track.value(QMediaMetaData.Key.Language))
+            if code and code[:2] == mark["audio"][:2] and index != self.player.activeAudioTrack():
+                self.player.setActiveAudioTrack(index)
+                break
+        wanted = mark["subtitles"]
+        if wanted == "off":
+            self._choose_subtitle(None)
+            self.player.setActiveSubtitleTrack(-1)
+        elif wanted:
+            for path in subtitles.find(self.current()):
+                parts = os.path.basename(path).lower().split(".")
+                if any(len(part) in (2, 3) and part[:2] == wanted[:2] for part in parts[1:-1]) and path != self.subtitle_path:
+                    self._choose_subtitle(path)
+                    break
+
     # -- « Où en étais-je ? » ------------------------------------------------
 
     def _go(self, ms):
@@ -639,8 +697,12 @@ class VideoPlayer(QWidget):
             self.player.setPosition(self._resume_at)
             self._flash(L("Reprise à {time}", time=clock(self._resume_at / 1000)))
             self._resume_at = None
+            self._look_elsewhere()
+        elif status == QMediaPlayer.MediaStatus.LoadedMedia:
+            self._look_elsewhere()
         elif status == QMediaPlayer.MediaStatus.EndOfMedia:
             QSettings().remove("pos/" + self.current())
+            self._tell(0, True)
             if self.index < len(self.files) - 1 and QSettings().value("autoNextVideo", True, type=bool):
                 self.play_index(self.index + 1)
 
@@ -685,7 +747,7 @@ class VideoPlayer(QWidget):
     def close_player(self):
         self.voiceover.stop()
         self.close_mini(resume=False)
-        self._save_position()
+        self._save_position(leaving=True)
         self._save_timer.stop()
         self.player.stop()
         self.player.setSource(QUrl())
@@ -707,7 +769,8 @@ class VideoPlayer(QWidget):
             self.full_button.setText(theme.ICON["exitfull"])
         self.show_controls()
 
-    def _save_position(self):
+    def _save_position(self, leaving=False):
+        """`leaving` : pause ou fermeture (les autres appareils sont prévenus tout de suite)."""
         path = self.current()
         if not path:
             return
@@ -721,6 +784,7 @@ class VideoPlayer(QWidget):
             if self._opened_at is None or abs(position - self._opened_at) >= 30_000:
                 self._opened_at = None
                 QSettings().setValue("posDate/" + path, time.time())
+                self._tell(position, leaving)
 
     # -- mini-lecteur ---------------------------------------------------------
 
@@ -795,6 +859,8 @@ class VideoPlayer(QWidget):
         playing = state == QMediaPlayer.PlaybackState.PlayingState
         self.play_button.setText(theme.ICON["pause" if playing else "play"])
         if not playing:
+            if state == QMediaPlayer.PlaybackState.PausedState:
+                self._save_position(leaving=True)
             self.voiceover.hush()
             self.show_controls()
             self._hide_timer.stop()

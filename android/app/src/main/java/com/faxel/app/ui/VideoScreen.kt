@@ -502,12 +502,16 @@ fun VideoScreen(onClose: () -> Unit) {
 
     val sleepStopped = stringResource(R.string.v_sleep_stopped)
     val recallDone = stringResource(R.string.recall_done)
+    val resumedElsewhere = stringResource(R.string.dev_resumed)
     LaunchedEffect(VideoState.notice) {
         if (VideoState.notice == "sleep") {
             notice = sleepStopped
             VideoState.notice = null
         } else if (VideoState.notice == "recall") {
             notice = recallDone
+            VideoState.notice = null
+        } else if (VideoState.notice?.startsWith("link:") == true) {
+            notice = String.format(resumedElsewhere, VideoState.notice.orEmpty().removePrefix("link:"))
             VideoState.notice = null
         }
     }

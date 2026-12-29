@@ -68,6 +68,7 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -132,6 +133,7 @@ enum class SettingsPage(
     TextLook(R.string.set_text, Icons.Rounded.FormatSize, Color(0xFFEC4899), Look),
     HomeLook(R.string.tab_home, Icons.Rounded.Home, Color(0xFF3B82F6), Look),
     Files(R.string.set_files, Icons.Rounded.Folder, Color(0xFF0D9488), detail = R.string.set_files_hint),
+    Devices(R.string.dev_title, Icons.Rounded.Autorenew, Color(0xFF3B82F6), detail = R.string.dev_detail),
     Sources(R.string.src_title, Icons.Rounded.CreateNewFolder, Color(0xFFF97316), Files),
     Updates(R.string.upd_section, Icons.Rounded.SystemUpdate, Color(0xFF22C55E)),
     Help(R.string.set_help, Icons.AutoMirrored.Rounded.Help, Color(0xFFF97316), detail = R.string.set_help_hint),
@@ -157,7 +159,7 @@ enum class SettingsPage(
         val menu = listOf(
             R.string.set_group_daily to listOf(Downloads, Playback, Subtitles, BrowserPage),
             R.string.set_group_personal to listOf(Look),
-            R.string.set_group_files to listOf(Files),
+            R.string.set_group_files to listOf(Files, Devices),
             R.string.set_group_app to listOf(Updates, Help),
         )
 
@@ -181,6 +183,7 @@ enum class SettingsPage(
             TextLook to listOf(R.string.font_title, R.string.text_size),
             HomeLook to listOf(R.string.home_title_size),
             Files to listOf(R.string.storage_folder, R.string.rescan, R.string.bk_save, R.string.bk_restore),
+            Devices to listOf(R.string.dev_resume, R.string.dev_pair, R.string.dev_sync),
             Updates to listOf(R.string.upd_check),
             Help to listOf(R.string.changelog_title, R.string.share_app, R.string.apps_title),
         )
@@ -438,6 +441,7 @@ private fun PageContent(page: SettingsPage) {
                 }
             }
             SettingsPage.Files -> FilesPage()
+            SettingsPage.Devices -> DevicesPage()
             SettingsPage.Sources -> SettingsCard { LinkedFoldersSection() }
             SettingsPage.Updates -> {
                 SettingsCard {
@@ -514,6 +518,95 @@ private fun DownloadsPage() {
         PageRow(SettingsPage.DownloadsWhen)
         PageRow(SettingsPage.Budget)
         PageRow(SettingsPage.DownloadsMore)
+    }
+}
+
+/** Mes appareils : association par code, et « Reprise partout ». */
+@Composable
+private fun DevicesPage() {
+    val link = com.faxel.app.data.DeviceLink
+    val context = LocalContext.current
+    var name by remember { mutableStateOf<String?>(null) }
+    var typed by remember { mutableStateOf("") }
+    var message by remember { mutableStateOf("") }
+    // Le code s'efface dès que l'autre appareil l'a utilisé.
+    LaunchedEffect(Unit) {
+        while (true) {
+            link.refresh()
+            kotlinx.coroutines.delay(2_000)
+        }
+    }
+    DisposableEffect(Unit) { onDispose { if (link.code.isNotEmpty()) link.hideCode() } }
+    SettingsCard {
+        Toggle(stringResource(R.string.dev_resume), stringResource(R.string.dev_resume_hint), link.isOn) { link.set(on = it) }
+        if (link.isOn) {
+            OutlinedTextField(
+                value = name ?: link.name,
+                onValueChange = {
+                    name = it.take(40)
+                    if (it.isNotBlank()) link.set(name = it.take(40))
+                },
+                singleLine = true,
+                label = { Text(stringResource(R.string.dev_name)) },
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp),
+            )
+        }
+    }
+    if (!link.isOn) return
+    SettingsCard {
+        if (link.peers.isEmpty()) Text(stringResource(R.string.dev_none), color = Muted, modifier = Modifier.padding(16.dp))
+        link.peers.forEach { peer -> Row2(peer.name, stringResource(R.string.dev_forget)) { link.forget(peer) } }
+        if (link.peers.isNotEmpty()) {
+            Row2(stringResource(R.string.dev_sync), "") {
+                link.sync { message = context.getString(if (it > 0) R.string.dev_synced else R.string.dev_nobody) }
+            }
+        }
+    }
+    SettingsCard {
+        if (link.code.isEmpty()) {
+            Row2(stringResource(R.string.dev_show), "") { message = ""; link.showCode() }
+        } else {
+            Column(Modifier.fillMaxWidth().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(link.code, color = Ink, fontSize = 22.sp, fontWeight = FontWeight.Bold, fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace, maxLines = 1)
+                Text(stringResource(R.string.dev_code_hint, maxOf(1, (link.codeLeft + 59) / 60)), color = Muted, fontSize = 13.sp)
+            }
+        }
+        OutlinedTextField(
+            value = typed,
+            // Les tirets s'affichent tout seuls, tous les quatre signes.
+            onValueChange = { text -> typed = text.uppercase().filter { it.isLetterOrDigit() }.take(16) },
+            singleLine = true,
+            visualTransformation = CodeDashes,
+            label = { Text(stringResource(R.string.dev_other_code)) },
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp),
+        )
+        if (typed.length == 16 && !link.busy) {
+            Row2(stringResource(R.string.dev_join), "") {
+                message = ""
+                link.join(typed) { found, bad ->
+                    message = when {
+                        found != null -> context.getString(R.string.dev_joined, found)
+                        bad -> context.getString(R.string.dev_bad)
+                        else -> context.getString(R.string.dev_missing)
+                    }
+                    if (found != null) typed = ""
+                }
+            }
+        }
+        if (link.busy) Text("…", color = Muted, modifier = Modifier.padding(16.dp))
+        if (message.isNotEmpty()) Text(message, color = Ink, fontSize = 14.sp, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
+        Text(stringResource(R.string.dev_safety), color = Muted, fontSize = 12.5.sp, lineHeight = 17.sp, modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp))
+    }
+}
+
+/** « ABCDEFGH » s'affiche « ABCD-EFGH » : le curseur reste au bon endroit. */
+private object CodeDashes : androidx.compose.ui.text.input.VisualTransformation {
+    override fun filter(text: androidx.compose.ui.text.AnnotatedString): androidx.compose.ui.text.input.TransformedText {
+        val shown = text.text.chunked(4).joinToString("-")
+        return androidx.compose.ui.text.input.TransformedText(androidx.compose.ui.text.AnnotatedString(shown), object : androidx.compose.ui.text.input.OffsetMapping {
+            override fun originalToTransformed(offset: Int) = (offset + if (offset > 0) (offset - 1) / 4 else 0).coerceIn(0, shown.length)
+            override fun transformedToOriginal(offset: Int) = (offset - offset / 5).coerceIn(0, text.length)
+        })
     }
 }
 
