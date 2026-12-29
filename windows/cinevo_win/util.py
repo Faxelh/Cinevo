@@ -268,6 +268,8 @@ class FlowLayout(QLayout):
     def _place(self, rect, apply):
         x, y, line = rect.x(), rect.y(), 0
         for item in self._items:
+            if item.isEmpty():          # bouton caché : il ne laisse pas de trou
+                continue
             hint = item.sizeHint()
             if x > rect.x() and x + hint.width() > rect.right() + 1:
                 x, y, line = rect.x(), y + line + self._gap, 0

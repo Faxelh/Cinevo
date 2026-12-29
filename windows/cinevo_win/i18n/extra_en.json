@@ -358,5 +358,7 @@
 "Ce fichier ne contient pas de son ou d'image à traiter.": "This file has no sound or picture to process.",
 "Doublage : lire à voix haute": "Dubbing: read aloud",
 "Langue des sous-titres non reconnue.": "Subtitle language not recognised.",
-"Aucune voix « {langue} » sur ce PC. Ajoutez-la dans Windows : Paramètres › Heure et langue › Voix.": "No “{langue}” voice on this PC. Add it in Windows: Settings › Time & language › Speech."
+"Aucune voix « {langue} » sur ce PC. Ajoutez-la dans Windows : Paramètres › Heure et langue › Voix.": "No “{langue}” voice on this PC. Add it in Windows: Settings › Time & language › Speech.",
+"Démarrer": "Start",
+"Tout démarrer ({n})": "Start all ({n})"
 }

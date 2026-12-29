@@ -358,5 +358,7 @@
 "Ce fichier ne contient pas de son ou d'image à traiter.": "Este archivo no contiene sonido ni imagen que procesar.",
 "Doublage : lire à voix haute": "Doblaje: leer en voz alta",
 "Langue des sous-titres non reconnue.": "Idioma de los subtítulos no reconocido.",
-"Aucune voix « {langue} » sur ce PC. Ajoutez-la dans Windows : Paramètres › Heure et langue › Voix.": "No hay ninguna voz «{langue}» en este PC. Añádela en Windows: Configuración › Hora e idioma › Voz."
+"Aucune voix « {langue} » sur ce PC. Ajoutez-la dans Windows : Paramètres › Heure et langue › Voix.": "No hay ninguna voz «{langue}» en este PC. Añádela en Windows: Configuración › Hora e idioma › Voz.",
+"Démarrer": "Iniciar",
+"Tout démarrer ({n})": "Iniciar todo ({n})"
 }

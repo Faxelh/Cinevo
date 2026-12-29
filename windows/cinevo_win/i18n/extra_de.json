@@ -358,5 +358,7 @@
 "Ce fichier ne contient pas de son ou d'image à traiter.": "Diese Datei enthält keinen Ton oder kein Bild zum Verarbeiten.",
 "Doublage : lire à voix haute": "Synchronisation: laut vorlesen",
 "Langue des sous-titres non reconnue.": "Sprache der Untertitel nicht erkannt.",
-"Aucune voix « {langue} » sur ce PC. Ajoutez-la dans Windows : Paramètres › Heure et langue › Voix.": "Keine Stimme „{langue}“ auf diesem PC. In Windows hinzufügen: Einstellungen › Zeit und Sprache › Spracherkennung."
+"Aucune voix « {langue} » sur ce PC. Ajoutez-la dans Windows : Paramètres › Heure et langue › Voix.": "Keine Stimme „{langue}“ auf diesem PC. In Windows hinzufügen: Einstellungen › Zeit und Sprache › Spracherkennung.",
+"Démarrer": "Starten",
+"Tout démarrer ({n})": "Alle starten ({n})"
 }

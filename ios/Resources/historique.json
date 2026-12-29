@@ -1,5 +1,33 @@
 [
   {
+    "date": "2026-12-29T09:40:18Z",
+    "titre": "Nouveautés du 29 décembre",
+    "titre_en": "What's new on December 29",
+    "titre_es": "Novedades del 29 de diciembre",
+    "titre_de": "Neu am 29. Dezember",
+    "titre_ru": "Новое 29 декабря",
+    "items": [
+      {
+        "plateforme": "windows",
+        "texte": "File d'attente : bouton « Tout démarrer » bien visible, et « Démarrer » sur chaque élément en pause.",
+        "en": "Queue: clearly visible “Start all” button, and “Start” on every paused item.",
+        "es": "Cola: botón «Iniciar todo» bien visible e «Iniciar» en cada elemento en pausa.",
+        "de": "Warteschlange: gut sichtbare Schaltfläche „Alle starten“ und „Starten“ bei jedem pausierten Eintrag.",
+        "ru": "Очередь: заметная кнопка «Начать все» и «Начать» у каждого приостановленного элемента.",
+        "date": "2026-12-29T09:40:18Z"
+      },
+      {
+        "plateforme": "windows",
+        "texte": "Ce qui est ajouté pour plus tard attend vraiment : il ne démarre plus tout seul à la réouverture.",
+        "en": "Items added for later really wait: they no longer start by themselves when Cinevo reopens.",
+        "es": "Lo añadido para más tarde espera de verdad: ya no empieza solo al reabrir Cinevo.",
+        "de": "Für später Hinzugefügtes wartet wirklich: Es startet beim erneuten Öffnen nicht mehr von selbst.",
+        "ru": "Добавленное на потом действительно ждёт: больше не запускается само при повторном открытии.",
+        "date": "2026-12-29T09:40:18Z"
+      }
+    ]
+  },
+  {
     "date": "2026-12-27T21:11:19Z",
     "titre": "Nouveautés du 27 décembre",
     "titre_en": "What's new on December 27",

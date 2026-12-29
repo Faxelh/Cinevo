@@ -89,6 +89,7 @@ def op_init(args):
     S.history.add_listener(_bump)
     S.playlists.add_listener(_bump)
     S.manager = DownloadManager(S.settings, S.history)
+    S.manager.keep_paused = bool(args.get("keep_paused"))
     if S.manager.saved_queue():
         S.manager.resume_saved_queue()
     added = _rescan()
@@ -199,11 +200,9 @@ def op_import(args):
             quality = formats.BEST if media == "audio" else (item.get("quality") or default_quality)
             items.append({"url": url, "media_type": media, "quality": quality, "title": item.get("title"),
                           "platform": item.get("platform"), "fixed_title": item.get("fixed_title"),
-                          "options": item.get("options") or args.get("options")})
+                          "options": item.get("options") or args.get("options"),
+                          "paused": bool(args.get("paused"))})      # « Ajouter à la liste » : à lancer plus tard
     ids = S.manager.add_many(items[:500]) if items else []
-    if args.get("paused"):          # « Ajouter à la liste » : à lancer plus tard
-        for ident in ids:
-            S.manager.pause(ident)
     return {"ids": ids, "count": len(ids)}
 
 

@@ -358,5 +358,7 @@
 "Ce fichier ne contient pas de son ou d'image à traiter.": "В файле нет звука или изображения для обработки.",
 "Doublage : lire à voix haute": "Дубляж: читать вслух",
 "Langue des sous-titres non reconnue.": "Язык субтитров не распознан.",
-"Aucune voix « {langue} » sur ce PC. Ajoutez-la dans Windows : Paramètres › Heure et langue › Voix.": "На этом ПК нет голоса «{langue}». Добавьте его в Windows: Параметры › Время и язык › Речь."
+"Aucune voix « {langue} » sur ce PC. Ajoutez-la dans Windows : Paramètres › Heure et langue › Voix.": "На этом ПК нет голоса «{langue}». Добавьте его в Windows: Параметры › Время и язык › Речь.",
+"Démarrer": "Начать",
+"Tout démarrer ({n})": "Начать все ({n})"
 }

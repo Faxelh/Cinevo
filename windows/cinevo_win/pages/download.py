@@ -3,7 +3,7 @@ Recherche en ligne : trouver une vidéo ou un morceau et le télécharger d'un c
 
 import re
 
-from PySide6.QtCore import QSettings, QSize, Qt
+from PySide6.QtCore import QSettings, QSize, Qt, QTimer
 from PySide6.QtGui import QGuiApplication
 from PySide6.QtWidgets import (QComboBox, QFrame, QHBoxLayout, QLabel, QLineEdit, QListWidget,
                                QListWidgetItem, QPlainTextEdit, QProgressBar, QPushButton, QTabWidget,
@@ -53,7 +53,10 @@ class JobRow(QFrame):
         self.retry_button = icon_button("refresh", L("Réessayer"))
         self.cancel_button = icon_button("close", L("Annuler"))
         self.open_button = icon_button("play", L("Lire"))
-        for button in (self.open_button, self.pause_button, self.retry_button, self.cancel_button):
+        self.start_button = QPushButton()
+        self.start_button.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.start_button.clicked.connect(self._pause)
+        for button in (self.open_button, self.start_button, self.pause_button, self.retry_button, self.cancel_button):
             layout.addWidget(button)
         self.pause_button.clicked.connect(self._pause)
         self.retry_button.clicked.connect(lambda: page.engine.job("retry", self.job_id, force=True))
@@ -80,8 +83,9 @@ class JobRow(QFrame):
         self.detail.setText("  ·  ".join(p for p in parts if p))
         self.bar.setValue(int((job.get("fraction") or 0) * 1000))
         self.bar.setVisible(job.get("active") or self.status == "paused")
-        self.pause_button.setVisible(job.get("active") or self.status == "paused")
-        self.pause_button.setText("\uE768" if self.status == "paused" else "\uE769")
+        self.pause_button.setVisible(bool(job.get("active")))
+        self.start_button.setText(L("Reprendre") if job.get("fraction") else L("Démarrer"))
+        self.start_button.setVisible(self.status == "paused")
         self.retry_button.setVisible(self.status in ("failed", "cancelled"))
         self.cancel_button.setVisible(bool(job.get("active")) or self.status == "paused")
         self.open_button.setVisible(self.status == "done" and bool(self.filepath))
@@ -176,24 +180,34 @@ class DownloadPage(QWidget):
         queue_title = QLabel(L("File d'attente"))
         queue_title.setObjectName("section")
         header.addWidget(queue_title)
-        header.addSpacing(10)
+        header.addStretch(1)
+        # Ce qui attend a son bouton bien visible, avec le nombre.
+        self.start_all = QPushButton()
+        self.start_all.setObjectName("primary")
+        self.start_all.setMinimumHeight(38)
+        self.start_all.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.start_all.clicked.connect(self._start_all)
+        header.addWidget(self.start_all)
+        layout.addLayout(header)
+        bar = QWidget()
+        flow = FlowLayout(bar, 8)           # passe à la ligne au lieu de couper les textes
         self.filter = "all"
         self.filters = {}
-        for key, label in (("all", L("Tout")), ("active", L("En cours")), ("done", L("Terminés")), ("failed", L("Échecs"))):
+        for key, label in (("all", L("Tout")), ("active", L("En cours")), ("paused", L("En pause")), ("done", L("Terminés")), ("failed", L("Échecs"))):
             button = QPushButton(label)
             button.setObjectName("chip")
             button.setCheckable(True)
             button.setChecked(key == "all")
             button.clicked.connect(lambda _c=False, k=key: self._set_filter(k))
             self.filters[key] = (button, label)
-            header.addWidget(button)
-        header.addStretch(1)
-        for text, action in ((L("Tout mettre en pause"), "pause_all"), (L("Tout reprendre"), "resume_all"),
-                             (L("Effacer les terminés"), "clear_finished")):
+            flow.addWidget(button)
+        self.actions_ = {}
+        for text, action in ((L("Tout mettre en pause"), "pause_all"), (L("Effacer les terminés"), "clear_finished")):
             button = QPushButton(text)
             button.clicked.connect(lambda _c=False, a=action: self.engine.job(a))
-            header.addWidget(button)
-        layout.addLayout(header)
+            self.actions_[action] = button
+            flow.addWidget(button)
+        layout.addWidget(bar)
         self.queue = QListWidget()
         self.queue.setSpacing(4)
         self.queue.setMinimumHeight(110)
@@ -276,14 +290,21 @@ class DownloadPage(QWidget):
     def _group(status):
         if status in ("done", "skipped"):
             return "done"
+        if status == "paused":
+            return "paused"
         return "failed" if status in ("failed", "cancelled") else "active"
+
+    def _start_all(self):
+        self.start_all.setEnabled(False)        # des centaines d'éléments : un seul clic suffit
+        self.engine.job("resume_all")
+        QTimer.singleShot(1500, lambda: self.start_all.setEnabled(True))
 
     def _set_filter(self, key):
         self.filter = key
         self._paint_queue()
 
     def _paint_queue(self):
-        counts = {"all": len(self.rows), "active": 0, "done": 0, "failed": 0}
+        counts = {"all": len(self.rows), "active": 0, "paused": 0, "done": 0, "failed": 0}
         shown = 0
         for item, row in self.rows.values():
             group = self._group(row.status)
@@ -294,6 +315,11 @@ class DownloadPage(QWidget):
         for key, (button, label) in self.filters.items():
             button.setText(f"{label}  {counts[key]}" if counts[key] else label)
             button.setChecked(key == self.filter)
+        waiting = counts["paused"]
+        self.start_all.setText(L("Démarrer") if waiting == 1 else L("Tout démarrer ({n})", n=waiting))
+        self.start_all.setVisible(waiting > 0)
+        self.actions_["pause_all"].setVisible(counts["active"] > 0)
+        self.actions_["clear_finished"].setVisible(counts["done"] + counts["failed"] > 0)
         self.empty.setText(L("Rien dans cette catégorie.") if self.rows
                            else L("Aucun téléchargement pour le moment. Collez un lien ci-dessus."))
         self.empty.setVisible(not shown)

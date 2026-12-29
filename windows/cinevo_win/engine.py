@@ -111,7 +111,7 @@ class Engine(QObject):
     def start(self):
         from faxel.core import i18n as _unused  # noqa: F401  (vérifie que le moteur est présent)
         from . import i18n
-        args = {"documents": documents_dir(), "data": data_dir(), "cache": cache_dir(), "language": i18n.code()}
+        args = {"documents": documents_dir(), "data": data_dir(), "cache": cache_dir(), "language": i18n.code(), "keep_paused": True}
 
         def done(result):
             if result.get("error"):

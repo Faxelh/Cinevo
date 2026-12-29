@@ -97,6 +97,7 @@ class Job:
         self.quality = quality
         self.title = title or url
         self.fixed_title = None
+        self.later = False      # ajouté « pour plus tard »
         self.options = None      # codec, flux, langue et sous-titres choisis dans la fenêtre de téléchargement
         self.platform = platform or platforms.detect_platform(url)
         self.thumbnail = None
@@ -146,6 +147,7 @@ class DownloadManager:
         self._running = {}
         self._online = True
         self._closing = False
+        self.keep_paused = False    # une pause survit à la fermeture (ordinateur)
         self._scheduler = threading.Thread(target=self._loop, name="faxel-file", daemon=True)
         self._scheduler.start()
 
@@ -221,6 +223,9 @@ class DownloadManager:
                     # Nom imposé (ex. « Artiste - Titre » après la reconnaissance d'un morceau).
                     job.fixed_title = fixed.strip()
                     job.title = job.fixed_title
+                if item.get("paused"):
+                    # « Plus tard » : attend qu'on le démarre, sans jamais partir tout seul.
+                    job.later, job.status, job.label = True, "paused", STATUS_LABELS["paused"]
                 jobs.append(job)
                 ids.append(job.id)
                 if key is not None:
@@ -245,7 +250,7 @@ class DownloadManager:
             self._save_queue()
             return True
 
-    def resume(self, job_id):
+    def resume(self, job_id, save=True):
         with self._lock:
             job = self._jobs.get(job_id)
             if job is None or job.status != "paused" or job.id in self._running:
@@ -253,8 +258,10 @@ class DownloadManager:
             job.stop_event = threading.Event()
             job.stop_reason = None
             job.not_before = 0.0
+            job.later = False
             self._set(job, "queued")
-            self._save_queue()
+            if save:
+                self._save_queue()
             self._wake.notify_all()
             return True
 
@@ -298,7 +305,9 @@ class DownloadManager:
         with self._lock:
             ids = [job.id for job in self._jobs.values() if job.status == "paused"]
         for job_id in ids:
-            self.resume(job_id)
+            self.resume(job_id, save=False)
+        with self._lock:
+            self._save_queue()      # une seule écriture, même pour des centaines d'éléments
 
     def clear_finished(self):
         with self._lock:
@@ -346,7 +355,8 @@ class DownloadManager:
             return
         pending = [
             {"url": job.url, "media_type": job.media_type, "quality": job.quality, "title": job.title,
-             "platform": job.platform, "force": job.force, "options": job.options, "private": job.private_cookies is not None}
+             "platform": job.platform, "force": job.force, "options": job.options, "private": job.private_cookies is not None,
+             "paused": job.status == "paused" and (job.later or self.keep_paused)}
             for job in self._jobs.values() if job.status in ACTIVE or job.status == "paused"
         ]
         try:
