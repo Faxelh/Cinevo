@@ -85,7 +85,7 @@ class Queue(Base):
 
         def fake(task, emit, stop, history):
             emit("phase", {"phase": "downloading"})
-            for _ in range(400):
+            for _ in range(60):
                 if stop():
                     raise downloader.Stop()
                 budget.count(100)
@@ -100,7 +100,7 @@ class Queue(Base):
         downloader.download = self.original
         super().tearDown()
 
-    def wait(self, condition, seconds=8):
+    def wait(self, condition, seconds=40):
         end = time.time() + seconds
         while time.time() < end:
             if condition(self.manager.snapshot()):

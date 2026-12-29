@@ -150,6 +150,7 @@ class DownloadManager:
         self._closing = False
         self.hold = ""              # raison donnée par l'application (Wi-Fi, charge, nuit)
         self.keep_paused = False    # une pause survit à la fermeture (ordinateur)
+        budget.when_reached = self._hold_now
         self._scheduler = threading.Thread(target=self._loop, name="faxel-file", daemon=True)
         self._scheduler.start()
 
@@ -303,6 +304,10 @@ class DownloadManager:
             self.hold = reason or ""
             self._apply_hold()
             self._wake.notify_all()
+
+    def _hold_now(self):
+        with self._lock:
+            self._apply_hold()
 
     def _apply_hold(self):
         reason = self.hold or budget.reason()

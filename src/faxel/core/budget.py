@@ -17,6 +17,7 @@ _state = None
 _saved = 0.0
 _path = None
 metered = False
+when_reached = None         # appelé dès que le plafond est atteint (la file s'arrête tout de suite)
 
 
 def _month(now=None):
@@ -58,8 +59,12 @@ def count(size):
     """Octets reçus par un téléchargement."""
     if size > 0 and metered:
         with _lock:
+            before = bool(reason())
             _load()["used"] += int(size)
             _save()
+            hit = not before and bool(reason())
+        if hit and when_reached:
+            when_reached()
 
 
 def flush():
