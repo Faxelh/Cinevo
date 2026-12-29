@@ -48,12 +48,13 @@ jobs:
           python -m pip install -q "yt-dlp[default]"
           python -m pytest tests -q -rs -p no:cacheprovider
 
+      # Les listes d'essais sont dans le code : aucun changement ici pour une nouvelle fonction.
       - name: Tests du code iPhone
         if: matrix.nom == 'Mac'
         shell: bash
-        run: |
-          set -euo pipefail
-          # Une ancienne version du code n'a pas encore ces essais.
-          if [ ! -f ios/Sources/Core/SignatureDate.swift ]; then echo "Pas d'essais Swift dans cette version."; exit 0; fi
-          swiftc ios/Sources/Core/SignatureDate.swift ios/Essais/main.swift -o essais
-          ./essais
+        run: bash ios/Essais/lancer.sh
+
+      - name: Tests du code Android
+        if: matrix.nom == 'Linux'
+        shell: bash
+        run: bash android/Essais/lancer.sh
