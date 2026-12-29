@@ -31,7 +31,13 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # D'abord les tests, sur Linux, Windows et Mac : un seul échec, et rien n'est publié.
+  tests:
+    name: Tests
+    uses: ./.github/workflows/tests.yml
+
   ios:
+    needs: tests
     # macOS 15 est très demandé : GitHub refuse parfois la machine (« job was not acquired »).
     # Dans ce cas, relancer le job suffit en général. Le champ « runner » du bouton
     # « Run workflow » permet d'essayer une autre machine (macos-latest, macos-13…).
@@ -72,22 +78,6 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
-
-      - name: Tests du moteur Python
-        # Un test qui échoue ne bloque pas la création de l'app : il est
-        # signalé en jaune sur la page de la construction.
-        continue-on-error: true
-        shell: bash
-        run: |
-          set -o pipefail
-          python -m unittest tests.test_engine tests.test_bridge tests.test_fallbacks 2>&1 | tee tests.log
-          STATUS=${PIPESTATUS[0]}
-          if [ "$STATUS" -ne 0 ]; then
-            grep -E "^(FAIL|ERROR):|Error:|error:|No module" tests.log | head -20 | while IFS= read -r line; do
-              echo "::warning title=Tests Python::${line:0:900}"
-            done
-          fi
-          exit $STATUS
 
       - name: Python pour iPhone (Python-Apple-support)
         env:

@@ -1,0 +1,58 @@
+# Les tests de Cinevo, sur Linux, Windows et Mac. Les trois fabrications (iPhone, Android, Windows)
+# les lancent en premier : si un seul test échoue, rien n'est fabriqué ni publié.
+name: Cinevo – Tests
+
+on:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: Tests (${{ matrix.nom }})
+    runs-on: ${{ matrix.machine }}
+    timeout-minutes: 20
+    strategy:
+      # On veut voir le résultat des trois, même si l'un échoue.
+      fail-fast: false
+      matrix:
+        include:
+          # Android utilise Python 3.11, l'iPhone et Windows Python 3.13.
+          - { nom: Linux, machine: ubuntu-latest, python: "3.11" }
+          - { nom: Windows, machine: windows-latest, python: "3.13" }
+          - { nom: Mac, machine: macos-latest, python: "3.13" }
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+
+      - name: Tests du moteur, sans Internet
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install -q --upgrade pip
+          python -m pip install -q pytest requests numpy
+          python -m pytest tests -q -rs -p no:cacheprovider
+
+      - name: Tests du moteur, avec le vrai yt-dlp
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install -q "yt-dlp[default]"
+          python -m pytest tests -q -rs -p no:cacheprovider
+
+      - name: Tests du code iPhone
+        if: matrix.nom == 'Mac'
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Une ancienne version du code n'a pas encore ces essais.
+          if [ ! -f ios/Sources/Core/SignatureDate.swift ]; then echo "Pas d'essais Swift dans cette version."; exit 0; fi
+          swiftc ios/Sources/Core/SignatureDate.swift ios/Essais/main.swift -o essais
+          ./essais
