@@ -1,12 +1,30 @@
 [
   {
-    "date": "2026-12-29T09:40:18Z",
+    "date": "2026-12-29T11:34:31Z",
     "titre": "Nouveautés du 29 décembre",
     "titre_en": "What's new on December 29",
     "titre_es": "Novedades del 29 de diciembre",
     "titre_de": "Neu am 29. Dezember",
     "titre_ru": "Новое 29 декабря",
     "items": [
+      {
+        "plateforme": "ios",
+        "texte": "Gardien d'expiration : Réglages › Mises à jour montre le temps restant avant la fin de la signature, avec un rappel 48 h et 24 h avant si vous l'activez.",
+        "en": "Expiry guard: Settings › Updates shows the time left before the signature ends, with a reminder 48 h and 24 h before if you turn it on.",
+        "es": "Vigilante de caducidad: Ajustes › Actualizaciones muestra el tiempo que queda antes de que caduque la firma, con un aviso 48 h y 24 h antes si lo activas.",
+        "de": "Ablaufwächter: Einstellungen › Updates zeigt die Zeit bis zum Ablauf der Signatur, auf Wunsch mit Erinnerung 48 und 24 Stunden vorher.",
+        "ru": "Контроль срока подписи: «Настройки › Обновления» показывают, сколько осталось до конца подписи; можно включить напоминания за 48 и 24 часа.",
+        "date": "2026-12-29T11:34:31Z"
+      },
+      {
+        "plateforme": "tous",
+        "texte": "Sécurité des mises à jour : aucune version n'est publiée si un test du moteur échoue sur Windows, Mac ou Linux.",
+        "en": "Safer updates: no version is published if an engine test fails on Windows, Mac or Linux.",
+        "es": "Actualizaciones más seguras: no se publica ninguna versión si falla una prueba del motor en Windows, Mac o Linux.",
+        "de": "Sicherere Updates: Schlägt ein Test des Moduls unter Windows, Mac oder Linux fehl, wird keine Version veröffentlicht.",
+        "ru": "Надёжные обновления: версия не выходит, если тест движка не пройден на Windows, Mac или Linux.",
+        "date": "2026-12-29T11:34:31Z"
+      },
       {
         "plateforme": "windows",
         "texte": "File d'attente : bouton « Tout démarrer » bien visible, et « Démarrer » sur chaque élément en pause.",

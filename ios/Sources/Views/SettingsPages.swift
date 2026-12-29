@@ -197,6 +197,7 @@ enum SettingsPage: String, Hashable, CaseIterable, Identifiable {
             SettingsEntry.on(.library, ["Importer depuis Fichiers", "Transfert Wi-Fi depuis l'ordinateur", "Actualiser la bibliothèque", "Nettoyer la bibliothèque", "Ouvrir dans Fichiers"]),
             SettingsEntry.on(.backup, ["Sauvegarder", "Restaurer"]),
             SettingsEntry.on(.privacy, ["Verrouiller Cinevo à l'ouverture", "Coffre"]),
+            SettingsEntry.on(.updates, ["Gardien d'expiration", "Me prévenir 48 h et 24 h avant"]),
             SettingsEntry.on(.help, ["Partager Cinevo"]),
             SettingsEntry.on(.about, ["Moteur de téléchargement"]),
         ]

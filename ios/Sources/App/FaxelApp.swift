@@ -74,6 +74,12 @@ struct FaxelApp: App {
                     SoundLibrary.shared.isBusy = { [weak video = video] in video?.isPlaying == true || counts.active > 0 }
                     SoundLibrary.shared.refresh(with: model.songs + model.videos)
                 }
+                .task {
+                    // Rappels du Gardien d'expiration : remis d'accord avec la signature, bien après l'ouverture.
+                    try? await Task.sleep(nanoseconds: 30_000_000_000)
+                    guard !Task.isCancelled else { return }
+                    await SignatureGuard.shared.refreshIfWanted()
+                }
                 .onOpenURL { url in
                     if PhoneRecognition.shared.receive(url) {
                         // Titre reconnu par l'iPhone : l'écran de reconnaissance l'affiche (rouvert si Cinevo avait été fermé).

@@ -450,6 +450,7 @@ struct UpdatesView: View {
                         .foregroundColor(updater.failed ? .orange : .green)
                 }
             }
+            SignatureGuardSection()
             EngineUpdateSection()
             Section {
                 SettingsLink(page: .changelog)
