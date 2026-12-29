@@ -1814,4 +1814,9 @@ let RU: [String: String] = [
     "La signature de {app} finit dans 48 heures": "Подпись {app} закончится через 48 часов",
     "La signature de {app} finit dans 24 heures": "Подпись {app} закончится через 24 часа",
     "Actualisez l'app dans SideStore avant le {date}.": "Обновите подпись в SideStore до: {date}.",
+    "Où en étais-je ?": "Где я остановился?",
+    "Où en étais-je ? Rappel de {n} s": "Где я остановился? Напомнить за {n} с",
+    "Passer le rappel ({n} sur {total})": "Пропустить напоминание ({n} из {total})",
+    "Vous en étiez ici.": "Вы остановились здесь.",
+    "Après 3 jours sans regarder une vidéo commencée, un rappel de 30 secondes est proposé. Il n'utilise que des passages déjà vus, trouvés avec les sous-titres ou les chapitres : sans eux, rien n'est proposé.": "Если начатое видео не смотрели 3 дня, предлагается напоминание до 30 секунд. В нём только уже просмотренные фрагменты, найденные по субтитрам или главам: без них ничего не предлагается.",
 ]

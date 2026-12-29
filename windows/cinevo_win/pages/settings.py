@@ -229,7 +229,8 @@ class SettingsPage(QWidget):
         # Lecture
         _box, form = self._section("playback", L("Vidéo"))
         for key, label, tip in (("resumeVideo", L("Reprendre là où je m'étais arrêté"), ""),
-                                ("autoNextVideo", L("Enchaîner les vidéos"), L("À la fin, la vidéo suivante de la liste démarre toute seule."))):
+                                ("autoNextVideo", L("Enchaîner les vidéos"), L("À la fin, la vidéo suivante de la liste démarre toute seule.")),
+                                ("recallOffer", L("Où en étais-je ?"), L("Après 3 jours sans regarder une vidéo commencée, un rappel de 30 secondes est proposé. Il n'utilise que des passages déjà vus, trouvés avec les sous-titres : sans eux, rien n'est proposé."))):
             box = QCheckBox(label)
             box.setToolTip(tip)
             box.setChecked(QSettings().value(key, True, type=bool))

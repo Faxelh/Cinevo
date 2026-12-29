@@ -121,10 +121,13 @@ final class SceneScan: ObservableObject {
         self.url = url
         chapters = []
         progress = 0
-        if let data = try? Data(contentsOf: SceneScan.cacheURL(url)),
-           let saved = try? JSONDecoder().decode([VideoChapter].self, from: data) {
-            chapters = saved
-        }
+        chapters = SceneScan.saved(url)
+    }
+
+    /// Chapitres déjà trouvés pour cette vidéo (aucun calcul).
+    static func saved(_ url: URL) -> [VideoChapter] {
+        guard let data = try? Data(contentsOf: cacheURL(url)) else { return [] }
+        return (try? JSONDecoder().decode([VideoChapter].self, from: data)) ?? []
     }
 
     func cancel() {

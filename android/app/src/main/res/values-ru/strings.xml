@@ -1334,4 +1334,9 @@
     <string name="season_save">Сохранить как изображение</string>
     <string name="season_not_saved">Не удалось сохранить изображение.</string>
     <string name="season_saved">Изображение сохранено в Галерее.</string>
+    <string name="recall_title">Где я остановился?</string>
+    <string name="recall_hint">Если начатое видео не смотрели 3 дня, предлагается напоминание до 30 секунд. В нём только уже просмотренные фрагменты, найденные по субтитрам или главам: без них ничего не предлагается.</string>
+    <string name="recall_offer">Где я остановился? Напомнить за %1$d с</string>
+    <string name="recall_skip">Пропустить напоминание (%1$d из %2$d)</string>
+    <string name="recall_done">Вы остановились здесь.</string>
 </resources>

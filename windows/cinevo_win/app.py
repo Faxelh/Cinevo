@@ -122,6 +122,7 @@ class MainWindow(QMainWindow):
         self.now_playing = NowPlaying(self, self.audio_engine)
         self.video = VideoPlayer()
         self.video.closed.connect(self._close_video)
+        self.video.last_seen = lambda path: next((e["start"] + e["seconds"] for e in self.space.journal.events if e["path"] == path), None)
         self.video.player.positionChanged.connect(self._watched)
         self.video.closed.connect(lambda: self.home.refresh())
         self.video.closed.connect(lambda: self.library.view.viewport().update())

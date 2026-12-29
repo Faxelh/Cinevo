@@ -1814,4 +1814,9 @@ let DE: [String: String] = [
     "La signature de {app} finit dans 48 heures": "Die Signatur von {app} läuft in 48 Stunden ab",
     "La signature de {app} finit dans 24 heures": "Die Signatur von {app} läuft in 24 Stunden ab",
     "Actualisez l'app dans SideStore avant le {date}.": "Erneuern Sie die App in SideStore vor: {date}.",
+    "Où en étais-je ?": "Wo war ich?",
+    "Où en étais-je ? Rappel de {n} s": "Wo war ich? {n} s Rückblick",
+    "Passer le rappel ({n} sur {total})": "Rückblick überspringen ({n} von {total})",
+    "Vous en étiez ici.": "Hier waren Sie stehen geblieben.",
+    "Après 3 jours sans regarder une vidéo commencée, un rappel de 30 secondes est proposé. Il n'utilise que des passages déjà vus, trouvés avec les sous-titres ou les chapitres : sans eux, rien n'est proposé.": "Wenn Sie ein begonnenes Video 3 Tage nicht angesehen haben, wird ein Rückblick von höchstens 30 Sekunden angeboten. Er nutzt nur bereits gesehene Stellen aus Untertiteln oder Kapiteln: Ohne sie wird nichts angeboten.",
 ]

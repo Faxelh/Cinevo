@@ -194,6 +194,7 @@ final class VideoPlayerModel: NSObject, ObservableObject, AVPictureInPictureCont
     }
 
     private func load() {
+        resetRecall()
         // Nouvelle vidéo : la position repart d'ailleurs, ce n'est pas un saut « 10 s ».
         lastTick = nil
         ownSeekUntil = Date().addingTimeInterval(2.5)
@@ -272,6 +273,7 @@ final class VideoPlayerModel: NSObject, ObservableObject, AVPictureInPictureCont
             player.seek(to: CMTime(seconds: position, preferredTimescale: 600))
             currentTime = position
             notice = L("Reprise à {time}", ["time": Fmt.clock(position)])
+            prepareRecall(track, stop: position)
         }
         player.play()
         player.rate = rate
@@ -398,17 +400,31 @@ final class VideoPlayerModel: NSObject, ObservableObject, AVPictureInPictureCont
     }
 
     func seek(to seconds: Double) {
+        // On va ailleurs soi-même : le rappel s'arrête là.
+        if recallStep != nil { resetRecall() }
+        jump(to: seconds)
+    }
+
+    private func jump(to seconds: Double, done: (() -> Void)? = nil) {
         ownSeekUntil = Date().addingTimeInterval(1.5)
         let target = max(0, duration > 0 ? min(seconds, duration) : seconds)
         currentTime = target
         player.seek(to: CMTime(seconds: target, preferredTimescale: 600),
                     toleranceBefore: .zero, toleranceAfter: .zero) { [weak self] _ in
-            DispatchQueue.main.async { self?.updateNowPlaying() }
+            DispatchQueue.main.async {
+                self?.updateNowPlaying()
+                done?()
+            }
         }
         refreshSubtitle()
     }
 
     func skip(by seconds: Double) {
+        // Pendant le rappel, ±10 s change de passage : l'endroit de l'arrêt n'est pas perdu.
+        if let step = recallStep {
+            moveRecall(to: seconds > 0 ? step + 1 : step)
+            return
+        }
         seek(to: currentTime + seconds)
     }
 
@@ -674,6 +690,7 @@ final class VideoPlayerModel: NSObject, ObservableObject, AVPictureInPictureCont
         if seconds.isFinite {
             pipSkipCheck(seconds)
             currentTime = seconds
+            followRecall(seconds)
         }
         if let itemDuration = player.currentItem?.duration.seconds, itemDuration.isFinite, itemDuration > 0,
            abs(itemDuration - duration) > 0.5 {
@@ -738,7 +755,7 @@ final class VideoPlayerModel: NSObject, ObservableObject, AVPictureInPictureCont
         if other == text { other = nil }
         let shown = text.map(VideoPlayerModel.dialogue)
         // Mode apprentissage : pause automatique quand la réplique disparaît.
-        if shown == nil, subtitleText != nil, isPlaying, UserDefaults.standard.bool(forKey: "pauseAfterCue") { pause() }
+        if shown == nil, subtitleText != nil, isPlaying, recallStep == nil, UserDefaults.standard.bool(forKey: "pauseAfterCue") { pause() }
         if shown != subtitleText { subtitleText = shown }
         if other != secondSubtitleText { secondSubtitleText = other }
         var word: Range<Int>?
@@ -947,8 +964,11 @@ final class VideoPlayerModel: NSObject, ObservableObject, AVPictureInPictureCont
         lastSave = Date()
         guard let track = current, duration > 60 else { return }
         var positions = VideoPlayerModel.positionsStore
-        if currentTime > 10 && currentTime < duration - 15 {
-            positions[track.path] = currentTime
+        // Pendant le rappel, l'endroit de l'arrêt ne bouge pas.
+        let position = recallStep == nil ? currentTime : recallStop
+        if position > 10 && position < duration - 15 {
+            positions[track.path] = position
+            rememberSeen(track.path, at: position)
         } else {
             positions.removeValue(forKey: track.path)
         }
@@ -959,6 +979,103 @@ final class VideoPlayerModel: NSObject, ObservableObject, AVPictureInPictureCont
             positions = kept
         }
         VideoPlayerModel.positionsStore = positions
+    }
+
+    // MARK: - « Où en étais-je ? »
+
+    private static let seenKey = "videoSeenDates"
+    /// Le bouton est proposé (vidéo laissée depuis trois jours ou plus).
+    @Published private(set) var recallOffered = false
+    /// Passage en cours du rappel (nil : pas de rappel).
+    @Published private(set) var recallStep: Int?
+    private(set) var recallClips: [Recall.Clip] = []
+    /// L'endroit de l'arrêt : le rappel y ramène toujours.
+    private var recallStop = 0.0
+    private var recallMoving = false
+    private var openedAt: Double?
+
+    static var recallEnabled: Bool { UserDefaults.standard.object(forKey: "recallOffer") as? Bool ?? true }
+
+    private func resetRecall() {
+        recallStep = nil
+        recallOffered = false
+        recallClips = []
+        recallMoving = false
+        openedAt = nil
+    }
+
+    /// La date ne change qu'après 30 s de film : ouvrir puis refermer ne compte pas comme regarder.
+    private func rememberSeen(_ path: String, at position: Double) {
+        if let openedAt, abs(position - openedAt) < 30 { return }
+        openedAt = nil
+        var dates = UserDefaults.standard.dictionary(forKey: Self.seenKey) as? [String: Double] ?? [:]
+        dates[path] = Date().timeIntervalSince1970
+        if dates.count > 300 {
+            dates = Dictionary(uniqueKeysWithValues: dates.sorted { $0.value > $1.value }.prefix(200).map { ($0.key, $0.value) })
+        }
+        UserDefaults.standard.set(dates, forKey: Self.seenKey)
+    }
+
+    /// Dernière fois : notée par le lecteur, sinon dans l'historique ; inconnue, rien n'est proposé.
+    private static func lastSeen(_ path: String) -> Double? {
+        if let date = (UserDefaults.standard.dictionary(forKey: seenKey) as? [String: Double])?[path] { return date }
+        return MySpace.shared.journal.events.first { $0.path == path }.map { $0.start + $0.seconds }
+    }
+
+    private func prepareRecall(_ track: Track, stop: Double) {
+        openedAt = stop
+        guard Self.recallEnabled, Recall.due(lastSeen: Self.lastSeen(track.path), now: Date().timeIntervalSince1970) else { return }
+        let files = externalSubtitles, delay = subtitleDelay, url = track.fileURL, path = track.path
+        Task.detached(priority: .utility) { [weak self] in
+            var lines: [Recall.Line] = []
+            for file in files where lines.isEmpty {
+                lines = SubtitleParser.load(file).map { Recall.Line(start: $0.start + delay, end: $0.end + delay, letters: Recall.spoken($0.text)) }
+            }
+            let clips = Recall.plan(stop: stop, lines: lines.sorted { $0.start < $1.start }, chapters: SceneScan.saved(url).map(\.start))
+            guard !clips.isEmpty else { return }
+            await self?.offerRecall(clips, path: path, stop: stop)
+        }
+    }
+
+    @MainActor private func offerRecall(_ clips: [Recall.Clip], path: String, stop: Double) {
+        guard current?.path == path, openedAt == stop else { return }
+        recallClips = clips
+        recallStop = stop
+        recallOffered = true
+        DispatchQueue.main.asyncAfter(deadline: .now() + 20) { [weak self] in
+            guard let self, self.current?.path == path, self.recallStep == nil else { return }
+            self.recallOffered = false
+        }
+    }
+
+    func startRecall() {
+        guard recallOffered, !recallClips.isEmpty else { return }
+        recallOffered = false
+        showRecall(0)
+        play()
+    }
+
+    /// Fin du rappel, ou « Passer le rappel » : retour à l'endroit de l'arrêt.
+    func endRecall() {
+        guard recallStep != nil else { return }
+        recallStep = nil
+        jump(to: recallStop)
+        notice = L("Vous en étiez ici.")
+    }
+
+    private func showRecall(_ step: Int) {
+        recallStep = step
+        recallMoving = true
+        jump(to: recallClips[step].start) { [weak self] in self?.recallMoving = false }
+    }
+
+    private func followRecall(_ seconds: Double) {
+        guard let step = recallStep, !recallMoving, recallClips.indices.contains(step), seconds >= recallClips[step].end else { return }
+        moveRecall(to: step + 1)
+    }
+
+    private func moveRecall(to step: Int) {
+        if step < recallClips.count { showRecall(step) } else { endRecall() }
     }
 
     private func forgetPosition() {

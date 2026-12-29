@@ -1334,4 +1334,9 @@
     <string name="season_save">Save as image</string>
     <string name="season_not_saved">The image could not be saved.</string>
     <string name="season_saved">Image saved to the Gallery.</string>
+    <string name="recall_title">Where was I?</string>
+    <string name="recall_hint">If you haven\'t watched a started video for 3 days, a recap of up to 30 seconds is offered. It only uses parts you have already seen, found with the subtitles or chapters: without them, nothing is offered.</string>
+    <string name="recall_offer">Where was I? %1$d s recap</string>
+    <string name="recall_skip">Skip recap (%1$d of %2$d)</string>
+    <string name="recall_done">You were here.</string>
 </resources>

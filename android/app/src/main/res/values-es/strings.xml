@@ -1334,4 +1334,9 @@
     <string name="season_save">Guardar como imagen</string>
     <string name="season_not_saved">No se pudo guardar la imagen.</string>
     <string name="season_saved">Imagen guardada en la Galería.</string>
+    <string name="recall_title">¿Por dónde iba?</string>
+    <string name="recall_hint">Si pasas 3 días sin ver un vídeo empezado, se ofrece un resumen de hasta 30 segundos. Solo usa partes ya vistas, encontradas con los subtítulos o los capítulos: sin ellos, no se ofrece nada.</string>
+    <string name="recall_offer">¿Por dónde iba? Resumen de %1$d s</string>
+    <string name="recall_skip">Saltar resumen (%1$d de %2$d)</string>
+    <string name="recall_done">Ibas por aquí.</string>
 </resources>

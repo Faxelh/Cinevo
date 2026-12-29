@@ -1,12 +1,21 @@
 [
   {
-    "date": "2026-12-29T11:34:31Z",
+    "date": "2026-12-29T17:25:36Z",
     "titre": "Nouveautés du 29 décembre",
     "titre_en": "What's new on December 29",
     "titre_es": "Novedades del 29 de diciembre",
     "titre_de": "Neu am 29. Dezember",
     "titre_ru": "Новое 29 декабря",
     "items": [
+      {
+        "plateforme": "tous",
+        "texte": "« Où en étais-je ? » : une vidéo laissée depuis 3 jours propose un rappel de 30 secondes, fait avec ses sous-titres (et ses chapitres sur téléphone), sans jamais montrer la suite.",
+        "en": "\"Where was I?\": a video left for 3 days offers a 30-second recap made from its subtitles (and chapters on phones), never showing what comes next.",
+        "es": "«¿Por dónde iba?»: un vídeo que llevas 3 días sin ver ofrece un resumen de 30 segundos hecho con sus subtítulos (y sus capítulos en el teléfono), sin mostrar nunca lo que sigue.",
+        "de": "„Wo war ich?“: Ein seit 3 Tagen liegen gelassenes Video bietet einen Rückblick von 30 Sekunden aus Untertiteln (auf dem Handy auch Kapiteln), ohne zu verraten, was folgt.",
+        "ru": "«Где я остановился?»: если видео не смотрели 3 дня, предлагается напоминание на 30 секунд по субтитрам (на телефоне и по главам), без показа продолжения.",
+        "date": "2026-12-29T17:25:36Z"
+      },
       {
         "plateforme": "ios",
         "texte": "Gardien d'expiration : Réglages › Mises à jour montre le temps restant avant la fin de la signature, avec un rappel 48 h et 24 h avant si vous l'activez.",

@@ -103,6 +103,9 @@ object SceneScan {
         return File(folder, "${path.hashCode()}.json")
     }
 
+    /** Chapitres déjà trouvés pour cette vidéo (aucun calcul). */
+    fun saved(path: String): List<Long> = read(path)
+
     private fun read(path: String): List<Long> = runCatching {
         val file = store(path) ?: return emptyList()
         if (!file.exists()) return emptyList()

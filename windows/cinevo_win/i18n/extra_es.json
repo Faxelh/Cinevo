@@ -360,5 +360,6 @@
 "Langue des sous-titres non reconnue.": "Idioma de los subtítulos no reconocido.",
 "Aucune voix « {langue} » sur ce PC. Ajoutez-la dans Windows : Paramètres › Heure et langue › Voix.": "No hay ninguna voz «{langue}» en este PC. Añádela en Windows: Configuración › Hora e idioma › Voz.",
 "Démarrer": "Iniciar",
-"Tout démarrer ({n})": "Iniciar todo ({n})"
+"Tout démarrer ({n})": "Iniciar todo ({n})",
+"Après 3 jours sans regarder une vidéo commencée, un rappel de 30 secondes est proposé. Il n'utilise que des passages déjà vus, trouvés avec les sous-titres : sans eux, rien n'est proposé.": "Si pasas 3 días sin ver un vídeo empezado, se ofrece un resumen de hasta 30 segundos. Solo usa partes ya vistas, encontradas con los subtítulos: sin ellos, no se ofrece nada."
 }

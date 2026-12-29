@@ -185,7 +185,7 @@ enum SettingsPage: String, Hashable, CaseIterable, Identifiable {
             SettingsEntry.on(.downloadsWhen, ["Télécharger seulement en Wi-Fi", "Seulement en charge", "Seulement la nuit (22 h – 7 h)"]),
             SettingsEntry.on(.downloadsMore, ["Langue du son", "Ignorer les doublons", "Noms de fichiers propres", "Nouvelles tentatives", "Écran toujours allumé", "Vidéos 2K / 4K (AV1)"]),
             SettingsEntry.on(.playback, ["Écouter l'écran éteint", "Assombrir le fond"]),
-            SettingsEntry.on(.video, ["Vidéos horizontales en paysage", "Enchaîner les vidéos"]),
+            SettingsEntry.on(.video, ["Vidéos horizontales en paysage", "Enchaîner les vidéos", "Où en étais-je ?"]),
             SettingsEntry.on(.audio, ["Ouvrir le lecteur en plein écran", "Fenêtre flottante hors de l'app", "Pochettes trouvées en ligne"]),
             SettingsEntry.on(.playerLook, ["Fond du lecteur", "Pochette"]),
             SettingsEntry.on(.subtitles, ["Sous-titres automatiques", "Taille des sous-titres", "Sous-titres soignés"]),
@@ -615,6 +615,7 @@ private struct PlaybackSettings: View {
 private struct VideoSettings: View {
     @AppStorage("autoLandscape") private var autoLandscape = true
     @AppStorage("autoNextVideo") private var autoNextVideo = true
+    @AppStorage("recallOffer") private var recallOffer = true
 
     var body: some View {
         SettingsForm(page: .video) {
@@ -625,6 +626,13 @@ private struct VideoSettings: View {
                 Toggle(isOn: $autoNextVideo) {
                     SettingsLabel(title: L("Enchaîner les vidéos"), icon: "forward.end.fill", color: .green)
                 }
+            }
+            Section {
+                Toggle(isOn: $recallOffer) {
+                    SettingsLabel(title: L("Où en étais-je ?"), icon: "arrow.counterclockwise.circle.fill", color: .indigo)
+                }
+            } footer: {
+                Text(L("Après 3 jours sans regarder une vidéo commencée, un rappel de 30 secondes est proposé. Il n'utilise que des passages déjà vus, trouvés avec les sous-titres ou les chapitres : sans eux, rien n'est proposé."))
             }
             Section { SettingsLink(page: .subtitles) }
         }

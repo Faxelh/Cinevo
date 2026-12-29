@@ -91,6 +91,8 @@ object Prefs {
     val homePage = StringPref("homePage", "")
     /** À la fin d'une vidéo, la suivante de la liste démarre (compte à rebours). */
     val autoNextVideo = BoolPref("autoNextVideo", true)
+    /** « Où en étais-je ? » : rappel proposé après trois jours. */
+    val recallOffer = BoolPref("recallOffer", true)
     val searchEngine = StringPref("searchEngine", "google")
     val playerCover = StringPref("playerCover", "cassette")
     val playerBackground = StringPref("playerBackground", "artwork")

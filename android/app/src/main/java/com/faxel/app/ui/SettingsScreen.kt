@@ -167,7 +167,7 @@ enum class SettingsPage(
             Downloads to listOf(R.string.default_type, R.string.default_quality, R.string.parallel, R.string.one_tap_share),
             DownloadsWhen to listOf(R.string.sch_wifi, R.string.sch_charge, R.string.sch_night),
             DownloadsMore to listOf(R.string.audio_language, R.string.allow_av1, R.string.skip_duplicates, R.string.clean_titles, R.string.auto_retry),
-            Playback to listOf(R.string.set_auto_next, R.string.auto_pip, R.string.floating_bubble, R.string.rt_daily),
+            Playback to listOf(R.string.set_auto_next, R.string.recall_title, R.string.auto_pip, R.string.floating_bubble, R.string.rt_daily),
             PlayerLook to listOf(
                 R.string.player_background, R.string.dim_player_background, R.string.player_cover, R.string.hide_cover,
                 R.string.visualizer, R.string.player_animations,
@@ -540,6 +540,7 @@ private fun PlaybackPage() {
     val context = LocalContext.current
     SettingsCard {
         Toggle(stringResource(R.string.set_auto_next), stringResource(R.string.set_auto_next_hint), Prefs.autoNextVideo.value) { Prefs.autoNextVideo.value = it }
+        Toggle(stringResource(R.string.recall_title), stringResource(R.string.recall_hint), Prefs.recallOffer.value) { Prefs.recallOffer.value = it }
         Toggle(stringResource(R.string.auto_pip), "", Prefs.autoPip.value) { Prefs.autoPip.value = it }
         Toggle(stringResource(R.string.floating_bubble), stringResource(R.string.floating_bubble_hint), Prefs.floatingBubble.value) { on ->
             Prefs.floatingBubble.value = on

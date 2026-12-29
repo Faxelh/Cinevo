@@ -236,7 +236,11 @@ struct VideoPlayerView: View {
                         HStack {
                             Spacer()
                             Button {
-                                video.seek(to: skip.target)
+                                switch skip.target {
+                                case -1: video.endRecall()
+                                case -2: video.startRecall()
+                                default: video.seek(to: skip.target)
+                                }
                             } label: {
                                 Text(skip.label)
                                     .font(.ui(size: 15, weight: .semibold))
@@ -470,6 +474,10 @@ struct VideoPlayerView: View {
     /// 2. Pendant l'intro : « Passer l'intro » (jusqu'à sa fin).
     /// 3. Intro pas (encore) trouvée : « Passer l'intro » au début, qui avance de 85 s.
     private var skipAction: (label: String, target: Double)? {
+        if let step = video.recallStep {
+            return (L("Passer le rappel ({n} sur {total})", ["n": "\(step + 1)", "total": "\(video.recallClips.count)"]), -1)
+        }
+        if video.recallOffered { return (L("Où en étais-je ? Rappel de {n} s", ["n": "\(Int(Recall.clip) * video.recallClips.count)"]), -2) }
         let now = video.currentTime
         if let recap = recapRange, now >= max(1, recap.start), now < recap.end - 1 {
             return (L("Passer le récapitulatif"), recap.end)

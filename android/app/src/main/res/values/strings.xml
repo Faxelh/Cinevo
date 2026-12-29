@@ -1336,4 +1336,9 @@
     <string name="season_save">Enregistrer en image</string>
     <string name="season_not_saved">L\'image n\'a pas pu être enregistrée.</string>
     <string name="season_saved">Image enregistrée dans la Galerie.</string>
+    <string name="recall_title">Où en étais-je ?</string>
+    <string name="recall_hint">Après 3 jours sans regarder une vidéo commencée, un rappel de 30 secondes est proposé. Il n\'utilise que des passages déjà vus, trouvés avec les sous-titres ou les chapitres : sans eux, rien n\'est proposé.</string>
+    <string name="recall_offer">Où en étais-je ? Rappel de %1$d s</string>
+    <string name="recall_skip">Passer le rappel (%1$d sur %2$d)</string>
+    <string name="recall_done">Vous en étiez ici.</string>
 </resources>

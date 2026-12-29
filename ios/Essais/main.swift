@@ -1,5 +1,4 @@
-// Essais du Gardien d'expiration, lancés avant chaque publication (.github/workflows/tests.yml) :
-//   swiftc ios/Sources/Core/SignatureDate.swift ios/Essais/main.swift -o essais && ./essais
+// Essais du code iPhone, lancés avant chaque publication : ios/Essais/lancer.sh
 import Foundation
 
 var failures = 0
@@ -43,5 +42,10 @@ check(SignatureDate.daysLeft(until: end, now: before(-50)) == 0, "jamais de jour
 let start = Date()
 for _ in 0..<100 { _ = SignatureDate.read(good) }
 print("lecture : \(Int(Date().timeIntervalSince(start) * 10_000)) µs en moyenne")
+if CommandLine.arguments.count > 1, let cases = try? String(contentsOfFile: CommandLine.arguments[1] + "/recall.txt", encoding: .utf8) {
+    recallTests(cases)
+} else {
+    check(false, "cas communs du rappel introuvables")
+}
 print(failures == 0 ? "Tous les essais passent." : "\(failures) échec(s).")
 exit(failures == 0 ? 0 : 1)

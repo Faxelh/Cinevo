@@ -501,9 +501,13 @@ fun VideoScreen(onClose: () -> Unit) {
     }
 
     val sleepStopped = stringResource(R.string.v_sleep_stopped)
+    val recallDone = stringResource(R.string.recall_done)
     LaunchedEffect(VideoState.notice) {
         if (VideoState.notice == "sleep") {
             notice = sleepStopped
+            VideoState.notice = null
+        } else if (VideoState.notice == "recall") {
+            notice = recallDone
             VideoState.notice = null
         }
     }
@@ -828,10 +832,16 @@ fun VideoScreen(onClose: () -> Unit) {
                     position in 5_000L..150_000L -> R.string.skip_intro to (position + 85_000L).coerceAtMost(duration - 5_000L)
                 else -> null
             }
-            if (skip != null) {
-                val target = skip.second
+            // « Où en étais-je ? » passe avant : le rappel ne contient ni intro ni récapitulatif à sauter.
+            val recall = VideoState.recallStep
+            val label = when {
+                recall != null -> stringResource(R.string.recall_skip, recall + 1, VideoState.recallClips.size)
+                VideoState.recallOffered -> stringResource(R.string.recall_offer, com.faxel.app.data.Recall.CLIP.toInt() * VideoState.recallClips.size)
+                else -> skip?.let { stringResource(it.first) }
+            }
+            if (label != null) {
                 Text(
-                    stringResource(skip.first),
+                    label,
                     color = Color.White,
                     fontSize = 15.sp,
                     fontWeight = FontWeight.SemiBold,
@@ -841,7 +851,13 @@ fun VideoScreen(onClose: () -> Unit) {
                         .clip(RoundedCornerShape(10.dp))
                         .background(Color.Black.copy(alpha = 0.72f))
                         .border(1.dp, Color.White.copy(alpha = 0.6f), RoundedCornerShape(10.dp))
-                        .clickable { VideoState.seekTo(target) }
+                        .clickable {
+                            when {
+                                VideoState.recallStep != null -> VideoState.endRecall()
+                                VideoState.recallOffered -> VideoState.startRecall()
+                                skip != null -> VideoState.seekTo(skip.second)
+                            }
+                        }
                         .padding(horizontal = 18.dp, vertical = 11.dp),
                 )
             }

@@ -150,6 +150,7 @@ object VideoState {
         val index = start.coerceIn(files.indices)
         val items = files.mapIndexed { i, f -> if (i == index) item(f) else plainItem(f) }
         val saved = positions.getLong(files[index].absolutePath, 0L)
+        resetRecall()
         val asked = pendingStart?.takeIf { it.first == files[index].absolutePath }?.second
         pendingStart = null
         exo.setMediaItems(items, index, asked?.let { (it - 1_500).coerceAtLeast(0L) } ?: if (saved > 10_000) saved else 0L)
@@ -167,6 +168,108 @@ object VideoState {
         cancelAutoNext = false
         title = files[index].nameWithoutExtension
         open = true
+        if (asked == null && saved > 10_000) prepareRecall(files[index], saved)
+    }
+
+    // --- « Où en étais-je ? » ------------------------------------------------------------------
+
+    private val seen by lazy { appContext.getSharedPreferences("positions_dates", Context.MODE_PRIVATE) }
+    /** Le bouton est proposé (vidéo laissée depuis trois jours ou plus). */
+    var recallOffered by mutableStateOf(false)
+        private set
+    /** Passage en cours du rappel (null : pas de rappel). */
+    var recallStep by mutableStateOf<Int?>(null)
+        private set
+    var recallClips: List<com.faxel.app.data.Recall.Clip> = emptyList()
+        private set
+    /** L'endroit de l'arrêt : le rappel y ramène toujours. */
+    private var recallStop = 0L
+    private var openedAt = -1L
+
+    private fun resetRecall() {
+        handler.removeCallbacks(recallTick)
+        handler.removeCallbacks(recallHide)
+        recallStep = null
+        recallOffered = false
+        recallClips = emptyList()
+        openedAt = -1L
+    }
+
+    private val recallHide = Runnable { recallOffered = false }
+
+    private val recallTick = object : Runnable {
+        override fun run() {
+            val step = recallStep ?: return
+            val exo = player ?: return resetRecall()
+            val clip = recallClips.getOrNull(step) ?: return resetRecall()
+            if (exo.currentPosition >= (clip.end * 1000).toLong()) {
+                moveRecall(step + 1)
+                if (recallStep == null) return
+            }
+            handler.postDelayed(this, 150)
+        }
+    }
+
+    /** La date ne change qu'après 30 s de film : ouvrir puis refermer ne compte pas comme regarder. */
+    private fun rememberSeen(path: String, position: Long) {
+        if (openedAt >= 0 && kotlin.math.abs(position - openedAt) < 30_000) return
+        openedAt = -1L
+        seen.edit().putLong(path, System.currentTimeMillis()).apply()
+    }
+
+    /** Dernière fois (s) : notée par le lecteur, sinon dans l'historique ; 0 si inconnue. */
+    private fun lastSeen(path: String): Double {
+        val date = seen.getLong(path, 0L)
+        if (date > 0) return date / 1000.0
+        return com.faxel.app.data.MySpace.journal.events.firstOrNull { it.path == path }?.let { it.start + it.seconds } ?: 0.0
+    }
+
+    private fun prepareRecall(file: File, stop: Long) {
+        openedAt = stop
+        val path = file.absolutePath
+        if (!Prefs.recallOffer.value || !com.faxel.app.data.Recall.due(lastSeen(path), System.currentTimeMillis() / 1000.0)) return
+        val delay = delayFor(file)
+        Thread {
+            val clips = runCatching {
+                val lines = Subtitles.find(file).firstOrNull()?.file?.let { SubtitleFormat.parse(SubtitleFormat.readText(it)) }.orEmpty()
+                    .map { com.faxel.app.data.Recall.Line((it.start + delay) / 1000.0, (it.end + delay) / 1000.0, com.faxel.app.data.Recall.spoken(it.text)) }
+                    .sortedBy { it.start }
+                com.faxel.app.data.Recall.plan(stop / 1000.0, lines, SceneScan.saved(path).map { it / 1000.0 })
+            }.getOrDefault(emptyList())
+            if (clips.isNotEmpty()) handler.post {
+                if (player == null || current?.absolutePath != path || openedAt != stop) return@post
+                recallClips = clips
+                recallStop = stop
+                recallOffered = true
+                handler.postDelayed(recallHide, 20_000)
+            }
+        }.apply { priority = Thread.MIN_PRIORITY; isDaemon = true; name = "recall" }.start()
+    }
+
+    fun startRecall() {
+        if (!recallOffered || recallClips.isEmpty()) return
+        handler.removeCallbacks(recallHide)
+        recallOffered = false
+        showRecall(0)
+        player?.play()
+        handler.removeCallbacks(recallTick)
+        handler.postDelayed(recallTick, 150)
+    }
+
+    private fun moveRecall(step: Int) = if (step < recallClips.size) showRecall(step) else endRecall()
+
+    private fun showRecall(step: Int) {
+        recallStep = step
+        player?.seekTo((recallClips[step].start * 1000).toLong())
+    }
+
+    /** Fin du rappel, ou « Passer le rappel » : retour à l'endroit de l'arrêt. */
+    fun endRecall() {
+        if (recallStep == null) return
+        handler.removeCallbacks(recallTick)
+        recallStep = null
+        player?.seekTo(recallStop)
+        notice = "recall"
     }
 
     /**
@@ -405,6 +508,8 @@ object VideoState {
                 }
             }
             index = player?.currentMediaItemIndex ?: index
+            // Une autre vidéo : son rappel n'a rien à voir avec celle-ci.
+            if (path != null && reason != Player.MEDIA_ITEM_TRANSITION_REASON_PLAYLIST_CHANGED) resetRecall()
             if (reason != Player.MEDIA_ITEM_TRANSITION_REASON_REPEAT) {
                 chooseSecondSubtitle(null)
                 handler.removeCallbacks(countdownTick)
@@ -495,11 +600,13 @@ object VideoState {
         val exo = player ?: return
         val id = exo.currentMediaItem?.mediaId ?: return
         if (!::appContext.isInitialized) return
-        val position = exo.currentPosition
+        // Pendant le rappel, l'endroit de l'arrêt ne bouge pas.
+        val position = if (recallStep != null) recallStop else exo.currentPosition
         val duration = exo.duration
         val editor = positions.edit()
         if (duration > 0 && position > duration - 30_000) editor.remove(id) else editor.putLong(id, position)
         editor.apply()
+        rememberSeen(id, position)
     }
 
     fun pause() {
@@ -516,11 +623,15 @@ object VideoState {
 
     fun seekBy(ms: Long) {
         val exo = player ?: return
+        // Pendant le rappel, ±10 s change de passage : l'endroit de l'arrêt n'est pas perdu.
+        recallStep?.let { step -> return moveRecall(if (ms > 0) step + 1 else step) }
         val duration = exo.duration.takeIf { it > 0 } ?: Long.MAX_VALUE
         exo.seekTo((exo.currentPosition + ms).coerceIn(0, duration))
     }
 
     fun seekTo(ms: Long) {
+        // On va ailleurs soi-même : le rappel s'arrête là.
+        if (recallStep != null) resetRecall()
         player?.seekTo(ms.coerceAtLeast(0))
     }
 
@@ -685,6 +796,7 @@ object VideoState {
         handler.removeCallbacks(countdownTick)
         nextCountdown = null
         savePosition()
+        resetRecall()
         player?.run {
             removeListener(listener)
             release()

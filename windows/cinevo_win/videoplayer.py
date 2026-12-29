@@ -9,6 +9,7 @@ vitesse, capture d'image, mini-lecteur flottant toujours au premier plan, repris
 
 import os
 import threading
+import time
 
 from PySide6.QtCore import QEvent, QPoint, QRectF, QSettings, QSizeF, QStandardPaths, Qt, QTimer, QUrl, Signal
 from PySide6.QtGui import QAction, QColor, QFont, QKeySequence, QLinearGradient, QPainter, QShortcut
@@ -17,6 +18,8 @@ from PySide6.QtMultimediaWidgets import QGraphicsVideoItem, QVideoWidget
 from PySide6.QtWidgets import (QFileDialog, QFrame, QGraphicsDropShadowEffect, QGraphicsScene, QGraphicsTextItem,
                                QGraphicsView, QHBoxLayout, QLabel, QMenu, QPushButton, QSlider, QToolTip,
                                QVBoxLayout, QWidget)
+
+from faxel.core import recall
 
 from . import series, subtitles, theme, voiceover
 from .i18n import L
@@ -214,6 +217,7 @@ class _MiniWindow(QWidget):
 class VideoPlayer(QWidget):
     closed = Signal()
     analysed = Signal(str)
+    recalled = Signal(str, object)
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -244,6 +248,15 @@ class VideoPlayer(QWidget):
         except (AttributeError, RuntimeError):
             pass
         self.titles = {}
+        # « Où en étais-je ? »
+        self.last_seen = lambda _path: None          # dernière lecture d'après l'historique (donnée par l'application)
+        self.recall_clips, self.recall_step, self.recall_offered = [], None, False
+        self._recall_stop, self._recall_moving, self._opened_at = 0, False, None
+        self.recalled.connect(self._offer_recall)
+        self._recall_timer = QTimer(self)
+        self._recall_timer.setSingleShot(True)
+        self._recall_timer.setInterval(20_000)
+        self._recall_timer.timeout.connect(self._hide_recall)
         self.analysed.connect(lambda _p: self._refresh_skip(self.player.position()))
 
         layout = QVBoxLayout(self)
@@ -325,7 +338,7 @@ class VideoPlayer(QWidget):
         for label in (self.elapsed, self.remaining):
             label.setStyleSheet("color:white; background:transparent; font-size:13px;")
         self.seek = _Seek()
-        self.seek.sliderMoved.connect(self.player.setPosition)
+        self.seek.sliderMoved.connect(self._go)
         self.seek.hovered.connect(lambda value, point: QToolTip.showText(point - QPoint(0, 46), clock(value / 1000), self.seek))
         row.addWidget(self.elapsed)
         row.addWidget(self.seek, 1)
@@ -457,6 +470,7 @@ class VideoPlayer(QWidget):
 
     def play_index(self, index):
         self._save_position()
+        self._reset_recall()
         self.voiceover.stop()
         self._countdown = None
         self.index = index
@@ -489,9 +503,83 @@ class VideoPlayer(QWidget):
         self.player.setPlaybackRate(float(QSettings().value("videoSpeed", 1.0)))
         self._update_speed_label()
         self.player.play()
+        if self._resume_at and not online:
+            self._prepare_recall(path, saved, found)
         self._save_timer.start()
         self.show_controls()
         self._analyse_opening(path)
+
+    # -- « Où en étais-je ? » ------------------------------------------------
+
+    def _go(self, ms):
+        """Va ailleurs parce qu'on l'a demandé : un rappel en cours s'arrête là."""
+        if self.recall_step is not None:
+            self._reset_recall()
+        self.player.setPosition(max(0, int(ms)))
+
+    def _reset_recall(self):
+        self._recall_timer.stop()
+        self.recall_clips, self.recall_step, self.recall_offered = [], None, False
+        self._recall_moving, self._opened_at = False, None
+
+    def _prepare_recall(self, path, stop, found):
+        self._opened_at = stop
+        known = float(QSettings().value("posDate/" + path, 0) or 0) or self.last_seen(path)
+        if not QSettings().value("recallOffer", True, type=bool) or not recall.due(known, time.time()):
+            return
+        delay = self.delay
+
+        def work():
+            cues = subtitles.load(found[0]) if found else []
+            lines = [(a + delay, b + delay, recall.spoken(text)) for a, b, text in cues]
+            try:
+                self.recalled.emit(path, (stop, recall.plan(stop / 1000, lines)))
+            except RuntimeError:                     # lecteur fermé entre-temps
+                pass
+        threading.Thread(target=work, daemon=True).start()
+
+    def _offer_recall(self, path, result):
+        stop, clips = result
+        if path != self.current() or self._opened_at != stop or not clips:
+            return
+        self.recall_clips, self._recall_stop, self.recall_offered = clips, stop, True
+        self._recall_timer.start()
+        self._refresh_skip(self.player.position())
+
+    def _hide_recall(self):
+        self.recall_offered = False
+        self._refresh_skip(self.player.position())
+
+    def _start_recall(self):
+        self._recall_timer.stop()
+        self.recall_offered = False
+        self._show_recall(0)
+        self.player.play()
+
+    def _show_recall(self, step):
+        self.recall_step, self._recall_moving = step, True
+        self.player.setPosition(int(self.recall_clips[step][0] * 1000))
+
+    def _end_recall(self):
+        """Fin du rappel, ou « Passer le rappel » : retour à l'endroit de l'arrêt."""
+        self.recall_step = None
+        self.player.setPosition(self._recall_stop)
+        self._flash(L("Vous en étiez ici."))
+
+    def _follow_recall(self, ms):
+        if self.recall_step is None:
+            return
+        start, end = self.recall_clips[self.recall_step]
+        if self._recall_moving:                      # les positions d'avant le saut ne comptent pas
+            self._recall_moving = not start * 1000 - 1500 <= ms < end * 1000
+        elif ms >= end * 1000:
+            self._move_recall(self.recall_step + 1)
+
+    def _move_recall(self, step):
+        if step < len(self.recall_clips):
+            self._show_recall(step)
+        else:
+            self._end_recall()
 
     def _stored(self, key):
         value = QSettings().value(key, None)
@@ -564,7 +652,11 @@ class VideoPlayer(QWidget):
         self.show_controls()
 
     def skip(self, seconds):
-        self.player.setPosition(max(0, self.player.position() + int(seconds * 1000)))
+        if self.recall_step is not None:             # ±10 s change de passage : l'endroit de l'arrêt n'est pas perdu
+            self._move_recall(self.recall_step + (seconds > 0))
+            self.show_controls()
+            return
+        self._go(self.player.position() + int(seconds * 1000))
         self._flash(("+" if seconds > 0 else "−") + f"{abs(seconds)} s", 0.8)
         self.show_controls()
 
@@ -582,7 +674,7 @@ class VideoPlayer(QWidget):
             self.play_index(self.index - 1)
             self._tell_video()
         else:
-            self.player.setPosition(0)
+            self._go(0)
             self._flash(L("C'est la première vidéo : retour au début."))
         self.show_controls()
 
@@ -620,9 +712,15 @@ class VideoPlayer(QWidget):
         if not path:
             return
         position, duration = self.player.position(), self.player.duration()
+        if self.recall_step is not None:             # pendant le rappel, l'endroit de l'arrêt ne bouge pas
+            position = self._recall_stop
         if duration > 60_000 and 10_000 < position < duration - 20_000:
             QSettings().setValue("pos/" + path, position)
             QSettings().setValue("posDuration/" + path, duration)
+            # La date ne change qu'après 30 s de film : ouvrir puis refermer ne compte pas comme regarder.
+            if self._opened_at is None or abs(position - self._opened_at) >= 30_000:
+                self._opened_at = None
+                QSettings().setValue("posDate/" + path, time.time())
 
     # -- mini-lecteur ---------------------------------------------------------
 
@@ -647,6 +745,7 @@ class VideoPlayer(QWidget):
     # -- suivi ------------------------------------------------------------------
 
     def _position(self, ms):
+        self._follow_recall(ms)
         if not self.seek.isSliderDown():
             self.seek.setValue(ms)
         self.elapsed.setText(clock(ms / 1000))
@@ -658,7 +757,11 @@ class VideoPlayer(QWidget):
         now = ms / 1000
         duration = self.player.duration() / 1000
         label, target = None, None
-        if self.recap and max(1, self.recap[0]) <= now < self.recap[1] - 1:
+        if self.recall_step is not None:
+            label, target = L("Passer le rappel ({n} sur {total})", n=self.recall_step + 1, total=len(self.recall_clips)), -2
+        elif self.recall_offered:
+            label, target = L("Où en étais-je ? Rappel de {n} s", n=int(recall.CLIP) * len(self.recall_clips)), -3
+        elif self.recap and max(1, self.recap[0]) <= now < self.recap[1] - 1:
             label, target = L("Passer le récapitulatif"), self.recap[1]
         elif self.intro and self.intro[0] <= now < self.intro[1] - 1:
             label, target = L("Passer l'intro"), self.intro[1]
@@ -678,11 +781,15 @@ class VideoPlayer(QWidget):
     def _skip_clicked(self):
         if self._skip_target is None:
             return
+        self.skip_button.hide()
         if self._skip_target == -1:
             self.next()
+        elif self._skip_target == -2:
+            self._end_recall()
+        elif self._skip_target == -3:
+            self._start_recall()
         else:
             self.player.setPosition(int(self._skip_target * 1000))
-        self.skip_button.hide()
 
     def _state(self, state):
         playing = state == QMediaPlayer.PlaybackState.PlayingState
@@ -718,7 +825,7 @@ class VideoPlayer(QWidget):
             cue = subtitles.cue_at(self.cues, at)
             word = subtitles.spoken(main, cue[0], cue[1], at) if cue and cue[2] == main else None
         if main != self._shown or second != self._shown2 or word != self._word:
-            if self._shown and not main and QSettings().value("pauseAfterCue", False, type=bool) \
+            if self._shown and not main and self.recall_step is None and QSettings().value("pauseAfterCue", False, type=bool) \
                     and self.player.playbackState() == QMediaPlayer.PlaybackState.PlayingState:
                 self.player.pause()
             self._shown, self._shown2, self._word = main, second, word
