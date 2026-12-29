@@ -80,6 +80,8 @@ class JobRow(QFrame):
             parts.append(L("encore {time}", time=job["eta"]))
         if self.status == "failed" and job.get("message"):
             parts = [job["message"]]
+        elif self.status == "paused" and job.get("message"):
+            parts.append(L(job["message"]))
         self.detail.setText("  ·  ".join(p for p in parts if p))
         self.bar.setValue(int((job.get("fraction") or 0) * 1000))
         self.bar.setVisible(job.get("active") or self.status == "paused")

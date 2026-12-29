@@ -85,6 +85,9 @@ struct DownloadView: View {
 
                     if let info = model.analysis {
                         resultCard(info)
+                        SizeLine(info: info, media: model.media, quality: $model.quality)
+                            .padding(.horizontal, 20)
+                            .padding(.bottom, 14)
                         VoicePicker(voices: info.voices, voice: $model.voice)
                             .padding(.horizontal, 20)
                             .padding(.bottom, 16)

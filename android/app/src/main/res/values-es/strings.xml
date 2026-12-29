@@ -1339,4 +1339,20 @@
     <string name="recall_offer">¿Por dónde iba? Resumen de %1$d s</string>
     <string name="recall_skip">Saltar resumen (%1$d de %2$d)</string>
     <string name="recall_done">Ibas por aquí.</string>
+    <string name="bud_title">Presupuesto de datos</string>
+    <string name="bud_used">Usado este mes</string>
+    <string name="bud_metered">Conexión medida en este momento</string>
+    <string name="bud_free">Conexión sin medir en este momento (Wi-Fi)</string>
+    <string name="bud_scope">Este total solo incluye las descargas de Cinevo con una conexión medida (datos móviles, compartir internet). La navegación y los vídeos vistos en línea no se cuentan.</string>
+    <string name="bud_cap">Límite mensual</string>
+    <string name="bud_limit">Límite</string>
+    <string name="bud_reached">Límite mensual de datos alcanzado: la cola espera el Wi-Fi o el mes próximo.</string>
+    <string name="bud_allow">Continuar de todos modos este mes</string>
+    <string name="bud_apply">Volver a aplicar el límite</string>
+    <string name="bud_cap_hint">Al llegar al límite, la cola se detiene y se reanuda sola con Wi-Fi o al mes siguiente.</string>
+    <string name="bud_reset">Poner el contador a cero</string>
+    <string name="bud_about_left">Unos %1$s · quedan %2$s este mes</string>
+    <string name="bud_about">Unos %1$s</string>
+    <string name="bud_too_big">Más de lo que queda: la cola se detendrá en el límite.</string>
+    <string name="bud_advice">Calidad recomendada: %1$s</string>
 </resources>

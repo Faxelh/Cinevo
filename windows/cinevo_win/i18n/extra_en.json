@@ -361,5 +361,8 @@
 "Aucune voix « {langue} » sur ce PC. Ajoutez-la dans Windows : Paramètres › Heure et langue › Voix.": "No “{langue}” voice on this PC. Add it in Windows: Settings › Time & language › Speech.",
 "Démarrer": "Start",
 "Tout démarrer ({n})": "Start all ({n})",
-"Après 3 jours sans regarder une vidéo commencée, un rappel de 30 secondes est proposé. Il n'utilise que des passages déjà vus, trouvés avec les sous-titres : sans eux, rien n'est proposé.": "If you haven't watched a started video for 3 days, a recap of up to 30 seconds is offered. It only uses parts you have already seen, found with the subtitles: without them, nothing is offered."
+"Après 3 jours sans regarder une vidéo commencée, un rappel de 30 secondes est proposé. Il n'utilise que des passages déjà vus, trouvés avec les sous-titres : sans eux, rien n'est proposé.": "If you haven't watched a started video for 3 days, a recap of up to 30 seconds is offered. It only uses parts you have already seen, found with the subtitles: without them, nothing is offered.",
+"Windows ne dit pas si cette connexion est limitée : rien n'est compté.": "Windows doesn't say whether this connection is metered: nothing is counted.",
+"Connexion limitée en ce moment : les téléchargements sont comptés.": "Metered connection right now: downloads are counted.",
+"Connexion non limitée en ce moment : rien n'est compté. Pour un partage de connexion, activez « Connexion limitée » dans Windows : Paramètres › Réseau et Internet.": "Not metered right now: nothing is counted. For a hotspot, turn on \"Metered connection\" in Windows: Settings › Network & internet."
 }

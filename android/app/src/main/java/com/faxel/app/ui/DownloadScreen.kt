@@ -265,6 +265,31 @@ private fun MediaChoice(info: Analysis?) {
                 }
             }
         }
+        if (info != null) SizeLine(info)
+    }
+}
+
+/** Taille prévue, ce qui reste ce mois-ci, et la qualité conseillée. */
+@Composable
+private fun SizeLine(info: Analysis) {
+    val model = DownloadModel
+    val size = info.sizes[if (model.media == "audio") "audio" else model.quality] ?: return
+    val left = info.left
+    Column(Modifier.padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(
+            if (left == null) stringResource(R.string.bud_about, formatSize(size))
+            else stringResource(R.string.bud_about_left, formatSize(size), if (left > 0) formatSize(left) else "0"),
+            color = Muted, fontSize = 13.sp,
+        )
+        if (left != null && size > left) Text(stringResource(R.string.bud_too_big), color = Color(0xFFF97316), fontSize = 13.sp)
+        val advice = info.advice
+        if (model.media == "video" && advice != null && advice != model.quality && (info.sizes[advice] ?: size) < size) {
+            Text(
+                stringResource(R.string.bud_advice, if (advice == BEST) stringResource(R.string.best) else advice),
+                color = androidx.compose.material3.MaterialTheme.colorScheme.primary, fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.clickable { model.quality = advice }.padding(vertical = 4.dp),
+            )
+        }
     }
 }
 
@@ -421,8 +446,8 @@ private fun JobRow(job: Job) {
                 if (job.platformName.isNotBlank()) add(job.platformName)
             }.joinToString(" · ")
             Text(status, color = if (job.failed) Color(0xFFFF6B6B) else Muted, fontSize = 12.sp, maxLines = 1)
-            if (job.failed && job.message.isNotBlank()) {
-                Text(job.message, color = Muted, fontSize = 12.sp, maxLines = 3, overflow = TextOverflow.Ellipsis)
+            if ((job.failed || job.status == "paused") && job.message.isNotBlank()) {
+                Text(if (job.message.startsWith("Plafond Internet")) stringResource(R.string.bud_reached) else job.message, color = Muted, fontSize = 12.sp, maxLines = 3, overflow = TextOverflow.Ellipsis)
             }
             if (job.active || job.paused) {
                 Spacer(Modifier.height(6.dp))

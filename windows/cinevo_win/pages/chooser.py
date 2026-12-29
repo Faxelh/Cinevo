@@ -157,6 +157,14 @@ class ChooserDialog(QDialog):
         self.streams_title = title(L("Résolution"))
         self.streams = QComboBox()
         right.addWidget(self.streams)
+        # Sur une connexion limitée avec un plafond : ce qui reste, et la résolution conseillée.
+        self.budget = QLabel()
+        self.budget.setObjectName("subtitle")
+        self.budget.setWordWrap(True)
+        self.budget.linkActivated.connect(self._take_advice)
+        self.budget.hide()
+        right.addWidget(self.budget)
+        self.streams.currentIndexChanged.connect(self._paint_budget)
         self.language_title = title(L("Langue du son"))
         self.language = QComboBox()
         right.addWidget(self.language)
@@ -351,6 +359,7 @@ class ChooserDialog(QDialog):
         video = self.video.isChecked()
         for widget in (self.codec_box, self.streams, self.subtitles):
             widget.setEnabled(video)
+        self._paint_budget()
         ready = True
         if self.info.get("kind") == "playlist":
             chosen, entries = self._checked(), self.info.get("entries") or []
@@ -361,6 +370,32 @@ class ChooserDialog(QDialog):
         self.go.setEnabled(ready)
         self.add.setEnabled(ready and not self.at_time.isChecked())
         self.go.setText(L("Programmer") if self.at_time.isChecked() else L("Télécharger maintenant"))
+
+    def _streams_shown(self):
+        return [s for s in (self.detail or {}).get("streams") or [] if s["codec"] == self._codec()]
+
+    def _paint_budget(self, *_args):
+        detail, streams, index = self.detail or {}, self._streams_shown(), self.streams.currentIndex()
+        left = detail.get("left")
+        weight = (detail.get("sizes") or {}).get("audio") if self.audio.isChecked() else streams[index]["size"] if 0 <= index < len(streams) else 0
+        self.budget.setVisible(left is not None and bool(weight))
+        if left is None or not weight:
+            return
+        text = L("Environ {size} · il reste {left} ce mois-ci", size=size(weight), left=size(left) if left else "0")
+        if weight > left:
+            text += "<br>" + L("Plus que ce qui reste : la file s'arrêtera au plafond.")
+        advice = self._advice(streams, left)
+        if not self.audio.isChecked() and advice is not None and advice != index and streams[advice]["size"] < weight:
+            text += f'<br><a href="{advice}">' + L("Qualité conseillée : {quality}", quality=f"{streams[advice]['height']}p") + "</a>"
+        self.budget.setText(text)
+
+    @staticmethod
+    def _advice(streams, left):
+        from faxel.core import budget
+        return budget.advise([(i, s["size"]) for i, s in enumerate(streams)], left)
+
+    def _take_advice(self, index):
+        self.streams.setCurrentIndex(int(index))
 
     def _open_playlist(self):
         self.accept()

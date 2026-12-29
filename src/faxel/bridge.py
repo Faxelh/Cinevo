@@ -255,7 +255,28 @@ def op_analyze(args):
         for found in [info.get("url"), *(entry.get("url") for entry in info.get("entries") or [])]:
             private_session.remember(found, private)
     info["platform_name"] = platforms.platform_name(info.get("platform"))
+    if info.get("sizes"):
+        from faxel.core import budget
+        state = budget.status()
+        if state["metered"] and state["left"] is not None:
+            info["left"] = state["left"]
+            info["advice"] = budget.advise([(k, v) for k, v in info["sizes"].items() if k != "audio"], state["left"])
     return {"info": info}
+
+
+def op_budget(args):
+    """Budget Internet : état ; ou réglage {"on", "limit" (octets), "metered", "allow", "reset"}."""
+    from faxel.core import budget
+    result = budget.update(on=args.get("on"), limit=args.get("limit"), is_metered=args.get("metered"),
+                           allow=args.get("allow"), reset=bool(args.get("reset")))
+    S.manager.set_hold(S.manager.hold)          # le changement agit tout de suite
+    return result
+
+
+def op_hold(args):
+    """Retient la file (Wi-Fi seulement, charge, nuit) : {"reason": texte}, vide pour la libérer."""
+    S.manager.set_hold(args.get("reason") or "")
+    return {"ok": True}
 
 
 def op_job(args):

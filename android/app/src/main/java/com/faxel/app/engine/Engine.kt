@@ -188,7 +188,8 @@ object Engine {
     }
 
     /** La file est mise en pause par le programme (Wi-Fi, charge, nuit) et non par l'utilisateur. */
-    private var pausedBySchedule = false
+    private var heldFor = ""
+    private var metered: Boolean? = null
     var scheduleHold by mutableStateOf<String?>(null)
         private set
 
@@ -214,14 +215,20 @@ object Engine {
 
     /** Téléchargement programmé : pause ou reprise de toute la file selon les conditions choisies. */
     private suspend fun applySchedule() {
+        val counted = runCatching {
+            (appContext.getSystemService(Context.CONNECTIVITY_SERVICE) as android.net.ConnectivityManager).isActiveNetworkMetered
+        }.getOrDefault(false)
+        if (counted != metered) {
+            metered = counted
+            call("budget", JSONObject().put("metered", counted))
+        }
         val reason = runCatching { holdReason() }.getOrNull()
         scheduleHold = reason
-        if (reason != null && !pausedBySchedule && jobs.any { it.active }) {
-            pausedBySchedule = true
-            call("pause_all")
-        } else if (reason == null && pausedBySchedule) {
-            pausedBySchedule = false
-            call("resume_all")
+        // Retenue par le moteur : ce qu'on ajoute ensuite attend aussi, et les pauses choisies à la main restent.
+        if (reason.orEmpty() != heldFor) {
+            heldFor = reason.orEmpty()
+            call("hold", JSONObject().put("reason", heldFor))
+            wake.trySend(Unit)
         }
     }
 

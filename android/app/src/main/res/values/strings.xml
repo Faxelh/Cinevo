@@ -1341,4 +1341,20 @@
     <string name="recall_offer">Où en étais-je ? Rappel de %1$d s</string>
     <string name="recall_skip">Passer le rappel (%1$d sur %2$d)</string>
     <string name="recall_done">Vous en étiez ici.</string>
+    <string name="bud_title">Budget Internet</string>
+    <string name="bud_used">Utilisé ce mois-ci</string>
+    <string name="bud_metered">Connexion comptée en ce moment</string>
+    <string name="bud_free">Connexion non comptée en ce moment (Wi-Fi)</string>
+    <string name="bud_scope">Seuls les téléchargements de Cinevo sur une connexion comptée (données mobiles, partage de connexion) entrent dans ce total. La navigation et les vidéos regardées en ligne n\'y sont pas.</string>
+    <string name="bud_cap">Plafond mensuel</string>
+    <string name="bud_limit">Plafond</string>
+    <string name="bud_reached">Plafond Internet du mois atteint : la file attend le Wi-Fi ou le mois prochain.</string>
+    <string name="bud_allow">Continuer quand même ce mois-ci</string>
+    <string name="bud_apply">Appliquer de nouveau le plafond</string>
+    <string name="bud_cap_hint">Au plafond, la file s\'arrête et repart toute seule en Wi-Fi ou le mois suivant.</string>
+    <string name="bud_reset">Remettre le compteur à zéro</string>
+    <string name="bud_about_left">Environ %1$s · il reste %2$s ce mois-ci</string>
+    <string name="bud_about">Environ %1$s</string>
+    <string name="bud_too_big">Plus que ce qui reste : la file s\'arrêtera au plafond.</string>
+    <string name="bud_advice">Qualité conseillée : %1$s</string>
 </resources>

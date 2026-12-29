@@ -245,6 +245,11 @@ struct Analysis {
     let playlistURL: String
     /// Voix que l'on peut demander au site, en plus de la voix d'origine (« en », « es »…).
     let voices: [String]
+    /// Taille prévue de chaque qualité (« 1080p », « audio »…), quand le site la donne.
+    let sizes: [String: Double]
+    /// Sur une connexion comptée avec un plafond : ce qui reste, et la qualité conseillée.
+    let left: Double?
+    let advice: String?
 
     init(_ dict: [String: Any]) {
         kind = jsonString(dict["kind"]) ?? "video"
@@ -266,6 +271,9 @@ struct Analysis {
         platformName = jsonString(dict["platform_name"]) ?? ""
         playlistURL = jsonString(dict["playlist_url"]) ?? ""
         voices = (dict["voices"] as? [Any] ?? []).compactMap { jsonString($0) }
+        sizes = (dict["sizes"] as? [String: Any] ?? [:]).compactMapValues { jsonDouble($0) }
+        left = jsonDouble(dict["left"])
+        advice = jsonString(dict["advice"])
     }
 
     var details: String {

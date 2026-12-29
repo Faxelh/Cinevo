@@ -120,6 +120,7 @@ enum class SettingsPage(
     ShareCard(R.string.ms_card, Icons.Rounded.Person, Color(0xFF14B8A6), Space),
     Downloads(R.string.downloads, Icons.Rounded.Download, Color(0xFF14B8A6), detail = R.string.set_downloads_hint),
     DownloadsWhen(R.string.set_when, Icons.Rounded.Schedule, Color(0xFF6366F1), Downloads),
+    Budget(R.string.bud_title, Icons.Rounded.Tune, Color(0xFFF97316), Downloads),
     DownloadsMore(R.string.set_more, Icons.Rounded.Tune, Color(0xFF8E8E93), Downloads),
     Playback(R.string.set_playback, Icons.Rounded.PlayCircle, Color(0xFFF97316), detail = R.string.set_playback_hint),
     PlayerLook(R.string.set_player_look, Icons.Rounded.Palette, Color(0xFFA855F7), Playback),
@@ -166,6 +167,7 @@ enum class SettingsPage(
             Space to listOf(R.string.ms_keep),
             Downloads to listOf(R.string.default_type, R.string.default_quality, R.string.parallel, R.string.one_tap_share),
             DownloadsWhen to listOf(R.string.sch_wifi, R.string.sch_charge, R.string.sch_night),
+            Budget to listOf(R.string.bud_cap, R.string.bud_used, R.string.bud_reset),
             DownloadsMore to listOf(R.string.audio_language, R.string.allow_av1, R.string.skip_duplicates, R.string.clean_titles, R.string.auto_retry),
             Playback to listOf(R.string.set_auto_next, R.string.recall_title, R.string.auto_pip, R.string.floating_bubble, R.string.rt_daily),
             PlayerLook to listOf(
@@ -381,6 +383,7 @@ private fun PageContent(page: SettingsPage) {
                 Toggle(stringResource(R.string.sch_charge), "", Prefs.downloadChargeOnly.value) { Prefs.downloadChargeOnly.value = it }
                 Toggle(stringResource(R.string.sch_night), "", Prefs.downloadNightOnly.value) { Prefs.downloadNightOnly.value = it }
             }
+            SettingsPage.Budget -> BudgetPage()
             SettingsPage.DownloadsMore -> DownloadsMorePage()
             SettingsPage.Playback -> PlaybackPage()
             SettingsPage.PlayerLook -> PlayerLookPage()
@@ -509,7 +512,59 @@ private fun DownloadsPage() {
     }
     SettingsCard {
         PageRow(SettingsPage.DownloadsWhen)
+        PageRow(SettingsPage.Budget)
         PageRow(SettingsPage.DownloadsMore)
+    }
+}
+
+/** Budget Internet : le total est tenu par le moteur (budget.py), le même sur les trois systèmes. */
+@Composable
+private fun BudgetPage() {
+    var state by remember { mutableStateOf<JSONObject?>(null) }
+    fun send(values: JSONObject) = Engine.fire("budget", values) { if (it.has("used")) state = it }
+    // Le total avance pendant un téléchargement.
+    LaunchedEffect(Unit) {
+        while (true) {
+            send(JSONObject())
+            kotlinx.coroutines.delay(3_000)
+        }
+    }
+    val now = state ?: return
+    val used = now.optDouble("used", 0.0)
+    val limit = now.optDouble("limit", 0.0)
+    val on = now.optBoolean("on")
+    SettingsCard {
+        Row2(stringResource(R.string.bud_used), (if (used > 0) formatSize(used) else "0") + if (on && limit > 0) " / " + formatSize(limit) else "") {}
+        if (on && limit > 0) {
+            androidx.compose.material3.LinearProgressIndicator(
+                progress = { (used / limit).toFloat().coerceIn(0f, 1f) },
+                color = if (used >= limit) Color(0xFFEF4444) else if (used >= limit * 0.8) Color(0xFFF97316) else androidx.compose.material3.MaterialTheme.colorScheme.primary,
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
+            )
+        }
+        Text(
+            stringResource(if (now.optBoolean("metered")) R.string.bud_metered else R.string.bud_free) + "\n" + stringResource(R.string.bud_scope),
+            color = Muted, fontSize = 12.5.sp, lineHeight = 17.sp, modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
+        )
+    }
+    SettingsCard {
+        val mega = 1_048_576.0
+        Toggle(stringResource(R.string.bud_cap), stringResource(R.string.bud_cap_hint), on) {
+            send(JSONObject().put("on", it).put("limit", if (limit > 0) limit else 2048 * mega))
+        }
+        if (on) {
+            val choices = listOf(250, 500, 1024, 2048, 3072, 5120, 10_240, 20_480, 51_200).map { it * mega }
+            ChoiceText(stringResource(R.string.bud_limit), choices.map { "%.0f".format(java.util.Locale.US, it) to formatSize(it) }, "%.0f".format(java.util.Locale.US, limit)) {
+                send(JSONObject().put("limit", it.toDouble()))
+            }
+        }
+        if (now.optBoolean("reached")) {
+            Text(stringResource(R.string.bud_reached), color = Color(0xFFF97316), fontSize = 13.sp, modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp))
+            Row2(stringResource(R.string.bud_allow), "") { send(JSONObject().put("allow", true)) }
+        } else if (now.optBoolean("allowed")) {
+            Row2(stringResource(R.string.bud_apply), "") { send(JSONObject().put("allow", false)) }
+        }
+        if (used > 0) Row2(stringResource(R.string.bud_reset), "") { send(JSONObject().put("reset", true)) }
     }
 }
 

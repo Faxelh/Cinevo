@@ -418,7 +418,7 @@ struct JobCard: View {
             Text(job.statusText)
                 .font(.ui(size: 13, weight: .medium))
                 .foregroundColor(statusColor)
-            if !job.message.isEmpty && (job.isFailed || job.status == "retrying" || job.status == "waiting") {
+            if !job.message.isEmpty && (job.isFailed || job.status == "retrying" || job.status == "waiting" || job.isPaused) {
                 Text(L(job.message))
                     .font(.ui(size: 12))
                     .foregroundColor(.secondary)

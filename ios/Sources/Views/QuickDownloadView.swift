@@ -86,6 +86,7 @@ struct QuickDownloadSheet: View {
                     }
 
                     if let info = analysis {
+                        SizeLine(info: info, media: media, quality: $quality)
                         VoicePicker(voices: info.voices, voice: $voice)
                     }
 

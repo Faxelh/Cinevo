@@ -6,7 +6,7 @@ import UIKit
 /// puis des sous-pages (Téléchargements › Options avancées…).
 enum SettingsPage: String, Hashable, CaseIterable, Identifiable {
     case space, account, profile, history, reviews, stats, discover, card
-    case downloads, downloadsWhen, downloadsMore
+    case downloads, downloadsWhen, budget, downloadsMore
     case playback, video, audio, playerLook
     case subtitles, subtitleStyle
     case browser, browserHome, accounts, connected
@@ -23,7 +23,7 @@ enum SettingsPage: String, Hashable, CaseIterable, Identifiable {
         switch self {
         case .account, .profile, .history, .reviews, .stats, .discover, .card: return .space
         case .legal: return .about
-        case .downloadsWhen, .downloadsMore: return .downloads
+        case .downloadsWhen, .budget, .downloadsMore: return .downloads
         case .video, .audio, .playerLook: return .playback
         case .subtitleStyle: return .subtitles
         case .browserHome, .accounts: return .browser
@@ -49,6 +49,7 @@ enum SettingsPage: String, Hashable, CaseIterable, Identifiable {
         case .legal: return L("Informations légales")
         case .downloads: return L("Téléchargements")
         case .downloadsWhen: return L("Quand télécharger")
+        case .budget: return L("Budget Internet")
         case .downloadsMore: return L("Options avancées")
         case .playback: return L("Lecture")
         case .video: return L("Vidéo")
@@ -109,6 +110,7 @@ enum SettingsPage: String, Hashable, CaseIterable, Identifiable {
         case .legal: return "doc.text.fill"
         case .downloads: return "arrow.down.circle.fill"
         case .downloadsWhen: return "clock.fill"
+        case .budget: return "antenna.radiowaves.left.and.right"
         case .downloadsMore: return "slider.horizontal.3"
         case .playback: return "play.circle.fill"
         case .video: return "film.fill"
@@ -143,7 +145,7 @@ enum SettingsPage: String, Hashable, CaseIterable, Identifiable {
     var color: Color {
         switch self {
         case .downloads, .shortcuts, .icon, .name: return .brand
-        case .playback, .video, .rate: return .orange
+        case .playback, .video, .rate, .budget: return .orange
         case .audio, .text, .subtitleStyle: return .pink
         case .subtitles, .connected, .apps, .downloadsWhen: return .indigo
         case .browser, .browserHome, .home: return .blue
@@ -183,6 +185,7 @@ enum SettingsPage: String, Hashable, CaseIterable, Identifiable {
             SettingsEntry.on(.space, ["Garder l'historique de lecture", "Favoris", "Mes playlists"]),
             SettingsEntry.on(.downloads, ["Type par défaut", "Qualité par défaut", "Simultanés", "Ajouter à l'app Photos"]),
             SettingsEntry.on(.downloadsWhen, ["Télécharger seulement en Wi-Fi", "Seulement en charge", "Seulement la nuit (22 h – 7 h)"]),
+            SettingsEntry.on(.budget, ["Plafond mensuel", "Utilisé ce mois-ci", "Remettre le compteur à zéro"]),
             SettingsEntry.on(.downloadsMore, ["Langue du son", "Ignorer les doublons", "Noms de fichiers propres", "Nouvelles tentatives", "Écran toujours allumé", "Vidéos 2K / 4K (AV1)"]),
             SettingsEntry.on(.playback, ["Écouter l'écran éteint", "Assombrir le fond"]),
             SettingsEntry.on(.video, ["Vidéos horizontales en paysage", "Enchaîner les vidéos", "Où en étais-je ?"]),
@@ -240,6 +243,7 @@ struct SettingsPageView: View {
         case .legal: LegalView()
         case .downloads: DownloadSettings()
         case .downloadsWhen: DownloadTimeSettings()
+        case .budget: BudgetSettings()
         case .downloadsMore: DownloadMoreSettings()
         case .playback: PlaybackSettings()
         case .video: VideoSettings()
@@ -511,6 +515,7 @@ private struct DownloadSettings: View {
             }
             Section {
                 SettingsLink(page: .downloadsWhen)
+                SettingsLink(page: .budget)
                 SettingsLink(page: .downloadsMore)
             }
         }

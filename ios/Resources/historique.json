@@ -1,12 +1,39 @@
 [
   {
-    "date": "2026-12-29T17:25:36Z",
+    "date": "2026-12-29T17:34:59Z",
     "titre": "Nouveautés du 29 décembre",
     "titre_en": "What's new on December 29",
     "titre_es": "Novedades del 29 de diciembre",
     "titre_de": "Neu am 29. Dezember",
     "titre_ru": "Новое 29 декабря",
     "items": [
+      {
+        "plateforme": "tous",
+        "texte": "Budget Internet : Réglages › Téléchargements montre les données utilisées ce mois-ci sur une connexion comptée. Avec un plafond, la taille est annoncée avant de télécharger, une qualité est conseillée, et la file s'arrête puis repart toute seule en Wi-Fi.",
+        "en": "Data budget: Settings › Downloads shows the data used this month on a metered connection. With a cap, the size is shown before downloading, a quality is suggested, and the queue stops then restarts by itself on Wi-Fi.",
+        "es": "Presupuesto de datos: Ajustes › Descargas muestra los datos usados este mes con una conexión medida. Con un límite, se indica el tamaño antes de descargar, se recomienda una calidad y la cola se detiene y se reanuda sola con Wi-Fi.",
+        "de": "Datenbudget: Einstellungen › Downloads zeigt den Verbrauch dieses Monats über eine getaktete Verbindung. Mit einem Limit werden Größe und empfohlene Qualität vor dem Download angezeigt; die Warteschlange stoppt und läuft im WLAN von selbst weiter.",
+        "ru": "Лимит трафика: «Настройки › Загрузки» показывают расход за месяц по тарифицируемому подключению. С лимитом размер виден до загрузки, предлагается качество, а очередь останавливается и сама продолжается по Wi-Fi.",
+        "date": "2026-12-29T17:34:59Z"
+      },
+      {
+        "plateforme": "ios",
+        "texte": "Wi-Fi seulement, en charge ou la nuit : un lien ajouté pendant l'attente attend maintenant lui aussi, et ce que vous avez mis en pause reste en pause.",
+        "en": "Wi-Fi only, charging or night: a link added while waiting now waits too, and what you paused stays paused.",
+        "es": "Solo Wi-Fi, cargando o de noche: un enlace añadido durante la espera ahora también espera, y lo que pausaste sigue en pausa.",
+        "de": "Nur WLAN, beim Laden oder nachts: Ein während des Wartens hinzugefügter Link wartet jetzt ebenfalls, und von Ihnen Pausiertes bleibt pausiert.",
+        "ru": "Только Wi-Fi, при зарядке или ночью: ссылка, добавленная во время ожидания, теперь тоже ждёт, а поставленное вами на паузу остаётся на паузе.",
+        "date": "2026-12-29T17:34:59Z"
+      },
+      {
+        "plateforme": "android",
+        "texte": "Wi-Fi seulement, en charge ou la nuit : un lien ajouté pendant l'attente attend maintenant lui aussi, et ce que vous avez mis en pause reste en pause.",
+        "en": "Wi-Fi only, charging or night: a link added while waiting now waits too, and what you paused stays paused.",
+        "es": "Solo Wi-Fi, cargando o de noche: un enlace añadido durante la espera ahora también espera, y lo que pausaste sigue en pausa.",
+        "de": "Nur WLAN, beim Laden oder nachts: Ein während des Wartens hinzugefügter Link wartet jetzt ebenfalls, und von Ihnen Pausiertes bleibt pausiert.",
+        "ru": "Только Wi-Fi, при зарядке или ночью: ссылка, добавленная во время ожидания, теперь тоже ждёт, а поставленное вами на паузу остаётся на паузе.",
+        "date": "2026-12-29T17:34:59Z"
+      },
       {
         "plateforme": "tous",
         "texte": "« Où en étais-je ? » : une vidéo laissée depuis 3 jours propose un rappel de 30 secondes, fait avec ses sous-titres (et ses chapitres sur téléphone), sans jamais montrer la suite.",

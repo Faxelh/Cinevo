@@ -141,6 +141,11 @@ data class Analysis(
     val playlistUrl: String,
     /** Voix que l'on peut demander au site, en plus de la voix d'origine. */
     val voices: List<String>,
+    /** Taille prévue de chaque qualité (« 1080p », « audio »…), quand le site la donne. */
+    val sizes: Map<String, Double>,
+    /** Sur une connexion comptée avec un plafond : ce qui reste, et la qualité conseillée. */
+    val left: Double?,
+    val advice: String?,
 ) {
     val isPlaylist: Boolean get() = kind == "playlist" || entries.size > 1
     val isPhoto: Boolean get() = kind == "photo" || photoCount > 0
@@ -166,6 +171,9 @@ data class Analysis(
                 platformName = o.str("platform_name"),
                 playlistUrl = o.str("playlist_url"),
                 voices = o.optJSONArray("voices")?.let { v -> (0 until v.length()).map { v.optString(it) }.filter { it.isNotBlank() } } ?: emptyList(),
+                sizes = o.optJSONObject("sizes")?.let { s -> s.keys().asSequence().associateWith { s.optDouble(it, 0.0) } } ?: emptyMap(),
+                left = o.num("left"),
+                advice = o.str("advice").ifBlank { null },
             )
         }
     }

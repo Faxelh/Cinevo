@@ -718,6 +718,7 @@ final class AppModel: ObservableObject {
     private var pausedByNetwork = false
     private var networkMonitor: NWPathMonitor?
     private var onWiFi = true
+    private var metered: Bool?
 
     var wifiOnly: Bool {
         UserDefaults.standard.object(forKey: "downloadWifiOnly") as? Bool ?? false
@@ -725,6 +726,10 @@ final class AppModel: ObservableObject {
 
     func setQueuePaused(_ paused: Bool) {
         guard engineReady else { return }
+        if !paused, let reason = holdReason {
+            show(reason, .warn)
+            return
+        }
         queuePaused = paused
         pausedByNetwork = false
         engine.run(paused ? "pause_all" : "resume_all", [:]) { [weak self] _ in
@@ -740,9 +745,15 @@ final class AppModel: ObservableObject {
         let monitor = NWPathMonitor()
         monitor.pathUpdateHandler = { [weak self] path in
             let wifi = path.usesInterfaceType(.wifi) || path.usesInterfaceType(.wiredEthernet)
+            // Données mobiles, ou partage de connexion d'un autre téléphone.
+            let metered = path.isExpensive
             DispatchQueue.main.async {
                 guard let self = self else { return }
                 self.onWiFi = wifi
+                if self.metered != metered {
+                    self.metered = metered
+                    self.engine.run("budget", ["metered": metered]) { _ in }
+                }
                 self.applySchedule()
             }
         }
@@ -788,13 +799,14 @@ final class AppModel: ObservableObject {
             if !queuePaused {
                 queuePaused = true
                 pausedByNetwork = true
-                engine.run("pause_all", [:]) { _ in }
+                // Retenue par le moteur : ce qu'on ajoute ensuite attend aussi, et les pauses choisies à la main restent.
+                engine.run("hold", ["reason": reason]) { _ in }
                 show(reason, .warn)
             }
         } else if queuePaused, pausedByNetwork {
             queuePaused = false
             pausedByNetwork = false
-            engine.run("resume_all", [:]) { _ in }
+            engine.run("hold", ["reason": ""]) { _ in }
             show(L("Conditions réunies : les téléchargements repartent."), .ok)
         }
     }

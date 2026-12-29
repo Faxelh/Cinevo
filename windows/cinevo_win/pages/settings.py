@@ -13,7 +13,7 @@ from PySide6.QtWidgets import (QCheckBox, QComboBox, QFileDialog, QFormLayout, Q
 
 from .. import i18n, theme
 from ..i18n import L
-from ..util import glyph_icon
+from ..util import glyph_icon, size
 from .download import QUALITIES, quality_label
 
 
@@ -157,6 +157,29 @@ class SettingsPage(QWidget):
                            ("auto_retry", L("Réessayer automatiquement")),
                            ("allow_av1", L("Autoriser AV1 (YouTube en 4K et 8K)"))):
             form.addRow("", self._toggle(key, label))
+
+        # Budget Internet (le total est tenu par le moteur, le même sur les trois systèmes)
+        _box, form = self._section("downloads", L("Budget Internet"))
+        self.budget_used, self.budget_note = QLabel("0"), QLabel()
+        self.budget_note.setObjectName("subtitle")
+        self.budget_note.setWordWrap(True)
+        form.addRow(L("Utilisé ce mois-ci"), self.budget_used)
+        self.budget_on = QCheckBox(L("Plafond mensuel"))
+        self.budget_on.setToolTip(L("Au plafond, la file s'arrête et repart toute seule en Wi-Fi ou le mois suivant."))
+        self.budget_limit = QComboBox()
+        for mega in (250, 500, 1024, 2048, 3072, 5120, 10_240, 20_480, 51_200):
+            self.budget_limit.addItem(size(mega * 1_048_576), mega * 1_048_576)
+        self.budget_limit.setCurrentIndex(3)
+        self.budget_on.toggled.connect(lambda on: self._budget(on=on, limit=self.budget_limit.currentData()))
+        self.budget_limit.currentIndexChanged.connect(lambda _i: self._budget(limit=self.budget_limit.currentData()))
+        form.addRow(self.budget_on, self.budget_limit)
+        self.budget_allow = QPushButton(L("Continuer quand même ce mois-ci"))
+        self.budget_allow.clicked.connect(lambda: self._budget(allow=True))
+        form.addRow("", self.budget_allow)
+        self.budget_reset = QPushButton(L("Remettre le compteur à zéro"))
+        self.budget_reset.clicked.connect(lambda: self._budget(reset=True))
+        form.addRow("", self.budget_reset)
+        form.addRow(self.budget_note)
 
         # Comptes connectés dans le navigateur
         _box, form = self._section("browser", L("Comptes connectés"))
@@ -415,6 +438,27 @@ class SettingsPage(QWidget):
             self.window_.browser._write_cookies()
         self.engine.call_async("settings", done, values={})
 
+    def _budget(self, **values):
+        def done(state):
+            if "used" not in state:
+                return
+            for widget in (self.budget_on, self.budget_limit):
+                widget.blockSignals(True)
+            self.budget_on.setChecked(state["on"])
+            if state["limit"]:
+                self.budget_limit.setCurrentIndex(max(0, self.budget_limit.findData(state["limit"])))
+            for widget in (self.budget_on, self.budget_limit):
+                widget.blockSignals(False)
+            self.budget_limit.setEnabled(state["on"])
+            self.budget_used.setText(size(state["used"]) if state["used"] else "0")
+            self.budget_allow.setVisible(state["reached"])
+            self.budget_reset.setVisible(state["used"] > 0)
+            place = (L("Windows ne dit pas si cette connexion est limitée : rien n'est compté.") if self.window_.engine.metered is None else
+                     L("Connexion limitée en ce moment : les téléchargements sont comptés.") if state["metered"] else
+                     L("Connexion non limitée en ce moment : rien n'est compté. Pour un partage de connexion, activez « Connexion limitée » dans Windows : Paramètres › Réseau et Internet."))
+            self.budget_note.setText((L("Plafond Internet du mois atteint : la file attend le Wi-Fi ou le mois prochain.") + "\n" if state["reached"] else "") + place)
+        self.engine.call_async("budget", done, **values)
+
     def _engine_setting(self, key, value):
         self.engine.call_async("settings", None, values={key: value})
         if key == "use_browser_cookies":
@@ -422,6 +466,7 @@ class SettingsPage(QWidget):
 
     def showEvent(self, event):
         super().showEvent(event)
+        self._budget()
         self._fill_accounts()
         self.subtitle_size.blockSignals(True)          # peut avoir changé dans le lecteur
         self.subtitle_size.setValue(self.window_.video.view.size_points)

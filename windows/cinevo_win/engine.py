@@ -76,6 +76,7 @@ class Engine(QObject):
         super().__init__()
         self.started = False
         self.jobs = []
+        self.metered = None                  # connexion limitée ? (None : Windows ne le dit pas)
         self.library = {"entries": [], "favorites": [], "playlists": [], "vault": []}
         self._rev = -1
         self._relay = _Relay()
@@ -119,9 +120,26 @@ class Engine(QObject):
                 return
             self.started = True
             self._timer.start()
+            self._watch_metered()
             self.refresh_library(force=True)
             self.ready.emit(result)
         self.call_async("init", done, **args)
+
+    def _watch_metered(self):
+        """Connexion « limitée » de Windows : ses téléchargements entrent dans le budget Internet."""
+        try:
+            from PySide6.QtNetwork import QNetworkInformation
+            if not QNetworkInformation.loadBackendByFeatures(QNetworkInformation.Feature.Metered):
+                return
+            network = QNetworkInformation.instance()
+            network.isMeteredChanged.connect(self._set_metered)
+            self._set_metered(network.isMetered())
+        except (ImportError, AttributeError, RuntimeError):
+            pass
+
+    def _set_metered(self, metered):
+        self.metered = bool(metered)
+        self.call_async("budget", None, metered=self.metered)
 
     def shutdown(self):
         self._timer.stop()

@@ -19,7 +19,7 @@ import time
 import urllib.parse
 import urllib.request
 
-from faxel.core import config, errors, formats, mp4mux, naming, platforms, tiktok_photo, voices
+from faxel.core import budget, config, errors, formats, mp4mux, naming, platforms, tiktok_photo, voices
 from faxel.engine import jsc, private_session
 
 log = logging.getLogger("faxel.engine")
@@ -215,6 +215,19 @@ def _subtitle_languages(info):
     return found[:80]
 
 
+def estimated_sizes(fmts, duration, original_lang=None):
+    """Taille prévue de chaque choix : {"1080p": octets, …, "audio": octets}. Une taille inconnue n'y est pas."""
+    sizes = {}
+    for key in [*formats.qualities_from_formats(fmts), "audio"]:
+        media, quality = ("audio", formats.BEST) if key == "audio" else ("video", key)
+        plan = formats.choose(fmts, media, quality, original_lang=original_lang) \
+            or formats.choose(fmts, media, quality, relaxed=True, original_lang=original_lang) or {}
+        parts = [formats.estimated_size(plan[part], duration) for part in ("video", "audio") if plan.get(part)]
+        if parts and all(parts):
+            sizes[key] = int(sum(parts))
+    return sizes
+
+
 def _video_result(info, real_url, details=False):
     if info.get("_type") in ("playlist", "multi_video"):
         entries = [e for e in info.get("entries") or [] if isinstance(e, dict)]
@@ -242,6 +255,7 @@ def _video_result(info, real_url, details=False):
         "qualities": formats.qualities_from_formats(fmts),
         "audio_ok": formats.choose(fmts, "audio") is not None or formats.choose(fmts, "audio", relaxed=True) is not None,
         "video_ok": formats.choose(fmts, "video") is not None or formats.choose(fmts, "video", relaxed=True) is not None,
+        "sizes": estimated_sizes(fmts, info.get("duration"), info.get("language")),
         "platform": detected_platform,
         "view_count": info.get("view_count"),
     }
@@ -445,10 +459,20 @@ def _fetch_format(info, fmt, work_dir, name, stop, on_progress, logger):
     cancelled = _cancelled_type()
 
     watch = {"bytes": -1, "moved": time.monotonic()}
+    # Reprise d'un fichier commencé : ce qui est déjà là n'est pas compté une deuxième fois.
+    seen = {"bytes": None if any(f.startswith(name + ".") for f in os.listdir(work_dir)) else 0} if os.path.isdir(work_dir) else {"bytes": 0}
+
+    def count(done):
+        before = seen["bytes"]
+        if before is not None:
+            budget.count(done - before if done >= before else done)
+        seen["bytes"] = done
 
     def hook(data):
         if stop():
             raise cancelled("faxel:cancel")
+        if data.get("status") in ("downloading", "finished") and data.get("downloaded_bytes"):
+            count(data["downloaded_bytes"])
         if data.get("status") == "downloading":
             total = data.get("total_bytes") or data.get("total_bytes_estimate") or 0
             done = data.get("downloaded_bytes") or 0
@@ -884,6 +908,7 @@ def _download_direct_file(job, emit, stop, history, url, settings, work_dir):
                     break
                 out.write(chunk)
                 received += len(chunk)
+                budget.count(len(chunk))
                 if total:
                     elapsed = max(0.5, time.time() - started)
                     speed = received / elapsed
@@ -1093,6 +1118,7 @@ def _download_tiktok_direct(job, emit, stop, history, url, settings, work_dir):
                                 progress=lambda f: emit("progress", {"fraction": min(0.95, f * 0.95),
                                                                      "speed": None, "eta": None}),
                                 cancel=stop)
+                budget.count(os.path.getsize(source) if os.path.isfile(source) else 0)
                 failure = None
                 break
             except tiktok_photo.PhotoError as error:
@@ -1155,6 +1181,7 @@ def _download_photo(job, emit, stop, history, url, post, settings):
             progress=lambda f: emit("progress", {"fraction": min(0.99, f), "speed": None, "eta": None}),
             cancel=stop,
         )
+        budget.count(sum(os.path.getsize(p) for p in result["files"] if os.path.isfile(p)))
     except tiktok_photo.PhotoError as error:
         if "faxel:cancel" in str(error):
             raise Stop()

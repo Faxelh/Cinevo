@@ -23,7 +23,7 @@ import threading
 import time
 import uuid
 
-from faxel.core import config, errors, platforms
+from faxel.core import budget, config, errors, platforms
 from faxel.engine import downloader, private_session
 
 log = logging.getLogger("faxel.manager")
@@ -98,6 +98,7 @@ class Job:
         self.title = title or url
         self.fixed_title = None
         self.later = False      # ajouté « pour plus tard »
+        self.held = False       # retenu par le programme (réseau, charge, heure, budget) : repartira tout seul
         self.options = None      # codec, flux, langue et sous-titres choisis dans la fenêtre de téléchargement
         self.platform = platform or platforms.detect_platform(url)
         self.thumbnail = None
@@ -147,6 +148,7 @@ class DownloadManager:
         self._running = {}
         self._online = True
         self._closing = False
+        self.hold = ""              # raison donnée par l'application (Wi-Fi, charge, nuit)
         self.keep_paused = False    # une pause survit à la fermeture (ordinateur)
         self._scheduler = threading.Thread(target=self._loop, name="faxel-file", daemon=True)
         self._scheduler.start()
@@ -258,7 +260,7 @@ class DownloadManager:
             job.stop_event = threading.Event()
             job.stop_reason = None
             job.not_before = 0.0
-            job.later = False
+            job.later = job.held = False
             self._set(job, "queued")
             if save:
                 self._save_queue()
@@ -294,6 +296,31 @@ class DownloadManager:
             self._save_queue()
             self._wake.notify_all()
             return True
+
+    def set_hold(self, reason):
+        """Retient toute la file (texte) ou la libère (vide). Les pauses de l'utilisateur ne bougent pas."""
+        with self._lock:
+            self.hold = reason or ""
+            self._apply_hold()
+            self._wake.notify_all()
+
+    def _apply_hold(self):
+        reason = self.hold or budget.reason()
+        changed = False
+        for job in self._jobs.values():
+            if reason and job.status in ACTIVE and job.status != "processing":
+                if job.id in self._running:
+                    job.stop_reason = "pause"
+                    job.stop_event.set()
+                job.held = changed = True
+                self._set(job, "paused", message=reason)
+            elif not reason and job.held and job.status == "paused" and job.id not in self._running:
+                job.held, changed = False, True
+                job.stop_event, job.stop_reason = threading.Event(), None
+                job.attempts, job.not_before = 0, 0.0
+                self._set(job, "queued", message="")
+        if changed:
+            self._save_queue()
 
     def pause_all(self):
         with self._lock:
@@ -356,7 +383,7 @@ class DownloadManager:
         pending = [
             {"url": job.url, "media_type": job.media_type, "quality": job.quality, "title": job.title,
              "platform": job.platform, "force": job.force, "options": job.options, "private": job.private_cookies is not None,
-             "paused": job.status == "paused" and (job.later or self.keep_paused)}
+             "paused": job.status == "paused" and not job.held and (job.later or self.keep_paused)}
             for job in self._jobs.values() if job.status in ACTIVE or job.status == "paused"
         ]
         try:
@@ -425,6 +452,7 @@ class DownloadManager:
                                 job.not_before = 0.0
                                 self._set(job, "queued")
             with self._lock:
+                self._apply_hold()
                 limit = max(1, int(self.settings.get("max_parallel") or 1))
                 now = time.monotonic()
                 ready = [j for j in self._jobs.values()
@@ -530,6 +558,7 @@ class DownloadManager:
                 self._handle_failure(job, failure, online_hint)
             self._save_queue()
             self._wake.notify_all()
+        budget.flush()
         if success_items:
             self._emit("finished", job.id, {"items": success_items})
 

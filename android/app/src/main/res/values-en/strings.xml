@@ -1339,4 +1339,20 @@
     <string name="recall_offer">Where was I? %1$d s recap</string>
     <string name="recall_skip">Skip recap (%1$d of %2$d)</string>
     <string name="recall_done">You were here.</string>
+    <string name="bud_title">Data budget</string>
+    <string name="bud_used">Used this month</string>
+    <string name="bud_metered">Metered connection right now</string>
+    <string name="bud_free">Not metered right now (Wi-Fi)</string>
+    <string name="bud_scope">Only Cinevo downloads on a metered connection (mobile data, personal hotspot) are in this total. Browsing and videos watched online are not.</string>
+    <string name="bud_cap">Monthly cap</string>
+    <string name="bud_limit">Cap</string>
+    <string name="bud_reached">Monthly data cap reached: the queue is waiting for Wi-Fi or next month.</string>
+    <string name="bud_allow">Continue anyway this month</string>
+    <string name="bud_apply">Apply the cap again</string>
+    <string name="bud_cap_hint">At the cap, the queue stops and restarts by itself on Wi-Fi or next month.</string>
+    <string name="bud_reset">Reset the counter</string>
+    <string name="bud_about_left">About %1$s · %2$s left this month</string>
+    <string name="bud_about">About %1$s</string>
+    <string name="bud_too_big">More than what is left: the queue will stop at the cap.</string>
+    <string name="bud_advice">Suggested quality: %1$s</string>
 </resources>

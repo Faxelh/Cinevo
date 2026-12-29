@@ -1339,4 +1339,20 @@
     <string name="recall_offer">Wo war ich? %1$d s Rückblick</string>
     <string name="recall_skip">Rückblick überspringen (%1$d von %2$d)</string>
     <string name="recall_done">Hier waren Sie stehen geblieben.</string>
+    <string name="bud_title">Datenbudget</string>
+    <string name="bud_used">Diesen Monat verbraucht</string>
+    <string name="bud_metered">Derzeit getaktete Verbindung</string>
+    <string name="bud_free">Derzeit nicht getaktet (WLAN)</string>
+    <string name="bud_scope">Hier zählen nur Cinevo-Downloads über eine getaktete Verbindung (mobile Daten, Hotspot). Surfen und online angesehene Videos sind nicht enthalten.</string>
+    <string name="bud_cap">Monatslimit</string>
+    <string name="bud_limit">Limit</string>
+    <string name="bud_reached">Monatliches Datenlimit erreicht: Die Warteschlange wartet auf WLAN oder den nächsten Monat.</string>
+    <string name="bud_allow">Diesen Monat trotzdem fortfahren</string>
+    <string name="bud_apply">Limit wieder anwenden</string>
+    <string name="bud_cap_hint">Beim Limit stoppt die Warteschlange und läuft im WLAN oder im nächsten Monat von selbst weiter.</string>
+    <string name="bud_reset">Zähler zurücksetzen</string>
+    <string name="bud_about_left">Etwa %1$s · noch %2$s diesen Monat</string>
+    <string name="bud_about">Etwa %1$s</string>
+    <string name="bud_too_big">Mehr als übrig ist: Die Warteschlange stoppt beim Limit.</string>
+    <string name="bud_advice">Empfohlene Qualität: %1$s</string>
 </resources>

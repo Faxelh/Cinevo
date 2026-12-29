@@ -1339,4 +1339,20 @@
     <string name="recall_offer">Где я остановился? Напомнить за %1$d с</string>
     <string name="recall_skip">Пропустить напоминание (%1$d из %2$d)</string>
     <string name="recall_done">Вы остановились здесь.</string>
+    <string name="bud_title">Лимит трафика</string>
+    <string name="bud_used">Использовано в этом месяце</string>
+    <string name="bud_metered">Сейчас трафик учитывается</string>
+    <string name="bud_free">Сейчас трафик не учитывается (Wi-Fi)</string>
+    <string name="bud_scope">Учитываются только загрузки Cinevo по тарифицируемому подключению (мобильные данные, режим модема). Просмотр сайтов и видео онлайн не входит.</string>
+    <string name="bud_cap">Месячный лимит</string>
+    <string name="bud_limit">Лимит</string>
+    <string name="bud_reached">Месячный лимит трафика исчерпан: очередь ждёт Wi-Fi или следующего месяца.</string>
+    <string name="bud_allow">Всё равно продолжить в этом месяце</string>
+    <string name="bud_apply">Снова применить лимит</string>
+    <string name="bud_cap_hint">При достижении лимита очередь останавливается и сама продолжается по Wi-Fi или в следующем месяце.</string>
+    <string name="bud_reset">Обнулить счётчик</string>
+    <string name="bud_about_left">Около %1$s · в этом месяце осталось %2$s</string>
+    <string name="bud_about">Около %1$s</string>
+    <string name="bud_too_big">Больше, чем осталось: очередь остановится на лимите.</string>
+    <string name="bud_advice">Рекомендуемое качество: %1$s</string>
 </resources>
