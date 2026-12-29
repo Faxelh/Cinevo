@@ -22,7 +22,8 @@ jobs:
           # Android utilise Python 3.11, l'iPhone et Windows Python 3.13.
           - { nom: Linux, machine: ubuntu-latest, python: "3.11" }
           - { nom: Windows, machine: windows-latest, python: "3.13" }
-          - { nom: Mac, machine: macos-latest, python: "3.13" }
+          # Mac Intel : GitHub manque souvent de Mac récents (arm64) et refuse alors le test.
+          - { nom: Mac, machine: macos-15-intel, python: "3.13" }
     env:
       PYTHONUTF8: "1"
     steps:
