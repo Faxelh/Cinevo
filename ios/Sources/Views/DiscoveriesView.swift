@@ -114,8 +114,44 @@ final class InsightCenter: ObservableObject {
     }
 }
 
-/// « Découvertes » : bilan, niveau, objectif, défi, succès, horloge, souvenirs…
+/// « Idées du moment » (ideas.py) : quoi lancer selon le temps libre. `seed` change à chaque « Autres idées ».
+final class IdeaCenter: ObservableObject {
+    @Published private(set) var blocks: [InsightBlock] = []
+    @Published private(set) var times: [(minutes: Int, label: String)] = []
+    @Published var minutes = UserDefaults.standard.object(forKey: "ideaMinutes") as? Int ?? 30
+    private var seed = Int.random(in: 1...1_000_000)
+    private var asked = 0
+
+    func refresh(_ model: AppModel, again: Bool = false) {
+        if again { seed += 1 }
+        UserDefaults.standard.set(minutes, forKey: "ideaMinutes")
+        asked += 1
+        let turn = asked
+        func described(_ list: [Track]) -> [[String: Any]] {
+            list.filter { $0.exists && !$0.isFolder }.map {
+                ["path": $0.path, "title": $0.title, "duration": MediaLibrary.shared.duration($0) ?? 0, "uploader": $0.uploader, "date": $0.date,
+                 "position": $0.isAudio ? 0 : VideoPlayerModel.savedPosition(forPath: $0.path) ?? 0, "watched": !$0.isAudio && SeriesStore.shared.isWatched($0)]
+            }
+        }
+        // Le journal garde un chemin court : le même que celui de la bibliothèque une fois développé.
+        let events = MySpace.shared.journal.events.map {
+            ["path": MySpace.path($0.path), "title": $0.title, "video": $0.video, "start": $0.start, "seconds": $0.seconds] as [String: Any]
+        }
+        PythonEngine.shared.run("ideas", ["videos": described(model.videos), "songs": described(model.songs), "events": events,
+                                          "minutes": minutes, "seed": seed, "lang": Lang.code]) { [weak self] result in
+            guard let self, turn == self.asked, let list = result["blocks"] as? [Any] else { return }
+            self.blocks = list.compactMap { InsightBlock($0) }
+            self.times = (result["times"] as? [[String: Any]] ?? []).compactMap { item in
+                jsonDouble(item["minutes"]).map { (Int($0), jsonString(item["label"]) ?? "") }
+            }
+        }
+    }
+}
+
+/// « Découvertes » : bilan, niveau, objectif, défi, succès, horloge, souvenirs… Et, avec les mêmes cartes, « Idées du moment ».
 struct DiscoveriesView: View {
+    var ideas = false
+    @StateObject private var maker = IdeaCenter()
     @EnvironmentObject private var model: AppModel
     @ObservedObject private var center = InsightCenter.shared
     @State private var story: InsightBlock?
@@ -124,8 +160,9 @@ struct DiscoveriesView: View {
     var body: some View {
         ScrollView {
             LazyVStack(spacing: 14) {
-                if center.blocks.isEmpty { ProgressView().padding(.vertical, 80) }
-                ForEach(center.blocks) { block in
+                if ideas { ideaBar }
+                if blocks.isEmpty { ProgressView().padding(.vertical, 80) }
+                ForEach(blocks) { block in
                     if block.kind == "story" { storyCard(block) } else { card(block) }
                 }
             }
@@ -133,13 +170,42 @@ struct DiscoveriesView: View {
         }
         .background(Color(.systemGroupedBackground))
         .dockClearance()
-        .navigationTitle(L("Découvertes"))
+        .navigationTitle(ideas ? L("Idées du moment") : L("Découvertes"))
         .navigationBarTitleDisplayMode(.inline)
-        .onAppear { center.refresh() }
+        .onAppear { if ideas { maker.refresh(model) } else { center.refresh() } }
         .fullScreenCover(item: $story) { StoryView(pages: $0.items) }
         .alert(badge.map { $0.emoji + " " + $0.title } ?? "", isPresented: Binding(get: { badge != nil }, set: { if !$0 { badge = nil } })) {
             Button(L("OK")) { badge = nil }
         } message: { Text((badge?.detail ?? "") + " · \(Int((badge?.value ?? 0) * 100)) %") }
+    }
+
+    private var blocks: [InsightBlock] { ideas ? maker.blocks : center.blocks }
+
+    /// Le temps libre, puis « Autres idées ».
+    private var ideaBar: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(L("Combien de temps avez-vous ?")).font(.ui(size: 17, weight: .bold))
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    ForEach(maker.times, id: \.minutes) { time in
+                        let on = time.minutes == maker.minutes
+                        Button {
+                            maker.minutes = time.minutes
+                            maker.refresh(model)
+                        } label: {
+                            Text(time.label).font(.ui(size: 14, weight: .semibold)).foregroundColor(on ? .white : .primary)
+                                .padding(.horizontal, 14).padding(.vertical, 9)
+                                .background(on ? Color.brand : Color(.tertiarySystemFill), in: Capsule())
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+            }
+            Button { maker.refresh(model, again: true) } label: { Label(L("Autres idées"), systemImage: "arrow.triangle.2.circlepath").font(.ui(size: 15, weight: .semibold)) }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(16)
+        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
     }
 
     private func storyCard(_ block: InsightBlock) -> some View {

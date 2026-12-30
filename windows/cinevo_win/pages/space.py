@@ -15,7 +15,7 @@ from .. import i18n, theme
 from ..i18n import L
 from ..journal import recent_days
 from ..util import glyph_icon, is_audio, placeholder, rounded
-from .discover import Discoveries
+from .discover import Discoveries, IdeasDialog
 
 MAIL, REPO = "kwadioh@gmail.com", "Faxelh/Cinevo"
 
@@ -526,7 +526,15 @@ class SpacePage(QWidget):
         heading = QLabel(L("Découvertes"))
         heading.setObjectName("section")
         heading.setStyleSheet("font-size:20px; font-weight:800;")
-        layout.addWidget(heading)
+        line = QHBoxLayout()
+        line.addWidget(heading)
+        line.addStretch(1)
+        ideas = QPushButton("💡   " + L("Idées du moment"))
+        ideas.setObjectName("primary")
+        ideas.setToolTip(L("Quoi lancer, selon votre temps libre"))
+        ideas.clicked.connect(lambda _c=False: IdeasDialog(window).open())
+        line.addWidget(ideas)
+        layout.addLayout(line)
         self.progress = 0.0
         self.discover = Discoveries(window, self._level)
         layout.addWidget(self.discover)

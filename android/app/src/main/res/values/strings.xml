@@ -1472,4 +1472,8 @@
     <string name="near_no_scan">Le lecteur de QR code n\'est pas disponible, ou ce n\'était pas un code Cinevo. Tapez le code.</string>
     <string name="sp_busy">Des sous-titres sont déjà en cours de création.</string>
     <string name="sp_stopped">Arrêté avant la première phrase : il n\'y a rien à garder.</string>
+    <string name="idea_title">Idées du moment</string>
+    <string name="idea_text">Quoi lancer, selon votre temps libre</string>
+    <string name="idea_time">Combien de temps avez-vous ?</string>
+    <string name="idea_more">Autres idées</string>
 </resources>

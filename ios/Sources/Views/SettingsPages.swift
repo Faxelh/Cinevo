@@ -5,7 +5,7 @@ import UIKit
 /// Toutes les pages des Réglages, de la plus utile à la plus rare : une page principale courte,
 /// puis des sous-pages (Téléchargements › Options avancées…).
 enum SettingsPage: String, Hashable, CaseIterable, Identifiable {
-    case space, account, profile, history, reviews, stats, discover, card
+    case space, account, profile, history, reviews, stats, discover, ideas, card
     case downloads, downloadsWhen, budget, downloadsMore
     case playback, video, audio, playerLook
     case subtitles, subtitleStyle
@@ -21,7 +21,7 @@ enum SettingsPage: String, Hashable, CaseIterable, Identifiable {
     /// La page qui mène à celle-ci (nil : page principale).
     var parent: SettingsPage? {
         switch self {
-        case .account, .profile, .history, .reviews, .stats, .discover, .card: return .space
+        case .account, .profile, .history, .reviews, .stats, .discover, .ideas, .card: return .space
         case .legal: return .about
         case .downloadsWhen, .budget, .downloadsMore: return .downloads
         case .video, .audio, .playerLook: return .playback
@@ -45,6 +45,7 @@ enum SettingsPage: String, Hashable, CaseIterable, Identifiable {
         case .reviews: return L("Mes notes et avis")
         case .stats: return L("Mes statistiques")
         case .discover: return L("Découvertes")
+        case .ideas: return L("Idées du moment")
         case .card: return L("Ma carte à partager")
         case .legal: return L("Informations légales")
         case .downloads: return L("Téléchargements")
@@ -116,6 +117,7 @@ enum SettingsPage: String, Hashable, CaseIterable, Identifiable {
         case .reviews: return "star.bubble.fill"
         case .stats: return "chart.bar.fill"
         case .discover: return "sparkles"
+        case .ideas: return "lightbulb.fill"
         case .card: return "person.text.rectangle.fill"
         case .legal: return "doc.text.fill"
         case .downloads: return "arrow.down.circle.fill"
@@ -164,7 +166,7 @@ enum SettingsPage: String, Hashable, CaseIterable, Identifiable {
         case .audio, .text, .subtitleStyle, .kids: return .pink
         case .subtitles, .connected, .apps, .downloadsWhen: return .indigo
         case .browser, .browserHome, .home, .devices, .near: return .blue
-        case .space, .account, .profile, .history, .reviews, .stats, .discover, .card: return .brand
+        case .space, .account, .profile, .history, .reviews, .stats, .discover, .ideas, .card: return .brand
         case .accounts, .updates: return .green
         case .look, .playerLook: return .purple
         case .library, .changelog: return .teal
@@ -258,6 +260,7 @@ struct SettingsPageView: View {
         case .reviews: ReviewsView()
         case .stats: MyStatsView()
         case .discover: DiscoveriesView()
+        case .ideas: DiscoveriesView(ideas: true)
         case .card: ShareCardView()
         case .legal: LegalView()
         case .downloads: DownloadSettings()

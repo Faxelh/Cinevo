@@ -1470,4 +1470,8 @@
     <string name="near_no_scan">El lector QR no está disponible, o no era un código de Cinevo. Escribe el código.</string>
     <string name="sp_busy">Ya se están creando subtítulos.</string>
     <string name="sp_stopped">Detenido antes de la primera frase: no hay nada que guardar.</string>
+    <string name="idea_title">Ideas del momento</string>
+    <string name="idea_text">Qué poner, según tu tiempo libre</string>
+    <string name="idea_time">¿Cuánto tiempo tienes?</string>
+    <string name="idea_more">Otras ideas</string>
 </resources>

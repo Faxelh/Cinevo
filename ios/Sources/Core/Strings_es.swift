@@ -1957,4 +1957,8 @@ let ES: [String: String] = [
     "Des sous-titres sont déjà en cours de création. Attendez la fin, ou arrêtez-les.": "Ya se están creando subtítulos. Espera a que terminen o detenlos.",
     "Arrêté avant la première phrase : il n'y a rien à garder.": "Detenido antes de la primera frase: no hay nada que guardar.",
     "Sous-titres prêts pour « {title} ».": "Subtítulos listos para «{title}».",
+    "Idées du moment": "Ideas del momento",
+    "Quoi lancer, selon votre temps libre": "Qué poner, según tu tiempo libre",
+    "Combien de temps avez-vous ?": "¿Cuánto tiempo tienes?",
+    "Autres idées": "Otras ideas",
 ]

@@ -59,6 +59,7 @@ import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.Lightbulb
 import androidx.compose.material.icons.rounded.MoreHoriz
+import androidx.compose.material.icons.rounded.PlayCircle
 import androidx.compose.material.icons.rounded.QueueMusic
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.StarBorder
@@ -187,6 +188,7 @@ fun MySpacePage() {
         }
         SpaceTitle(stringResource(R.string.ms_figures))
         SpaceCard {
+            SpaceRow(Icons.Rounded.PlayCircle, stringResource(R.string.idea_title), stringResource(R.string.idea_text)) { SettingsNav.open(SettingsPage.Ideas) }
             SpaceRow(Icons.Rounded.AutoAwesome, stringResource(R.string.di_title), stringResource(R.string.di_text)) { SettingsNav.open(SettingsPage.Discover) }
             SpaceRow(Icons.Rounded.BarChart, stringResource(R.string.ms_stats), stringResource(R.string.ms_stats_text)) { SettingsNav.open(SettingsPage.Stats) }
             SpaceRow(Icons.Rounded.Badge, stringResource(R.string.ms_card), stringResource(R.string.ms_card_text)) { SettingsNav.open(SettingsPage.ShareCard) }

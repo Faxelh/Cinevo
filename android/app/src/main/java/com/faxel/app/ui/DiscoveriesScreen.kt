@@ -75,10 +75,13 @@ import com.faxel.app.data.Account
 import com.faxel.app.data.Member
 import com.faxel.app.data.MySpace
 import com.faxel.app.data.Prefs
+import com.faxel.app.data.SeriesStore
 import com.faxel.app.engine.Engine
 import com.faxel.app.playback.AudioConnection
+import com.faxel.app.playback.VideoState
 import org.json.JSONArray
 import org.json.JSONObject
+import java.io.File
 import java.util.Locale
 
 // « Découvertes » et profil vivant (mêmes contenus que sur iPhone, calculés par insights.py).
@@ -116,6 +119,47 @@ object InsightCenter {
     fun goal(minutes: Int) {
         Prefs.prefs.edit().putInt("dailyGoal", minutes).apply()
         refresh()
+    }
+}
+
+/** « Idées du moment » (ideas.py) : quoi lancer selon le temps libre. */
+@Composable
+fun IdeasPage() {
+    var minutes by remember { mutableIntStateOf(Prefs.prefs.getInt("ideaMinutes", 30)) }
+    var seed by remember { mutableIntStateOf((1..1_000_000).random()) }
+    var found by remember { mutableStateOf<JSONObject?>(null) }
+    LaunchedEffect(Engine.ready, Engine.entries, minutes, seed) {
+        if (!Engine.ready) return@LaunchedEffect
+        Prefs.prefs.edit().putInt("ideaMinutes", minutes).apply()
+        fun described(audio: Boolean) = JSONArray().apply {
+            Engine.entries.filter { it.exists && !it.isFolder && it.isAudio == audio }.forEach {
+                put(JSONObject().put("path", it.path).put("title", it.title).put("duration", it.duration ?: 0.0).put("uploader", it.uploader).put("date", it.date)
+                    .put("position", if (audio) 0.0 else VideoState.savedPosition(it.path) / 1000.0).put("watched", !audio && SeriesStore.watched.contains(it.path)))
+            }
+        }
+        val events = JSONArray()
+        MySpace.journal.events.forEach {
+            events.put(JSONObject().put("path", it.path).put("title", it.title).put("video", it.video).put("start", it.start).put("seconds", it.seconds))
+        }
+        val args = JSONObject().put("videos", described(false)).put("songs", described(true)).put("events", events).put("minutes", minutes).put("seed", seed)
+            .put("lang", (AppCompatDelegate.getApplicationLocales()[0] ?: Locale.getDefault()).language)
+        val asked = minutes to seed
+        Engine.fire("ideas", args) { result -> if (asked == minutes to seed && result.has("blocks")) found = result }
+    }
+    Column {
+        ProCard {
+            Text(stringResource(R.string.idea_time), color = Ink, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                found?.optJSONArray("times").objects().forEach { time ->
+                    Chip(time.optString("label"), time.optInt("minutes") == minutes) { minutes = time.optInt("minutes") }
+                }
+            }
+            TextButton(onClick = { seed++ }) { Text(stringResource(R.string.idea_more), fontWeight = FontWeight.Bold) }
+        }
+        val blocks = found?.optJSONArray("blocks").objects()
+        if (blocks.isEmpty()) Box(Modifier.fillMaxWidth().padding(60.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+        blocks.forEach { InsightCard(it) }
+        Spacer(Modifier.height(20.dp))
     }
 }
 
@@ -157,7 +201,8 @@ private fun InsightCard(block: JSONObject) = ProCard {
         if (block.optBoolean("playall")) IconButton(onClick = {
             val paths = items.map { it.optString("path") }
             val entries = paths.mapNotNull { path -> Engine.entries.firstOrNull { it.path == path && it.exists } }
-            if (entries.isNotEmpty()) AudioConnection.play(entries)
+            if (entries.isNotEmpty() && entries.all { it.isVideo }) VideoState.play(context, entries.map { File(it.path) }, 0)
+            else if (entries.isNotEmpty()) AudioConnection.play(entries)
         }) { Icon(Icons.Rounded.PlayCircle, stringResource(R.string.di_play_all), tint = accent, modifier = Modifier.size(34.dp)) }
     }
     val big = block.optString("big")

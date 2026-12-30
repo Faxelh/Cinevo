@@ -132,6 +132,13 @@ def op_insights(args):
     return insights.build(args)
 
 
+def op_ideas(args):
+    """« Idées du moment » : quoi lancer selon le temps libre. Le Coffre n'est jamais proposé."""
+    from faxel.core import ideas
+    kept = {name: [v for v in args.get(name) or [] if isinstance(v, dict) and not _hidden(v.get("path") or "")] for name in ("videos", "songs")}
+    return ideas.build({**args, **kept})
+
+
 def op_engine_rehearse(args):
     """Essais automatiques seulement : la mise à jour du moteur marcherait-elle sur ce système ?"""
     from faxel.core import config, engine_update

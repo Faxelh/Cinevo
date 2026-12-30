@@ -157,7 +157,8 @@ class Discoveries(QWidget):
         blocks = result.get("blocks")
         if not blocks:
             return
-        self.on_level(result["level"])
+        if self.on_level:
+            self.on_level(result["level"])
         if result == self.known:             # rien n'a changé : on ne redessine pas
             return
         self.known = result
@@ -277,5 +278,102 @@ class Discoveries(QWidget):
             self.window_.toast(L("Ce fichier n'est plus dans la bibliothèque."))
         elif len(found) == 1:
             self.window_.play_path(found[0])
+        elif all(self._is_video(path) for path in found):
+            self.window_.play_videos(found, 0)
         else:
             self.window_.play_audio(found, 0)
+
+    def _is_video(self, path):
+        from ..util import is_audio
+        entry = next((e for e in (self.window_.engine.library or {}).get("entries") or [] if e.get("filepath") == path), None)
+        return bool(entry) and not is_audio(entry)
+
+
+class Ideas(Discoveries):
+    """« Idées du moment » : quoi lancer selon le temps libre (faxel.core.ideas), avec les mêmes cartes."""
+
+    def __init__(self, window):
+        super().__init__(window, None)
+        import random
+        self.minutes, self.seed, self.asked = int(QSettings().value("ideaMinutes", 30) or 30), random.randint(1, 10 ** 6), 0
+        bar = QFrame()
+        bar.setObjectName("card")
+        box = QVBoxLayout(bar)
+        box.setContentsMargins(18, 14, 18, 16)
+        name = _label(L("Combien de temps avez-vous ?"))
+        name.setObjectName("section")
+        box.addWidget(name)
+        self.row = QHBoxLayout()
+        box.addLayout(self.row)
+        self.outer.addWidget(bar)
+        self.outer.setSpacing(12)
+        self.buttons = {}
+
+    def refresh(self):
+        from ..suitcase import library_videos
+        engine = self.window_.engine
+        library = engine.library or {}
+        hidden = {item.get("filepath") for item in library.get("vault") or []}
+        facts = {entry.get("filepath"): entry for entry in library.get("entries") or []}
+        videos = library_videos(self.window_)
+        for video in videos:
+            video.update(uploader=facts[video["path"]].get("uploader") or "", date=facts[video["path"]].get("date") or "")
+        from ..util import is_audio
+        songs = [{"path": path, "title": entry.get("title") or "", "duration": entry.get("duration") or 0, "uploader": entry.get("uploader") or "", "date": entry.get("date") or ""}
+                 for path, entry in facts.items() if path and path not in hidden and is_audio(entry) and entry.get("exists", True) and not entry.get("is_folder")]
+        self.asked += 1
+        turn = self.asked
+        engine.call_async("ideas", lambda result: turn == self.asked and self._found(result), videos=videos, songs=songs,
+                          events=[dict(e) for e in self.window_.space.journal.events], minutes=self.minutes, seed=self.seed, lang=i18n.code())
+
+    def _found(self, result):
+        if not self.buttons and result.get("times"):
+            for time in result["times"]:
+                button = QPushButton(time["label"])
+                button.setCheckable(True)
+                button.setStyleSheet(theme.toggle())
+                button.clicked.connect(lambda _c=False, m=time["minutes"]: self._choose(m))
+                self.row.addWidget(button)
+                self.buttons[time["minutes"]] = button
+            more = QPushButton(L("Autres idées"))
+            more.setObjectName("primary")
+            more.clicked.connect(self._again)
+            self.row.addWidget(more)
+            self.row.addStretch(1)
+        for minutes, button in self.buttons.items():
+            button.setChecked(minutes == self.minutes)
+        self._show(result)
+
+    def _choose(self, minutes):
+        self.minutes = minutes
+        QSettings().setValue("ideaMinutes", minutes)
+        self.refresh()
+
+    def _again(self):
+        self.seed += 1
+        self.refresh()
+
+
+class IdeasDialog(QDialog):
+    def __init__(self, window):
+        super().__init__(window)
+        from PySide6.QtWidgets import QScrollArea
+        self.setWindowTitle(L("Idées du moment"))
+        self.resize(900, 720)
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(0, 0, 0, 0)
+        scroll = QScrollArea()
+        scroll.setWidgetResizable(True)
+        scroll.setFrameShape(QFrame.Shape.NoFrame)
+        inside = QWidget()
+        column = QVBoxLayout(inside)
+        column.setContentsMargins(22, 20, 22, 20)
+        self.ideas = Ideas(window)
+        column.addWidget(self.ideas)
+        column.addStretch(1)
+        scroll.setWidget(inside)
+        layout.addWidget(scroll)
+        # Une lecture lancée depuis ici : la fenêtre s'efface devant le lecteur.
+        play = self.ideas._play
+        self.ideas._play = lambda paths: (play(paths), self.accept())
+        self.ideas.refresh()

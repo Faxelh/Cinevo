@@ -1958,4 +1958,8 @@ let RU: [String: String] = [
     "Des sous-titres sont déjà en cours de création. Attendez la fin, ou arrêtez-les.": "Субтитры уже создаются. Дождитесь окончания или остановите.",
     "Arrêté avant la première phrase : il n'y a rien à garder.": "Остановлено до первой фразы: сохранять нечего.",
     "Sous-titres prêts pour « {title} ».": "Субтитры готовы для «{title}».",
+    "Idées du moment": "Идеи на сейчас",
+    "Quoi lancer, selon votre temps libre": "Что включить, исходя из свободного времени",
+    "Combien de temps avez-vous ?": "Сколько у вас времени?",
+    "Autres idées": "Другие идеи",
 ]

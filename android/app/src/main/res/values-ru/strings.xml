@@ -1470,4 +1470,8 @@
     <string name="near_no_scan">Сканер QR недоступен, или это был не код Cinevo. Введите код.</string>
     <string name="sp_busy">Субтитры уже создаются.</string>
     <string name="sp_stopped">Остановлено до первой фразы: сохранять нечего.</string>
+    <string name="idea_title">Идеи на сейчас</string>
+    <string name="idea_text">Что включить, исходя из свободного времени</string>
+    <string name="idea_time">Сколько у вас времени?</string>
+    <string name="idea_more">Другие идеи</string>
 </resources>

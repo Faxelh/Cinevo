@@ -1,5 +1,33 @@
 [
   {
+    "date": "2026-12-30T16:02:21Z",
+    "titre": "Nouveautés du 30 décembre",
+    "titre_en": "What's new on December 30",
+    "titre_es": "Novedades del 30 de diciembre",
+    "titre_de": "Neu am 30. Dezember",
+    "titre_ru": "Новое 30 декабря",
+    "items": [
+      {
+        "plateforme": "tous",
+        "texte": "Mon espace › Idées du moment : dites combien de temps vous avez, Cinevo compose un programme qui tient dedans, sans jamais dépasser",
+        "en": "My space › Ideas for now: say how much time you have and Cinevo builds a programme that fits, never longer",
+        "es": "Mi espacio › Ideas del momento: di cuánto tiempo tienes y Cinevo prepara un programa que cabe, sin pasarse nunca",
+        "de": "Mein Bereich › Ideen für jetzt: Sag, wie viel Zeit du hast, und Cinevo stellt ein passendes Programm zusammen, nie länger",
+        "ru": "Моё пространство › Идеи на сейчас: укажите, сколько у вас времени, и Cinevo составит программу, которая точно уложится",
+        "date": "2026-12-30T16:02:21Z"
+      },
+      {
+        "plateforme": "tous",
+        "texte": "Toujours dans Idées du moment : la pioche quand vous hésitez, les vidéos presque finies, celles jamais ouvertes, une radio qui mêle favoris et oubliés, et d'autres titres des auteurs que vous aimez",
+        "en": "Also in Ideas for now: a lucky draw, almost finished videos, ones never opened, a radio mixing favourites and forgotten songs, and more from authors you like",
+        "es": "También en Ideas del momento: una elección al azar, vídeos casi terminados, los nunca abiertos, una radio que mezcla favoritos y olvidados, y más de los autores que te gustan",
+        "de": "Ebenfalls dort: ein Glücksgriff, fast fertige und nie geöffnete Videos, ein Radio aus Lieblings- und vergessenen Songs und mehr von Autoren, die du magst",
+        "ru": "Там же: выбор наугад, почти досмотренное, ни разу не открытое, радио из любимых и забытых треков и другое от любимых авторов",
+        "date": "2026-12-30T16:02:21Z"
+      }
+    ]
+  },
+  {
     "date": "2026-12-29T22:24:16Z",
     "titre": "Nouveautés du 29 décembre",
     "titre_en": "What's new on December 29",

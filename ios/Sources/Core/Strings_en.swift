@@ -1958,4 +1958,8 @@ let EN: [String: String] = [
     "Des sous-titres sont déjà en cours de création. Attendez la fin, ou arrêtez-les.": "Subtitles are already being created. Wait until they finish, or stop them.",
     "Arrêté avant la première phrase : il n'y a rien à garder.": "Stopped before the first sentence: there is nothing to keep.",
     "Sous-titres prêts pour « {title} ».": "Subtitles ready for “{title}”.",
+    "Idées du moment": "Ideas for now",
+    "Quoi lancer, selon votre temps libre": "What to play, based on your free time",
+    "Combien de temps avez-vous ?": "How much time do you have?",
+    "Autres idées": "More ideas",
 ]

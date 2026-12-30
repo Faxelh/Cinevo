@@ -11,6 +11,24 @@ from .util import clock, is_audio, size
 ROLE = Qt.ItemDataRole.UserRole
 
 
+def library_videos(window):
+    """Les vidéos de la bibliothèque, sans le Coffre, avec ce qu'il en reste à voir."""
+    library = window.engine.library or {}
+    hidden = {item.get("filepath") for item in library.get("vault") or []}
+    lived = {}
+    for event in window.space.journal.events:
+        lived[event["path"]] = lived.get(event["path"], 0) + event["seconds"]
+    found = []
+    for entry in library.get("entries") or []:
+        path, length = entry.get("filepath") or "", float(entry.get("duration") or 0)
+        if not path or path in hidden or is_audio(entry) or not entry.get("exists", True) or entry.get("is_folder"):
+            continue
+        position = int(QSettings().value("pos/" + path, 0) or 0) / 1000
+        found.append({"path": path, "title": entry.get("title") or os.path.basename(path), "thumbnail": entry.get("thumbnail") or "",
+                      "duration": length, "position": position, "watched": not position and length > 0 and lived.get(path, 0) >= length * 0.8})
+    return found
+
+
 class SuitcaseDialog(QDialog):
     def __init__(self, window):
         super().__init__(window)
@@ -59,20 +77,7 @@ class SuitcaseDialog(QDialog):
         return (self.hours.value() * 60 + self.minutes.value()) * 60
 
     def _videos(self):
-        library = self.engine.library or {}
-        hidden = {item.get("filepath") for item in library.get("vault") or []}
-        lived = {}
-        for event in self.window_.space.journal.events:
-            lived[event["path"]] = lived.get(event["path"], 0) + event["seconds"]
-        found = []
-        for entry in library.get("entries") or []:
-            path, length = entry.get("filepath") or "", float(entry.get("duration") or 0)
-            if not path or path in hidden or is_audio(entry) or not entry.get("exists", True) or entry.get("is_folder"):
-                continue
-            position = int(QSettings().value("pos/" + path, 0) or 0) / 1000
-            found.append({"path": path, "title": entry.get("title") or os.path.basename(path), "thumbnail": entry.get("thumbnail") or "",
-                          "duration": length, "position": position, "watched": not position and length > 0 and lived.get(path, 0) >= length * 0.8})
-        return found
+        return library_videos(self.window_)
 
     def _add(self, text, data, on):
         row = QListWidgetItem(text)

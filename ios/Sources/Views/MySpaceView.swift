@@ -84,6 +84,9 @@ struct MySpaceView: View {
                 }
             } header: { Text(L("Mes contenus")) }
             Section {
+                NavigationLink(value: SettingsPage.ideas) {
+                    SpaceRow(icon: "lightbulb.fill", title: L("Idées du moment"), detail: L("Quoi lancer, selon votre temps libre"))
+                }
                 NavigationLink(value: SettingsPage.discover) {
                     SpaceRow(icon: "sparkles", title: L("Découvertes"), detail: L("Bilan, niveau, succès, défi du jour"))
                 }

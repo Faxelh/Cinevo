@@ -1470,4 +1470,8 @@
     <string name="near_no_scan">The QR scanner is not available, or it was not a Cinevo code. Type the code.</string>
     <string name="sp_busy">Subtitles are already being created.</string>
     <string name="sp_stopped">Stopped before the first sentence: there is nothing to keep.</string>
+    <string name="idea_title">Ideas for now</string>
+    <string name="idea_text">What to play, based on your free time</string>
+    <string name="idea_time">How much time do you have?</string>
+    <string name="idea_more">More ideas</string>
 </resources>
