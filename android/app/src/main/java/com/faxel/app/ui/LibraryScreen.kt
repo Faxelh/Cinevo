@@ -126,6 +126,13 @@ object LibraryModel {
     var videoSort by mutableStateOf("recent")
     /** Sélection de plusieurs éléments (clé = chemin du fichier). */
     val selection = SelectionState()
+
+    /** Ouvre une rubrique depuis son début. */
+    fun show(wanted: Section) {
+        folder = null; playlist = null; series = null; gallery = null
+        query = ""; searching = false
+        section = wanted
+    }
 }
 
 /** Fichiers à exporter pour un élément (les photos d'une publication sont dans un dossier). */
@@ -187,14 +194,15 @@ fun LibraryScreen(onOpenAudio: () -> Unit) {
     val selection = model.selection
     BackHandler(
         enabled = model.folder != null || model.playlist != null || model.gallery != null ||
-            model.series != null || selection.active,
+            model.series != null || selection.active || TabReturn.library != null,
     ) {
         when {
             selection.active -> selection.finish()
             model.gallery != null -> model.gallery = null
             model.playlist != null -> model.playlist = null
             model.series != null -> model.series = null
-            else -> model.folder = null
+            model.folder != null -> model.folder = null
+            else -> TabReturn.fromLibrary()
         }
     }
     model.gallery?.let { path ->
@@ -367,9 +375,12 @@ private fun Header(context: Context, canSelect: Boolean) {
             else -> stringResource(R.string.tab_library)
         }
         Row(Modifier.fillMaxWidth().statusBarsPadding().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            if (model.folder != null || model.playlist != null || model.series != null) {
-                IconButton(onClick = { model.folder = null; model.playlist = null; model.series = null }) {
-                    Icon(Icons.AutoMirrored.Rounded.ArrowBack, null, tint = accent)
+            val inside = model.folder != null || model.playlist != null || model.series != null
+            if (inside || TabReturn.library != null) {
+                IconButton(onClick = {
+                    if (inside) { model.folder = null; model.playlist = null; model.series = null } else TabReturn.fromLibrary()
+                }) {
+                    Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.set_back), tint = accent)
                 }
             }
             Text(title, color = Ink, fontSize = 26.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis,

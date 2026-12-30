@@ -204,8 +204,14 @@ enum class SettingsPage(
 object SettingsNav {
     var pages by mutableStateOf(listOf<SettingsPage>())
     fun open(page: SettingsPage) { pages = pages + page }
-    fun back() { pages = pages.dropLast(1) }
-    fun home() { pages = emptyList() }
+    fun back() {
+        pages = pages.dropLast(1)
+        if (pages.isEmpty() && TabReturn.settings != null) {
+            TabReturn.request = TabReturn.settings
+            TabReturn.settings = null
+        }
+    }
+    fun home() { pages = emptyList(); TabReturn.settings = null }
 }
 
 /** `active` : faux quand un autre écran (lecteur, recherche) est ouvert par-dessus. */

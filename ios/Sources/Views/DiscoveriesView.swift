@@ -505,7 +505,7 @@ struct LiveProfileHeader: View {
         HStack(spacing: 16) {
             EditablePhoto(size: 78, progress: center.level > 0 ? center.progress : nil)
             VStack(alignment: .leading, spacing: 4) {
-                Button { SettingsNavigator.shared.path.append(.profile) } label: {
+                Button { SettingsNavigator.shared.open(.profile) } label: {
                     HStack(spacing: 6) {
                         Text(name.isEmpty ? L("Votre nom") : name).font(.ui(size: 21, weight: .bold)).lineLimit(1)
                         Image(systemName: "pencil").font(.ui(size: 13, weight: .semibold)).foregroundColor(.secondary)
@@ -522,7 +522,7 @@ struct LiveProfileHeader: View {
                 }
                 if !bio.isEmpty { Text(bio).font(.ui(size: 13)).foregroundColor(.secondary).lineLimit(3) }
                 if center.level > 0 {
-                    Button { SettingsNavigator.shared.path.append(.discover) } label: {
+                    Button { SettingsNavigator.shared.open(.discover) } label: {
                         Label(center.levelName, systemImage: "star.circle.fill")
                             .font(.ui(size: 12, weight: .semibold)).foregroundColor(.brand).lineLimit(1)
                             .padding(.horizontal, 10).padding(.vertical, 5).background(Color.brand.opacity(0.13), in: Capsule())

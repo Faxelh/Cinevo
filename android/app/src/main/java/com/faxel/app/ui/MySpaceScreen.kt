@@ -164,7 +164,8 @@ fun SpaceHeader(size: Dp, modifier: Modifier = Modifier) {
 @Composable
 fun MySpacePage() {
     fun library(section: Section) {
-        LibraryModel.section = section
+        LibraryModel.show(section)
+        TabReturn.library = Tab.Settings
         SpaceNav.library = true
     }
     Column {
@@ -219,6 +220,22 @@ fun HelpRows() {
 /** Demande d'ouvrir la Bibliothèque depuis « Mon espace » (suivie par l'écran principal). */
 object SpaceNav {
     var library by mutableStateOf(false)
+}
+
+/** L'onglet d'où l'on est venu : « retour » y ramène, au lieu de rester dans l'onglet ouvert. */
+object TabReturn {
+    var library by mutableStateOf<Tab?>(null)
+    var settings by mutableStateOf<Tab?>(null)
+    /** Onglet demandé ; Root l'affiche. */
+    var request by mutableStateOf<Tab?>(null)
+
+    fun fromLibrary() { request = library; library = null }
+
+    /** Un autre onglet est affiché : ce qui n'a plus de sens est oublié. */
+    fun shown(tab: Tab) {
+        if (tab != Tab.Library) library = null
+        if (tab != Tab.Settings && !(tab == Tab.Library && library == Tab.Settings)) settings = null
+    }
 }
 
 // MARK: Historique

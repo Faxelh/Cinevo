@@ -128,8 +128,17 @@ final class AppModel: ObservableObject {
         didSet { if tab != .browser { UserDefaults.standard.set(tab.rawValue, forKey: "lastTab") } }
     }
     @Published var libraryPath: [LibraryRoute] = AppModel.loadPath("libraryPath") {
-        didSet { AppModel.savePath(libraryPath, "libraryPath") }
+        didSet {
+            AppModel.savePath(libraryPath, "libraryPath")
+            // Venu d'un autre onglet : revenir en arrière y ramène.
+            if libraryPath.isEmpty, let origin = libraryOrigin {
+                libraryOrigin = nil
+                DispatchQueue.main.async { self.tab = origin }
+            }
+        }
     }
+    /// L'onglet d'où la Bibliothèque a été ouverte (le Coffre depuis l'Accueil).
+    var libraryOrigin: AppTab?
     @Published var homePath: [LibraryRoute] = AppModel.loadPath("homePath") {
         didSet { AppModel.savePath(homePath, "homePath") }
     }
@@ -1228,8 +1237,9 @@ final class AppModel: ObservableObject {
     func openVault() {
         unlockVault { [weak self] in
             guard let self = self else { return }
-            self.tab = .library
+            self.libraryOrigin = self.tab == .library ? nil : self.tab
             self.libraryPath = [.vault]
+            self.tab = .library
         }
     }
 

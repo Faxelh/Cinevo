@@ -4,11 +4,27 @@ import SwiftUI
 /// alors reconstruit), et remis au début quand on touche de nouveau l'onglet Réglages.
 final class SettingsNavigator: ObservableObject {
     static let shared = SettingsNavigator()
-    @Published var path: [SettingsPage] = []
+    /// Pages des Réglages, et listes de la Bibliothèque ouvertes depuis « Mon espace » (favoris, playlists).
+    @Published var path = NavigationPath()
+    /// L'onglet d'où l'on est venu : revenir en arrière jusqu'au bout y ramène.
+    var origin: AppTab?
+
+    func open(_ page: SettingsPage) { path.append(page) }
+
+    func home() {
+        origin = nil
+        path = NavigationPath()
+    }
+
+    func come(from tab: AppTab, to page: SettingsPage) {
+        origin = tab
+        path = NavigationPath([page])
+    }
 }
 
 /// Onglet Réglages : une page courte, rangée du plus utile au plus rare, qui mène aux sous-pages.
 struct SettingsView: View {
+    @EnvironmentObject private var model: AppModel
     @ObservedObject private var updater = Updater.shared
     @ObservedObject private var navigator = SettingsNavigator.shared
     @State private var search = ""
@@ -24,6 +40,12 @@ struct SettingsView: View {
             .searchable(text: $search, placement: .navigationBarDrawer(displayMode: .always), prompt: L("Rechercher un réglage"))
             .navigationTitle(L("Réglages"))
             .navigationDestination(for: SettingsPage.self) { SettingsPageView(page: $0) }
+            .libraryDestinations()
+        }
+        .onChange(of: navigator.path.count) { count in
+            guard count == 0, let origin = navigator.origin else { return }
+            navigator.origin = nil
+            model.tab = origin
         }
         .modifier(SettingsEffects())
     }

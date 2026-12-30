@@ -456,9 +456,8 @@ struct SeriesStrip: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Button {
-                model.libraryPath.append(.series)
-            } label: {
+            // Un lien, et non un saut : la page s'ouvre là où l'on est (Accueil ou Bibliothèque).
+            NavigationLink(value: LibraryRoute.series) {
                 HStack(spacing: 4) {
                     Text(L("Séries"))
                         .font(.ui(size: 20, weight: .bold))

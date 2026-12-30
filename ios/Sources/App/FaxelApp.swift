@@ -243,7 +243,9 @@ struct RootView: View {
         .onChange(of: model.tab) { tab in
             if tab != .library {
                 model.lockVault()
+                model.libraryOrigin = nil
             }
+            if tab != .settings { SettingsNavigator.shared.origin = nil }
         }
         // Historique des nouveautés : « Essayer » ouvre l'écran de la fonction.
         .onReceive(NotificationCenter.default.publisher(for: ChangeDestination.opened)) { note in
@@ -255,7 +257,7 @@ struct RootView: View {
                 case .bibliotheque: model.tab = .library
                 case .telecharger: model.tab = .download
                 case .reglages:
-                    SettingsNavigator.shared.path = []
+                    SettingsNavigator.shared.home()
                     model.tab = .settings
                 case .navigateur: break
                 }
@@ -315,7 +317,7 @@ struct RootView: View {
             DockEntry(id: 2, icon: "storefront.fill", label: L("Télécharger"), selected: model.tab == .download && idle, badge: activeCount) { model.tab = .download },
             DockEntry(id: 3, icon: nil, label: L("Réglages"), selected: model.tab == .settings && idle) {
                 // Déjà dans les Réglages : on revient à la première page.
-                if model.tab == .settings && idle { SettingsNavigator.shared.path = [] }
+                if model.tab == .settings && idle { SettingsNavigator.shared.home() }
                 model.tab = .settings
             },
             DockEntry(id: 4, icon: "globe", label: L("Navigateur"), selected: model.showBrowser && !showQueue && !showCompression) {

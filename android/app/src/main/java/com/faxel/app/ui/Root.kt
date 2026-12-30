@@ -183,6 +183,14 @@ fun FaxelRoot() {
         }
     }
 
+    // « Retour » à la première page d'un onglet ramène à l'Accueil, au lieu de fermer Cinevo.
+    // Placé avant les autres : ceux des écrans ouverts passent d'abord.
+    BackHandler(enabled = tab != Tab.Home) { tab = Tab.Home }
+    LaunchedEffect(tab) { TabReturn.shown(tab) }
+    LaunchedEffect(TabReturn.request) {
+        TabReturn.request?.let { tab = it; TabReturn.request = null }
+    }
+
     BackHandler(enabled = audioOpen || searchOpen || (tab == Tab.Browser && Browser.canGoBack)) {
         when {
             audioOpen -> audioOpen = false

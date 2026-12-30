@@ -143,7 +143,7 @@ struct HomeView: View {
             }
             .buttonStyle(.plain)
             Button {
-                SettingsNavigator.shared.path = [.space]
+                SettingsNavigator.shared.come(from: .home, to: .space)
                 model.tab = .settings
             } label: {
                 ProfilePhoto(size: 72, placeholder: AppIconOption.currentPreview)
@@ -394,8 +394,7 @@ struct HomeView: View {
         case .newest:
             if let track = model.recentlyAdded.first { model.play([track], start: 0) }
         case .series:
-            model.tab = .library
-            model.libraryPath = [.series]
+            model.homePath.append(.series)
         case .compress:
             toolSheet = .compress
         case .download:

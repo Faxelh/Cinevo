@@ -70,10 +70,10 @@ struct MySpaceView: View {
                 }
             } header: { Text("Cinevo Pro") }
             Section {
-                Button { open([.favorites]) } label: {
+                NavigationLink(value: LibraryRoute.favorites) {
                     SpaceRow(icon: "heart.fill", title: L("Favoris"), detail: L("Ce que vous avez aimé"), value: count(model.favorites.count))
                 }
-                Button { open([.playlists]) } label: {
+                NavigationLink(value: LibraryRoute.playlists) {
                     SpaceRow(icon: "music.note.list", title: L("Mes playlists"), detail: L("Vos listes, dans l'ordre que vous voulez"), value: count(model.playlists.count))
                 }
                 NavigationLink(value: SettingsPage.history) {
@@ -131,11 +131,6 @@ struct MySpaceView: View {
     }
 
     private func count(_ n: Int) -> String? { n > 0 ? "\(n)" : nil }
-
-    private func open(_ path: [LibraryRoute]) {
-        model.libraryPath = path
-        model.tab = .library
-    }
 }
 
 // MARK: - Historique
