@@ -148,6 +148,10 @@ class SettingsPage(QWidget):
         self.quality.setCurrentIndex(max(0, self.quality.findData(QSettings().value("defaultQuality", "1080p"))))
         self.quality.currentIndexChanged.connect(lambda _i: QSettings().setValue("defaultQuality", self.quality.currentData()))
         form.addRow(L("Qualité par défaut"), self.quality)
+        self.ask_format = QCheckBox(L("Toujours demander : vidéo ou son ?"))
+        self.ask_format.setChecked(QSettings().value("askFormat", True, type=bool))
+        self.ask_format.toggled.connect(lambda on: QSettings().setValue("askFormat", on))
+        form.addRow("", self.ask_format)
         self.voice = QComboBox()
         self.voice.addItem(L("Voix d'origine"), "original")
         for code in ("fr", "en", "es", "pt", "de", "it", "ar"):

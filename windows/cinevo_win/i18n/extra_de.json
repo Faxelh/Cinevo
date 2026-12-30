@@ -379,5 +379,6 @@
 "Mains libres : ajoutez la reconnaissance vocale de votre langue dans Windows (Paramètres › Heure et langue › Voix).": "Freihändig: Fügen Sie die Spracherkennung Ihrer Sprache in Windows hinzu (Einstellungen › Zeit und Sprache › Spracherkennung).",
 "Ouvrir la corbeille": "Papierkorb öffnen",
 "Mettre {count} fichier(s) à la corbeille ? Ils y restent 30 jours.": "{count} Datei(en) in den Papierkorb legen? Sie bleiben dort 30 Tage.",
-"Effacer {count} fichier(s) ? Cette action est définitive.": "{count} Datei(en) löschen? Das kann nicht rückgängig gemacht werden."
+"Effacer {count} fichier(s) ? Cette action est définitive.": "{count} Datei(en) löschen? Das kann nicht rückgängig gemacht werden.",
+"Toujours demander : vidéo ou son ?": "Immer fragen: Video oder Ton?"
 }

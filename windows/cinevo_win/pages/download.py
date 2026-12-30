@@ -13,6 +13,7 @@ from ..i18n import L
 from ..util import FlowLayout, clock, icon_button, placeholder, rounded
 from ..sites import SITES, badge
 from .analysis import AnalysisCard
+from .format import FormatChoice
 from .recognize import RecognizeTab
 
 LINK = re.compile(r"https?://[^\s<>\"']+")
@@ -153,6 +154,10 @@ class DownloadPage(QWidget):
         choose.clicked.connect(self._choose)
         row.addWidget(choose)
         box.addLayout(row)
+        # Visible avant même l'analyse : ce qui sera pris, vidéo ou son.
+        self.format = FormatChoice()
+        self.format.changed.connect(lambda: self.card.prefer(*self.format.value()))
+        box.addWidget(self.format)
         sites = QWidget()
         flow = FlowLayout(sites, 8)
         for name, url, color in SITES:
@@ -280,8 +285,7 @@ class DownloadPage(QWidget):
         text = self.link.text().strip()
         if not text:
             return
-        media = QSettings().value("defaultMedia", "video")
-        quality = QSettings().value("defaultQuality", "1080p") if media == "video" else None
+        media, quality = self.format.value()
         self.engine.download_text(text, media, quality)
         self._close_card()
         self.window_.toast(L("Ajouté à la file d'attente."))

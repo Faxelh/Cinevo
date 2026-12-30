@@ -379,5 +379,6 @@
 "Mains libres : ajoutez la reconnaissance vocale de votre langue dans Windows (Paramètres › Heure et langue › Voix).": "Без рук: добавьте распознавание речи для вашего языка в Windows (Параметры › Время и язык › Голосовые функции).",
 "Ouvrir la corbeille": "Открыть корзину",
 "Mettre {count} fichier(s) à la corbeille ? Ils y restent 30 jours.": "Переместить в корзину файлов: {count}? Они хранятся там 30 дней.",
-"Effacer {count} fichier(s) ? Cette action est définitive.": "Стереть файлов: {count}? Это нельзя отменить."
+"Effacer {count} fichier(s) ? Cette action est définitive.": "Стереть файлов: {count}? Это нельзя отменить.",
+"Toujours demander : vidéo ou son ?": "Всегда спрашивать: видео или звук?"
 }

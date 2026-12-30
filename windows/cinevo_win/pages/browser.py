@@ -386,7 +386,7 @@ class BrowserPage(QWidget):
         self.download_button.setIcon(glyph_icon("download", "#FFFFFF"))
         self.download_button.setObjectName("primary")
         self.download_button.setToolTip(L("Télécharger la vidéo affichée tout de suite"))
-        self.download_button.clicked.connect(lambda: self.direct_download())
+        self.download_button.clicked.connect(lambda: self.ask_download())
         self.download_more = QToolButton()
         self.download_more.setText("▾")
         # Sans cela, Windows dessine une deuxième flèche par-dessus.
@@ -482,7 +482,7 @@ class BrowserPage(QWidget):
         self.float_download.setFixedSize(58, 58)
         self.float_download.setCursor(Qt.CursorShape.PointingHandCursor)
         self.float_download.setToolTip(L("Télécharger cette vidéo (clic droit : choisir le format)"))
-        self.float_download.clicked.connect(lambda: self.direct_download())
+        self.float_download.clicked.connect(lambda: self.ask_download())
         self.float_download.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         self.float_download.customContextMenuRequested.connect(
             lambda point: self._download_menu(self.float_download).exec(self.float_download.mapToGlobal(point)))
@@ -893,7 +893,17 @@ class BrowserPage(QWidget):
             callback(result if isinstance(result, str) and result.startswith("http") else fallback)
         self.view.page().runJavaScript(PROBE, 0, got)
 
-    def direct_download(self, media=None, quality=None):
+    def ask_download(self):
+        """Vidéo ou son ? (sauf si la question a été coupée)"""
+        from .format import FormatDialog, asks
+        if not asks():
+            self.direct_download()
+            return
+        title = self.view.title() or ""
+        # L'adresse est relevée au clic : dans un fil de reels, la page a pu avancer pendant la question.
+        self._probe(lambda url: FormatDialog(self.window_, url, title, lambda media, quality: self.direct_download(media, quality, url)).open())
+
+    def direct_download(self, media=None, quality=None, url=None):
         """Télécharge la vidéo affichée sans quitter le navigateur."""
         media = media or QSettings().value("defaultMedia", "video")
         if media == "video" and quality is None:
@@ -912,7 +922,10 @@ class BrowserPage(QWidget):
             self._paint_float(0.0)
             self.window_.engine.download(url, media, quality if media == "video" else None, callback=queued)
             self.window_.toast(L("Téléchargement lancé : vous pouvez continuer à naviguer."))
-        self._probe(go)
+        if url:
+            go(url)
+        else:
+            self._probe(go)
 
     def _download(self):
         def go(url):

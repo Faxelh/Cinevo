@@ -526,6 +526,7 @@ private fun DownloadsPage() {
             Prefs.defaultQuality.value = it
             DownloadModel.quality = it
         }
+        Toggle(stringResource(R.string.fmt_ask), stringResource(R.string.fmt_ask_hint), Prefs.askFormat.value) { Prefs.askFormat.value = it }
         val max = Engine.settings.optInt("max_parallel", 2)
         ChoiceText(stringResource(R.string.parallel), (1..8).map { "$it" to "$it" }, "$max") { Engine.setSetting("max_parallel", it.toInt()) }
         Toggle(stringResource(R.string.one_tap_share), stringResource(R.string.one_tap_share_hint), Prefs.oneTapShare.value) { Prefs.oneTapShare.value = it }

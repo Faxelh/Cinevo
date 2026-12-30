@@ -75,6 +75,8 @@ object Prefs {
     val subtitleColor = StringPref("subtitleColor", "white")
     val theme = StringPref("theme", "dark")
     val askDownload = BoolPref("askDownload", true)
+    /** « Vidéo ou audio ? » avant chaque téléchargement du navigateur et de la recherche. */
+    val askFormat = BoolPref("askFormat", true)
     /** Bulle flottante des sons par-dessus les autres apps (comme dans Music). */
     val floatingBubble = BoolPref("floatingBubble", false)
     /** Téléchargement programmé : la file attend le Wi-Fi, la charge ou la nuit (22 h – 7 h). */

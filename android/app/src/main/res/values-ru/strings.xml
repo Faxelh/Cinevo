@@ -1477,4 +1477,8 @@
     <string name="tv_title">Моё ТВ</string>
     <string name="tv_text">Ваши каналы из вашей библиотеки</string>
     <string name="tv_hint">Ваши каналы идут без остановки: включите любой и попадёте в середину передачи. Нажмите на название, чтобы смотреть с начала.</string>
+    <string name="fmt_ask">Всегда спрашивать: видео или аудио?</string>
+    <string name="fmt_ask_hint">Перед каждой загрузкой из браузера или поиска.</string>
+    <string name="fmt_get_audio">Скачать аудио</string>
+    <string name="fmt_get_video">Скачать видео</string>
 </resources>

@@ -1285,10 +1285,9 @@ fun BrowserScreen(onDownload: () -> Unit, visible: Boolean = true) {
     fun queue(link: String) {
         Browser.videoPageAddress(link) { selected ->
             Browser.dismiss()
-            val media = Prefs.defaultMedia.value
-            val title = Browser.title.removeSuffix(" - YouTube").trim()
-            Engine.download(listOf(Triple(selected, title, null)), media, if (media == "audio") BEST else Prefs.defaultQuality.value)
-            android.widget.Toast.makeText(context, queuedText, android.widget.Toast.LENGTH_SHORT).show()
+            FormatAsk.start(selected, Browser.title.removeSuffix(" - YouTube").trim()) {
+                android.widget.Toast.makeText(context, queuedText, android.widget.Toast.LENGTH_SHORT).show()
+            }
         }
     }
 

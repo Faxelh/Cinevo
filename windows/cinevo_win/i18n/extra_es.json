@@ -379,5 +379,6 @@
 "Mains libres : ajoutez la reconnaissance vocale de votre langue dans Windows (Paramètres › Heure et langue › Voix).": "Manos libres: añade el reconocimiento de voz de tu idioma en Windows (Configuración › Hora e idioma › Voz).",
 "Ouvrir la corbeille": "Abrir la papelera",
 "Mettre {count} fichier(s) à la corbeille ? Ils y restent 30 jours.": "¿Mover {count} archivo(s) a la papelera? Se quedan 30 días.",
-"Effacer {count} fichier(s) ? Cette action est définitive.": "¿Borrar {count} archivo(s)? No se puede deshacer."
+"Effacer {count} fichier(s) ? Cette action est définitive.": "¿Borrar {count} archivo(s)? No se puede deshacer.",
+"Toujours demander : vidéo ou son ?": "Preguntar siempre: ¿vídeo o sonido?"
 }

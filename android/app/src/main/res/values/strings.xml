@@ -1479,4 +1479,8 @@
     <string name="tv_title">Ma TV</string>
     <string name="tv_text">Vos chaînes, faites avec votre bibliothèque</string>
     <string name="tv_hint">Vos chaînes tournent en continu : lancez-en une, vous arrivez en plein programme. Touchez un titre pour le voir depuis le début.</string>
+    <string name="fmt_ask">Toujours demander : vidéo ou audio ?</string>
+    <string name="fmt_ask_hint">Avant chaque téléchargement lancé du navigateur ou de la recherche.</string>
+    <string name="fmt_get_audio">Télécharger l\'audio</string>
+    <string name="fmt_get_video">Télécharger la vidéo</string>
 </resources>

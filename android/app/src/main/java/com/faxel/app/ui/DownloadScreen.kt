@@ -209,7 +209,10 @@ private fun LinkCard(onPaste: () -> String) {
             colors = OutlinedTextFieldDefaults.colors(unfocusedContainerColor = Surface1, focusedContainerColor = Surface1),
             modifier = Modifier.fillMaxWidth(),
         )
-        Spacer(Modifier.height(10.dp))
+        Spacer(Modifier.height(12.dp))
+        // Le choix d'abord, le bouton ensuite : on voit ce qui va être téléchargé.
+        MediaChoice(null)
+        Spacer(Modifier.height(12.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             // Un seul geste : coller le lien et lancer l'import avec les réglages par défaut.
             Box(
@@ -239,8 +242,6 @@ private fun LinkCard(onPaste: () -> String) {
                 shape = RoundedCornerShape(16.dp),
             ) { Text(stringResource(R.string.analyze)) }
         }
-        Spacer(Modifier.height(10.dp))
-        MediaChoice(null)
     }
 }
 
@@ -249,21 +250,10 @@ private fun LinkCard(onPaste: () -> String) {
 private fun MediaChoice(info: Analysis?) {
     val model = DownloadModel
     Column {
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (info == null || info.videoOk) Chip(stringResource(R.string.video), model.media == "video") { model.media = "video"; Prefs.defaultMedia.value = "video" }
-            if (info == null || info.audioOk) Chip(stringResource(R.string.audio), model.media == "audio") { model.media = "audio"; Prefs.defaultMedia.value = "audio" }
-        }
+        MediaButtons(model.media, info == null || info.videoOk, info == null || info.audioOk) { model.media = it; Prefs.defaultMedia.value = it }
         if (model.media == "video") {
-            Spacer(Modifier.height(8.dp))
-            val qualities = listOf(BEST) + (info?.qualities?.filter { it != BEST } ?: listOf("1080p", "720p", "480p", "360p"))
-            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                qualities.forEach { q ->
-                    Chip(if (q == BEST) stringResource(R.string.best) else q, model.quality == q) {
-                        model.quality = q
-                        Prefs.defaultQuality.value = q
-                    }
-                }
-            }
+            Spacer(Modifier.height(10.dp))
+            QualityRow(model.quality, info?.qualities) { model.quality = it; Prefs.defaultQuality.value = it }
         }
         if (info != null) SizeLine(info)
     }

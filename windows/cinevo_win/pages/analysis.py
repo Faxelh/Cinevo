@@ -186,6 +186,18 @@ class AnalysisCard(QFrame):
             button.setChecked(key == choice)
         self._paint_button()
 
+    def prefer(self, media, quality):
+        """Le choix fait au-dessus de la carte s'applique au lien déjà analysé."""
+        if not self.info or self.isHidden():
+            return
+        if media == "audio":
+            wanted = ("audio", None)
+        else:
+            videos = [q for m, q in self.buttons if m == "video"]
+            wanted = ("video", best_match(videos, quality)) if videos else None
+        if wanted in self.buttons:
+            self._choose(wanted)
+
     def _thumb_loaded(self, url):
         if self.info and url == self.info.get("thumbnail"):
             self._paint_thumb()

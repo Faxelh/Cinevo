@@ -144,6 +144,7 @@ fun FaxelRoot() {
     }
 
     NearSendDialog()
+    FormatSheet()
 
     // Bibliothèque de reconnaissance : remplie peu à peu, longtemps après l'ouverture, sans rien ralentir.
     LaunchedEffect(Engine.entries) {

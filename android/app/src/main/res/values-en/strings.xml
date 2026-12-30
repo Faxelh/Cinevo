@@ -1477,4 +1477,8 @@
     <string name="tv_title">My TV</string>
     <string name="tv_text">Your own channels, made from your library</string>
     <string name="tv_hint">Your channels never stop: start one and you join mid-programme. Tap a title to watch it from the beginning.</string>
+    <string name="fmt_ask">Always ask: video or audio?</string>
+    <string name="fmt_ask_hint">Before each download started from the browser or search.</string>
+    <string name="fmt_get_audio">Download audio</string>
+    <string name="fmt_get_video">Download video</string>
 </resources>

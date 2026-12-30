@@ -379,5 +379,6 @@
 "Mains libres : ajoutez la reconnaissance vocale de votre langue dans Windows (Paramètres › Heure et langue › Voix).": "Hands-free: add speech recognition for your language in Windows (Settings › Time & language › Speech).",
 "Ouvrir la corbeille": "Open trash",
 "Mettre {count} fichier(s) à la corbeille ? Ils y restent 30 jours.": "Move {count} file(s) to the trash? They stay there for 30 days.",
-"Effacer {count} fichier(s) ? Cette action est définitive.": "Erase {count} file(s)? This can't be undone."
+"Effacer {count} fichier(s) ? Cette action est définitive.": "Erase {count} file(s)? This can't be undone.",
+"Toujours demander : vidéo ou son ?": "Always ask: video or audio?"
 }

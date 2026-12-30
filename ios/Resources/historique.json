@@ -1,12 +1,30 @@
 [
   {
-    "date": "2026-12-30T20:28:32Z",
+    "date": "2026-12-30T22:27:11Z",
     "titre": "Nouveautés du 30 décembre",
     "titre_en": "What's new on December 30",
     "titre_es": "Novedades del 30 de diciembre",
     "titre_de": "Neu am 30. Dezember",
     "titre_ru": "Новое 30 декабря",
     "items": [
+      {
+        "plateforme": "android",
+        "texte": "Vidéo ou audio ? La question est maintenant posée avant chaque téléchargement lancé du navigateur ou de la recherche, comme sur iPhone. Sur la page Télécharger, le choix passe au-dessus du bouton, en grand",
+        "en": "Video or audio? You are now asked before each download started from the browser or search, as on iPhone. On the Download page the choice sits above the button, in large",
+        "es": "¿Vídeo o audio? Ahora se pregunta antes de cada descarga iniciada desde el navegador o la búsqueda, como en iPhone. En la página Descargar, la elección está encima del botón, en grande",
+        "de": "Video oder Audio? Vor jedem Download aus dem Browser oder der Suche wirst du nun gefragt, wie auf dem iPhone. Auf der Download-Seite steht die Auswahl groß über der Taste",
+        "ru": "Видео или аудио? Теперь вопрос задаётся перед каждой загрузкой из браузера или поиска, как на iPhone. На странице загрузки крупный выбор стоит над кнопкой",
+        "date": "2026-12-30T22:27:11Z"
+      },
+      {
+        "plateforme": "windows",
+        "texte": "Vidéo ou son ? Le choix est visible tout de suite sous le lien, et la question est posée quand vous téléchargez depuis le navigateur, comme sur iPhone",
+        "en": "Video or audio? The choice shows right under the link, and you are asked when downloading from the browser, as on iPhone",
+        "es": "¿Vídeo o sonido? La elección aparece justo debajo del enlace, y se pregunta al descargar desde el navegador, como en iPhone",
+        "de": "Video oder Ton? Die Auswahl steht direkt unter dem Link, und beim Download aus dem Browser wirst du gefragt, wie auf dem iPhone",
+        "ru": "Видео или звук? Выбор виден сразу под ссылкой, а при загрузке из браузера задаётся вопрос, как на iPhone",
+        "date": "2026-12-30T22:27:11Z"
+      },
       {
         "plateforme": "tous",
         "texte": "Mon espace › Ma TV : votre bibliothèque devient de vraies chaînes (Cinéma, Vidéos courtes, Ma radio, Nouveautés, Souvenirs, vos auteurs préférés). Elles tournent en continu avec un programme à heures fixes : vous arrivez en direct, ou vous reprenez un titre depuis le début",

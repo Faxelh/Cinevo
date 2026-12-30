@@ -1477,4 +1477,8 @@
     <string name="tv_title">Mi TV</string>
     <string name="tv_text">Tus canales, hechos con tu biblioteca</string>
     <string name="tv_hint">Tus canales nunca paran: abre uno y llegas a mitad del programa. Toca un título para verlo desde el principio.</string>
+    <string name="fmt_ask">Preguntar siempre: ¿vídeo o audio?</string>
+    <string name="fmt_ask_hint">Antes de cada descarga iniciada desde el navegador o la búsqueda.</string>
+    <string name="fmt_get_audio">Descargar el audio</string>
+    <string name="fmt_get_video">Descargar el vídeo</string>
 </resources>

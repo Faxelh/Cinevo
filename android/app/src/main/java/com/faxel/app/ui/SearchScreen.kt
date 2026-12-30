@@ -115,9 +115,7 @@ fun SearchScreen(onClose: () -> Unit) {
                     Engine.pendingAutoDownload = false
                     Engine.pendingLink = result.url
                 }, onDownload = {
-                    model.sent = model.sent + result.url
-                    Engine.download(listOf(Triple(result.url, result.title, "youtube")), Prefs.defaultMedia.value,
-                        if (Prefs.defaultMedia.value == "audio") BEST else Prefs.defaultQuality.value)
+                    FormatAsk.start(result.url, result.title, "youtube") { model.sent = model.sent + result.url }
                 })
             }
         }
