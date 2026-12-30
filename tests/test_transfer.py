@@ -59,7 +59,7 @@ class TransferTest(unittest.TestCase):
         url = self.sender._url(self.sender._code[0])
         self.assertTrue(self.ask(url))
         state = self.receiver.status()
-        self.assertEqual((state["phase"], state["peer"], state["files"]), ("asking", "Ama", [{"title": "Mon film", "size": len(self.data)}]))
+        self.assertEqual((state["phase"], state["peer"], state["files"]), ("asking", "Ama", [{"title": "Mon film", "size": len(self.data), "audio": False, "path": ""}]))
         time.sleep(0.3)
         self.assertEqual((os.listdir(self.inbox), self.sender.status()["done"]), ([], 0), "rien ne part avant l'accord")
         Path(self.inbox, "film é.mp4").write_bytes(b"deja la")
@@ -69,6 +69,33 @@ class TransferTest(unittest.TestCase):
         self.assertEqual(Path(self.inbox, "film é.mp4").read_bytes(), b"deja la")
         self.assertEqual(len(os.listdir(self.inbox)), 2)
         self.assertEqual(self.links[1].peers, {}, "les téléphones ne restent pas associés")
+
+    def test_progress_many_files(self):
+        files = []
+        for k in range(12):
+            path = os.path.join(self.root, f"son {k}.m4a")
+            Path(path).write_bytes(os.urandom(300_000 + k))
+            files.append({"path": path, "title": f"Son {k}"})
+        self.assertTrue(self.sender.offer(files))
+        self.assertTrue(self.ask(self.sender._url(self.sender._code[0])))
+        self.assertEqual({f["audio"] for f in self.receiver.status()["files"]}, {True})
+        self.assertEqual((self.receiver.status()["index"], self.receiver.status()["speed"]), (0, 0))
+        self.receiver.reply(True)
+        self.assertTrue(wait(lambda: self.receiver.status()["phase"] == "done" and self.sender.status()["phase"] == "done"))
+        for side in (self.sender, self.receiver):
+            state = side.status()
+            self.assertEqual((state["done"], state["index"], state["remaining"]), (state["total"], 12, 0))
+            self.assertGreater(state["seconds"], 0)
+        self.assertEqual(self.receiver.status()["count"], 12)
+        for file in files:
+            self.assertEqual(Path(self.inbox, os.path.basename(file["path"])).read_bytes(), Path(file["path"]).read_bytes())
+
+    def test_sending_twice_in_a_row(self):
+        for _ in range(2):
+            self.assertTrue(self.ask(self.offer()))
+            self.receiver.reply(True)
+            self.assertTrue(wait(lambda: self.receiver.status()["phase"] == "done" and self.sender.status()["phase"] == "done"))
+        self.assertEqual(len(os.listdir(self.inbox)), 2)
 
     def test_refused(self):
         self.assertTrue(self.ask(self.offer()))
@@ -135,12 +162,13 @@ class Bridge(unittest.TestCase):
         bridge._rescan()
         try:
             state = bridge.op_transfer({"do": "offer", "paths": [path, "/etc/passwd"]})
-            self.assertEqual((state["phase"], state["files"], len(state["qr"])), ("waiting", [{"title": "à envoyer", "size": 1}], 33))
+            self.assertEqual((state["phase"], [(f["title"], f["size"]) for f in state["files"]], len(state["qr"])), ("waiting", [("à envoyer", 1)], 33))
+            self.assertEqual(state["skipped"], 1, "le fichier écarté est compté, pas caché")
             bridge.op_transfer({"do": "cancel"})
             entry = next(e for e in bridge.op_library({})["entries"] if e["filepath"] == path)
             hidden = bridge.op_vault_add({"entry": entry})["filepath"]
             state = bridge.op_transfer({"do": "offer", "paths": [hidden, path]})
-            self.assertEqual((state["phase"], state["files"]), ("idle", []))
+            self.assertEqual((state["phase"], state["failure"], state["skipped"], state["files"]), ("failed", "fichiers", 2, []))
             self.assertIsNone(bridge.S.link._server, "plus rien n'écoute")
         finally:
             bridge.op_transfer({"do": "cancel"})

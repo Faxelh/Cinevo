@@ -1481,4 +1481,16 @@
     <string name="fmt_ask_hint">Перед каждой загрузкой из браузера или поиска.</string>
     <string name="fmt_get_audio">Скачать аудио</string>
     <string name="fmt_get_video">Скачать видео</string>
+    <string name="near_life">Ещё %1$s · действует один раз</string>
+    <string name="near_other">На другом телефоне</string>
+    <string name="near_step1">Та же сеть Wi-Fi, что и здесь, и открытый Cinevo.</string>
+    <string name="near_step2">Настройки › С телефона на телефон › Получить.</string>
+    <string name="near_step3">Отсканировать этот код и принять.</string>
+    <string name="near_skipped">Файлов, которые нельзя отправить: %1$d. Их нет в библиотеке Cinevo.</string>
+    <string name="near_network">Не удалось начать отправку в этой сети. Проверьте Wi-Fi и повторите.</string>
+    <string name="near_see">Открыть в библиотеке</string>
+    <string name="near_scan_text">Отсканируйте код с другого телефона.</string>
+    <string name="near_send_text">Выбрать видео и музыку</string>
+    <string name="near_receive_text">Отсканировать код другого телефона</string>
+    <string name="near_total">Файлов: %1$d, %2$s</string>
 </resources>

@@ -1481,4 +1481,16 @@
     <string name="fmt_ask_hint">Before each download started from the browser or search.</string>
     <string name="fmt_get_audio">Download audio</string>
     <string name="fmt_get_video">Download video</string>
+    <string name="near_life">%1$s left · works once</string>
+    <string name="near_other">On the other phone</string>
+    <string name="near_step1">Same Wi-Fi as this one, with Cinevo open.</string>
+    <string name="near_step2">Settings › Phone to phone › Receive.</string>
+    <string name="near_step3">Scan this code, then accept.</string>
+    <string name="near_skipped">%1$d file(s) can\'t be sent: they are not in the Cinevo library.</string>
+    <string name="near_network">Couldn\'t start sending on this network. Check the Wi-Fi, then try again.</string>
+    <string name="near_see">See in the library</string>
+    <string name="near_scan_text">Scan the code shown on the other phone.</string>
+    <string name="near_send_text">Choose videos and music</string>
+    <string name="near_receive_text">Scan the other phone\'s code</string>
+    <string name="near_total">%1$d file(s), %2$s</string>
 </resources>

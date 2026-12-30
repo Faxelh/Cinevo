@@ -47,6 +47,7 @@ targets:
         NSLocalNetworkUsageDescription: "Cinevo parle à votre ordinateur et à vos appareils associés, sur votre Wi-Fi seulement."
         NSPhotoLibraryAddUsageDescription: "Cinevo ajoute les vidéos et photos téléchargées à votre app Photos."
         NSPhotoLibraryUsageDescription: "Cinevo utilise votre photothèque pour enregistrer et importer vos vidéos et photos."
+        NSCameraUsageDescription: "Cinevo lit le QR code affiché sur l'autre téléphone pour recevoir ses fichiers. Aucune image n'est gardée."
         NSMicrophoneUsageDescription: "Cinevo écoute quelques secondes de musique pour reconnaître le morceau et vous proposer de le télécharger, et vos ordres si vous allumez « Mains libres »."
         NSSpeechRecognitionUsageDescription: "Cinevo utilise la reconnaissance vocale sur cet iPhone pour créer des sous-titres et reconnaître un morceau à ses paroles et, si vous l'allumez, vos ordres dans le lecteur."
         CFBundleDocumentTypes:

@@ -368,7 +368,7 @@ def op_transfer(args):
         # Seulement ce qui est dans la bibliothèque, jamais le Coffre.
         known = {e.get("filepath"): e for e in S.history.entries()}
         transfer.offer([{"path": p, "title": known[p].get("title")} for p in args.get("paths") or []
-                        if p in known and not _hidden(p) and os.path.splitext(p)[1].lower() in MEDIA_EXT])
+                        if p in known and not _hidden(p) and os.path.splitext(p)[1].lower() in MEDIA_EXT], asked=len(args.get("paths") or []))
     elif action == "receive":
         transfer.receive(args.get("code") or "", config.DOCUMENTS_DIR, MEDIA_EXT)
     elif action == "reply":

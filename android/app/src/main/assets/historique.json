@@ -1,12 +1,30 @@
 [
   {
-    "date": "2026-12-30T22:27:11Z",
+    "date": "2026-12-30T22:55:40Z",
     "titre": "Nouveautés du 30 décembre",
     "titre_en": "What's new on December 30",
     "titre_es": "Novedades del 30 de diciembre",
     "titre_de": "Neu am 30. Dezember",
     "titre_ru": "Новое 30 декабря",
     "items": [
+      {
+        "plateforme": "ios",
+        "texte": "De téléphone à téléphone, présentation refaite : deux grands boutons Envoyer et Recevoir, un lecteur de QR code dans Cinevo, les étapes à suivre, les vignettes des fichiers, puis la progression avec la vitesse et le temps restant. Les fichiers qui ne peuvent pas partir sont maintenant signalés",
+        "en": "Phone to phone, redesigned: two big Send and Receive buttons, a QR code reader inside Cinevo, clear steps, file thumbnails, then progress with speed and time left. Files that can't be sent are now reported",
+        "es": "De teléfono a teléfono, rediseñado: dos botones grandes Enviar y Recibir, lector de código QR dentro de Cinevo, pasos claros, miniaturas y progreso con velocidad y tiempo restante. Ahora se avisa de los archivos que no se pueden enviar",
+        "de": "Von Telefon zu Telefon, neu gestaltet: zwei große Tasten Senden und Empfangen, QR-Leser in Cinevo, klare Schritte, Vorschaubilder, dann Fortschritt mit Tempo und Restzeit. Nicht sendbare Dateien werden nun gemeldet",
+        "ru": "С телефона на телефон, новый вид: две большие кнопки «Отправить» и «Получить», сканер QR-кода в Cinevo, понятные шаги, миниатюры, затем ход передачи со скоростью и оставшимся временем. О файлах, которые нельзя отправить, теперь сообщается",
+        "date": "2026-12-30T22:55:40Z"
+      },
+      {
+        "plateforme": "android",
+        "texte": "De téléphone à téléphone, présentation refaite en plein écran : Envoyer et Recevoir en grand, les étapes à suivre, les vignettes des fichiers, puis la progression avec la vitesse et le temps restant. Les fichiers qui ne peuvent pas partir sont maintenant signalés",
+        "en": "Phone to phone, redesigned full screen: big Send and Receive, clear steps, file thumbnails, then progress with speed and time left. Files that can't be sent are now reported",
+        "es": "De teléfono a teléfono, rediseñado a pantalla completa: Enviar y Recibir en grande, pasos claros, miniaturas y progreso con velocidad y tiempo restante. Ahora se avisa de los archivos que no se pueden enviar",
+        "de": "Von Telefon zu Telefon, neu im Vollbild: Senden und Empfangen groß, klare Schritte, Vorschaubilder, dann Fortschritt mit Tempo und Restzeit. Nicht sendbare Dateien werden nun gemeldet",
+        "ru": "С телефона на телефон, новый вид на весь экран: крупные «Отправить» и «Получить», понятные шаги, миниатюры, затем ход передачи со скоростью и оставшимся временем. О файлах, которые нельзя отправить, теперь сообщается",
+        "date": "2026-12-30T22:55:40Z"
+      },
       {
         "plateforme": "android",
         "texte": "Vidéo ou audio ? La question est maintenant posée avant chaque téléchargement lancé du navigateur ou de la recherche, comme sur iPhone. Sur la page Télécharger, le choix passe au-dessus du bouton, en grand",

@@ -1481,4 +1481,16 @@
     <string name="fmt_ask_hint">Vor jedem Download aus dem Browser oder der Suche.</string>
     <string name="fmt_get_audio">Audio herunterladen</string>
     <string name="fmt_get_video">Video herunterladen</string>
+    <string name="near_life">Noch %1$s · gilt nur einmal</string>
+    <string name="near_other">Auf dem anderen Telefon</string>
+    <string name="near_step1">Gleiches WLAN wie dieses, Cinevo geöffnet.</string>
+    <string name="near_step2">Einstellungen › Von Telefon zu Telefon › Empfangen.</string>
+    <string name="near_step3">Diesen Code scannen, dann annehmen.</string>
+    <string name="near_skipped">%1$d Datei(en) können nicht gesendet werden: Sie sind nicht in der Cinevo-Bibliothek.</string>
+    <string name="near_network">Senden in diesem Netz nicht möglich. WLAN prüfen und erneut versuchen.</string>
+    <string name="near_see">In der Bibliothek ansehen</string>
+    <string name="near_scan_text">Scanne den Code auf dem anderen Telefon.</string>
+    <string name="near_send_text">Videos und Musik auswählen</string>
+    <string name="near_receive_text">Code des anderen Telefons scannen</string>
+    <string name="near_total">%1$d Datei(en), %2$s</string>
 </resources>

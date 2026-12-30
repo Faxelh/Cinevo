@@ -1481,4 +1481,16 @@
     <string name="fmt_ask_hint">Antes de cada descarga iniciada desde el navegador o la búsqueda.</string>
     <string name="fmt_get_audio">Descargar el audio</string>
     <string name="fmt_get_video">Descargar el vídeo</string>
+    <string name="near_life">Quedan %1$s · sirve una sola vez</string>
+    <string name="near_other">En el otro teléfono</string>
+    <string name="near_step1">La misma Wi-Fi que este, con Cinevo abierto.</string>
+    <string name="near_step2">Ajustes › De teléfono a teléfono › Recibir.</string>
+    <string name="near_step3">Escanear este código y aceptar.</string>
+    <string name="near_skipped">%1$d archivo(s) no se pueden enviar: no están en la biblioteca de Cinevo.</string>
+    <string name="near_network">No se pudo iniciar el envío en esta red. Revisa la Wi-Fi e inténtalo de nuevo.</string>
+    <string name="near_see">Ver en la biblioteca</string>
+    <string name="near_scan_text">Escanea el código que muestra el otro teléfono.</string>
+    <string name="near_send_text">Elegir vídeos y música</string>
+    <string name="near_receive_text">Escanear el código del otro teléfono</string>
+    <string name="near_total">%1$d archivo(s), %2$s</string>
 </resources>

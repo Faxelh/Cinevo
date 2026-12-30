@@ -17,6 +17,7 @@ CODE_LIFE = 600
 THINK = 180                         # secondes laissées au destinataire pour répondre
 PIECE = 1024 * 1024
 MANY = 200
+SOUNDS = {".m4a", ".mp3", ".aac", ".wav", ".flac", ".ogg", ".opus", ".aif", ".aiff", ".m4b", ".wma"}
 RESERVE = 300 * 1024 * 1024         # place toujours laissée au téléphone
 
 
@@ -43,7 +44,9 @@ class Transfer:
 
     def _clear(self):
         self.phase, self.peer, self.files, self.done, self.failure = "idle", "", [], 0, ""
-        self.saved, self.listed = [], False
+        self.saved, self.listed, self.skipped = [], False, 0
+        self._began = self._ended = None
+        self._pace = []                         # [(moment, octets)] des cinq dernières secondes
         self._code, self._accepted = None, False
         self._turn = object()
         self._answer_ready = threading.Event()
@@ -57,14 +60,51 @@ class Transfer:
             if waiting and code[1] < time.time():
                 self._clear()
                 self.phase, self.failure, waiting = "failed", "code", False
-            state = {"phase": self.phase, "peer": self.peer, "files": [{"title": f["title"], "size": f["size"]} for f in self.files],
-                     "total": sum(f["size"] for f in self.files), "done": self.done, "failure": self.failure, "count": len(self.saved), "code": "", "qr": []}
+            state = {"phase": self.phase, "peer": self.peer, "files": [self._shown(f) for f in self.files],
+                     "total": sum(f["size"] for f in self.files), "done": self.done, "failure": self.failure, "count": len(self.saved), "code": "", "qr": [],
+                     "skipped": self.skipped, **self._progress()}
         if waiting:
             self.link.listen(force=True)        # rouverte si le téléphone l'avait coupée
             state["code"] = "-".join(code[0][i:i + 4] for i in range(0, 16, 4))
             state["left"] = int(code[1] - time.time())
             state["qr"] = qr.matrix(self._url(code[0]))
         return state
+
+    @staticmethod
+    def _shown(file):
+        """Ce que l'écran affiche. `path` : chez l'expéditeur seulement, pour la vignette ; il n'est jamais envoyé."""
+        name = file.get("name") or file.get("path") or ""
+        return {"title": file["title"], "size": file["size"], "audio": os.path.splitext(name)[1].lower() in SOUNDS, "path": file.get("path") or ""}
+
+    def _progress(self):
+        """Fichier en cours (à partir de 0), octets par seconde, secondes restantes, durée."""
+        before = index = 0
+        for index, file in enumerate(self.files):
+            if self.done < before + file["size"]:
+                break
+            before += file["size"]
+        else:
+            index = len(self.files)
+        now = time.monotonic()
+        speed = 0.0
+        if self.phase in ("sending", "receiving") and len(self._pace) > 1:
+            (start, first), (_last, latest) = self._pace[0], self._pace[-1]
+            speed = (latest - first) / max(0.25, now - start)         # `now` : une panne fait baisser la vitesse affichée
+        rest = sum(f["size"] for f in self.files) - self.done
+        spent = (self._ended or now) - self._began if self._began else 0
+        return {"index": index, "speed": speed, "remaining": rest / speed if speed > 1 else 0, "seconds": spent}
+
+    def _moved(self, size):
+        """Appelé sous verrou à chaque morceau."""
+        now = time.monotonic()
+        self.done += size
+        if not self._pace or now - self._pace[-1][0] >= 0.25:
+            self._pace.append((now, self.done))
+            while len(self._pace) > 2 and now - self._pace[0][0] > 5:
+                self._pace.pop(0)
+
+    def _start(self):
+        self._began, self._pace = time.monotonic(), [(time.monotonic(), 0)]
 
     def _url(self, code):
         with self.link._lock:
@@ -88,10 +128,11 @@ class Transfer:
         with self._lock:
             if self._turn is turn:
                 self.phase, self.failure, self._sock, self._code = phase, failure, None, None
+                self._ended = time.monotonic()
 
     # -- envoyer -----------------------------------------------------------------
 
-    def offer(self, files):
+    def offer(self, files, asked=0):
         """`files` : [{"path", "title"}]. Montre un code ; rien ne part avant l'accord."""
         self.cancel()
         kept = []
@@ -102,12 +143,19 @@ class Transfer:
                 continue
             if size and os.path.isfile(file["path"]):
                 kept.append({"path": file["path"], "title": str(file.get("title") or os.path.basename(file["path"]))[:200], "size": size})
+        skipped = max(asked, len(files)) - len(kept)
         if not kept:
+            with self._lock:
+                self.phase, self.failure, self.skipped = "failed", "fichiers", skipped
             return False
         with self._lock:
-            self.files, self.phase = kept, "waiting"
+            self.files, self.phase, self.skipped = kept, "waiting", skipped
             self._code = ("".join(secrets.choice(link.LETTERS) for _ in range(16)), time.time() + CODE_LIFE)
-        return self.link.listen(force=True)
+            turn = self._turn
+        if self.link.listen(force=True):
+            return True
+        self._end(turn, "failed", "réseau")
+        return False
 
     def answer(self, sock, fresh):
         """Quelqu'un se présente avec le code (appelé par link.py)."""
@@ -132,6 +180,7 @@ class Transfer:
                 if self._turn is not turn:
                     return None
                 self.phase = "sending"
+                self._start()
             sock.settimeout(20)
             for file in files:
                 left = file["size"]
@@ -145,7 +194,7 @@ class Transfer:
                         with self._lock:
                             if self._turn is not turn:
                                 return None
-                            self.done += len(piece)
+                            self._moved(len(piece))
             sock.settimeout(60)
             received = channel.receive().get("ok") is True
             self._end(turn, "done" if received else "failed", "" if received else "coupé")
@@ -221,6 +270,8 @@ class Transfer:
                     channel.send({"accept": False})
                     return self._end(turn, "failed", "place")
                 channel.send({"accept": True})
+                with self._lock:
+                    self._start()
                 sock.settimeout(20)
                 for file in files:
                     self._write(turn, channel, file, folder)
@@ -259,7 +310,7 @@ class Transfer:
                     with self._lock:
                         if self._turn is not turn:
                             raise link.LinkError("arrêté")
-                        self.done += len(piece)
+                        self._moved(len(piece))
             stem, extension = os.path.splitext(os.path.join(folder, file["name"]))
             target, n = stem + extension, 2
             while os.path.exists(target):
