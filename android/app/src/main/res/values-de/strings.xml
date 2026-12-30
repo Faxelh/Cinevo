@@ -1474,4 +1474,7 @@
     <string name="idea_text">Was du abspielen kannst, je nach freier Zeit</string>
     <string name="idea_time">Wie viel Zeit hast du?</string>
     <string name="idea_more">Andere Ideen</string>
+    <string name="tv_title">Mein TV</string>
+    <string name="tv_text">Deine Kanäle, aus deiner Bibliothek</string>
+    <string name="tv_hint">Deine Kanäle laufen ständig: Starte einen und du bist mitten im Programm. Tippe auf einen Titel, um ihn von Anfang an zu sehen.</string>
 </resources>

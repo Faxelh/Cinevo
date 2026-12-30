@@ -1,12 +1,21 @@
 [
   {
-    "date": "2026-12-30T16:02:21Z",
+    "date": "2026-12-30T20:28:32Z",
     "titre": "Nouveautés du 30 décembre",
     "titre_en": "What's new on December 30",
     "titre_es": "Novedades del 30 de diciembre",
     "titre_de": "Neu am 30. Dezember",
     "titre_ru": "Новое 30 декабря",
     "items": [
+      {
+        "plateforme": "tous",
+        "texte": "Mon espace › Ma TV : votre bibliothèque devient de vraies chaînes (Cinéma, Vidéos courtes, Ma radio, Nouveautés, Souvenirs, vos auteurs préférés). Elles tournent en continu avec un programme à heures fixes : vous arrivez en direct, ou vous reprenez un titre depuis le début",
+        "en": "My space › My TV: your library becomes real channels (Cinema, Short videos, My radio, New arrivals, Memories, your favourite authors). They never stop and follow a timetable: join live, or play a title from the beginning",
+        "es": "Mi espacio › Mi TV: tu biblioteca se convierte en canales de verdad (Cine, Vídeos cortos, Mi radio, Novedades, Recuerdos, tus autores favoritos). Nunca paran y siguen un horario: entra en directo o pon un título desde el principio",
+        "de": "Mein Bereich › Mein TV: Deine Bibliothek wird zu echten Kanälen (Kino, Kurzvideos, Mein Radio, Neuheiten, Erinnerungen, deine Lieblingsautoren). Sie laufen ständig nach festem Programm: live einsteigen oder einen Titel von vorn ansehen",
+        "ru": "Моё пространство › Моё ТВ: ваша библиотека превращается в настоящие каналы (Кино, Короткие видео, Моё радио, Новинки, Воспоминания, любимые авторы). Они идут без остановки по расписанию: смотрите в эфире или включите название с начала",
+        "date": "2026-12-30T20:28:32Z"
+      },
       {
         "plateforme": "tous",
         "texte": "Mon espace › Idées du moment : dites combien de temps vous avez, Cinevo compose un programme qui tient dedans, sans jamais dépasser",

@@ -1009,6 +1009,11 @@ final class AppModel: ObservableObject {
         }
     }
 
+    /// « Ma TV » : le morceau qui vient d'être lancé, pris en cours de route.
+    func seekSong(to seconds: Double) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { [weak self] in self?.audio?.seek(to: seconds) }
+    }
+
     /// La Recherche s'ouvre en feuille : on la referme avant d'ouvrir un lecteur par-dessus.
     private func afterClosingSearch(_ action: @escaping () -> Void) {
         guard showSearch else {

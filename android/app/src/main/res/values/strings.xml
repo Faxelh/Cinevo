@@ -1476,4 +1476,7 @@
     <string name="idea_text">Quoi lancer, selon votre temps libre</string>
     <string name="idea_time">Combien de temps avez-vous ?</string>
     <string name="idea_more">Autres idées</string>
+    <string name="tv_title">Ma TV</string>
+    <string name="tv_text">Vos chaînes, faites avec votre bibliothèque</string>
+    <string name="tv_hint">Vos chaînes tournent en continu : lancez-en une, vous arrivez en plein programme. Touchez un titre pour le voir depuis le début.</string>
 </resources>

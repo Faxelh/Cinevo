@@ -1474,4 +1474,7 @@
     <string name="idea_text">What to play, based on your free time</string>
     <string name="idea_time">How much time do you have?</string>
     <string name="idea_more">More ideas</string>
+    <string name="tv_title">My TV</string>
+    <string name="tv_text">Your own channels, made from your library</string>
+    <string name="tv_hint">Your channels never stop: start one and you join mid-programme. Tap a title to watch it from the beginning.</string>
 </resources>

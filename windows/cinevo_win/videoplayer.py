@@ -490,6 +490,8 @@ class VideoPlayer(QWidget):
     def _online(path):
         return path.startswith(("http://", "https://"))
 
+    pending_start = None
+
     def open_files(self, files, index=0):
         self.files = [f for f in files if f]
         if self.files:
@@ -530,7 +532,9 @@ class VideoPlayer(QWidget):
         self.seek.marks = []
         self.player.setSource(QUrl.fromEncoded(path.encode()) if online else QUrl.fromLocalFile(path))
         saved = int(QSettings().value("pos/" + path, 0))
-        self._resume_at = saved - 1500 if saved > 10_000 and QSettings().value("resumeVideo", True, type=bool) else None
+        asked, self.pending_start = self.pending_start, None      # « Ma TV » : (chemin, ms), en direct ou depuis le début
+        live = asked[1] if asked and asked[0] == path else None
+        self._resume_at = live or None if live is not None else saved - 1500 if saved > 10_000 and QSettings().value("resumeVideo", True, type=bool) else None
         self.player.setPlaybackRate(float(QSettings().value("videoSpeed", 1.0)))
         self._update_speed_label()
         self._apply_clear_voice()
@@ -540,7 +544,7 @@ class VideoPlayer(QWidget):
         if not online and self.flashes.on():
             # L'image d'abord : l'examen commence deux secondes après.
             QTimer.singleShot(2000, self, lambda: path == self.current() and self.flashes.start(path, self.player.position() / 1000))
-        if self._resume_at and not online:
+        if self._resume_at and not online and live is None:
             self._prepare_recall(path, saved, found)
         self._save_timer.start()
         self._listen()

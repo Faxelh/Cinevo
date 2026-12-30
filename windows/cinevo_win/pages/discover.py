@@ -208,17 +208,21 @@ class Discoveries(QWidget):
         name = _label(block["title"])
         name.setObjectName("section")
         head.addWidget(name, 1)
+        kind = block["kind"]
         items = block.get("items") or []
         if block.get("playall"):
             play = QPushButton(L("Tout lire"))
             play.setObjectName("primary")
-            play.clicked.connect(lambda _c=False: self._play([i["path"] for i in items]))
+            if kind == "live":
+                play.setText("▶   " + L("En direct"))
+                play.clicked.connect(lambda _c=False: self._live([i["path"] for i in items], items[0]["at"]))
+            else:
+                play.clicked.connect(lambda _c=False: self._play([i["path"] for i in items]))
             head.addWidget(play)
         box.addLayout(head)
         if block.get("big"):
             box.addWidget(_label(block["big"], "font-size:19px; font-weight:700;"))
-        kind = block["kind"]
-        if kind in ("meter", "goal"):
+        if kind in ("meter", "goal", "live"):
             box.addWidget(_Drawn("meter", block["value"], 10))
         if kind == "goal":
             choices = QHBoxLayout()
@@ -257,13 +261,13 @@ class Discoveries(QWidget):
                 value.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
                 row.addWidget(value, 1)
                 box.addLayout(row)
-        elif kind == "titles":
+        elif kind in ("titles", "live"):
             for item in items:
                 metrics = self.fontMetrics()
                 button = QPushButton(("▶   " if item["video"] else "♫   ") + metrics.elidedText(item["title"], Qt.TextElideMode.ElideRight, 300) + "   ·   " + item["detail"])
                 button.setToolTip(item["title"])
                 button.setStyleSheet("text-align:left; padding:8px 12px;")
-                button.clicked.connect(lambda _c=False, path=item["path"]: self._play([path]))
+                button.clicked.connect(lambda _c=False, path=item["path"]: self._live([path], 0) if kind == "live" else self._play([path]))
                 box.addWidget(button)
         if block.get("text"):
             box.addWidget(_label(block["text"], muted=True))
@@ -283,6 +287,19 @@ class Discoveries(QWidget):
         else:
             self.window_.play_audio(found, 0)
 
+    def _live(self, paths, start):
+        """« Ma TV » : en direct (`start`, en secondes) ou depuis le début, jamais là où la vidéo avait été laissée."""
+        import os
+        found = [path for path in paths if os.path.exists(path)]
+        start = int(start * 1000) if found and found[0] == paths[0] else 0
+        if found and self._is_video(found[0]):
+            self.window_.video.pending_start = (found[0], start)
+        self._play(found)
+        if found and start > 5000 and not self._is_video(found[0]):
+            from PySide6.QtCore import QTimer
+            player = self.window_.audio_engine.player
+            QTimer.singleShot(500, self.window_, lambda: player.setPosition(start))
+
     def _is_video(self, path):
         from ..util import is_audio
         entry = next((e for e in (self.window_.engine.library or {}).get("entries") or [] if e.get("filepath") == path), None)
@@ -292,9 +309,10 @@ class Discoveries(QWidget):
 class Ideas(Discoveries):
     """« Idées du moment » : quoi lancer selon le temps libre (faxel.core.ideas), avec les mêmes cartes."""
 
-    def __init__(self, window):
+    def __init__(self, window, tv=False):
         super().__init__(window, None)
         import random
+        self.tv = tv
         self.minutes, self.seed, self.asked = int(QSettings().value("ideaMinutes", 30) or 30), random.randint(1, 10 ** 6), 0
         bar = QFrame()
         bar.setObjectName("card")
@@ -308,6 +326,13 @@ class Ideas(Discoveries):
         self.outer.addWidget(bar)
         self.outer.setSpacing(12)
         self.buttons = {}
+        if tv:                               # les programmes avancent : la page suit
+            from PySide6.QtCore import QTimer
+            name.setText(L("Vos chaînes tournent en continu : lancez-en une, vous arrivez en plein programme. Touchez un titre pour le voir depuis le début."))
+            name.setObjectName("subtitle")
+            timer = QTimer(self)
+            timer.timeout.connect(self.refresh)
+            timer.start(30_000)
 
     def refresh(self):
         from ..suitcase import library_videos
@@ -324,7 +349,7 @@ class Ideas(Discoveries):
         self.asked += 1
         turn = self.asked
         engine.call_async("ideas", lambda result: turn == self.asked and self._found(result), videos=videos, songs=songs,
-                          events=[dict(e) for e in self.window_.space.journal.events], minutes=self.minutes, seed=self.seed, lang=i18n.code())
+                          events=[dict(e) for e in self.window_.space.journal.events], minutes=self.minutes, seed=self.seed, lang=i18n.code(), do="tv" if self.tv else "ideas")
 
     def _found(self, result):
         if not self.buttons and result.get("times"):
@@ -355,10 +380,10 @@ class Ideas(Discoveries):
 
 
 class IdeasDialog(QDialog):
-    def __init__(self, window):
+    def __init__(self, window, tv=False):
         super().__init__(window)
         from PySide6.QtWidgets import QScrollArea
-        self.setWindowTitle(L("Idées du moment"))
+        self.setWindowTitle(L("Ma TV") if tv else L("Idées du moment"))
         self.resize(900, 720)
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
@@ -368,7 +393,7 @@ class IdeasDialog(QDialog):
         inside = QWidget()
         column = QVBoxLayout(inside)
         column.setContentsMargins(22, 20, 22, 20)
-        self.ideas = Ideas(window)
+        self.ideas = Ideas(window, tv)
         column.addWidget(self.ideas)
         column.addStretch(1)
         scroll.setWidget(inside)

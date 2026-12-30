@@ -534,6 +534,11 @@ class SpacePage(QWidget):
         ideas.setToolTip(L("Quoi lancer, selon votre temps libre"))
         ideas.clicked.connect(lambda _c=False: IdeasDialog(window).open())
         line.addWidget(ideas)
+        channels = QPushButton("📺   " + L("Ma TV"))
+        channels.setObjectName("primary")
+        channels.setToolTip(L("Vos chaînes, faites avec votre bibliothèque"))
+        channels.clicked.connect(lambda _c=False: IdeasDialog(window, tv=True).open())
+        line.addWidget(channels)
         layout.addLayout(line)
         self.progress = 0.0
         self.discover = Discoveries(window, self._level)

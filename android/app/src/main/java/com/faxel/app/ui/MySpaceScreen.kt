@@ -188,7 +188,8 @@ fun MySpacePage() {
         }
         SpaceTitle(stringResource(R.string.ms_figures))
         SpaceCard {
-            SpaceRow(Icons.Rounded.PlayCircle, stringResource(R.string.idea_title), stringResource(R.string.idea_text)) { SettingsNav.open(SettingsPage.Ideas) }
+            SpaceRow(Icons.Rounded.PlayCircle, stringResource(R.string.tv_title), stringResource(R.string.tv_text)) { SettingsNav.open(SettingsPage.MyTv) }
+            SpaceRow(Icons.Rounded.Lightbulb, stringResource(R.string.idea_title), stringResource(R.string.idea_text)) { SettingsNav.open(SettingsPage.Ideas) }
             SpaceRow(Icons.Rounded.AutoAwesome, stringResource(R.string.di_title), stringResource(R.string.di_text)) { SettingsNav.open(SettingsPage.Discover) }
             SpaceRow(Icons.Rounded.BarChart, stringResource(R.string.ms_stats), stringResource(R.string.ms_stats_text)) { SettingsNav.open(SettingsPage.Stats) }
             SpaceRow(Icons.Rounded.Badge, stringResource(R.string.ms_card), stringResource(R.string.ms_card_text)) { SettingsNav.open(SettingsPage.ShareCard) }

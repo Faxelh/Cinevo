@@ -13,6 +13,8 @@ struct InsightBlock: Identifiable {
         let video: Bool
         let done: Bool
         let value: Double
+        /// « Ma TV » : le programme est commencé depuis tant de secondes.
+        let at: Double
     }
 
     let id: String
@@ -55,7 +57,7 @@ struct InsightBlock: Identifiable {
                  title: jsonString(item["title"]) ?? jsonString(item["label"]) ?? jsonString(item["big"]) ?? "",
                  detail: jsonString(item["detail"]) ?? jsonString(item["text"]) ?? jsonString(item["small"]) ?? (item["label"] == nil ? "" : jsonString(item["value"]) ?? ""),
                  emoji: jsonString(item["emoji"]) ?? "", video: jsonBool(item["video"]), done: jsonBool(item["done"]),
-                 value: item["label"] == nil ? jsonDouble(item["value"]) ?? 0 : 0)
+                 value: item["label"] == nil ? jsonDouble(item["value"]) ?? 0 : 0, at: jsonDouble(item["at"]) ?? 0)
         }
     }
 
@@ -120,6 +122,7 @@ final class IdeaCenter: ObservableObject {
     @Published private(set) var times: [(minutes: Int, label: String)] = []
     @Published var minutes = UserDefaults.standard.object(forKey: "ideaMinutes") as? Int ?? 30
     private var seed = Int.random(in: 1...1_000_000)
+    var tv = false
     private var asked = 0
 
     func refresh(_ model: AppModel, again: Bool = false) {
@@ -138,7 +141,7 @@ final class IdeaCenter: ObservableObject {
             ["path": MySpace.path($0.path), "title": $0.title, "video": $0.video, "start": $0.start, "seconds": $0.seconds] as [String: Any]
         }
         PythonEngine.shared.run("ideas", ["videos": described(model.videos), "songs": described(model.songs), "events": events,
-                                          "minutes": minutes, "seed": seed, "lang": Lang.code]) { [weak self] result in
+                                          "minutes": minutes, "seed": seed, "do": tv ? "tv" : "ideas", "lang": Lang.code]) { [weak self] result in
             guard let self, turn == self.asked, let list = result["blocks"] as? [Any] else { return }
             self.blocks = list.compactMap { InsightBlock($0) }
             self.times = (result["times"] as? [[String: Any]] ?? []).compactMap { item in
@@ -151,6 +154,9 @@ final class IdeaCenter: ObservableObject {
 /// « Découvertes » : bilan, niveau, objectif, défi, succès, horloge, souvenirs… Et, avec les mêmes cartes, « Idées du moment ».
 struct DiscoveriesView: View {
     var ideas = false
+    /// « Ma TV » (channels.py) : des chaînes qui tournent en continu.
+    var tv = false
+    private let tick = Timer.publish(every: 30, on: .main, in: .common).autoconnect()
     @StateObject private var maker = IdeaCenter()
     @EnvironmentObject private var model: AppModel
     @ObservedObject private var center = InsightCenter.shared
@@ -161,6 +167,7 @@ struct DiscoveriesView: View {
         ScrollView {
             LazyVStack(spacing: 14) {
                 if ideas { ideaBar }
+                if tv { tvHint }
                 if blocks.isEmpty { ProgressView().padding(.vertical, 80) }
                 ForEach(blocks) { block in
                     if block.kind == "story" { storyCard(block) } else { card(block) }
@@ -170,16 +177,25 @@ struct DiscoveriesView: View {
         }
         .background(Color(.systemGroupedBackground))
         .dockClearance()
-        .navigationTitle(ideas ? L("Idées du moment") : L("Découvertes"))
+        .navigationTitle(tv ? L("Ma TV") : ideas ? L("Idées du moment") : L("Découvertes"))
         .navigationBarTitleDisplayMode(.inline)
-        .onAppear { if ideas { maker.refresh(model) } else { center.refresh() } }
+        .onAppear {
+            maker.tv = tv
+            if ideas || tv { maker.refresh(model) } else { center.refresh() }
+        }
+        .onReceive(tick) { _ in if tv { maker.refresh(model) } }
         .fullScreenCover(item: $story) { StoryView(pages: $0.items) }
         .alert(badge.map { $0.emoji + " " + $0.title } ?? "", isPresented: Binding(get: { badge != nil }, set: { if !$0 { badge = nil } })) {
             Button(L("OK")) { badge = nil }
         } message: { Text((badge?.detail ?? "") + " · \(Int((badge?.value ?? 0) * 100)) %") }
     }
 
-    private var blocks: [InsightBlock] { ideas ? maker.blocks : center.blocks }
+    private var blocks: [InsightBlock] { ideas || tv ? maker.blocks : center.blocks }
+
+    private var tvHint: some View {
+        Text(L("Vos chaînes tournent en continu : lancez-en une, vous arrivez en plein programme. Touchez un titre pour le voir depuis le début."))
+            .font(.ui(size: 14)).foregroundColor(.secondary).frame(maxWidth: .infinity, alignment: .leading)
+    }
 
     /// Le temps libre, puis « Autres idées ».
     private var ideaBar: some View {
@@ -288,6 +304,9 @@ struct DiscoveriesView: View {
                     Text(item.detail).font(.ui(size: 15, weight: .semibold)).multilineTextAlignment(.trailing)
                 }
             }
+        case "live":
+            ProgressView(value: block.value).tint(.red)
+            ForEach(block.items) { item in titleRow(item) }
         case "titles":
             ForEach(block.items) { item in titleRow(item) }
         default:
@@ -352,7 +371,7 @@ struct DiscoveriesView: View {
     private func titleRow(_ item: InsightBlock.Item) -> some View {
         let track = model.track(path: MySpace.path(item.path))
         return Button {
-            if let track { model.play([track], start: 0) } else { model.show(L("Ce fichier n'est plus dans la bibliothèque."), .info) }
+            if let track { play([track], from: 0, live: tv) } else { model.show(L("Ce fichier n'est plus dans la bibliothèque."), .info) }
         } label: {
             HStack(spacing: 12) {
                 if let track {
@@ -373,7 +392,15 @@ struct DiscoveriesView: View {
 
     private func playAll(_ block: InsightBlock) {
         let tracks = block.items.compactMap { model.track(path: MySpace.path($0.path)) }
-        if tracks.isEmpty { model.show(L("Ce fichier n'est plus dans la bibliothèque."), .info) } else { model.play(tracks, start: 0) }
+        if tracks.isEmpty { model.show(L("Ce fichier n'est plus dans la bibliothèque."), .info) } else { play(tracks, from: tracks.first?.path == MySpace.path(block.items[0].path) ? block.items[0].at : 0, live: tv) }
+    }
+
+    /// « Ma TV » : en direct, ou depuis le début ; jamais à l'endroit où la vidéo avait été laissée.
+    private func play(_ tracks: [Track], from: Double, live: Bool) {
+        guard live, let first = tracks.first else { return model.play(tracks, start: 0) }
+        if !first.isAudio { VideoPlayerModel.pendingStart = (first.path, from) }
+        model.play(tracks, start: 0)
+        if first.isAudio, from > 5 { model.seekSong(to: from) }
     }
 }
 

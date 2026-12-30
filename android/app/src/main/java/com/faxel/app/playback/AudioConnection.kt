@@ -134,13 +134,13 @@ object AudioConnection {
             .build()
     }
 
-    fun play(entries: List<Entry>, start: Int = 0, shuffled: Boolean = false) {
+    fun play(entries: List<Entry>, start: Int = 0, shuffled: Boolean = false, from: Long = 0L) {
         val c = controller ?: return
         if (entries.isEmpty()) return
         VideoState.pause()
         cancelFade()
         c.shuffleModeEnabled = shuffled
-        c.setMediaItems(entries.map { item(it) }, if (shuffled) entries.indices.random() else start.coerceIn(entries.indices), 0L)
+        c.setMediaItems(entries.map { item(it) }, if (shuffled) entries.indices.random() else start.coerceIn(entries.indices), from)
         c.prepare()
         c.play()
     }

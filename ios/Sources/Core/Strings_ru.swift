@@ -1962,4 +1962,8 @@ let RU: [String: String] = [
     "Quoi lancer, selon votre temps libre": "Что включить, исходя из свободного времени",
     "Combien de temps avez-vous ?": "Сколько у вас времени?",
     "Autres idées": "Другие идеи",
+    "Ma TV": "Моё ТВ",
+    "Vos chaînes, faites avec votre bibliothèque": "Ваши каналы из вашей библиотеки",
+    "Vos chaînes tournent en continu : lancez-en une, vous arrivez en plein programme. Touchez un titre pour le voir depuis le début.": "Ваши каналы идут без остановки: включите любой и попадёте в середину передачи. Нажмите на название, чтобы смотреть с начала.",
+    "En direct": "В эфире",
 ]

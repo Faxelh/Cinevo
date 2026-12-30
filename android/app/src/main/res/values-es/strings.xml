@@ -1474,4 +1474,7 @@
     <string name="idea_text">Qué poner, según tu tiempo libre</string>
     <string name="idea_time">¿Cuánto tiempo tienes?</string>
     <string name="idea_more">Otras ideas</string>
+    <string name="tv_title">Mi TV</string>
+    <string name="tv_text">Tus canales, hechos con tu biblioteca</string>
+    <string name="tv_hint">Tus canales nunca paran: abre uno y llegas a mitad del programa. Toca un título para verlo desde el principio.</string>
 </resources>

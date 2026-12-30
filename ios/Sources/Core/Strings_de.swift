@@ -1962,4 +1962,8 @@ let DE: [String: String] = [
     "Quoi lancer, selon votre temps libre": "Was du abspielen kannst, je nach freier Zeit",
     "Combien de temps avez-vous ?": "Wie viel Zeit hast du?",
     "Autres idées": "Andere Ideen",
+    "Ma TV": "Mein TV",
+    "Vos chaînes, faites avec votre bibliothèque": "Deine Kanäle, aus deiner Bibliothek",
+    "Vos chaînes tournent en continu : lancez-en une, vous arrivez en plein programme. Touchez un titre pour le voir depuis le début.": "Deine Kanäle laufen ständig: Starte einen und du bist mitten im Programm. Tippe auf einen Titel, um ihn von Anfang an zu sehen.",
+    "En direct": "Live",
 ]

@@ -119,6 +119,7 @@ enum class SettingsPage(
     Reviews(R.string.ms_reviews, Icons.Rounded.Brush, Color(0xFF14B8A6), Space),
     Stats(R.string.ms_stats, Icons.Rounded.Tune, Color(0xFF14B8A6), Space),
     Discover(R.string.di_title, Icons.Rounded.Tune, Color(0xFF14B8A6), Space),
+    MyTv(R.string.tv_title, Icons.Rounded.PlayCircle, Color(0xFFEF4444), Space),
     Ideas(R.string.idea_title, Icons.Rounded.Tune, Color(0xFF14B8A6), Space),
     ShareCard(R.string.ms_card, Icons.Rounded.Person, Color(0xFF14B8A6), Space),
     Downloads(R.string.downloads, Icons.Rounded.Download, Color(0xFF14B8A6), detail = R.string.set_downloads_hint),
@@ -385,6 +386,7 @@ private fun PageContent(page: SettingsPage) {
             SettingsPage.Stats -> StatsPage()
             SettingsPage.Discover -> DiscoveriesPage()
             SettingsPage.Ideas -> IdeasPage()
+            SettingsPage.MyTv -> IdeasPage(tv = true)
             SettingsPage.ShareCard -> ShareCardPage()
             SettingsPage.Faq -> FaqPage()
             SettingsPage.Feedback -> FeedbackPage()
