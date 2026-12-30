@@ -93,6 +93,16 @@ object Prefs {
     val autoNextVideo = BoolPref("autoNextVideo", true)
     /** « Où en étais-je ? » : rappel proposé après trois jours. */
     val recallOffer = BoolPref("recallOffer", true)
+    /** « Mains libres » : ordres à la voix dans le lecteur, micro ouvert seulement pendant une vidéo affichée. */
+    val handsFree = BoolPref("handsFree", false)
+    /** « Alerte flashs » : passages qui clignotent signalés et assombris. */
+    val flashAlert = BoolPref("flashAlert", false)
+    /** « Voix claire » : dialogues renforcés, sons forts adoucis pendant la lecture. */
+    val clearVoice = BoolPref("clearVoice", false)
+    /** « Séance à deux » proposée dans le menu du lecteur. */
+    val watchParty = BoolPref("watchParty", true)
+    /** « De téléphone à téléphone » : rien n'écoute tant qu'un envoi n'est pas ouvert. */
+    val nearSend = BoolPref("nearSend", true)
     /** « Reprise partout » allumée (le reste est gardé par le moteur). */
     val deviceLink = BoolPref("deviceLink", false)
     val searchEngine = StringPref("searchEngine", "google")

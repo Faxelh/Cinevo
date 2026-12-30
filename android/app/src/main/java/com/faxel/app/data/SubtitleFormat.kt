@@ -4,12 +4,10 @@ import java.io.File
 import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.max
-import kotlin.math.min
 
 /**
  * Mise en forme professionnelle des sous-titres, la même que sur iPhone :
- * typographie, deux lignes équilibrées, fusion des sous-titres qui clignotent,
- * et minutage à la vitesse de lecture (17 caractères par seconde).
+ * typographie et deux lignes équilibrées. Le minutage est l'affaire de SubtitleBuilder et de SubtitlePacing.
  */
 object SubtitleFormat {
 
@@ -17,13 +15,6 @@ object SubtitleFormat {
     data class Cue(var start: Long, var end: Long, var text: String)
 
     private const val LINE = 42                 // caractères par ligne, norme télévision
-    private const val CHARS_PER_SECOND = 17.0   // vitesse de lecture confortable
-    private const val MIN_MS = 1_200L
-    private const val MAX_MS = 7_000L
-    private const val GAP_MS = 80L
-    private const val MERGE_UNDER = 16          // sous-titre trop court : on le réunit
-
-    private val FILLERS = setOf("euh", "heu", "hum", "uh", "um", "eh")
 
     // ---------- Lecture et écriture ----------
 
@@ -106,70 +97,11 @@ object SubtitleFormat {
 
     // ---------- Mise en forme ----------
 
-    /** Nettoie, met en forme et re-minute un fichier SRT. Renvoie le texte prêt à écrire. */
-    fun polish(text: String, french: Boolean): String = write(retime(shape(parse(text), french)))
-
-    /** Réécrit un fichier en place et renvoie le fichier (l'original n'est pas touché si rien ne change). */
-    fun polish(file: File, french: Boolean): File {
-        runCatching {
-            val source = readText(file)
-            val result = polish(source, french)
-            if (result.isNotBlank() && result != source) file.writeText(result, Charsets.UTF_8)
-        }
-        return file
-    }
-
     /** Fichier de l'utilisateur (film, série) : minutage confortable, sans décaler ni réunir de répliques. */
     fun comfort(text: String, french: Boolean): String = write(
         SubtitlePacing.comfort(parse(text).map { SubtitlePacing.Line(it.start / 1000.0, it.end / 1000.0, it.text) }, french)
             .map { Cue((it.start * 1000).toLong(), (it.end * 1000).toLong(), it.text) },
     )
-
-    private fun shape(cues: List<Cue>, french: Boolean): List<Cue> {
-        val ordered = cues.sortedBy { it.start }.toMutableList()
-        val out = mutableListOf<Cue>()
-        for (cue in ordered) {
-            var body = cue.text.replace("\n", " ").trim()
-            body = dropFillers(body)
-            if (body.isBlank()) continue
-            val previous = out.lastOrNull()
-            // Sous-titre trop court : on le réunit au précédent s'il reste lisible.
-            if (previous != null && body.length < MERGE_UNDER) {
-                val together = previous.text.replace("\n", " ").length + 1 + body.length
-                if (together <= LINE * 2 && cue.end - previous.start <= 6_500) {
-                    previous.text = previous.text.replace("\n", " ") + " " + body
-                    previous.end = max(previous.end, cue.end)
-                    continue
-                }
-            }
-            out.add(Cue(cue.start, cue.end, body))
-        }
-        var sentenceStart = true
-        for (cue in out) {
-            var body = typography(cue.text, french)
-            if (sentenceStart) body = capitalize(body)
-            sentenceStart = Regex("[.!?…]\\s*$").containsMatchIn(body)
-            cue.text = wrap(body)
-        }
-        return out
-    }
-
-    /** Retire les hésitations et les mots répétés deux fois de suite. */
-    private fun dropFillers(text: String): String {
-        val words = text.split(" ").filter { it.isNotBlank() }
-        val kept = mutableListOf<String>()
-        for (word in words) {
-            val simple = word.lowercase().trim('.', ',', '!', '?', '…')
-            if (simple in FILLERS) continue
-            val before = kept.lastOrNull()?.lowercase()?.trim('.', ',', '!', '?', '…')
-            if (before != null && before == simple && simple.length > 1) continue
-            kept.add(word)
-        }
-        return kept.joinToString(" ")
-    }
-
-    private fun capitalize(text: String): String =
-        if (text.isEmpty()) text else text[0].uppercase() + text.drop(1)
 
     /** Espace fine avant ; : ? !, pas d'espace avant . et ,, apostrophe courbe. */
     fun typography(text: String, french: Boolean): String {
@@ -203,24 +135,5 @@ object SubtitleFormat {
         }
         if (best < 0) best = max(1, words.size / 2)
         return words.subList(0, best).joinToString(" ") + "\n" + words.subList(best, words.size).joinToString(" ")
-    }
-
-    /** Durées à la vitesse de lecture, sans chevauchement et sans clignotement. */
-    private fun retime(cues: List<Cue>): List<Cue> {
-        var previousEnd = -1L
-        for ((index, cue) in cues.withIndex()) {
-            val letters = cue.text.replace("\n", " ").length
-            val readable = min(MAX_MS, max(MIN_MS, (500 + letters / CHARS_PER_SECOND * 1000).toLong()))
-            if (cue.start <= previousEnd) cue.start = previousEnd + GAP_MS
-            var end = max(cue.end, cue.start + readable)
-            if (index + 1 < cues.size) {
-                val next = cues[index + 1].start
-                if (next - GAP_MS > cue.start) end = min(end, next - GAP_MS)
-            }
-            if (end - cue.start < 900) end = cue.start + 900
-            cue.end = end
-            previousEnd = end
-        }
-        return cues
     }
 }

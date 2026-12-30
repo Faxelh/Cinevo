@@ -126,6 +126,7 @@ class MainWindow(QMainWindow):
         self.link = DeviceLink(self.engine)
         self.video.watched.connect(self.link.mark)
         self.video.elsewhere = self.link.newer
+        self.video.engine = self.engine
         self.devices.add_link(self.link)
         self.video.last_seen = lambda path: next((e["start"] + e["seconds"] for e in self.space.journal.events if e["path"] == path), None)
         self.video.player.positionChanged.connect(self._watched)
@@ -188,12 +189,31 @@ class MainWindow(QMainWindow):
         self.engine.jobs_changed.connect(self._jobs)
         self.engine.start()
         self.restoreGeometry(QSettings().value("geometry", b""))
-        QTimer.singleShot(1500, self._whats_new)
+        self.kids = None                     # fenêtre de l'Espace enfant, quand il est ouvert
+        QTimer.singleShot(1500, lambda: self.kids or self._whats_new())
         from . import appicon, season
-        QTimer.singleShot(2600, lambda: season.offer(self))
+        QTimer.singleShot(2600, lambda: self.kids or season.offer(self))
         QTimer.singleShot(800, lambda: appicon.startup(self, self.build))
         if QSettings().value("autoUpdate", True, type=bool):
-            QTimer.singleShot(4000, lambda: self.check_updates(manual=False))
+            QTimer.singleShot(4000, lambda: self.kids or self.check_updates(manual=False))
+
+    def open_kids(self, state):
+        """L'Espace enfant prend tout l'écran, à la place de cette fenêtre."""
+        from .kids import KidsWindow
+        if not state.active:
+            state.start()
+        self.audio_engine.pause()
+        self.video.close_player()
+        self.kids = KidsWindow(state, self.thumbnails)
+        self.kids.left.connect(self._kids_left)
+        QApplication.setQuitOnLastWindowClosed(False)
+        self.kids.open()
+        self.hide()
+
+    def _kids_left(self):
+        self.show()
+        QApplication.setQuitOnLastWindowClosed(True)
+        self.kids = None
 
     def _plan(self):
         def done(result):
@@ -299,6 +319,9 @@ class MainWindow(QMainWindow):
         self.show_page(self._previous_page)
 
     def bring_forward(self):
+        if self.kids is not None:            # relancer Cinevo ne sort pas de l'Espace enfant
+            self.kids.open()
+            return
         self.setWindowState(self.windowState() & ~Qt.WindowState.WindowMinimized)
         self.show()
         self.raise_()
@@ -473,7 +496,12 @@ def main():
     i18n.init()
     theme.apply(app)
     window = MainWindow()
-    window.show()
+    from .kids import KidsState
+    kids = KidsState()
+    if kids.active:
+        window.open_kids(kids)
+    else:
+        window.show()
     lock.activated.connect(window.bring_forward)
     code = app.exec()
     if getattr(window, "restart", False):

@@ -190,6 +190,8 @@ class Link:
         self._code = None                   # (code, heure de fin)
         self._last_scan = 0.0
         self.last_sync = 0.0
+        self.party = None                   # « Séance à deux » en cours (party.py)
+        self.transfer = None                # envoi « De téléphone à téléphone » (transfer.py)
         self.handlers = {"sync": self._on_sync}
         data = self._read(self.path)
         self.on = data.get("on") is True
@@ -239,10 +241,10 @@ class Link:
 
     # -- écoute ---------------------------------------------------------------
 
-    def listen(self):
-        """Attend les autres appareils. Seulement si la fonction est allumée."""
+    def listen(self, force=False):
+        """Attend les autres appareils. Seulement si la fonction est allumée (ou pour une séance à deux)."""
         with self._lock:
-            if self._server or not self.on:
+            if self._server or not (self.on or force):
                 return self._server is not None
             for port in self.ports:
                 server = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
@@ -299,10 +301,18 @@ class Link:
         sock.settimeout(10)
         challenge = secrets.token_bytes(16)
         sock.sendall(MAGIC + challenge)
-        head = read(sock, 33)                           # « A »ssocier ou « P »arler, numéro de l'appareil, nombre neuf
+        head = read(sock, 33)                           # « A »ssocier, « P »arler, « S »éance ou « T »ransfert, numéro de l'appareil, nombre neuf
         kind, who, fresh = head[:1], head[1:17].hex(), head[17:]
         if kind == b"A":
             self._answer_pairing(sock, challenge + fresh, address)
+        elif kind == b"S":
+            if self.party is None:
+                raise LinkError("aucune séance")
+            self.party.answer(sock, challenge + fresh)
+        elif kind == b"T":
+            if self.transfer is None:
+                raise LinkError("aucun envoi")
+            self.transfer.answer(sock, challenge + fresh)
         elif kind == b"P":
             with self._lock:
                 peer = self.peers.get(who)
@@ -399,15 +409,23 @@ class Link:
 
     # -- appel --------------------------------------------------------------------
 
-    def _dial(self, address, port, kind, work, timeout=6):
-        with socket.create_connection((address, port), timeout=1.5) as sock:
+    def _dial(self, address, port, kind, work, timeout=6, keep=False):
+        """`keep` : la connexion reste ouverte après `work` (séance à deux)."""
+        sock = socket.create_connection((address, port), timeout=1.5)
+        done = False
+        try:
             sock.settimeout(timeout)
             head = read(sock, 20)
             if head[:4] != MAGIC:
                 raise LinkError("autre programme")
             fresh = secrets.token_bytes(16)
             sock.sendall(kind + bytes.fromhex(self.id) + fresh)
-            return work(sock, head[4:] + fresh, address, port)
+            result = work(sock, head[4:] + fresh, address, port)
+            done = keep
+            return result
+        finally:
+            if not done:
+                sock.close()
 
     def scan(self):
         """Appareils Cinevo à l'écoute sur ce réseau : [(adresse, port)]."""

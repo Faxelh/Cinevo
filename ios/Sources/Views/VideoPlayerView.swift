@@ -3,9 +3,60 @@ import SwiftUI
 import Translation
 import UniformTypeIdentifiers
 
+/// Toujours visible quand le micro écoute, même commandes cachées ; le toucher coupe le micro.
+private struct MicMark: View {
+    @ObservedObject private var hands = HandsFree.shared
+
+    var body: some View {
+        if hands.listening {
+            VStack {
+                HStack {
+                    Button { hands.stop() } label: {
+                        Label("« \(VoiceOrders.wake[HandsFree.language] ?? "")… »", systemImage: "mic.fill")
+                            .font(.ui(size: 12, weight: .semibold)).foregroundColor(.white)
+                            .padding(.horizontal, 10).padding(.vertical, 6)
+                            .background(Capsule().fill(Color.red.opacity(0.75)))
+                    }
+                    .accessibilityLabel(L("Couper le micro"))
+                    Spacer()
+                }
+                Spacer()
+            }
+            .padding(.leading, 20).padding(.top, 64)
+        }
+    }
+}
+
+/// Image assombrie pendant un passage qui clignote, et avertissement au premier trouvé.
+private struct FlashShade: View {
+    @ObservedObject var clock: VideoClock
+    @ObservedObject private var flashes = FlashGuard.shared
+    @State private var warned = false
+
+    var body: some View {
+        let flashing = flashes.isFlashing(clock.time)
+        ZStack(alignment: .top) {
+            if flashing { Color.black.opacity(0.72) }
+            if warned || flashing {
+                Label(L("Flashs dans cette vidéo : image assombrie."), systemImage: "bolt.trianglebadge.exclamationmark.fill")
+                    .font(.ui(size: 14, weight: .semibold)).foregroundColor(.white)
+                    .padding(.horizontal, 16).padding(.vertical, 10)
+                    .background(Capsule().fill(.black.opacity(0.75)))
+                    .padding(.top, 90)
+            }
+        }
+        .allowsHitTesting(false)
+        .onChange(of: flashes.spans.isEmpty) { none in
+            guard !none else { return }
+            warned = true
+            DispatchQueue.main.asyncAfter(deadline: .now() + 6) { warned = false }
+        }
+    }
+}
+
 private enum PlayerPanel: String, Identifiable {
     case subtitles, options, episodes, translation, speed, ai, dubbing
-    case watermark, chapters, clip, marks, search
+    case watermark, chapters, clip, marks, search, party
     var id: String { rawValue }
 }
 
@@ -103,6 +154,7 @@ struct VideoPlayerView: View {
     @AppStorage("autoLandscape") private var autoLandscape = true
     @AppStorage("autoSubtitles") private var autoSubtitles = true
     @AppStorage("autoNextVideo") private var autoNextVideo = true
+    @AppStorage(VoiceTap.settingKey) private var clearVoice = false
     @AppStorage("videoNightLevel") private var nightLevel: Double = 0
     @AppStorage("subtitlesOnline") private var subtitlesOnline = false
     @AppStorage("subtitleWhisper") private var subtitleWhisper = false
@@ -172,6 +224,8 @@ struct VideoPlayerView: View {
                     .ignoresSafeArea()
                     .animation(.easeOut(duration: 0.15), value: zoom)
                 // Mode nuit : assombrit l'image au-delà du minimum de l'iPhone.
+                FlashShade(clock: video.clock)
+                MicMark()
                 if nightLevel > 0.01 {
                     Color.black
                         .opacity(min(0.85, nightLevel))
@@ -376,6 +430,8 @@ struct VideoPlayerView: View {
                     if let track = video.current { WatermarkView(track: track).environmentObject(model) }
                 case .chapters:
                     chaptersPage
+                case .party:
+                    PartyPanel(video: video)
                 case .marks:
                     marksPage
                 case .search:
@@ -664,6 +720,7 @@ struct VideoPlayerView: View {
 
     private func generateSubtitles() {
         guard let track = video.current else { return }
+        let spoken = subtitleSpeechLanguageCode
         generatingSubtitles = true
         showControls(autoHide: false)
         showNotice(L("Analyse du son, puis transcription sur cet iPhone…"))
@@ -679,7 +736,12 @@ struct VideoPlayerView: View {
             generatingSubtitles = false
             switch result {
             case .success(let url):
-                video.importSubtitle(url, tag: subtitleSpeechLanguageCode + ".ia")
+                // Un autre épisode a pu commencer : les sous-titres vont à la vidéo pour qui ils ont été faits.
+                video.importSubtitle(url, tag: spoken + ".ia", video: track)
+                guard video.current?.path == track.path else {
+                    showNotice(L("Sous-titres prêts pour « {title} ».", ["title": track.title]))
+                    break
+                }
                 showNotice(L("Sous-titres IA ajoutés à cette vidéo."))
                 if #available(iOS 18.0, *), subtitleTargetLanguage != "none",
                    subtitleSpeechLanguageCode != subtitleTargetLanguage {
@@ -1874,6 +1936,12 @@ struct VideoPlayerView: View {
                 Toggle(L("Répéter cette vidéo"), isOn: $video.repeatOne)
                 Toggle(L("Vidéo suivante automatique"), isOn: $autoNextVideo)
             }
+            Section {
+                Toggle(L("Voix claire"), isOn: $clearVoice)
+                    .onChange(of: clearVoice) { _ in VoiceTap.apply(to: video.player.currentItem) }
+            } footer: {
+                Text(L("Dialogues renforcés, sons forts adoucis. Le fichier n'est pas modifié."))
+            }
         }
         .navigationTitle(L("Lecture"))
         .navigationBarTitleDisplayMode(.inline)
@@ -1997,6 +2065,11 @@ struct VideoPlayerView: View {
                         Button {
                             playerPanel = .marks
                         } label: { Label(L("Marque-pages"), systemImage: "bookmark") }
+                        if UserDefaults.standard.object(forKey: WatchParty.settingKey) as? Bool ?? true {
+                            Button {
+                                playerPanel = .party
+                            } label: { Label(L("Séance à deux"), systemImage: "person.2.fill") }
+                        }
                         if let name = introKey {
                             Button {
                                 if introStart < 0 {

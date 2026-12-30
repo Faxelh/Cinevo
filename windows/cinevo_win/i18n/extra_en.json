@@ -365,5 +365,19 @@
 "Windows ne dit pas si cette connexion est limitée : rien n'est compté.": "Windows doesn't say whether this connection is metered: nothing is counted.",
 "Connexion limitée en ce moment : les téléchargements sont comptés.": "Metered connection right now: downloads are counted.",
 "Connexion non limitée en ce moment : rien n'est compté. Pour un partage de connexion, activez « Connexion limitée » dans Windows : Paramètres › Réseau et Internet.": "Not metered right now: nothing is counted. For a hotspot, turn on \"Metered connection\" in Windows: Settings › Network & internet.",
-"Continuer les vidéos d'un appareil à l'autre": "Continue videos from one device to another"
+"Continuer les vidéos d'un appareil à l'autre": "Continue videos from one device to another",
+"Dans le lecteur : la même vidéo au même instant sur deux appareils du même Wi-Fi.": "In the player: the same video at the same moment on two devices on the same Wi-Fi.",
+"Code des parents (ou code de secours)": "Parents' code (or backup code)",
+"L'enfant ne voit que ces vidéos, même si Cinevo est fermé puis rouvert. Seul le temps passé à regarder compte. Windows permet toujours de passer à un autre programme : pour l'empêcher, utilisez un compte enfant Windows.": "The child sees only these videos, even if Cinevo is closed and reopened. Only time spent watching counts. Windows still lets you switch to another program: to prevent that, use a Windows child account.",
+"Code de secours": "Backup code",
+"Notez ce code de secours : {code}. Il ouvre aussi l'Espace enfant si vous oubliez le vôtre. Il ne sera plus montré.": "Write down this backup code: {code}. It also unlocks the kids space if you forget yours. It will not be shown again.",
+"Choisir les vidéos et la durée…": "Choose the videos and duration…",
+"Voix claire marche à la vitesse normale, sans doublage.": "Clear voices works at normal speed, without dubbing.",
+"Son d'origine": "Original sound",
+"Choisi : {total} sur {wanted}  ·  place libre : {free}": "Chosen: {total} of {wanted}  ·  free space: {free}",
+"Mains libres : aucun micro trouvé.": "Hands-free: no microphone found.",
+"Mains libres : ajoutez la reconnaissance vocale de votre langue dans Windows (Paramètres › Heure et langue › Voix).": "Hands-free: add speech recognition for your language in Windows (Settings › Time & language › Speech).",
+"Ouvrir la corbeille": "Open trash",
+"Mettre {count} fichier(s) à la corbeille ? Ils y restent 30 jours.": "Move {count} file(s) to the trash? They stay there for 30 days.",
+"Effacer {count} fichier(s) ? Cette action est définitive.": "Erase {count} file(s)? This can't be undone."
 }

@@ -17,6 +17,12 @@ from ..util import glyph_icon, size
 from .download import QUALITIES, quality_label
 
 
+def _orders():
+    from faxel.core import orders
+    from ..handsfree import language
+    return orders.phrases(language())
+
+
 def fold(text):
     """Minuscules sans accents : « memoire » trouve « Mémoire »."""
     text = unicodedata.normalize("NFD", text.strip().lower())
@@ -253,12 +259,21 @@ class SettingsPage(QWidget):
         _box, form = self._section("playback", L("Vidéo"))
         for key, label, tip in (("resumeVideo", L("Reprendre là où je m'étais arrêté"), ""),
                                 ("autoNextVideo", L("Enchaîner les vidéos"), L("À la fin, la vidéo suivante de la liste démarre toute seule.")),
-                                ("recallOffer", L("Où en étais-je ?"), L("Après 3 jours sans regarder une vidéo commencée, un rappel de 30 secondes est proposé. Il n'utilise que des passages déjà vus, trouvés avec les sous-titres : sans eux, rien n'est proposé."))):
+                                ("recallOffer", L("Où en étais-je ?"), L("Après 3 jours sans regarder une vidéo commencée, un rappel de 30 secondes est proposé. Il n'utilise que des passages déjà vus, trouvés avec les sous-titres : sans eux, rien n'est proposé.")),
+                                ("clearVoice", L("Voix claire"), L("Dialogues renforcés, sons forts adoucis. Le fichier n'est pas modifié.")),
+                                ("flashAlert", L("Alerte flashs"), L("Cinevo examine la vidéo pendant la lecture, prévient et assombrit les passages qui clignotent vite. Ce n'est pas une garantie médicale : des passages peuvent être manqués, surtout au début ou après un saut. En cas d'épilepsie photosensible, demandez l'avis d'un médecin.")),
+                                ("handsFree", L("Mains libres"), L("Dans le lecteur, dites par exemple : {examples}. Reconnu sur l'appareil, sans Internet, rien n'est enregistré. Le micro n'écoute que pendant une vidéo affichée, et un repère rouge le montre.", examples=", ".join(f"« {p} »" for p in _orders()[:8]))),
+                                ("watchParty", L("Séance à deux"), L("Dans le lecteur : la même vidéo au même instant sur deux appareils du même Wi-Fi."))):
             box = QCheckBox(label)
             box.setToolTip(tip)
-            box.setChecked(QSettings().value(key, True, type=bool))
+            box.setChecked(QSettings().value(key, key not in ("clearVoice", "flashAlert", "handsFree"), type=bool))
             box.toggled.connect(lambda on, k=key: QSettings().setValue(k, on))
             form.addRow("", box)
+            if key in ("flashAlert", "handsFree"):      # l'avertissement doit se lire sans survoler
+                note = QLabel(tip)
+                note.setObjectName("subtitle")
+                note.setWordWrap(True)
+                form.addRow("", note)
         _box, form = self._section("playback", L("Sous-titres"))
         self.subtitle_size = QSpinBox()
         self.subtitle_size.setRange(12, 60)
@@ -298,6 +313,18 @@ class SettingsPage(QWidget):
         form.addRow("", forget)
 
         # Données
+        _box, form = self._section("files", L("Corbeille"))
+        trash = QPushButton(L("Ouvrir la corbeille"))
+        trash.clicked.connect(self._trash)
+        form.addRow(L("Récupérer un fichier supprimé, 30 jours"), trash)
+        _box, form = self._section("files", L("Valise de voyage"))
+        bag = QPushButton(L("Préparer ma valise"))
+        bag.clicked.connect(self._suitcase)
+        form.addRow(L("De quoi regarder pendant le trajet"), bag)
+        _box, form = self._section("files", L("Espace enfant"))
+        kids = QPushButton(L("Choisir les vidéos et la durée…"))
+        kids.clicked.connect(self._kids)
+        form.addRow(L("Vidéos choisies, durée limitée, sortie par code"), kids)
         _box, form = self._section("files", L("Données"))
         backup = QPushButton(L("Sauvegarder la bibliothèque"))
         backup.clicked.connect(lambda: self.engine.call_async(
@@ -437,6 +464,18 @@ class SettingsPage(QWidget):
                 box.blockSignals(False)
             self.window_.browser._write_cookies()
         self.engine.call_async("settings", done, values={})
+
+    def _trash(self):
+        from ..trash import TrashDialog
+        TrashDialog(self.window_).exec()
+
+    def _suitcase(self):
+        from ..suitcase import SuitcaseDialog
+        SuitcaseDialog(self.window_).exec()
+
+    def _kids(self):
+        from ..kids import KidsSetup
+        KidsSetup(self.window_).exec()
 
     def _budget(self, **values):
         def done(state):

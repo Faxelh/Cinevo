@@ -95,6 +95,8 @@ def op_init(args):
         S.manager.resume_saved_queue()
     added = _rescan()
     engine_update.check_later(lambda: S.settings.get("engine_auto"))
+    from faxel.core import trash
+    trash.purge_later()
     log.info("Moteur Cinevo prêt (%d fichier(s) ajouté(s) depuis Fichiers)", added)
     return dict(op_info({}), ok=True)
 
@@ -324,6 +326,93 @@ def op_link(args):
     return {**item.status(), **answer}
 
 
+def op_party(args):
+    """Séance à deux. {"do": "open" | "join" | "leave" | "tick"} ; renvoie toujours l'état."""
+    from faxel.core.link import LinkError
+    from faxel.core.party import Party
+    item, action, answer = _link(), args.get("do"), {}
+    party = item.party or Party(item)
+    if action == "open":
+        answer["ok"] = party.open()
+    elif action == "join":
+        try:
+            answer["joined"] = party.join(args.get("code") or "")
+        except LinkError as error:
+            answer["failed"] = str(error)
+    elif action == "leave":
+        party.leave()
+        if not item.on:
+            item.stop()                 # l'écoute n'était ouverte que pour la séance
+    elif action == "tick":
+        path = args.get("path") or ""
+        answer["order"] = party.tick("" if _hidden(path) else path, float(args.get("duration") or 0), bool(args.get("playing")), float(args.get("position") or 0))
+    return {**party.status(), **answer}
+
+
+def op_transfer(args):
+    """De téléphone à téléphone. {"do": "offer" | "receive" | "reply" | "cancel" | "status"} ; renvoie toujours l'état."""
+    from faxel.core import config
+    from faxel.core.transfer import Transfer
+    item, action = _link(), args.get("do")
+    if args.get("device") and not os.path.isfile(item.path):
+        item.configure(name=args["device"])
+    transfer = item.transfer or Transfer(item)
+    if action == "offer":
+        # Seulement ce qui est dans la bibliothèque, jamais le Coffre.
+        known = {e.get("filepath"): e for e in S.history.entries()}
+        transfer.offer([{"path": p, "title": known[p].get("title")} for p in args.get("paths") or []
+                        if p in known and not _hidden(p) and os.path.splitext(p)[1].lower() in MEDIA_EXT])
+    elif action == "receive":
+        transfer.receive(args.get("code") or "", config.DOCUMENTS_DIR, MEDIA_EXT)
+    elif action == "reply":
+        transfer.reply(args.get("accept") is True)
+    elif action == "cancel":
+        transfer.cancel()
+    state = transfer.status()
+    if state["phase"] in ("idle", "done", "failed", "refused") and not item.on and not (item.party and item.party.status()["code"]):
+        item.stop()                     # l'écoute n'était ouverte que pour l'envoi
+    if state["phase"] in ("done", "failed") and transfer.saved and not transfer.listed:
+        transfer.listed = True
+        _rescan()                       # les fichiers reçus entrent dans la bibliothèque
+    return state
+
+
+def op_suitcase(args):
+    """Valise de voyage. « plan » : proposition ; « look » : durée et taille des téléchargements en attente (quelques
+    pages lues) ; « pack » : ce que l'utilisateur a accepté, et rien d'autre."""
+    import shutil
+    from faxel.core import config, suitcase
+    action, manager = args.get("do"), S.manager
+    videos = [v for v in args.get("videos") or [] if isinstance(v, dict) and not _hidden(v.get("path") or "")]
+    if action == "plan":
+        chosen, total = suitcase.choose(videos, float(args.get("minutes") or 0) * 60)
+        waiting = [{"id": job.id, "title": job.title, "thumbnail": job.thumbnail} for job in list(manager._jobs.values())
+                   if job.status == "paused" and job.later]
+        return {"chosen": chosen, "total": total, "free": shutil.disk_usage(config.DOCUMENTS_DIR).free, "waiting": waiting[:50]}
+    if action == "look":
+        from faxel.engine import downloader
+        found = []
+        for ident in (args.get("jobs") or [])[:12]:
+            job = manager._jobs.get(ident)
+            if job is None:
+                continue
+            try:
+                info = downloader.analyze(job.url)
+                sizes = info.get("sizes") or {}
+                key = "audio" if job.media_type == "audio" else job.quality if job.quality in sizes else "Meilleure"
+                found.append({"id": ident, "duration": info.get("duration") or 0, "size": sizes.get(key) or 0})
+            except Exception:  # noqa: BLE001 — vidéo retirée, pas de réseau : simplement inconnue
+                found.append({"id": ident, "duration": 0, "size": 0})
+        chosen, total = suitcase.fit(found, float(args.get("missing") or 0), shutil.disk_usage(config.DOCUMENTS_DIR).free)
+        return {"found": found, "chosen": chosen, "total": total}
+    if action == "pack":
+        entry = S.playlists.create((args.get("name") or "").strip() or "Voyage")
+        added = sum(bool(S.playlists.add_item(entry["uid"], v["path"], title=v.get("title"), thumbnail=v.get("thumbnail"), duration=v.get("duration")))
+                    for v in videos if not _missing(v["path"]))
+        return {"uid": entry["uid"], "added": added, "started": sum(bool(manager.resume(ident)) for ident in args.get("jobs") or [])}
+    return {"error": "action"}
+
+
 def op_hold(args):
     """Retient la file (Wi-Fi seulement, charge, nuit) : {"reason": texte}, vide pour la libérer."""
     S.manager.set_hold(args.get("reason") or "")
@@ -457,28 +546,72 @@ def op_playlist_remove(args):
 
 
 def op_delete(args):
-    """Retire le morceau de la bibliothèque et supprime le fichier."""
+    """Retire le morceau de la bibliothèque et met le fichier à la corbeille (ou l'efface si elle est éteinte)."""
+    from faxel.core import config, trash
     entry = args.get("entry") or {}
     path = entry.get("filepath") or ""
-    for playlist in S.playlists.entries():
-        S.playlists.remove_item(playlist["uid"], path)
-    if entry.get("uid"):
-        S.history.remove(entry.get("uid"))
-    else:
-        for item in S.history.entries():
-            if item.get("filepath") == path:
-                S.history.remove(item.get("uid"))
+    records = [i for i in S.history.entries() if i.get("filepath") == path or entry.get("uid") and i.get("uid") == entry.get("uid")]
+    lists = [p for p in S.playlists.entries() if any(i.get("filepath") == path for i in p["items"])]
+    vault = any(p.get("vault") for p in lists)
+    trashed = False
     if path and os.path.exists(path) and args.get("delete_file", True):
         try:
-            if os.path.isdir(path):
+            if trash.enabled():
+                item = next((i for p in lists for i in p["items"] if i.get("filepath") == path), {})
+                record = dict(records[0] if records else {}, title=entry.get("title") or item.get("title"))
+                record["lists"] = [p["uid"] for p in lists]
+                record["item"] = item
+                trash.put(path, record, os.path.join(config.DOCUMENTS_DIR, VAULT_FOLDER) if vault else None)
+                trashed = True
+            elif os.path.isdir(path):
                 import shutil
                 shutil.rmtree(path)
             else:
                 os.remove(path)
         except OSError:
-            log.warning("Fichier non supprimé : %s", path)
+            log.warning("Fichier non supprimé : %s", "(Coffre)" if vault else path)
             return {"ok": False}
-    return {"ok": True}
+    for playlist in lists:
+        S.playlists.remove_item(playlist["uid"], path)
+    for item in records:
+        S.history.remove(item.get("uid"))
+    return {"ok": True, "trashed": trashed}
+
+
+def op_trash(args):
+    """Corbeille : {"do": "list" | "restore" | "erase" | "empty" | "turn"}. `vault` : celle du Coffre, demandée Coffre ouvert."""
+    from faxel.core import trash
+    what, vault, ids = args.get("do") or "list", args.get("vault") is True, [str(i) for i in args.get("ids") or []]
+    result = {"ok": True}
+    try:
+        if what == "turn":
+            trash.turn(args.get("on") is True)
+        elif what == "restore":
+            for uid in ids:
+                found = trash.restore(uid, vault)
+                if found is None:
+                    result["ok"] = False
+                    continue
+                path, record = found
+                lists, item = record.pop("lists", None) or [], record.pop("item", None) or {}
+                if record.get("uid"):
+                    S.history.add_many([{k: v for k, v in dict(record, filepath=path).items() if k != "relpath"}])
+                known = {p["uid"] for p in S.playlists.entries()}
+                extra = {k: v for k, v in item.items() if k not in ("filepath", "title", "relpath", "uid")}
+                for playlist in lists:
+                    if playlist in known:
+                        S.playlists.add_item(playlist, path, title=record.get("title"), **extra)
+                if not vault and not record.get("uid"):
+                    _rescan()
+        elif what in ("erase", "empty"):
+            result["ok"] = not trash.erase(ids if what == "erase" else None, vault)
+        else:
+            trash.purge()
+    except OSError:
+        log.warning("Corbeille : « %s » impossible", what)
+        result["ok"] = False
+    items = trash.items(vault)
+    return dict(result, on=trash.enabled(), items=items, size=sum(i["size"] for i in items))
 
 
 def _unique_path(path):

@@ -38,6 +38,7 @@ struct FaxelApp: App {
     var body: some Scene {
         WindowGroup {
             let _ = Lang.apply(language)
+            KidsGate {
             RootView(video: video, browser: browser, counts: model.jobStore.counts)
                 .environmentObject(model)
                 .environmentObject(player)
@@ -81,7 +82,9 @@ struct FaxelApp: App {
                     await SignatureGuard.shared.refreshIfWanted()
                 }
                 .onOpenURL { url in
-                    if PhoneRecognition.shared.receive(url) {
+                    if NearSend.shared.receive(url) {
+                        // QR code d'un autre téléphone : l'écran de réception s'ouvre, et demande l'accord.
+                    } else if PhoneRecognition.shared.receive(url) {
                         // Titre reconnu par l'iPhone : l'écran de reconnaissance l'affiche (rouvert si Cinevo avait été fermé).
                         if !PhoneRecognition.shared.screenOpen { model.tab = .download }
                     } else {
@@ -89,6 +92,7 @@ struct FaxelApp: App {
                     }
                 }
                 .updatePrompt()
+            }
         }
     }
 }
@@ -235,6 +239,7 @@ struct RootView: View {
         .reviewEditor()
         .ringtoneMaker()
         .clipEditor(model)
+        .nearSend(model)
         .onChange(of: model.tab) { tab in
             if tab != .library {
                 model.lockVault()

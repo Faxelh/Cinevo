@@ -238,6 +238,8 @@ fun VideoScreen(onClose: () -> Unit) {
         }
     }
     var burnOpen by remember { mutableStateOf(false) }
+    var partyOpen by remember { mutableStateOf(false) }
+    if (partyOpen) PartyDialog { partyOpen = false }
     // Répliques du fichier de sous-titres de la vidéo : sert à nommer les chapitres
     // et à chercher une phrase dans le film.
     // Lu en arrière-plan : un gros fichier .srt ne fige plus l'ouverture de la vidéo.
@@ -502,6 +504,8 @@ fun VideoScreen(onClose: () -> Unit) {
 
     val sleepStopped = stringResource(R.string.v_sleep_stopped)
     val recallDone = stringResource(R.string.recall_done)
+    val partyOn = stringResource(R.string.party_on)
+    val partyEnd = stringResource(R.string.party_end)
     val resumedElsewhere = stringResource(R.string.dev_resumed)
     LaunchedEffect(VideoState.notice) {
         if (VideoState.notice == "sleep") {
@@ -509,6 +513,12 @@ fun VideoScreen(onClose: () -> Unit) {
             VideoState.notice = null
         } else if (VideoState.notice == "recall") {
             notice = recallDone
+            VideoState.notice = null
+        } else if (VideoState.notice == "party:on" || VideoState.notice == "party:end") {
+            notice = if (VideoState.notice == "party:on") partyOn else partyEnd
+            VideoState.notice = null
+        } else if (VideoState.notice?.startsWith("voice:") == true) {
+            notice = "🎙 " + VideoState.notice.orEmpty().removePrefix("voice:")
             VideoState.notice = null
         } else if (VideoState.notice?.startsWith("link:") == true) {
             notice = String.format(resumedElsewhere, VideoState.notice.orEmpty().removePrefix("link:"))
@@ -607,6 +617,15 @@ fun VideoScreen(onClose: () -> Unit) {
         }
 
         // Mode nuit : voile noir par-dessus l'image, sans gêner les gestes.
+        FlashShade(position)
+        // Toujours visible quand le micro écoute, même commandes cachées ; le toucher coupe le micro.
+        if (com.faxel.app.playback.HandsFree.listening) {
+            Text(
+                "🎙 « " + com.faxel.app.data.VoiceOrders.wake[com.faxel.app.playback.HandsFree.language] + "… »", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.align(Alignment.TopStart).statusBarsPadding().padding(start = 20.dp, top = 64.dp).clip(RoundedCornerShape(50))
+                    .background(Color(0xBFEF4444)).clickable { com.faxel.app.playback.HandsFree.stop() }.padding(horizontal = 10.dp, vertical = 6.dp),
+            )
+        }
         if (nightLevel > 0.01f) {
             Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = minOf(0.85f, nightLevel))))
         }
@@ -1035,6 +1054,7 @@ fun VideoScreen(onClose: () -> Unit) {
                             onFindLine = { searchOpen = true },
                             onQuiz = { quizOpen = true },
                             onBurn = { VideoState.pause(); burnOpen = true },
+                            onParty = { partyOpen = true },
                             seriesIntro = introKey != null,
                             introStarted = introStart >= 0,
                             onIntroStart = { introStart = VideoState.player?.currentPosition ?: 0L },
@@ -1553,6 +1573,7 @@ private fun MoreMenu(
     onFindLine: () -> Unit,
     onQuiz: () -> Unit = {},
     onBurn: () -> Unit = {},
+    onParty: () -> Unit = {},
     seriesIntro: Boolean,
     introStarted: Boolean,
     onIntroStart: () -> Unit,
@@ -1648,6 +1669,14 @@ private fun MoreMenu(
                 DropdownMenuItem(text = { Text(stringResource(R.string.v_find_line) + "…") }, onClick = { onClose(); onFindLine() })
                 DropdownMenuItem(text = { Text(stringResource(R.string.vq_title)) }, onClick = { onClose(); onQuiz() })
                 DropdownMenuItem(text = { Text(stringResource(R.string.sb_title)) }, onClick = { onClose(); onBurn() })
+                if (VideoState.clearVoicePossible) DropdownMenuItem(
+                    text = { Text((if (Prefs.clearVoice.value) "✓ " else "") + stringResource(R.string.cv_title)) },
+                    onClick = {
+                        Prefs.clearVoice.value = !Prefs.clearVoice.value
+                        VideoState.applyClearVoice()
+                    },
+                )
+                if (Prefs.watchParty.value) DropdownMenuItem(text = { Text(stringResource(R.string.party_title) + "…") }, onClick = { onClose(); onParty() })
                 if (seriesIntro) {
                     DropdownMenuItem(
                         text = { Text(stringResource(if (introStarted) R.string.intro_end_here else R.string.intro_start_here)) },
@@ -1673,6 +1702,30 @@ private fun MoreMenu(
                 DropdownMenuItem(text = { Text(stringResource(R.string.close)) }, onClick = onClose)
             }
         }
+    }
+}
+
+/** Image assombrie pendant un passage qui clignote, et avertissement au premier trouvé. */
+@Composable
+private fun FlashShade(position: Long) {
+    val guard = com.faxel.app.playback.FlashGuard
+    var warned by remember { mutableStateOf(false) }
+    val any = guard.spans.isNotEmpty()
+    LaunchedEffect(any) {
+        if (any) {
+            warned = true
+            delay(6_000)
+        }
+        warned = false
+    }
+    val flashing = guard.isFlashing(position / 1000.0)
+    if (!flashing && !warned) return
+    Box(Modifier.fillMaxSize().background(if (flashing) Color.Black.copy(alpha = 0.72f) else Color.Transparent)) {
+        Text(
+            "⚠ " + stringResource(R.string.fl_warning), color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold,
+            modifier = Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 90.dp).clip(RoundedCornerShape(50))
+                .background(Color.Black.copy(alpha = 0.75f)).padding(horizontal = 16.dp, vertical = 10.dp),
+        )
     }
 }
 

@@ -28,6 +28,7 @@ import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Subtitles
 import androidx.compose.material.icons.rounded.SystemUpdate
+import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.VerifiedUser
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -134,6 +135,10 @@ enum class SettingsPage(
     HomeLook(R.string.tab_home, Icons.Rounded.Home, Color(0xFF3B82F6), Look),
     Files(R.string.set_files, Icons.Rounded.Folder, Color(0xFF0D9488), detail = R.string.set_files_hint),
     Devices(R.string.dev_title, Icons.Rounded.Autorenew, Color(0xFF3B82F6), detail = R.string.dev_detail),
+    Suitcase(R.string.bag_title, Icons.Rounded.Folder, Color(0xFFF97316), detail = R.string.bag_detail),
+    Near(R.string.near_title, Icons.Rounded.Language, Color(0xFF3B82F6), detail = R.string.near_detail),
+    Trash(R.string.tr_title, Icons.Rounded.Delete, Color(0xFFEF4444), detail = R.string.tr_detail),
+    Kids(R.string.kids_title, Icons.Rounded.Person, Color(0xFFEC4899), detail = R.string.kids_detail),
     Sources(R.string.src_title, Icons.Rounded.CreateNewFolder, Color(0xFFF97316), Files),
     Updates(R.string.upd_section, Icons.Rounded.SystemUpdate, Color(0xFF22C55E)),
     Help(R.string.set_help, Icons.AutoMirrored.Rounded.Help, Color(0xFFF97316), detail = R.string.set_help_hint),
@@ -159,7 +164,7 @@ enum class SettingsPage(
         val menu = listOf(
             R.string.set_group_daily to listOf(Downloads, Playback, Subtitles, BrowserPage),
             R.string.set_group_personal to listOf(Look),
-            R.string.set_group_files to listOf(Files, Devices),
+            R.string.set_group_files to listOf(Files, Trash, Near, Suitcase, Devices, Kids),
             R.string.set_group_app to listOf(Updates, Help),
         )
 
@@ -171,7 +176,7 @@ enum class SettingsPage(
             DownloadsWhen to listOf(R.string.sch_wifi, R.string.sch_charge, R.string.sch_night),
             Budget to listOf(R.string.bud_cap, R.string.bud_used, R.string.bud_reset),
             DownloadsMore to listOf(R.string.audio_language, R.string.allow_av1, R.string.skip_duplicates, R.string.clean_titles, R.string.auto_retry),
-            Playback to listOf(R.string.set_auto_next, R.string.recall_title, R.string.auto_pip, R.string.floating_bubble, R.string.rt_daily),
+            Playback to listOf(R.string.set_auto_next, R.string.recall_title, R.string.party_title, R.string.cv_title, R.string.fl_title, R.string.hf_title, R.string.auto_pip, R.string.floating_bubble, R.string.rt_daily),
             PlayerLook to listOf(
                 R.string.player_background, R.string.dim_player_background, R.string.player_cover, R.string.hide_cover,
                 R.string.visualizer, R.string.player_animations,
@@ -183,6 +188,9 @@ enum class SettingsPage(
             TextLook to listOf(R.string.font_title, R.string.text_size),
             HomeLook to listOf(R.string.home_title_size),
             Files to listOf(R.string.storage_folder, R.string.rescan, R.string.bk_save, R.string.bk_restore),
+            Near to listOf(R.string.near_choose, R.string.near_receive),
+            Trash to listOf(R.string.tr_keep, R.string.tr_empty_now),
+            Kids to listOf(R.string.kids_videos, R.string.kids_make_code),
             Devices to listOf(R.string.dev_resume, R.string.dev_pair, R.string.dev_sync),
             Updates to listOf(R.string.upd_check),
             Help to listOf(R.string.changelog_title, R.string.share_app, R.string.apps_title),
@@ -442,6 +450,10 @@ private fun PageContent(page: SettingsPage) {
             }
             SettingsPage.Files -> FilesPage()
             SettingsPage.Devices -> DevicesPage()
+            SettingsPage.Kids -> SettingsCard { KidsSetup() }
+            SettingsPage.Near -> SettingsCard { NearSetup() }
+            SettingsPage.Trash -> SettingsCard { TrashSetup() }
+            SettingsPage.Suitcase -> SettingsCard { SuitcaseSetup() }
             SettingsPage.Sources -> SettingsCard { LinkedFoldersSection() }
             SettingsPage.Updates -> {
                 SettingsCard {
@@ -600,7 +612,7 @@ private fun DevicesPage() {
 }
 
 /** « ABCDEFGH » s'affiche « ABCD-EFGH » : le curseur reste au bon endroit. */
-private object CodeDashes : androidx.compose.ui.text.input.VisualTransformation {
+internal object CodeDashes : androidx.compose.ui.text.input.VisualTransformation {
     override fun filter(text: androidx.compose.ui.text.AnnotatedString): androidx.compose.ui.text.input.TransformedText {
         val shown = text.text.chunked(4).joinToString("-")
         return androidx.compose.ui.text.input.TransformedText(androidx.compose.ui.text.AnnotatedString(shown), object : androidx.compose.ui.text.input.OffsetMapping {
@@ -608,6 +620,46 @@ private object CodeDashes : androidx.compose.ui.text.input.VisualTransformation 
             override fun transformedToOriginal(offset: Int) = (offset - offset / 5).coerceIn(0, text.length)
         })
     }
+}
+
+/** « Mains libres » : accord du micro, puis langue téléchargée une fois (reconnaissance sans Internet ensuite). */
+@Composable
+private fun HandsFreeRow() {
+    val context = LocalContext.current
+    val hands = com.faxel.app.playback.HandsFree
+    val vosk = com.faxel.app.data.VoskEngine
+    var note by remember { mutableStateOf("") }
+    var progress by remember { mutableStateOf<Float?>(null) }
+    fun turnOn() {
+        if (vosk.ready(context, hands.language)) {
+            Prefs.handsFree.value = true
+            return
+        }
+        progress = 0f
+        val main = android.os.Handler(android.os.Looper.getMainLooper())
+        Thread {
+            val problem = vosk.download(context, hands.language) { value -> main.post { progress = value } }
+            main.post {
+                progress = null
+                note = problem.orEmpty()
+                Prefs.handsFree.value = problem == null
+            }
+        }.start()
+    }
+    val permission = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) turnOn() else note = context.getString(R.string.recx_mic_denied)
+    }
+    val examples = com.faxel.app.data.VoiceOrders.phrases(hands.language).take(8).joinToString(", ") { "« $it »" }
+    val size = if (vosk.ready(context, hands.language)) "" else "\n" + stringResource(R.string.hf_download, vosk.sizeMb(hands.language))
+    Toggle(stringResource(R.string.hf_title), stringResource(R.string.hf_hint, examples) + size, Prefs.handsFree.value) { on ->
+        note = ""
+        if (!on) {
+            Prefs.handsFree.value = false
+            hands.stop()
+        } else if (hands.allowed(context)) turnOn() else permission.launch(android.Manifest.permission.RECORD_AUDIO)
+    }
+    progress?.let { Text("${(it * 100).toInt()} %", color = Muted, modifier = Modifier.padding(horizontal = 16.dp)) }
+    if (note.isNotEmpty()) Text(note, color = Color(0xFFF97316), fontSize = 13.sp, modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
 }
 
 /** Budget Internet : le total est tenu par le moteur (budget.py), le même sur les trois systèmes. */
@@ -689,6 +741,15 @@ private fun PlaybackPage() {
     SettingsCard {
         Toggle(stringResource(R.string.set_auto_next), stringResource(R.string.set_auto_next_hint), Prefs.autoNextVideo.value) { Prefs.autoNextVideo.value = it }
         Toggle(stringResource(R.string.recall_title), stringResource(R.string.recall_hint), Prefs.recallOffer.value) { Prefs.recallOffer.value = it }
+        if (com.faxel.app.playback.VideoState.clearVoicePossible) {
+            Toggle(stringResource(R.string.cv_title), stringResource(R.string.cv_hint), Prefs.clearVoice.value) {
+                Prefs.clearVoice.value = it
+                com.faxel.app.playback.VideoState.applyClearVoice()
+            }
+        }
+        HandsFreeRow()
+        Toggle(stringResource(R.string.fl_title), stringResource(R.string.fl_hint), Prefs.flashAlert.value) { Prefs.flashAlert.value = it }
+        Toggle(stringResource(R.string.party_title), stringResource(R.string.party_setting), Prefs.watchParty.value) { Prefs.watchParty.value = it }
         Toggle(stringResource(R.string.auto_pip), "", Prefs.autoPip.value) { Prefs.autoPip.value = it }
         Toggle(stringResource(R.string.floating_bubble), stringResource(R.string.floating_bubble_hint), Prefs.floatingBubble.value) { on ->
             Prefs.floatingBubble.value = on

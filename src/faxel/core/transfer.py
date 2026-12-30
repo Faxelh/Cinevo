@@ -1,0 +1,275 @@
+"""De téléphone à téléphone : envoi de fichiers en Wi-Fi local, avec un code à usage unique montré en QR code.
+
+Le code n'associe pas les appareils et rien n'en est gardé. Tout est chiffré (link.py), et rien n'est envoyé avant que
+le destinataire ait vu la liste et accepté. Le Coffre est écarté avant d'arriver ici (bridge.py)."""
+
+import os
+import re
+import secrets
+import shutil
+import threading
+import time
+from urllib.parse import parse_qs, urlsplit
+
+from faxel.core import link, qr
+
+CODE_LIFE = 600
+THINK = 180                         # secondes laissées au destinataire pour répondre
+PIECE = 1024 * 1024
+MANY = 200
+RESERVE = 300 * 1024 * 1024         # place toujours laissée au téléphone
+
+
+def safe_name(name, allowed):
+    """Nom de fichier sans dossier ni piège, ou None si ce n'est pas un son ou une vidéo."""
+    name = re.sub(r'[\x00-\x1f\x7f<>:"/\\|?*]', " ", str(name).replace("\\", "/").rsplit("/", 1)[-1]).strip(" .")
+    stem, extension = os.path.splitext(name)
+    if extension.lower() not in allowed or not stem.strip(" ."):
+        return None
+    while len(stem.encode("utf-8")) > 180:
+        stem = stem[:-1]
+    if re.fullmatch(r"(?i)(con|prn|aux|nul|com\d|lpt\d)", stem.split(".")[0].strip()):
+        stem = "_" + stem
+    return stem.strip(" .") + extension
+
+
+class Transfer:
+    def __init__(self, item):
+        self.link = item
+        self._lock = threading.RLock()
+        self._sock = None
+        self._clear()
+        item.transfer = self
+
+    def _clear(self):
+        self.phase, self.peer, self.files, self.done, self.failure = "idle", "", [], 0, ""
+        self.saved, self.listed = [], False
+        self._code, self._accepted = None, False
+        self._turn = object()
+        self._answer_ready = threading.Event()
+
+    # -- état ------------------------------------------------------------------
+
+    def status(self):
+        with self._lock:
+            code = self._code
+            waiting = self.phase == "waiting" and code is not None
+            if waiting and code[1] < time.time():
+                self._clear()
+                self.phase, self.failure, waiting = "failed", "code", False
+            state = {"phase": self.phase, "peer": self.peer, "files": [{"title": f["title"], "size": f["size"]} for f in self.files],
+                     "total": sum(f["size"] for f in self.files), "done": self.done, "failure": self.failure, "count": len(self.saved), "code": "", "qr": []}
+        if waiting:
+            self.link.listen(force=True)        # rouverte si le téléphone l'avait coupée
+            state["code"] = "-".join(code[0][i:i + 4] for i in range(0, 16, 4))
+            state["left"] = int(code[1] - time.time())
+            state["qr"] = qr.matrix(self._url(code[0]))
+        return state
+
+    def _url(self, code):
+        with self.link._lock:
+            server = self.link._server
+            port = server.getsockname()[1] if server else self.link.ports[0]
+        return f"faxel://recevoir?c={code}&a={link.local_address()}:{port}"
+
+    def cancel(self):
+        with self._lock:
+            sock, self._sock, waiting = self._sock, None, self._answer_ready
+            self._clear()
+        waiting.set()                           # un destinataire qui réfléchissait s'arrête aussi
+        if sock:
+            try:
+                sock.shutdown(2)
+            except OSError:
+                pass
+            sock.close()
+
+    def _end(self, turn, phase, failure=""):
+        with self._lock:
+            if self._turn is turn:
+                self.phase, self.failure, self._sock, self._code = phase, failure, None, None
+
+    # -- envoyer -----------------------------------------------------------------
+
+    def offer(self, files):
+        """`files` : [{"path", "title"}]. Montre un code ; rien ne part avant l'accord."""
+        self.cancel()
+        kept = []
+        for file in files[:MANY]:
+            try:
+                size = os.path.getsize(file["path"])
+            except OSError:
+                continue
+            if size and os.path.isfile(file["path"]):
+                kept.append({"path": file["path"], "title": str(file.get("title") or os.path.basename(file["path"]))[:200], "size": size})
+        if not kept:
+            return False
+        with self._lock:
+            self.files, self.phase = kept, "waiting"
+            self._code = ("".join(secrets.choice(link.LETTERS) for _ in range(16)), time.time() + CODE_LIFE)
+        return self.link.listen(force=True)
+
+    def answer(self, sock, fresh):
+        """Quelqu'un se présente avec le code (appelé par link.py)."""
+        with self._lock:
+            code = self._code
+        if not code or code[1] < time.time():
+            raise link.LinkError("aucun envoi")
+        channel = link.Channel(sock, link.Link._code_key(code[0]), fresh, server=True)
+        hello = channel.receive()                       # un mauvais code est refusé ici
+        with self._lock:
+            if self._code != code:
+                raise link.LinkError("code déjà utilisé")
+            self._code = None                           # une seule fois
+            self._sock, turn, files = sock, self._turn, list(self.files)
+            self.peer, self.phase = str(hello.get("name") or "?")[:40], "asked"
+        try:
+            channel.send({"name": self.link.name, "files": [{"name": os.path.basename(f["path"]), "title": f["title"], "size": f["size"]} for f in files]})
+            sock.settimeout(THINK + 10)
+            if channel.receive().get("accept") is not True:
+                return self._end(turn, "refused")
+            with self._lock:
+                if self._turn is not turn:
+                    return None
+                self.phase = "sending"
+            sock.settimeout(20)
+            for file in files:
+                left = file["size"]
+                with open(file["path"], "rb") as handle:
+                    while left:
+                        piece = handle.read(min(PIECE, left))
+                        if not piece:
+                            raise link.LinkError("fichier changé")
+                        channel.send_bytes(piece)
+                        left -= len(piece)
+                        with self._lock:
+                            if self._turn is not turn:
+                                return None
+                            self.done += len(piece)
+            sock.settimeout(60)
+            received = channel.receive().get("ok") is True
+            self._end(turn, "done" if received else "failed", "" if received else "coupé")
+        except (OSError, link.LinkError, ValueError):
+            self._end(turn, "failed", "coupé")
+        return None
+
+    # -- recevoir -------------------------------------------------------------------
+
+    def receive(self, text, folder, allowed):
+        """`text` : lien du QR code, ou code tapé. Demande la liste ; la suite dépend de reply()."""
+        address, code = None, str(text)
+        if "://" in code:
+            values = parse_qs(urlsplit(code).query)
+            code = (values.get("c") or [""])[0]
+            host, _, port = (values.get("a") or [""])[0].rpartition(":")
+            if link.is_local(host) and port.isdigit() and int(port) in self.link.ports:
+                address = (host, int(port))
+        code = link.clean_code(code)
+        self.cancel()
+        with self._lock:
+            if len(code) != 16:
+                self.phase, self.failure = "failed", "code"
+                return
+            self.phase, turn = "looking", self._turn
+        threading.Thread(target=self._fetch, args=(turn, code, address, folder, allowed), daemon=True, name="cinevo-reception").start()
+
+    def reply(self, accept):
+        with self._lock:
+            if self.phase == "asking":
+                self._accepted = bool(accept)
+                self.phase = "receiving" if accept else "idle"
+                self._answer_ready.set()
+
+    def _fetch(self, turn, code, address, folder, allowed):
+        key = link.Link._code_key(code)
+
+        def greet(sock, fresh, _address, _port):
+            channel = link.Channel(sock, key, fresh, server=False)
+            channel.send({"name": self.link.name})
+            return sock, channel, channel.receive()
+        found = None
+        targets = [address] if address else []
+        for attempt in (targets, None):                 # l'adresse du QR code d'abord, sinon tout le Wi-Fi
+            for target in (self.link.scan() if attempt is None else attempt):
+                try:
+                    found = self.link._dial(*target, b"T", greet, keep=True)
+                    break
+                except (OSError, link.LinkError, ValueError):
+                    continue
+            if found:
+                break
+        if not found:
+            return self._end(turn, "failed", "introuvable")
+        sock, channel, hello = found
+        with sock:
+            try:
+                files = self._listed(hello, allowed)
+                with self._lock:
+                    if self._turn is not turn:
+                        return None
+                    self._sock, self.files, self.peer, self.phase = sock, files, str(hello.get("name") or "?")[:40], "asking"
+                    ready = self._answer_ready
+                answered = ready.wait(THINK)
+                with self._lock:
+                    if self._turn is not turn:
+                        return None
+                    accepted = answered and self._accepted
+                if not accepted:
+                    channel.send({"accept": False})
+                    return self._end(turn, "idle" if answered else "failed", "" if answered else "délai")
+                if shutil.disk_usage(folder).free < sum(f["size"] for f in files) + RESERVE:
+                    channel.send({"accept": False})
+                    return self._end(turn, "failed", "place")
+                channel.send({"accept": True})
+                sock.settimeout(20)
+                for file in files:
+                    self._write(turn, channel, file, folder)
+                channel.send({"ok": True})
+                self._end(turn, "done")
+            except (OSError, link.LinkError, ValueError):
+                self._end(turn, "failed", "coupé")
+        return None
+
+    @staticmethod
+    def _listed(hello, allowed):
+        files = hello.get("files")
+        if not isinstance(files, list) or not 0 < len(files) <= MANY:
+            raise link.LinkError("liste refusée")
+        out = []
+        for file in files:
+            name = safe_name(file.get("name"), allowed) if isinstance(file, dict) else None
+            size = file.get("size") if name else None
+            if not name or not isinstance(size, int) or isinstance(size, bool) or not 0 < size < 1 << 42:
+                raise link.LinkError("liste refusée")
+            out.append({"name": name, "title": str(file.get("title") or name)[:200], "size": size})
+        return out
+
+    def _write(self, turn, channel, file, folder):
+        os.makedirs(folder, exist_ok=True)
+        temp = os.path.join(folder, f".recu-{secrets.token_hex(6)}.part")
+        try:
+            left = file["size"]
+            with open(temp, "wb") as handle:
+                while left:
+                    piece = channel.receive_bytes()
+                    if not piece or len(piece) > left:
+                        raise link.LinkError("taille fausse")
+                    handle.write(piece)
+                    left -= len(piece)
+                    with self._lock:
+                        if self._turn is not turn:
+                            raise link.LinkError("arrêté")
+                        self.done += len(piece)
+            stem, extension = os.path.splitext(os.path.join(folder, file["name"]))
+            target, n = stem + extension, 2
+            while os.path.exists(target):
+                target, n = f"{stem} ({n}){extension}", n + 1
+            os.replace(temp, target)
+            with self._lock:
+                self.saved.append(target)
+        finally:
+            if os.path.exists(temp):
+                try:
+                    os.remove(temp)
+                except OSError:
+                    pass

@@ -82,6 +82,13 @@
                 <data android:mimeType="text/plain" />
             </intent-filter>
             <!-- « Ouvrir avec Faxel » sur un lien de vidéo. -->
+            <!-- QR code « De téléphone à téléphone » lu par l'appareil photo. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="faxel" android:host="recevoir" />
+            </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />

@@ -1133,7 +1133,7 @@ final class AppModel: ObservableObject {
         if deleteFile { audio?.forget(path: track.path) }
         engine.run("delete", ["entry": track.raw, "delete_file": deleteFile]) { [weak self] result in
             if jsonBool(result["ok"]) {
-                self?.show(L("Supprimé."), .info)
+                self?.show(jsonBool(result["trashed"]) ? L("Dans la corbeille pour 30 jours (Réglages › Corbeille).") : L("Supprimé."), .info)
             } else {
                 self?.show(L("Le fichier n'a pas pu être supprimé."), .error)
             }

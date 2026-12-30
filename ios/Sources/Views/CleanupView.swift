@@ -143,7 +143,7 @@ struct CleanupView: View {
             }
             .safeAreaInset(edge: .bottom) {
                 if !selectedTracks.isEmpty {
-                    Text(L("{size} seront libérés.", ["size": Fmt.size(freed)]))
+                    Text(L("{n} fichier(s), {size}", ["n": "\(selectedTracks.count)", "size": Fmt.size(freed)]))
                         .font(.ui(size: 13, weight: .semibold))
                         .frame(maxWidth: .infinity)
                         .padding(10)
@@ -158,8 +158,7 @@ struct CleanupView: View {
                 }
                 Button(L("Annuler"), role: .cancel) {}
             } message: {
-                Text(L("{count} fichier(s) seront effacés de l'iPhone. C'est définitif.",
-                       ["count": "\(selectedTracks.count)"]))
+                Text(L("Avec la corbeille allumée, ils restent récupérables 30 jours : la place se libère ensuite, ou dès que vous la videz (Réglages › Corbeille)."))
             }
         }
     }

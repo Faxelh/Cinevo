@@ -1,12 +1,5 @@
 import Foundation
 
-/// Une ligne de sous-titres (début, fin, texte).
-struct SubtitleCue: Equatable {
-    let start: Double
-    let end: Double
-    let text: String
-}
-
 /// Lecture des fichiers de sous-titres .srt, .vtt, .ass et .ssa.
 enum SubtitleParser {
     static func load(_ url: URL) -> [SubtitleCue] {

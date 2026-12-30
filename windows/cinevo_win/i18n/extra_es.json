@@ -365,5 +365,19 @@
 "Windows ne dit pas si cette connexion est limitée : rien n'est compté.": "Windows no indica si esta conexión es de uso medido: no se cuenta nada.",
 "Connexion limitée en ce moment : les téléchargements sont comptés.": "Conexión de uso medido en este momento: las descargas se cuentan.",
 "Connexion non limitée en ce moment : rien n'est compté. Pour un partage de connexion, activez « Connexion limitée » dans Windows : Paramètres › Réseau et Internet.": "Conexión sin medir en este momento: no se cuenta nada. Para un punto de acceso, activa «Conexión de uso medido» en Windows: Configuración › Red e Internet.",
-"Continuer les vidéos d'un appareil à l'autre": "Continuar los vídeos de un dispositivo a otro"
+"Continuer les vidéos d'un appareil à l'autre": "Continuar los vídeos de un dispositivo a otro",
+"Dans le lecteur : la même vidéo au même instant sur deux appareils du même Wi-Fi.": "En el reproductor: el mismo vídeo en el mismo instante en dos dispositivos del mismo Wi-Fi.",
+"Code des parents (ou code de secours)": "Código de los padres (o código de respaldo)",
+"L'enfant ne voit que ces vidéos, même si Cinevo est fermé puis rouvert. Seul le temps passé à regarder compte. Windows permet toujours de passer à un autre programme : pour l'empêcher, utilisez un compte enfant Windows.": "El niño solo ve estos vídeos, aunque se cierre y se vuelva a abrir Cinevo. Solo cuenta el tiempo de visionado. Windows siempre permite cambiar a otro programa: para impedirlo, usa una cuenta infantil de Windows.",
+"Code de secours": "Código de respaldo",
+"Notez ce code de secours : {code}. Il ouvre aussi l'Espace enfant si vous oubliez le vôtre. Il ne sera plus montré.": "Anota este código de respaldo: {code}. También abre el espacio infantil si olvidas el tuyo. No se volverá a mostrar.",
+"Choisir les vidéos et la durée…": "Elegir los vídeos y la duración…",
+"Voix claire marche à la vitesse normale, sans doublage.": "Voces claras funciona a velocidad normal, sin doblaje.",
+"Son d'origine": "Sonido original",
+"Choisi : {total} sur {wanted}  ·  place libre : {free}": "Elegido: {total} de {wanted}  ·  espacio libre: {free}",
+"Mains libres : aucun micro trouvé.": "Manos libres: no se encontró ningún micrófono.",
+"Mains libres : ajoutez la reconnaissance vocale de votre langue dans Windows (Paramètres › Heure et langue › Voix).": "Manos libres: añade el reconocimiento de voz de tu idioma en Windows (Configuración › Hora e idioma › Voz).",
+"Ouvrir la corbeille": "Abrir la papelera",
+"Mettre {count} fichier(s) à la corbeille ? Ils y restent 30 jours.": "¿Mover {count} archivo(s) a la papelera? Se quedan 30 días.",
+"Effacer {count} fichier(s) ? Cette action est définitive.": "¿Borrar {count} archivo(s)? No se puede deshacer."
 }

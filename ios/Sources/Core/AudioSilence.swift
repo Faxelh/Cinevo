@@ -12,7 +12,7 @@ enum AudioSilence {
     /// Niveaux sonores de 0 à 1, une valeur toutes les 250 ms. Vide si la lecture échoue.
     /// `limit` en secondes (0 = tout le film) : utile pour ne lire que le début.
     static func levels(of asset: AVAsset, limit: Double = 0) -> [Float] {
-        guard let track = asset.tracks(withMediaType: .audio).first,
+        guard let track = AudioPrep.track(of: asset),
               let reader = try? AVAssetReader(asset: asset) else { return [] }
         if limit > 0 {
             reader.timeRange = CMTimeRange(start: .zero,
@@ -42,6 +42,9 @@ enum AudioSilence {
         let maxSlots = limit > 0 ? Int(limit / step) + 1 : Int.max
         while reader.status == .reading, out.count < maxSlots,
               let buffer = output.copyNextSampleBuffer() {
+            // Piste trouée ou qui commence plus tard : la carte garde l'heure de la vidéo.
+            let missing = Int(CMSampleBufferGetPresentationTimeStamp(buffer).seconds * 8_000) - out.count * samplesPerSlot - leftover.count
+            if missing > 800, missing < 8_000 * 36_000 { leftover.append(contentsOf: [Int16](repeating: 0, count: missing)) }
             guard let block = CMSampleBufferGetDataBuffer(buffer) else { continue }
             let length = CMBlockBufferGetDataLength(block)
             var bytes = [Int16](repeating: 0, count: length / 2)

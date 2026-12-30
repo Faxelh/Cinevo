@@ -1,12 +1,138 @@
 [
   {
-    "date": "2026-12-29T17:52:55Z",
+    "date": "2026-12-29T22:24:16Z",
     "titre": "Nouveautés du 29 décembre",
     "titre_en": "What's new on December 29",
     "titre_es": "Novedades del 29 de diciembre",
     "titre_de": "Neu am 29. Dezember",
     "titre_ru": "Новое 29 декабря",
     "items": [
+      {
+        "plateforme": "ios",
+        "texte": "Sous-titres générés, refaits : le film est transcrit d'un seul tenant (fini les phrases coupées toutes les 8 minutes), chaque mot garde son instant exact, et les répliques ne prennent plus de retard dans les dialogues rapides. Fini aussi les tirets en trop et les mots répétés effacés (« non, non, non »).",
+        "en": "Generated subtitles, redone: the film is transcribed in one go (no more sentences cut every 8 minutes), every word keeps its exact moment, and lines no longer lag in fast dialogue. No more stray dashes or dropped repeated words (\"no, no, no\").",
+        "es": "Subtítulos generados, rehechos: la película se transcribe de una vez (sin frases cortadas cada 8 minutos), cada palabra conserva su instante exacto y las líneas ya no se retrasan en diálogos rápidos. Sin guiones de más ni palabras repetidas borradas.",
+        "de": "Erzeugte Untertitel überarbeitet: Der Film wird am Stück transkribiert (keine alle 8 Minuten zerschnittenen Sätze), jedes Wort behält seinen genauen Zeitpunkt, und schnelle Dialoge laufen nicht mehr hinterher. Keine überflüssigen Striche und keine gelöschten Wiederholungen mehr.",
+        "ru": "Создание субтитров переделано: фильм распознаётся целиком (фразы больше не обрываются каждые 8 минут), у каждого слова точное время, а в быстрых диалогах реплики не отстают. Нет лишних тире и пропавших повторов.",
+        "date": "2026-12-29T22:24:16Z"
+      },
+      {
+        "plateforme": "ios",
+        "texte": "Sous-titres générés : « Arrêter et garder » garde vraiment ce qui est fait, un changement d'épisode n'envoie plus les sous-titres à la mauvaise vidéo, et un film à plusieurs pistes est écouté dans la langue choisie.",
+        "en": "Generated subtitles: \"Stop and keep\" really keeps what is done, changing episode no longer sends subtitles to the wrong video, and a film with several audio tracks is listened to in the chosen language.",
+        "es": "Subtítulos generados: «Detener y conservar» conserva de verdad lo hecho, cambiar de episodio ya no manda los subtítulos al vídeo equivocado, y una película con varias pistas se escucha en el idioma elegido.",
+        "de": "Erzeugte Untertitel: „Stoppen und behalten“ behält wirklich das Fertige, ein Folgenwechsel ordnet Untertitel nicht mehr dem falschen Video zu, und bei mehreren Tonspuren wird die gewählte Sprache gehört.",
+        "ru": "Субтитры: «Остановить и сохранить» действительно сохраняет готовое, смена серии больше не отправляет субтитры не тому видео, а в фильме с несколькими дорожками слушается выбранный язык.",
+        "date": "2026-12-29T22:24:16Z"
+      },
+      {
+        "plateforme": "android",
+        "texte": "Sous-titres générés, refaits : les phrases qui disparaissaient après une courte pause reviennent, chaque mot garde son instant exact, un long film ne remplit plus la mémoire, et certains sons (HE-AAC) ne décalent plus tout. Vos vrais sous-titres « .fr.srt » ne sont plus écrasés.",
+        "en": "Generated subtitles, redone: sentences that vanished after a short pause are back, every word keeps its exact moment, a long film no longer fills memory, and some audio (HE-AAC) no longer shifts everything. Your real \".fr.srt\" subtitles are no longer overwritten.",
+        "es": "Subtítulos generados, rehechos: vuelven las frases que desaparecían tras una pausa corta, cada palabra conserva su instante exacto, una película larga ya no llena la memoria y ciertos audios (HE-AAC) ya no lo desplazan todo. Tus subtítulos originales ya no se sobrescriben.",
+        "de": "Erzeugte Untertitel überarbeitet: Nach kurzer Pause verschwundene Sätze sind zurück, jedes Wort behält seinen genauen Zeitpunkt, lange Filme füllen den Speicher nicht mehr, und HE-AAC-Ton verschiebt nichts mehr. Ihre echten Untertitel werden nicht mehr überschrieben.",
+        "ru": "Создание субтитров переделано: вернулись фразы, пропадавшие после короткой паузы, у каждого слова точное время, длинный фильм не заполняет память, а звук HE-AAC больше не сдвигает всё. Ваши настоящие субтитры не перезаписываются.",
+        "date": "2026-12-29T22:24:16Z"
+      },
+      {
+        "plateforme": "ios",
+        "texte": "Sélection en glissant, comme dans l'app Photos : touchez « Sélectionner », puis glissez le doigt à l'horizontale et continuez dans tous les sens. Commencez sur un élément déjà choisi pour retirer. Près du bord, la liste défile toute seule.",
+        "en": "Slide to select, like in Photos: tap \"Select\", then slide sideways and keep going in any direction. Start on an item already chosen to deselect. Near the edge, the list scrolls by itself.",
+        "es": "Selección deslizando, como en Fotos: toca «Seleccionar», desliza en horizontal y sigue en cualquier dirección. Empieza en un elemento ya elegido para quitarlo. Cerca del borde, la lista avanza sola.",
+        "de": "Auswählen durch Wischen wie in Fotos: „Auswählen“ antippen, waagerecht wischen und in jede Richtung weiter. Auf einem gewählten Element beginnen, um abzuwählen. Am Rand scrollt die Liste von selbst.",
+        "ru": "Выбор скольжением, как в «Фото»: нажмите «Выбрать», проведите пальцем в сторону и продолжайте в любом направлении. Начните с уже выбранного, чтобы снять выбор. У края список прокручивается сам.",
+        "date": "2026-12-29T22:09:39Z"
+      },
+      {
+        "plateforme": "android",
+        "texte": "Sélection en glissant, comme dans l'app Photos : touchez « Sélectionner », puis glissez le doigt à l'horizontale et continuez dans tous les sens. Commencez sur un élément déjà choisi pour retirer. Près du bord, la liste défile toute seule. Un appui long suivi d'un glissé marche aussi.",
+        "en": "Slide to select, like in Photos: tap \"Select\", then slide sideways and keep going in any direction. Start on an item already chosen to deselect. Near the edge, the list scrolls by itself. A long press followed by a slide works too.",
+        "es": "Selección deslizando, como en Fotos: toca «Seleccionar», desliza en horizontal y sigue en cualquier dirección. Empieza en un elemento ya elegido para quitarlo. Cerca del borde, la lista avanza sola. También funciona con una pulsación larga y deslizando.",
+        "de": "Auswählen durch Wischen wie in Fotos: „Auswählen“ antippen, waagerecht wischen und in jede Richtung weiter. Auf einem gewählten Element beginnen, um abzuwählen. Am Rand scrollt die Liste von selbst. Langes Drücken und dann Wischen geht auch.",
+        "ru": "Выбор скольжением, как в «Фото»: нажмите «Выбрать», проведите пальцем в сторону и продолжайте в любом направлении. Начните с уже выбранного, чтобы снять выбор. У края список прокручивается сам. Долгое нажатие и скольжение тоже работают.",
+        "date": "2026-12-29T22:09:39Z"
+      },
+      {
+        "plateforme": "ios",
+        "texte": "De téléphone à téléphone (Réglages, ou « Envoyer à un téléphone… » sur une vidéo) : envoyez des vidéos et des sons à un autre iPhone ou Android du même Wi-Fi, par QR code à usage unique. Rien ne part sans l'accord de l'autre, tout est chiffré, sans Internet.",
+        "en": "Phone to phone (Settings, or \"Send to a phone…\" on a video): send videos and sounds to another iPhone or Android on the same Wi-Fi with a one-time QR code. Nothing is sent without the other person's consent, everything is encrypted, no internet needed.",
+        "es": "De teléfono a teléfono (Ajustes, o «Enviar a un teléfono…» en un vídeo): envía vídeos y sonidos a otro iPhone o Android de la misma Wi-Fi con un código QR de un solo uso. Nada se envía sin el acuerdo del otro, todo va cifrado, sin internet.",
+        "de": "Von Telefon zu Telefon (Einstellungen oder „An ein Telefon senden…“): Videos und Töne per einmaligem QR-Code an ein anderes iPhone oder Android im selben WLAN senden. Nichts ohne Zustimmung, alles verschlüsselt, ohne Internet.",
+        "ru": "С телефона на телефон («Настройки» или «Отправить на телефон…»): отправляйте видео и звук на другой iPhone или Android в той же сети Wi-Fi по одноразовому QR-коду. Ничего без согласия, всё зашифровано, без интернета.",
+        "date": "2026-12-29T18:50:59Z"
+      },
+      {
+        "plateforme": "android",
+        "texte": "De téléphone à téléphone (Réglages, ou « Envoyer à un téléphone… » sur une vidéo) : envoyez des vidéos et des sons à un autre iPhone ou Android du même Wi-Fi, par QR code à usage unique. Rien ne part sans l'accord de l'autre, tout est chiffré, sans Internet.",
+        "en": "Phone to phone (Settings, or \"Send to a phone…\" on a video): send videos and sounds to another iPhone or Android on the same Wi-Fi with a one-time QR code. Nothing is sent without the other person's consent, everything is encrypted, no internet needed.",
+        "es": "De teléfono a teléfono (Ajustes, o «Enviar a un teléfono…» en un vídeo): envía vídeos y sonidos a otro iPhone o Android de la misma Wi-Fi con un código QR de un solo uso. Nada se envía sin el acuerdo del otro, todo va cifrado, sin internet.",
+        "de": "Von Telefon zu Telefon (Einstellungen oder „An ein Telefon senden…“): Videos und Töne per einmaligem QR-Code an ein anderes iPhone oder Android im selben WLAN senden. Nichts ohne Zustimmung, alles verschlüsselt, ohne Internet.",
+        "ru": "С телефона на телефон («Настройки» или «Отправить на телефон…»): отправляйте видео и звук на другой iPhone или Android в той же сети Wi-Fi по одноразовому QR-коду. Ничего без согласия, всё зашифровано, без интернета.",
+        "date": "2026-12-29T18:50:59Z"
+      },
+      {
+        "plateforme": "tous",
+        "texte": "Corbeille de 30 jours : un fichier supprimé se récupère dans Réglages › Corbeille, avec ses favoris et ses playlists. La place occupée est affichée, et tout s'éteint d'un geste. Les fichiers supprimés du Coffre restent protégés dans le Coffre.",
+        "en": "30-day trash: recover a deleted file in Settings › Trash, with its favorites and playlists. The space used is shown, and it can be turned off. Files deleted from the Vault stay protected in the Vault.",
+        "es": "Papelera de 30 días: recupera un archivo eliminado en Ajustes › Papelera, con sus favoritos y listas. Se muestra el espacio ocupado y se puede desactivar. Los archivos eliminados de la Caja fuerte siguen protegidos en ella.",
+        "de": "30-Tage-Papierkorb: gelöschte Dateien unter Einstellungen › Papierkorb wiederherstellen, samt Favoriten und Playlists. Der belegte Speicher wird angezeigt, und er lässt sich ausschalten. Aus dem Tresor gelöschte Dateien bleiben im Tresor geschützt.",
+        "ru": "Корзина на 30 дней: верните удалённый файл в «Настройки › Корзина» вместе с избранным и плейлистами. Показано занятое место, функцию можно выключить. Файлы, удалённые из Сейфа, остаются под его защитой.",
+        "date": "2026-12-29T18:41:56Z"
+      },
+      {
+        "plateforme": "tous",
+        "texte": "Mains libres (à activer dans Réglages › Lecture) : dans le lecteur, dites « cinéma, pause », « cinéma, avance », « cinéma, plus fort »… Reconnu sur l'appareil sans Internet, rien n'est enregistré, et un repère rouge montre quand le micro écoute.",
+        "en": "Hands-free (turn on in Settings › Playback): in the player, say \"cinema, pause\", \"cinema, forward\", \"cinema, louder\"… Recognized on the device offline, nothing is recorded, and a red mark shows when the microphone is listening.",
+        "es": "Manos libres (se activa en Ajustes › Reproducción): en el reproductor, di «cine, pausa», «cine, avanza», «cine, más alto»… Se reconoce en el dispositivo sin internet, no se graba nada y una marca roja indica cuándo escucha el micrófono.",
+        "de": "Freihändig (unter Einstellungen › Wiedergabe einschalten): Sagen Sie im Player „Kino, Pause“, „Kino, vor“, „Kino, lauter“… Erkennung offline auf dem Gerät, nichts wird aufgenommen, eine rote Markierung zeigt, wann das Mikrofon zuhört.",
+        "ru": "Без рук (включается в «Настройки › Воспроизведение»): в плеере скажите «кино, пауза», «кино, вперёд», «кино, громче»… Распознаётся на устройстве без интернета, ничего не записывается, красная метка показывает, когда микрофон слушает.",
+        "date": "2026-12-29T18:37:43Z"
+      },
+      {
+        "plateforme": "tous",
+        "texte": "Valise de voyage : donnez la durée du trajet, Cinevo propose assez de vidéos pour la couvrir selon la place libre, et les range dans une playlist. Rien n'est téléchargé ni effacé sans votre accord (Réglages › Valise de voyage).",
+        "en": "Travel suitcase: enter the trip length, and Cinevo suggests enough videos to cover it within the free space, then puts them in a playlist. Nothing is downloaded or deleted without your consent (Settings › Travel suitcase).",
+        "es": "Maleta de viaje: indica la duración del viaje y Cinevo propone vídeos suficientes según el espacio libre, y los guarda en una lista. No se descarga ni se borra nada sin tu permiso (Ajustes › Maleta de viaje).",
+        "de": "Reisekoffer: Geben Sie die Reisedauer an, Cinevo schlägt passend zum freien Speicher genug Videos vor und legt sie in eine Playlist. Ohne Ihre Zustimmung wird nichts geladen oder gelöscht (Einstellungen › Reisekoffer).",
+        "ru": "Чемодан в дорогу: укажите время в пути, и Cinevo предложит достаточно видео с учётом свободного места и соберёт их в плейлист. Без вашего согласия ничего не загружается и не удаляется («Настройки › Чемодан в дорогу»).",
+        "date": "2026-12-29T18:33:38Z"
+      },
+      {
+        "plateforme": "tous",
+        "texte": "Alerte flashs (à activer dans Réglages › Lecture) : pendant la lecture, Cinevo cherche les passages qui clignotent vite, prévient et assombrit l'image. Ce n'est pas une garantie médicale : des passages peuvent être manqués.",
+        "en": "Flash alert (turn on in Settings › Playback): during playback, Cinevo looks for fast-flashing parts, warns you and dims the picture. This is not a medical guarantee: some parts may be missed.",
+        "es": "Alerta de destellos (se activa en Ajustes › Reproducción): durante la reproducción, Cinevo busca partes que parpadean rápido, avisa y oscurece la imagen. No es una garantía médica: puede pasar por alto partes.",
+        "de": "Blitzwarnung (unter Einstellungen › Wiedergabe einschalten): Während der Wiedergabe sucht Cinevo schnell blitzende Stellen, warnt und dunkelt das Bild ab. Keine medizinische Garantie: Stellen können übersehen werden.",
+        "ru": "Предупреждение о вспышках (включается в «Настройки › Воспроизведение»): во время просмотра Cinevo ищет быстро мигающие фрагменты, предупреждает и затемняет изображение. Это не медицинская гарантия: фрагменты могут быть пропущены.",
+        "date": "2026-12-29T18:29:35Z"
+      },
+      {
+        "plateforme": "tous",
+        "texte": "Voix claire : dialogues renforcés et sons forts adoucis pendant la lecture, sans modifier le fichier. À activer dans le lecteur ou dans Réglages › Lecture (Android 9 et plus ; sur Windows, à la vitesse normale).",
+        "en": "Clear voices: stronger dialogue and softer loud sounds during playback, without changing the file. Turn it on in the player or in Settings › Playback (Android 9 and later; on Windows, at normal speed).",
+        "es": "Voces claras: diálogos reforzados y sonidos fuertes suavizados durante la reproducción, sin modificar el archivo. Actívalo en el reproductor o en Ajustes › Reproducción (Android 9 o posterior; en Windows, a velocidad normal).",
+        "de": "Klare Stimmen: Dialoge verstärkt und laute Töne gedämpft während der Wiedergabe, ohne die Datei zu ändern. Im Player oder unter Einstellungen › Wiedergabe einschalten (ab Android 9; unter Windows bei normaler Geschwindigkeit).",
+        "ru": "Чёткие голоса: диалоги громче, громкие звуки мягче при воспроизведении, файл не меняется. Включается в плеере или в «Настройки › Воспроизведение» (Android 9 и новее; в Windows — на обычной скорости).",
+        "date": "2026-12-29T18:25:10Z"
+      },
+      {
+        "plateforme": "tous",
+        "texte": "Espace enfant : choisissez les vidéos et la durée, l'enfant ne voit que ça, et il faut un code pour en sortir, même si Cinevo est fermé puis rouvert (Réglages › Espace enfant).",
+        "en": "Kids space: choose the videos and the duration, the child sees only that, and a code is needed to leave, even if Cinevo is closed and reopened (Settings › Kids space).",
+        "es": "Espacio infantil: elige los vídeos y la duración, el niño solo ve eso y hace falta un código para salir, aunque se cierre y se vuelva a abrir Cinevo (Ajustes › Espacio infantil).",
+        "de": "Kinderbereich: Wählen Sie Videos und Dauer, das Kind sieht nur diese, und zum Verlassen braucht es einen Code, auch wenn Cinevo geschlossen und neu geöffnet wird (Einstellungen › Kinderbereich).",
+        "ru": "Детский режим: выберите видео и длительность, ребёнок видит только их, а для выхода нужен код, даже если закрыть и снова открыть Cinevo («Настройки › Детский режим»).",
+        "date": "2026-12-29T18:21:13Z"
+      },
+      {
+        "plateforme": "tous",
+        "texte": "Séance à deux : dans le lecteur, ouvrez une séance et donnez le code à l'autre personne. La même vidéo joue au même instant sur deux appareils du même Wi-Fi ; lecture, pause et avance se font ensemble. Seuls ces ordres circulent, chiffrés.",
+        "en": "Watch together: open a session in the player and give the code to the other person. The same video plays at the same moment on two devices on the same Wi-Fi; play, pause and seek happen together. Only these commands are sent, encrypted.",
+        "es": "Ver juntos: abre una sesión en el reproductor y da el código a la otra persona. El mismo vídeo se reproduce en el mismo instante en dos dispositivos del mismo Wi-Fi; reproducir, pausar y avanzar se hacen a la vez. Solo se envían esas órdenes, cifradas.",
+        "de": "Zu zweit ansehen: Öffnen Sie im Player eine Sitzung und geben Sie den Code weiter. Dasselbe Video läuft im selben Moment auf zwei Geräten im selben WLAN; Wiedergabe, Pause und Springen geschehen gemeinsam. Nur diese Befehle werden verschlüsselt gesendet.",
+        "ru": "Смотреть вдвоём: начните сеанс в плеере и передайте код. Одно и то же видео идёт одновременно на двух устройствах в одной сети Wi-Fi; воспроизведение, пауза и перемотка происходят вместе. Передаются только эти команды в зашифрованном виде.",
+        "date": "2026-12-29T18:08:02Z"
+      },
       {
         "plateforme": "tous",
         "texte": "Reprise partout : associez vos appareils avec un code (Réglages › Mes appareils), et continuez une vidéo sur l'autre au même endroit, avec la même langue et les mêmes sous-titres. En Wi-Fi local, chiffré, sans serveur ; le Coffre n'est jamais partagé.",

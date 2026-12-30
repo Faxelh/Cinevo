@@ -107,6 +107,12 @@ struct SelectionBar: View {
                 action(L("Partager"), "square.and.arrow.up", enabled: !picked.isEmpty) {
                     shareURLs = Self.urls(picked)
                 }
+                if NearSend.isOn {
+                    action(L("Téléphone"), "iphone.radiowaves.left.and.right", enabled: picked.contains { !$0.isFolder }) {
+                        NearSend.shared.offer(picked)
+                        selection.finish()
+                    }
+                }
                 action(L("Supprimer"), "trash", enabled: !picked.isEmpty, destructive: true) {
                     confirmDelete = true
                 }
@@ -140,7 +146,7 @@ struct SelectionBar: View {
             }
             Button(L("Annuler"), role: .cancel) {}
         } message: {
-            Text(L("Les fichiers seront effacés de l'iPhone."))
+            Text(L("Avec la corbeille allumée, ils restent récupérables 30 jours : la place se libère ensuite, ou dès que vous la videz (Réglages › Corbeille)."))
         }
     }
 

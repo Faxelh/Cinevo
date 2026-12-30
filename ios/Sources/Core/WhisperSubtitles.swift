@@ -9,6 +9,15 @@ enum WhisperSubtitles {
         let start: Double
         let end: Double
         let text: String
+        /// Instant de chaque mot, sans ponctuation, tel que le service le donne.
+        var times: [(start: Double, end: Double)] = []
+
+        /// Les mots de la phrase (avec leur ponctuation), à leur instant exact quand le compte y est.
+        func words(language: String) -> [SpokenWord] {
+            let list = SubtitleBuilder.words(of: text, from: start, to: end, language: language)
+            guard list.count == times.count else { return list }
+            return zip(list, times).map { SpokenWord(start: $1.start, end: max($1.end, $1.start + 0.05), text: $0.text) }
+        }
     }
 
     struct Failure: Error {
@@ -35,6 +44,7 @@ enum WhisperSubtitles {
         field("model", "whisper-1")
         field("response_format", "verbose_json")
         field("timestamp_granularities[]", "segment")
+        field("timestamp_granularities[]", "word")
         field("temperature", "0")
         if language.count == 2 { field("language", language) }
         if !prompt.isEmpty { field("prompt", String(prompt.suffix(220))) }
@@ -76,6 +86,10 @@ enum WhisperSubtitles {
                 done(.failure(Failure(message: message)))
                 return
             }
+            let spoken = (json["words"] as? [[String: Any]] ?? []).compactMap { item -> (start: Double, end: Double)? in
+                guard let start = (item["start"] as? NSNumber)?.doubleValue, let end = (item["end"] as? NSNumber)?.doubleValue else { return nil }
+                return (start, end)
+            }
             let segments = (json["segments"] as? [[String: Any]] ?? []).compactMap { item -> Segment? in
                 guard let text = (item["text"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines), !text.isEmpty,
                       let start = (item["start"] as? NSNumber)?.doubleValue,
@@ -83,8 +97,10 @@ enum WhisperSubtitles {
                 // Passages où Whisper « imagine » du texte sur un silence : on les écarte.
                 let silent = (item["no_speech_prob"] as? NSNumber)?.doubleValue ?? 0
                 let unsure = (item["avg_logprob"] as? NSNumber)?.doubleValue ?? 0
-                if silent > 0.6 && unsure < -1 { return nil }
-                return Segment(start: start, end: max(end, start + 0.3), text: text)
+                if silent > 0.6 && unsure < -1 || SubtitleBuilder.isPhantom(text, silence: silent) { return nil }
+                // Phrase répétée en boucle : signe connu d'une transcription qui s'emballe.
+                if let loop = (item["compression_ratio"] as? NSNumber)?.doubleValue, loop > 2.4, unsure < -0.5 { return nil }
+                return Segment(start: start, end: max(end, start + 0.3), text: text, times: spoken.filter { $0.start >= start - 0.02 && $0.start < end - 0.02 })
             }
             done(.success(segments))
         }.resume()

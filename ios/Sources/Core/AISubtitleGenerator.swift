@@ -8,6 +8,8 @@ enum AISubtitleGenerator {
         let start: Double
         let duration: Double
         let text: String
+        /// Confiance du moteur (0 à 1), quand il la donne.
+        var sure: Float? = nil
     }
 
     /// Travail déjà fait sur une vidéo : on peut reprendre là où on s'était arrêté.
@@ -18,7 +20,8 @@ enum AISubtitleGenerator {
 
     private static func storeURL(for url: URL) -> URL {
         var hash: UInt64 = 1469598103934665603
-        for byte in Array(url.path.utf8) { hash = (hash ^ UInt64(byte)) &* 1099511628211 }
+        // La langue compte : reprendre en anglais un travail commencé en français mélangeait les deux.
+        for byte in Array((url.path + "|" + currentLanguage).utf8) { hash = (hash ^ UInt64(byte)) &* 1099511628211 }
         let folder = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
             .appendingPathComponent("Faxel/subtitles", isDirectory: true)
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
@@ -67,22 +70,22 @@ enum AISubtitleGenerator {
     }
     /// Vrai pendant une génération (pour ne pas en lancer deux).
     static var isRunning: Bool { running }
-    private struct AudioChunk {
-        let url: URL
-        let offset: Double
-    }
     enum Failure: LocalizedError {
         case unsupportedLanguage
         case permissionDenied
         case audioExtraction
         case noSpeech
         case tooQuiet
+        case busy
+        case stopped
 
         var errorDescription: String? {
             switch self {
             case .unsupportedLanguage: return L("Le modèle de reconnaissance hors ligne n'est pas disponible pour cette langue sur cet iPhone.")
             case .permissionDenied: return L("Autorisez la reconnaissance vocale de Cinevo dans Réglages pour générer les sous-titres.")
             case .audioExtraction: return L("Cinevo n'a pas pu lire le son de cette vidéo. Essayez une autre piste audio dans le lecteur.")
+            case .busy: return L("Des sous-titres sont déjà en cours de création. Attendez la fin, ou arrêtez-les.")
+            case .stopped: return L("Arrêté avant la première phrase : il n'y a rien à garder.")
             case .noSpeech: return L("Aucune parole n'a été reconnue. Vérifiez la langue choisie, et essayez « Transcription plus précise (Internet) » dans les réglages.")
             case .tooQuiet: return L("Le son de cette vidéo a été pris pour de la musique ou du silence. Essayez « Transcription plus précise (Internet) » dans les réglages.")
             }
@@ -100,7 +103,15 @@ enum AISubtitleGenerator {
     static func generate(from videoURL: URL, localeIdentifier: String,
                          progress: ((Int, Int) -> Void)? = nil,
                          completion: @escaping (Result<URL, Error>) -> Void) {
+        // Avant tout le reste : une deuxième demande changeait la langue de la première, puis ne répondait jamais.
+        guard !running else {
+            DispatchQueue.main.async { completion(.failure(Failure.busy)) }
+            return
+        }
+        running = true
+        cancelled = false
         currentLanguage = localeIdentifier
+        AudioPrep.language = localeIdentifier
         skippedSilent = 0
         recent = []
         titleWords = videoURL.deletingPathExtension().lastPathComponent
@@ -110,13 +121,10 @@ enum AISubtitleGenerator {
             .split(separator: " ")
             .map(String.init)
             .filter { $0.count > 2 && Int($0) == nil }
-        guard !running else { return }
-        running = true
-        cancelled = false
         // L'écran peut rester allumé et l'app continue un moment en arrière-plan :
         // une transcription de film dure longtemps, elle ne doit pas s'arrêter toute seule.
         DispatchQueue.main.async {
-            UIApplication.shared.isIdleTimerDisabled = true
+            ScreenAwake.set("subtitles", true)
         }
         var task = UIBackgroundTaskIdentifier.invalid
         DispatchQueue.main.async {
@@ -129,7 +137,7 @@ enum AISubtitleGenerator {
             let deliver = {
                 DispatchQueue.main.async {
                     running = false
-                    UIApplication.shared.isIdleTimerDisabled = false
+                    ScreenAwake.set("subtitles", false)
                     if task != .invalid {
                         UIApplication.shared.endBackgroundTask(task)
                         task = .invalid
@@ -194,68 +202,64 @@ enum AISubtitleGenerator {
             }
         }
         }
+        func onPhone() {
+        // Nouveau moteur d'Apple (iOS 26 et plus) : gratuit, sur l'iPhone, fait pour les films, d'un seul tenant.
+        // En cas d'échec (langue non prise en charge, modèle indisponible), l'ancien moteur prend le relais.
+        guard ModernTranscriber.available, UserDefaults.standard.object(forKey: "subtitleModern") as? Bool ?? true else { return onDevice() }
+        queue.async {
+            modern(videoURL, language: localeIdentifier, progress: progress) { parts in
+                if let parts, !parts.isEmpty {
+                    writeSubtitles(parts, completion: finish)
+                } else if cancelled {
+                    finish(.failure(Failure.stopped))
+                } else {
+                    onDevice()
+                }
+            }
+        }
+        }
         // Transcription studio (Whisper, en ligne) quand elle est choisie et qu'une clé existe :
         // bien plus précise que la reconnaissance de l'iPhone (ponctuation, mots rapides, accents,
         // musique de fond). En cas d'échec, on repasse automatiquement par l'iPhone.
-        if WhisperSubtitles.enabled || AppleTranscriber.available {
+        if WhisperSubtitles.enabled {
             queue.async {
                 whisper(videoURL, language: localeIdentifier, progress: progress) { result in
-                    switch result {
-                    case .success(let parts) where !parts.isEmpty && !cancelled:
-                        writeSubtitles(parts, chunks: [], completion: finish)
-                    default:
-                        if cancelled { finish(.failure(Failure.noSpeech)); return }
-                        onDevice()
-                    }
-                }
-            }
-            return
-        }
-        // Nouveau moteur d'Apple (iOS 26 et plus) : gratuit, sur l'iPhone, fait pour les films.
-        // En cas d'échec (langue non prise en charge, modèle indisponible), l'ancien moteur prend le relais.
-        if ModernTranscriber.available && (UserDefaults.standard.object(forKey: "subtitleModern") as? Bool ?? true) {
-            queue.async {
-                modern(videoURL, language: localeIdentifier, progress: progress) { parts in
-                    if let parts, !parts.isEmpty, !cancelled {
-                        writeSubtitles(parts, chunks: [], completion: finish)
+                    // Arrêté en route : ce qui est transcrit est gardé.
+                    if case .success(let parts) = result, !parts.isEmpty {
+                        writeSubtitles(parts, completion: finish)
                     } else if cancelled {
-                        finish(.failure(Failure.noSpeech))
+                        finish(.failure(Failure.stopped))
                     } else {
-                        onDevice()
+                        onPhone()
                     }
                 }
             }
             return
         }
-        onDevice()
+        onPhone()
     }
 
     // MARK: - Nouveau moteur d'Apple (iOS 26+)
 
-    /// Le son est extrait une fois (m4a), puis transcrit d'un seul tenant par SpeechAnalyzer :
-    /// plus de découpage en passages, donc plus de phrases coupées ni perdues aux jointures.
+    /// Le son est extrait une fois, puis transcrit d'un seul tenant : plus de phrases coupées aux jointures,
+    /// et chaque mot garde l'instant exact donné par le moteur.
     private static func modern(_ videoURL: URL, language: String, progress: ((Int, Int) -> Void)?,
                                done: @escaping ([CuePart]?) -> Void) {
         let asset = AVURLAsset(url: videoURL)
         let total = CMTimeGetSeconds(asset.duration)
         guard total.isFinite, total > 0 else { done(nil); return }
-        let audio = FileManager.default.temporaryDirectory.appendingPathComponent("faxel-modern-\(UUID().uuidString).m4a")
-        guard AudioPrep.fallbackClip(from: asset, start: 0, length: total, to: audio, timeout: 900) else {
+        let audio = FileManager.default.temporaryDirectory.appendingPathComponent("faxel-modern-\(UUID().uuidString).wav")
+        guard AudioPrep.fullTrack(from: asset, to: audio, stop: { cancelled }) else {
             try? FileManager.default.removeItem(at: audio)
             done(nil)
             return
         }
         Task {
-            let phrases = try? await ModernTranscriber.transcribe(audio, language: language, total: total) { fraction in
-                DispatchQueue.main.async { progress?(Int(fraction * 100), 100) }
+            let heard = try? await ModernTranscriber.transcribe(audio, language: language, total: total, stop: { cancelled }) { fraction in
+                DispatchQueue.main.async { progress?(min(99, Int(fraction * 100)), 100) }
             }
             try? FileManager.default.removeItem(at: audio)
-            guard let phrases else { done(nil); return }
-            var parts: [CuePart] = []
-            for phrase in phrases {
-                parts += words(of: phrase.text, from: phrase.start, to: phrase.end)
-            }
-            done(parts)
+            done(heard?.map { CuePart(start: $0.start, duration: $0.end - $0.start, text: $0.text) })
         }
     }
 
@@ -269,62 +273,47 @@ enum AISubtitleGenerator {
         let asset = AVURLAsset(url: videoURL)
         let total = CMTimeGetSeconds(asset.duration)
         guard total.isFinite, total > 0 else { done(.failure(Failure.audioExtraction)); return }
-        let chunk = 480.0
-        let count = Int((total / chunk).rounded(.up))
+        // Passages de 8 minutes au plus, coupés dans un silence : une phrase n'est plus tranchée en deux.
+        let sound = total <= 10_800 ? AudioSilence.levels(of: asset) : []
+        var cuts = [0.0]
+        while total - (cuts.last ?? 0) > 480 { cuts.append(AudioSilence.quietest(near: (cuts.last ?? 0) + 465, window: 14, levels: sound)) }
+        let count = cuts.count
         var parts: [CuePart] = []
+        var lastFailure: Error?
         var context = titleWords.joined(separator: " ")
         let code = String(language.prefix(2)).lowercased()
         func step(_ index: Int) {
             if cancelled { done(.success(parts)); return }
-            guard index < count else { done(.success(parts)); return }
+            guard index < count else {
+                if parts.isEmpty, let lastFailure { done(.failure(lastFailure)) } else { done(.success(parts)) }
+                return
+            }
             DispatchQueue.main.async { progress?(index, count) }
-            let start = Double(index) * chunk
-            let length = min(chunk, total - start)
+            let start = cuts[index]
+            let length = (index + 1 < count ? cuts[index + 1] : total) - start
             let clip = FileManager.default.temporaryDirectory.appendingPathComponent("faxel-whisper-\(UUID().uuidString).wav")
             guard length > 0.5, AudioPrep.speechClip(from: asset, start: start, length: length, to: clip) else {
                 try? FileManager.default.removeItem(at: clip)
                 queue.async { step(index + 1) }
                 return
             }
-            // Whisper (clé OpenAI) s'il est choisi ; sinon le nouveau moteur gratuit d'Apple.
-            let engine: (@escaping (Result<[WhisperSubtitles.Segment], Error>) -> Void) -> Void = { reply in
-                if WhisperSubtitles.enabled {
-                    WhisperSubtitles.transcribe(clip, language: code, prompt: context, done: reply)
-                } else {
-                    AppleTranscriber.transcribe(clip, language: language) { result in
-                        reply(result.map { list in list.map { WhisperSubtitles.Segment(start: $0.start, end: $0.end, text: $0.text) } })
-                    }
-                }
-            }
-            engine { result in
+            WhisperSubtitles.transcribe(clip, language: code, prompt: context) { result in
                 try? FileManager.default.removeItem(at: clip)
                 switch result {
                 case .success(let segments):
                     for segment in segments {
-                        parts += words(of: segment.text, from: start + segment.start, to: start + segment.end)
+                        parts += segment.words(language: language).map { CuePart(start: start + $0.start, duration: $0.end - $0.start, text: $0.text) }
                     }
                     context = String(segments.map(\.text).joined(separator: " ").suffix(220))
                     queue.async { step(index + 1) }
                 case .failure(let error):
                     // Un passage raté au tout début : on rend la main à l'iPhone.
-                    if parts.isEmpty { done(.failure(error)) } else { queue.async { step(index + 1) } }
+                    lastFailure = error
+                    if index == 0 { done(.failure(error)) } else { queue.async { step(index + 1) } }
                 }
             }
         }
         step(0)
-    }
-
-    /// Répartit les mots d'une phrase sur sa durée, selon leur longueur.
-    private static func words(of text: String, from start: Double, to end: Double) -> [CuePart] {
-        let list = text.split(whereSeparator: { $0 == " " || $0 == "\n" }).map(String.init).filter { !$0.isEmpty }
-        guard !list.isEmpty, end > start else { return [] }
-        let letters = Double(list.reduce(0) { $0 + $1.count + 1 })
-        var time = start
-        return list.map { word in
-            let duration = (end - start) * Double(word.count + 1) / letters
-            defer { time += duration }
-            return CuePart(start: time, duration: max(0.05, duration * 0.95), text: word)
-        }
     }
 
     /// Segments d'au plus 45 s (limite des requêtes Speech), traités un par un : on extrait le son
@@ -356,9 +345,10 @@ enum AISubtitleGenerator {
                                 progress: ((Int, Int) -> Void)?,
                                 finish: @escaping (Result<URL, Error>) -> Void) {
         // Arrêt demandé : on garde ce qui est déjà transcrit et on écrit les sous-titres.
-        if cancelled, !parts.isEmpty {
+        if cancelled, parts.isEmpty { return finish(.failure(Failure.stopped)) }
+        if cancelled {
             save(Saved(nextIndex: index, parts: parts), for: source)
-            writeSubtitles(parts, chunks: [], completion: finish)
+            writeSubtitles(parts, completion: finish)
             return
         }
         guard index < count else {
@@ -375,7 +365,7 @@ enum AISubtitleGenerator {
                 // reconnu), puis on efface la reprise : le fichier de sous-titres suffit.
                 fillGaps(asset: asset, recognizer: recognizer, total: total, parts: parts) { all in
                     forget(source)
-                    writeSubtitles(all, chunks: [], completion: finish)
+                    writeSubtitles(all, completion: finish)
                 }
             }
             return
@@ -465,13 +455,13 @@ enum AISubtitleGenerator {
         }
         if total - cursor > 3 { gaps.append((cursor, total)) }
         // Découpe en fenêtres de 12 s et ne garde que celles où il y a du son.
-        var windows: [(Double, Double)] = []
+        var windows: [(start: Double, length: Double, from: Double, to: Double)] = []
         for (from, to) in gaps {
             var start = max(0, from - 0.3)
             while start < to - 1, windows.count < 80 {
                 let length = min(12, to - start + 0.3)
                 if !AudioSilence.isSilent(from: start, length: length, levels: levels, threshold: silenceThreshold) {
-                    windows.append((start, length))
+                    windows.append((start, length, from, to))
                 }
                 start += 12
             }
@@ -483,7 +473,7 @@ enum AISubtitleGenerator {
                 done(parts + found)
                 return
             }
-            let (start, length) = windows[index]
+            let (start, length, from, to) = windows[index]
             let clip = FileManager.default.temporaryDirectory.appendingPathComponent("faxel-gap-\(UUID().uuidString).wav")
             guard AudioPrep.speechClip(from: asset, start: start, length: length, to: clip) else {
                 try? FileManager.default.removeItem(at: clip)
@@ -493,9 +483,7 @@ enum AISubtitleGenerator {
             transcribe(clip, offset: start, recognizer: recognizer) { more, _ in
                 try? FileManager.default.removeItem(at: clip)
                 // Seulement ce qui tombe vraiment dans le trou (pas de doublon avec les voisins).
-                found += more.filter { part in
-                    !sorted.contains { abs($0.start - part.start) < 0.4 && $0.text.lowercased() == part.text.lowercased() }
-                }
+                found += more.filter { $0.start + $0.duration / 2 >= from && $0.start + $0.duration / 2 < to }
                 queue.async { step(index + 1) }
             }
         }
@@ -543,7 +531,7 @@ enum AISubtitleGenerator {
                 // sauter des mots au milieu des phrases. Seuls les très douteux (< 5 %) sont retirés.
                 let parts = best.segments
                     .filter { $0.confidence == 0 || $0.confidence >= 0.05 }
-                    .map { CuePart(start: offset + $0.timestamp, duration: $0.duration, text: $0.substring) }
+                    .map { CuePart(start: offset + $0.timestamp, duration: $0.duration, text: $0.substring, sure: $0.confidence > 0 ? $0.confidence : nil) }
                 complete(parts, nil)
             } else if let error = error {
                 complete([], error)
@@ -554,157 +542,21 @@ enum AISubtitleGenerator {
         }
     }
 
-    private static func writeSubtitles(_ parts: [CuePart], chunks: [AudioChunk], completion: @escaping (Result<URL, Error>) -> Void) {
-        let ordered = punctuate(clean(parts.sorted { $0.start < $1.start }))
-        let groups = merged(subtitleGroups(ordered))
-        var blocks: [String] = []
-        var previousEnd = -1.0
-        for (index, group) in groups.enumerated() {
-            let first = group[0]
-            let last = group[group.count - 1]
-            var line = group.map(\.text).joined(separator: " ")
-            // Un long silence avant cette réplique : très souvent, c'est quelqu'un d'autre
-            // qui parle. On met un tiret, comme dans les sous-titres de cinéma.
-            if index > 0 {
-                let previous = groups[index - 1]
-                let last = previous[previous.count - 1]
-                if first.start - (last.start + last.duration) > 1.2 { line = "- " + line }
-            }
-            let text = SubtitleStyle.wrap(SubtitleStyle.typography(line, french: currentLanguage.hasPrefix("fr")))
-            guard !text.isEmpty else { continue }
-            // Vitesse de lecture : environ 17 caractères par seconde, entre 1,2 et 7 secondes,
-            // comme dans le sous-titrage professionnel. On s'arrête avant le sous-titre suivant.
-            let letters = Double(text.replacingOccurrences(of: "\n", with: " ").count)
-            let readable = min(7.0, max(1.2, 0.5 + letters / 17))
-            var start = first.start
-            if start <= previousEnd { start = previousEnd + 0.08 }
-            var end = max(last.start + max(last.duration, 0.3), start + readable)
-            if index + 1 < groups.count {
-                end = min(end, groups[index + 1][0].start - 0.08)
-            }
-            // Trop court pour être lu : on garde quand même un minimum lisible.
-            if end - start < 0.9 { end = start + 0.9 }
-            previousEnd = end
-            blocks.append("\(blocks.count + 1)\n\(time(start)) --> \(time(end))\n\(text)")
+    private static func writeSubtitles(_ parts: [CuePart], completion: @escaping (Result<URL, Error>) -> Void) {
+        // Un morceau rendu par le moteur peut contenir plusieurs mots, ou aucun espace (chinois).
+        let heard = parts.flatMap { SubtitleBuilder.words(of: $0.text, from: $0.start, to: $0.start + max(0.05, $0.duration), language: currentLanguage) }
+        let french = currentLanguage.hasPrefix("fr")
+        let blocks = SubtitleBuilder.build(heard, language: currentLanguage).enumerated().map { index, cue in
+            "\(index + 1)\n\(time(cue.start)) --> \(time(cue.end))\n\(SubtitleStyle.wrap(SubtitleStyle.typography(cue.text, french: french)))"
         }
-        let content = blocks.joined(separator: "\n\n") + "\n"
+        guard !blocks.isEmpty else { return completion(.failure(cancelled ? Failure.stopped : Failure.noSpeech)) }
         let output = FileManager.default.temporaryDirectory.appendingPathComponent("faxel-\(UUID().uuidString).srt")
         do {
-            try Data(content.utf8).write(to: output, options: .atomic)
-            cleanup(chunks)
+            try Data((blocks.joined(separator: "\n\n") + "\n").utf8).write(to: output, options: .atomic)
             DispatchQueue.main.async { completion(.success(output)) }
         } catch {
-            cleanup(chunks)
             DispatchQueue.main.async { completion(.failure(error)) }
         }
-    }
-
-    /// Retire les hésitations et les mots répétés deux fois de suite, qui viennent souvent
-    /// des jointures entre deux morceaux de son.
-    private static func clean(_ parts: [CuePart]) -> [CuePart] {
-        let fillers: Set<String> = ["euh", "heu", "hum", "uh", "um", "eh", "ben"]
-        var out: [CuePart] = []
-        for part in parts {
-            let word = part.text.trimmingCharacters(in: .whitespaces)
-            guard !word.isEmpty else { continue }
-            let simple = word.lowercased().trimmingCharacters(in: CharacterSet(charactersIn: ".,!?…"))
-            if fillers.contains(simple) { continue }
-            if let previous = out.last {
-                let before = previous.text.lowercased().trimmingCharacters(in: CharacterSet(charactersIn: ".,!?…"))
-                // Même mot répété à moins d'une demi-seconde : c'est un doublon de jointure.
-                if before == simple, part.start - previous.start < 0.5 { continue }
-            }
-            out.append(part)
-        }
-        return out
-    }
-
-    /// Ajoute la ponctuation quand la reconnaissance n'en met pas (c'est le cas hors ligne
-    /// dans plusieurs langues) : point après un vrai silence, virgule après une courte pause,
-    /// et majuscule en début de phrase.
-    private static func punctuate(_ parts: [CuePart]) -> [CuePart] {
-        // La reconnaissance ponctue parfois sans mettre les majuscules : on les remet toujours.
-        func capitalized(_ list: [CuePart]) -> [CuePart] {
-            var out: [CuePart] = []
-            var newSentence = true
-            for part in list {
-                var text = part.text
-                if newSentence, let first = text.first, first.isLowercase {
-                    text = first.uppercased() + text.dropFirst()
-                }
-                newSentence = text.range(of: "[.!?…]\\s*$", options: .regularExpression) != nil
-                out.append(CuePart(start: part.start, duration: part.duration, text: text))
-            }
-            return out
-        }
-        let already = parts.contains { $0.text.rangeOfCharacter(from: CharacterSet(charactersIn: ".!?,")) != nil }
-        if already { return capitalized(parts) }
-        var out: [CuePart] = []
-        var startsSentence = true
-        for (index, part) in parts.enumerated() {
-            var text = part.text
-            if startsSentence, let first = text.first {
-                text = first.uppercased() + text.dropFirst()
-            }
-            startsSentence = false
-            if index + 1 < parts.count {
-                let gap = parts[index + 1].start - (part.start + part.duration)
-                if gap > 0.75 {
-                    text += "."
-                    startsSentence = true
-                } else if gap > 0.35 {
-                    text += ","
-                }
-            } else {
-                text += "."
-            }
-            out.append(CuePart(start: part.start, duration: part.duration, text: text))
-        }
-        return out
-    }
-
-    /// Coupe à la fin des phrases, aux silences, et avant que la ligne ne devienne trop longue.
-    private static func subtitleGroups(_ parts: [CuePart]) -> [[CuePart]] {
-        var groups: [[CuePart]] = []
-        var current: [CuePart] = []
-        for part in parts {
-            if let first = current.first, let previous = current.last {
-                let textLength = current.reduce(0) { $0 + $1.text.count + 1 } + part.text.count
-                let endsSentence = previous.text.rangeOfCharacter(from: CharacterSet(charactersIn: ".!?…")) != nil
-                let endsClause = previous.text.hasSuffix(",") || previous.text.hasSuffix(";") || previous.text.hasSuffix(":")
-                let silence = part.start - (previous.start + previous.duration)
-                let span = part.start - first.start
-                if endsSentence || silence > 0.55 || span > 5.2 || textLength > 84
-                    || (endsClause && textLength > 50) {
-                    groups.append(current)
-                    current = []
-                }
-            }
-            current.append(part)
-        }
-        if !current.isEmpty { groups.append(current) }
-        return groups
-    }
-
-    /// Réunit les sous-titres trop courts avec le suivant : un mot seul qui clignote
-    /// une demi-seconde est illisible, et c'est la marque d'un sous-titrage bâclé.
-    private static func merged(_ groups: [[CuePart]]) -> [[CuePart]] {
-        var out: [[CuePart]] = []
-        for group in groups {
-            let letters = group.reduce(0) { $0 + $1.text.count + 1 }
-            if letters < 16, var previous = out.last {
-                let span = (group.last.map { $0.start + $0.duration } ?? 0) - (previous.first?.start ?? 0)
-                let together = previous.reduce(0) { $0 + $1.text.count + 1 } + letters
-                // On ne réunit que si la ligne reste lisible et courte dans le temps.
-                if together <= 84, span <= 6.5 {
-                    previous.append(contentsOf: group)
-                    out[out.count - 1] = previous
-                    continue
-                }
-            }
-            out.append(group)
-        }
-        return out
     }
 
     // MARK: - Langue parlée
@@ -713,6 +565,8 @@ enum AISubtitleGenerator {
     /// Renvoie nil quand aucune ne ressort (silence, musique seule…).
     static func detectLanguage(in videoURL: URL, candidates: [String],
                                completion: @escaping (String?) -> Void) {
+        // Le contexte d'une autre vidéo influençait le choix.
+        if !running { (titleWords, recent) = ([], []); AudioPrep.language = nil }
         SFSpeechRecognizer.requestAuthorization { status in
             guard status == .authorized else {
                 DispatchQueue.main.async { completion(nil) }
@@ -765,21 +619,14 @@ enum AISubtitleGenerator {
             return
         }
         transcribe(url, offset: 0, recognizer: recognizer) { parts, _ in
-            var total = 0.0
-            for part in parts where !part.text.trimmingCharacters(in: .whitespaces).isEmpty {
-                total += 1
-            }
-            let value = total
+            // Des mots, mais surtout des mots sûrs : dans la mauvaise langue, le moteur en invente avec peu de confiance.
+            let value = parts.filter { !$0.text.trimmingCharacters(in: .whitespaces).isEmpty }.reduce(0.0) { $0 + Double($1.sure ?? 0.5) } * 2
             if value > bestScore {
                 score(url, candidates: candidates, index: index + 1, best: language, bestScore: value, done: done)
             } else {
                 score(url, candidates: candidates, index: index + 1, best: best, bestScore: bestScore, done: done)
             }
         }
-    }
-
-    private static func cleanup(_ chunks: [AudioChunk]) {
-        chunks.forEach { try? FileManager.default.removeItem(at: $0.url) }
     }
 
     private static func time(_ seconds: Double) -> String {

@@ -365,5 +365,19 @@
 "Windows ne dit pas si cette connexion est limitée : rien n'est compté.": "Windows не сообщает, лимитное ли это подключение: ничего не учитывается.",
 "Connexion limitée en ce moment : les téléchargements sont comptés.": "Сейчас лимитное подключение: загрузки учитываются.",
 "Connexion non limitée en ce moment : rien n'est compté. Pour un partage de connexion, activez « Connexion limitée » dans Windows : Paramètres › Réseau et Internet.": "Сейчас подключение не лимитное: ничего не учитывается. Для точки доступа включите «Лимитное подключение» в Windows: Параметры › Сеть и Интернет.",
-"Continuer les vidéos d'un appareil à l'autre": "Продолжать видео с одного устройства на другом"
+"Continuer les vidéos d'un appareil à l'autre": "Продолжать видео с одного устройства на другом",
+"Dans le lecteur : la même vidéo au même instant sur deux appareils du même Wi-Fi.": "В плеере: одно и то же видео одновременно на двух устройствах в одной сети Wi-Fi.",
+"Code des parents (ou code de secours)": "Код родителей (или запасной код)",
+"L'enfant ne voit que ces vidéos, même si Cinevo est fermé puis rouvert. Seul le temps passé à regarder compte. Windows permet toujours de passer à un autre programme : pour l'empêcher, utilisez un compte enfant Windows.": "Ребёнок видит только эти видео, даже если закрыть и снова открыть Cinevo. Считается только время просмотра. Windows всё равно позволяет перейти в другую программу: чтобы это запретить, используйте детскую учётную запись Windows.",
+"Code de secours": "Запасной код",
+"Notez ce code de secours : {code}. Il ouvre aussi l'Espace enfant si vous oubliez le vôtre. Il ne sera plus montré.": "Запишите запасной код: {code}. Он тоже открывает детский режим, если вы забудете свой. Больше он не будет показан.",
+"Choisir les vidéos et la durée…": "Выбрать видео и длительность…",
+"Voix claire marche à la vitesse normale, sans doublage.": "«Чёткие голоса» работают на обычной скорости и без дубляжа.",
+"Son d'origine": "Исходный звук",
+"Choisi : {total} sur {wanted}  ·  place libre : {free}": "Выбрано: {total} из {wanted}  ·  свободно: {free}",
+"Mains libres : aucun micro trouvé.": "Без рук: микрофон не найден.",
+"Mains libres : ajoutez la reconnaissance vocale de votre langue dans Windows (Paramètres › Heure et langue › Voix).": "Без рук: добавьте распознавание речи для вашего языка в Windows (Параметры › Время и язык › Голосовые функции).",
+"Ouvrir la corbeille": "Открыть корзину",
+"Mettre {count} fichier(s) à la corbeille ? Ils y restent 30 jours.": "Переместить в корзину файлов: {count}? Они хранятся там 30 дней.",
+"Effacer {count} fichier(s) ? Cette action est définitive.": "Стереть файлов: {count}? Это нельзя отменить."
 }

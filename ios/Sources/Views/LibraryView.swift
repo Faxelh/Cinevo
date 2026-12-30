@@ -448,6 +448,7 @@ struct SongsView: View {
     @State private var picking: Track?
     @State private var deleting: Track?
     @StateObject private var selection = SelectionModel()
+    @StateObject private var sweep = Sweep()
 
     private var songs: [Track] {
         var list = model.songs
@@ -490,6 +491,7 @@ struct SongsView: View {
                             TrackActions(track: track, picking: $picking, deleting: $deleting)
                         }
                     }
+                    .sweepItem(track.id, sweep, active: selection.active)
                     .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 12, style: .continuous))
                     .contextMenu {
                         TrackActions(track: track, picking: $picking, deleting: $deleting)
@@ -518,6 +520,7 @@ struct SongsView: View {
                 }
             }
         }
+        .sweep(sweep, active: selection.active, ids: $selection.ids) { list.map(\.id) }
         .dockClearance()
         .listStyle(.plain)
         .navigationTitle(L("Morceaux"))
@@ -585,6 +588,7 @@ struct VideosView: View {
     @State private var picking: Track?
     @State private var deleting: Track?
     @StateObject private var selection = SelectionModel()
+    @StateObject private var sweep = Sweep()
 
     @ObservedObject private var filmStore = FilmStore.shared
     @State private var allMemo = Memo<String, (all: [Track], folders: [VideoFolder])>()
@@ -667,6 +671,7 @@ struct VideosView: View {
                                     VideoPreview(track: track)
                                 }
                             }
+                            .sweepItem(track.id, sweep, active: selection.active)
                             .frame(height: max(84, (UIScreen.main.bounds.width - CGFloat(columnCount + 1) * 8 - 32) / CGFloat(columnCount) * 0.58 + 58))
                         }
                     }
@@ -694,6 +699,7 @@ struct VideosView: View {
                             }
                             .padding(.horizontal, 16)
                             .padding(.vertical, 6)
+                            .sweepItem(track.id, sweep, active: selection.active)
                             .background(Color(.systemBackground))
                             .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 12, style: .continuous))
                             .contextMenu {
@@ -708,6 +714,7 @@ struct VideosView: View {
             }
             .padding(.bottom, 40)
         }
+        .sweep(sweep, active: selection.active, ids: $selection.ids) { list.map(\.id) }
         .dockClearance()
         .navigationTitle(folder.isEmpty ? L("Vidéos") : folder)
         .topSearch($query, L("Rechercher dans les vidéos"))
@@ -1282,10 +1289,12 @@ struct CollectionView: View {
     @State private var renaming = false
     @State private var newName = ""
     @State private var confirmDelete = false
+    @State private var showingTrash = false
     @State private var previewItems: [URL] = []
     @State private var previewURL: URL?
     @State private var selectingFavorites = false
     @State private var selectedFavoriteIDs: Set<String> = []
+    @StateObject private var sweep = Sweep()
     @State private var confirmRemoveFavorites = false
 
     private var playlist: Playlist? {
@@ -1330,6 +1339,9 @@ struct CollectionView: View {
                 .listRowBackground(Color.clear)
             } else {
                 if isVault {
+                    Button { showingTrash = true } label: { Label(L("Corbeille du Coffre"), systemImage: "trash") }
+                        .buttonStyle(.bordered)
+                        .listRowSeparator(.hidden)
                     Text(L("Les fichiers du Coffre sont cachés de la Bibliothèque et de l'app Fichiers. Le Coffre se reverrouille dès que vous le quittez."))
                         .font(.ui(size: 13))
                         .foregroundColor(.secondary)
@@ -1350,6 +1362,9 @@ struct CollectionView: View {
                     }
                 }
             }
+        }
+        .sweep(sweep, active: selectingFavorites, ids: $selectedFavoriteIDs) {
+            (Find(query).isEmpty ? tracks : tracks.filter { library.found($0, Find(query)) }).map(\.id)
         }
         .dockClearance()
         .listStyle(.plain)
@@ -1432,6 +1447,7 @@ struct CollectionView: View {
         }
         .trackSheets(picking: $picking, deleting: $deleting)
         .quickLookPreview($previewURL, in: previewItems)
+        .sheet(isPresented: $showingTrash) { TrashView(vault: true).environmentObject(model) }
         .onDisappear {
             if isVault { model.lockVault() }
         }
@@ -1465,6 +1481,7 @@ struct CollectionView: View {
                 menu(for: track)
             }
         }
+        .sweepItem(track.id, sweep, active: selectingFavorites)
         .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 12, style: .continuous))
         .contextMenu { menu(for: track) }
         .swipeActions(edge: .trailing, allowsFullSwipe: false) {

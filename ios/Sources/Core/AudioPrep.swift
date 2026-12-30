@@ -9,22 +9,76 @@ enum AudioPrep {
     /// Fréquence attendue par la reconnaissance vocale.
     static let rate: Double = 16_000
 
+    /// Langue parlée choisie : dans un film à plusieurs pistes, c'est la piste de cette langue qui est écoutée.
+    static var language: String?
+
+    static func track(of asset: AVAsset) -> AVAssetTrack? {
+        let tracks = asset.tracks(withMediaType: .audio)
+        func short(_ tag: String?) -> String? { tag.flatMap { Locale.Language(identifier: $0).languageCode?.identifier(.alpha2) } }
+        guard tracks.count > 1, let wanted = short(language) else { return tracks.first }
+        return tracks.first { short($0.extendedLanguageTag ?? $0.languageCode) == wanted } ?? tracks.first
+    }
+
+    /// Toute la piste son en WAV 16 kHz, écrite au fil de la lecture (la mémoire ne grossit pas). Un trou dans la piste
+    /// devient du silence : le texte garde sa vraie place.
+    static func fullTrack(from asset: AVAsset, to url: URL, stop: () -> Bool) -> Bool {
+        guard let track = track(of: asset), let reader = try? AVAssetReader(asset: asset) else { return false }
+        let output = AVAssetReaderTrackOutput(track: track, outputSettings: pcm)
+        guard reader.canAdd(output) else { return false }
+        reader.add(output)
+        FileManager.default.createFile(atPath: url.path, contents: header(bytes: 0))
+        guard let file = try? FileHandle(forWritingTo: url), reader.startReading() else { return false }
+        defer { try? file.close() }
+        var written = 0
+        do {
+            try file.seekToEnd()
+            while !stop(), let buffer = output.copyNextSampleBuffer() {
+                try autoreleasepool {
+                    let missing = Int((CMSampleBufferGetPresentationTimeStamp(buffer).seconds * rate).rounded()) - written
+                    if missing > 800, missing < Int(rate) * 36_000 {
+                        try file.write(contentsOf: Data(count: missing * 2))
+                        written += missing
+                    }
+                    guard let block = CMSampleBufferGetDataBuffer(buffer) else { return }
+                    var data = Data(count: CMBlockBufferGetDataLength(block))
+                    let size = data.count
+                    let copied = data.withUnsafeMutableBytes { raw in raw.baseAddress.map { CMBlockBufferCopyDataBytes(block, atOffset: 0, dataLength: size, destination: $0) } ?? -1 }
+                    guard copied == noErr else { return }
+                    try file.write(contentsOf: data)
+                    written += size / 2
+                }
+            }
+            if reader.status == .reading { reader.cancelReading() }
+            try file.seek(toOffset: 0)
+            try file.write(contentsOf: header(bytes: written * 2))
+        } catch { return false }
+        return !stop() && reader.status != .failed && written > Int(rate / 2)
+    }
+
+    private static let pcm: [String: Any] = [
+        AVFormatIDKey: kAudioFormatLinearPCM, AVLinearPCMBitDepthKey: 16, AVLinearPCMIsBigEndianKey: false, AVLinearPCMIsFloatKey: false,
+        AVLinearPCMIsNonInterleaved: false, AVSampleRateKey: rate, AVNumberOfChannelsKey: 1,
+    ]
+
+    private static func header(bytes: Int) -> Data {
+        var data = Data()
+        func append(_ string: String) { data.append(contentsOf: Array(string.utf8)) }
+        func append32(_ value: UInt32) { withUnsafeBytes(of: value.littleEndian) { data.append(contentsOf: $0) } }
+        func append16(_ value: UInt16) { withUnsafeBytes(of: value.littleEndian) { data.append(contentsOf: $0) } }
+        append("RIFF"); append32(UInt32(36 + bytes)); append("WAVE")
+        append("fmt "); append32(16); append16(1); append16(1)
+        append32(UInt32(rate)); append32(UInt32(rate) * 2); append16(2); append16(16)
+        append("data"); append32(UInt32(bytes))
+        return data
+    }
+
     /// Écrit un fichier WAV prêt pour la reconnaissance. Renvoie nil si l'extrait est illisible.
     static func speechClip(from asset: AVAsset, start: Double, length: Double, to url: URL) -> Bool {
-        guard let track = asset.tracks(withMediaType: .audio).first,
+        guard let track = track(of: asset),
               let reader = try? AVAssetReader(asset: asset) else { return false }
         reader.timeRange = CMTimeRange(start: CMTime(seconds: start, preferredTimescale: 600),
                                        duration: CMTime(seconds: length, preferredTimescale: 600))
-        let settings: [String: Any] = [
-            AVFormatIDKey: kAudioFormatLinearPCM,
-            AVLinearPCMBitDepthKey: 16,
-            AVLinearPCMIsBigEndianKey: false,
-            AVLinearPCMIsFloatKey: false,
-            AVLinearPCMIsNonInterleaved: false,
-            AVSampleRateKey: rate,
-            AVNumberOfChannelsKey: 1,
-        ]
-        let output = AVAssetReaderTrackOutput(track: track, outputSettings: settings)
+        let output = AVAssetReaderTrackOutput(track: track, outputSettings: pcm)
         // Copie garantie : sans elle, certains fichiers renvoient un bloc non contigu et illisible.
         output.alwaysCopiesSampleData = true
         guard reader.canAdd(output) else { return false }
@@ -34,6 +88,9 @@ enum AudioPrep {
         var samples: [Float] = []
         samples.reserveCapacity(Int(rate * min(length, 60)))
         while reader.status == .reading, let buffer = output.copyNextSampleBuffer() {
+            // Piste qui commence plus tard, ou trouée : du silence à la place, pour garder le bon minutage.
+            let missing = Int(((CMSampleBufferGetPresentationTimeStamp(buffer).seconds - start) * rate).rounded()) - samples.count
+            if missing > 800, missing < Int(rate * length) { samples.append(contentsOf: [Float](repeating: 0, count: missing)) }
             guard let block = CMSampleBufferGetDataBuffer(buffer) else { continue }
             let bytes = CMBlockBufferGetDataLength(block)
             guard bytes >= 2 else { continue }
@@ -118,22 +175,14 @@ enum AudioPrep {
 
     /// Écrit un WAV 16 bits mono (le format que la reconnaissance avale le mieux).
     private static func writeWav(_ samples: [Float], to url: URL) -> Bool {
-        var data = Data()
         let count = samples.count
-        let byteCount = count * 2
-        func append(_ string: String) { data.append(contentsOf: Array(string.utf8)) }
-        func append32(_ value: UInt32) { withUnsafeBytes(of: value.littleEndian) { data.append(contentsOf: $0) } }
-        func append16(_ value: UInt16) { withUnsafeBytes(of: value.littleEndian) { data.append(contentsOf: $0) } }
-        append("RIFF"); append32(UInt32(36 + byteCount)); append("WAVE")
-        append("fmt "); append32(16); append16(1); append16(1)
-        append32(UInt32(rate)); append32(UInt32(rate) * 2); append16(2); append16(16)
-        append("data"); append32(UInt32(byteCount))
-        var pcm = [Int16](repeating: 0, count: count)
+        var data = header(bytes: count * 2)
+        var values = [Int16](repeating: 0, count: count)
         for i in 0..<count {
             let clipped = max(-1, min(1, samples[i]))
-            pcm[i] = Int16(clipped * 32_767)
+            values[i] = Int16(clipped * 32_767)
         }
-        pcm.withUnsafeBufferPointer { data.append(UnsafeBufferPointer(start: $0.baseAddress, count: $0.count)) }
+        values.withUnsafeBufferPointer { data.append(UnsafeBufferPointer(start: $0.baseAddress, count: $0.count)) }
         return (try? data.write(to: url, options: .atomic)) != nil
     }
 }

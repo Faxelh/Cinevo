@@ -135,50 +135,43 @@ object VoskEngine {
         modelLanguage = null
     }
 
-    /** Transcrit une réplique (16 kHz mono). Renvoie le texte, ponctué simplement. */
-    fun recognize(samples: ShortArray, language: String): String? {
+    /** Reconnaissance limitée à quelques phrases (« mains libres »). À fermer par l'appelant. */
+    fun commands(context: Context, language: String, phrases: List<String>): Recognizer? {
+        if (!open(context, language)) return null
         val current = model ?: return null
+        val grammar = org.json.JSONArray().apply { phrases.forEach { put(it) }; put("[unk]") }
+        return runCatching { Recognizer(current, 16_000f, grammar.toString()) }.getOrNull()
+    }
+
+    /** Mots d'un passage (16 kHz mono), minutés depuis son début. */
+    fun listen(samples: ShortArray): List<SpokenWord> {
+        val current = model ?: return emptyList()
         return runCatching {
-            val recognizer = Recognizer(current, 16_000f)
+            val recognizer = Recognizer(current, 16_000f).apply { setWords(true) }
             try {
+                val words = ArrayList<SpokenWord>()
+                fun keep(json: String) {
+                    val list = JSONObject(json).optJSONArray("result") ?: return
+                    for (i in 0 until list.length()) {
+                        val item = list.getJSONObject(i)
+                        words.add(SpokenWord(item.getDouble("start"), item.getDouble("end"), item.getString("word")))
+                    }
+                }
                 var offset = 0
-                val step = 8_000
                 while (offset < samples.size) {
-                    val count = minOf(step, samples.size - offset)
-                    recognizer.acceptWaveForm(samples.copyOfRange(offset, offset + count), count)
+                    val count = minOf(8_000, samples.size - offset)
+                    // Vrai à chaque courte pause : la phrase est finie et il faut la prendre maintenant. Elle était perdue.
+                    if (recognizer.acceptWaveForm(samples.copyOfRange(offset, offset + count), count)) keep(recognizer.result)
                     offset += count
                 }
-                val text = JSONObject(recognizer.finalResult).optString("text").trim()
-                punctuate(text, language)
+                keep(recognizer.finalResult)
+                words
             } finally {
                 recognizer.close()
             }
-        }.getOrNull()
+        }.getOrDefault(emptyList())
     }
 
-    /** Vosk rend des mots en minuscules sans ponctuation : majuscule, point ou point d'interrogation. */
-    private fun punctuate(text: String, language: String): String? {
-        if (text.isBlank()) return null
-        var line = text.replace(Regex("\\s+"), " ")
-        val lower = line.lowercase()
-        val questions = mapOf(
-            "fr" to listOf("est-ce que", "est ce que", "pourquoi", "comment", "où ", "quand", "qui ", "quoi", "quel", "quelle", "combien"),
-            "en" to listOf("why", "how", "what", "where", "when", "who", "is it", "are you", "do you", "did you", "can you"),
-            "es" to listOf("por qué", "porque", "cómo", "como", "qué", "dónde", "cuándo", "quién", "cuál"),
-            "de" to listOf("warum", "wie", "was", "wo ", "wann", "wer", "welche"),
-            "it" to listOf("perché", "come", "cosa", "dove", "quando", "chi"),
-            "pt" to listOf("por que", "como", "o que", "onde", "quando", "quem"),
-        )
-        val question = questions[language]?.any { lower.startsWith(it) } == true
-        line = line.replaceFirstChar { it.titlecase() }
-        if (language == "en") line = line.replace(Regex("\\bi\\b"), "I")
-        if (line.isNotEmpty() && line.last() !in ".!?…") {
-            line += when {
-                !question -> "."
-                language == "fr" -> " ?"
-                else -> "?"
-            }
-        }
-        return line
-    }
+    /** Texte d'un passage, sans ponctuation. */
+    fun recognize(samples: ShortArray): String = listen(samples).joinToString(" ") { it.text }
 }

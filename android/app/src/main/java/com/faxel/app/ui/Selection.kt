@@ -9,7 +9,21 @@ import android.os.Environment
 import android.provider.DocumentsContract
 import android.provider.MediaStore
 import android.webkit.MimeTypeMap
+import android.view.HapticFeedbackConstants
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.scrollBy
+import androidx.compose.foundation.lazy.grid.LazyGridState
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -47,9 +61,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.FileProvider
 import com.faxel.app.R
+import com.faxel.app.data.SweepRange
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
+import kotlin.math.abs
 
 /** Sélection de plusieurs éléments (clé = chemin du fichier). */
 class SelectionState {
@@ -75,6 +91,111 @@ class SelectionState {
     fun setAll(all: List<String>, selected: Boolean) {
         keys.clear()
         if (selected) keys.addAll(all)
+    }
+}
+
+/**
+ * Sélection en glissant le doigt, comme dans Google Photos : à l'horizontale quand la sélection est ouverte, dans tous
+ * les sens après un appui long. Près des bords, la grille défile seule. [allowed] : les clés que l'on peut choisir.
+ */
+@Composable
+fun Modifier.sweepSelection(grid: LazyGridState, selection: SelectionState, allowed: () -> Set<String>): Modifier {
+    val currentAllowed by rememberUpdatedState(allowed)
+    val view = LocalView.current
+    val density = LocalDensity.current
+    val sweep = remember(grid, selection) { GridSweep(grid, selection) }
+    LaunchedEffect(sweep.running) {
+        val zone = with(density) { 90.dp.toPx() }
+        val speed = with(density) { 14.dp.toPx() }
+        while (sweep.running) {
+            withFrameNanos { }
+            val info = grid.layoutInfo
+            // En bas, la barre de sélection couvre la fin de la grille.
+            val pull = SweepRange.pull(sweep.finger.y, 0f, info.viewportSize.height - with(density) { 110.dp.toPx() }, zone)
+            if (pull != 0f && grid.scrollBy(pull * speed) != 0f && sweep.follow()) view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+        }
+    }
+    return pointerInput(sweep) {
+        awaitEachGesture {
+            // Avant les vignettes et le défilement : c'est ici que l'on décide à qui est le geste.
+            val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+            val slop = viewConfiguration.touchSlop
+            try {
+                while (true) {
+                    val change = awaitPointerEvent(PointerEventPass.Initial).changes.firstOrNull { it.id == down.id } ?: break
+                    if (!change.pressed) {
+                        if (sweep.running) change.consume()
+                        break
+                    }
+                    if (!sweep.running) {
+                        val move = change.position - down.position
+                        if (move.getDistance() < slop) continue
+                        val held = change.uptimeMillis - down.uptimeMillis >= viewConfiguration.longPressTimeoutMillis
+                        if (!selection.active || !held && abs(move.x) <= abs(move.y)) break
+                        if (!sweep.begin(down.position, held, currentAllowed())) break
+                    }
+                    change.consume()
+                    sweep.finger = change.position
+                    if (sweep.follow()) view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                }
+            } finally {
+                sweep.running = false
+            }
+        }
+    }
+}
+
+private class GridSweep(private val grid: LazyGridState, private val selection: SelectionState) {
+    var running by mutableStateOf(false)
+    var finger = Offset.Zero
+    private var allowed = emptySet<String>()
+    private var range = SweepRange(emptySet(), true)
+    private var first = 0
+    private var last = -1
+
+    /** Place dans la grille → clé, pour tout ce que le doigt a vu passer. */
+    private val seen = HashMap<Int, String>()
+
+    private fun look(point: Offset): Int? {
+        var best: Int? = null
+        var gap = Float.MAX_VALUE
+        val top = grid.layoutInfo.viewportStartOffset
+        for (item in grid.layoutInfo.visibleItemsInfo) {
+            val key = (item.key as? String)?.substringAfter('-') ?: continue
+            if (key !in allowed) continue
+            seen[item.index] = key
+            val x = item.offset.x.toFloat()
+            val y = (item.offset.y - top).toFloat()
+            val dx = maxOf(x - point.x, 0f, point.x - x - item.size.width)
+            val dy = maxOf(y - point.y, 0f, point.y - y - item.size.height)
+            val far = dx + dy * 4                       // d'abord la bonne rangée
+            if (far < gap) { gap = far; best = item.index }
+        }
+        return best
+    }
+
+    /** `held` : l'appui long vient déjà de changer le premier élément, il montre donc ce qu'il faut faire. */
+    fun begin(point: Offset, held: Boolean, keys: Set<String>): Boolean {
+        allowed = keys
+        seen.clear()
+        val start = look(point) ?: return false
+        val key = seen.getValue(start)
+        range = SweepRange(selection.keys.toSet(), selection.isSelected(key) == held)
+        first = start
+        last = -1
+        running = true
+        return true
+    }
+
+    /** Vrai si la sélection vient de changer. */
+    fun follow(): Boolean {
+        val place = look(finger) ?: return false
+        if (place == last) return false
+        last = place
+        val wanted = range.result((minOf(first, place)..maxOf(first, place)).mapNotNull { seen[it] })
+        selection.keys.retainAll(wanted)
+        selection.keys.addAll(wanted - selection.keys.toSet())
+        return true
     }
 }
 

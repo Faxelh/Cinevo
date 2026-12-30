@@ -236,6 +236,7 @@ final class VideoPlayerModel: NSObject, ObservableObject, AVPictureInPictureCont
         lumaOutput = lumaVideoOutput
         brightBehindSubtitles = false
         player.replaceCurrentItem(with: item)
+        VoiceTap.apply(to: item)
         currentTime = 0
         dubber.stop(player: player)
         duration = MediaLibrary.shared.duration(track) ?? 0
@@ -280,6 +281,22 @@ final class VideoPlayerModel: NSObject, ObservableObject, AVPictureInPictureCont
         player.rate = rate
         updateNowPlaying()
         if opensHere { resumeFromElsewhere(track) }
+        if HandsFree.isOn {
+            // La vidéo vient de reprendre la session audio : l'écoute repart après elle.
+            HandsFree.shared.stop()
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [weak self] in
+                guard let self, !self.closed, self.current != nil else { return }
+                HandsFree.shared.start(self)
+            }
+        }
+        // L'image d'abord : l'examen des flashs commence quelques secondes après.
+        FlashGuard.shared.stop()
+        if FlashGuard.isOn {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2) { [weak self] in
+                guard let self, self.current?.path == track.path, !self.closed else { return }
+                FlashGuard.shared.start(track.fileURL, from: self.currentTime)
+            }
+        }
     }
 
     private func loadSelectionGroups(_ asset: AVAsset, item: AVPlayerItem, path: String) {
@@ -636,6 +653,9 @@ final class VideoPlayerModel: NSObject, ObservableObject, AVPictureInPictureCont
         closed = true
         dismissedForPiP = false
         savePosition(leaving: true)
+        if WatchParty.shared.active { WatchParty.shared.leave() }
+        HandsFree.shared.stop()
+        FlashGuard.shared.stop()
         if pip?.isPictureInPictureActive == true {
             pip?.stopPictureInPicture()
         }
@@ -862,7 +882,15 @@ final class VideoPlayerModel: NSObject, ObservableObject, AVPictureInPictureCont
     /// `tag` (« es.ia », « fr.ia ») : nom stable pour les sous-titres faits par Cinevo. Le fichier
     /// s'appelle alors « Film.es.ia.srt », remplace l'ancien de même langue, et un double est
     /// rangé dans le dossier « Sous-titres » de l'app (visible dans l'app Fichiers).
-    func importSubtitle(_ url: URL, tag: String? = nil) {
+    /// `video` : celle pour qui le fichier a été fait, si l'on est peut-être passé à une autre entre-temps.
+    func importSubtitle(_ url: URL, tag: String? = nil, video: Track? = nil) {
+        if let video, let tag, video.path != current?.path {
+            let target = URL(fileURLWithPath: video.fileURL.deletingPathExtension().path + "." + tag + "." + url.pathExtension.lowercased())
+            try? FileManager.default.removeItem(at: target)
+            try? FileManager.default.copyItem(at: url, to: target)
+            SubtitleLibrary.keep(url, video: video.fileURL, tag: tag)
+            return
+        }
         guard let track = current else { return }
         let scoped = url.startAccessingSecurityScopedResource()
         defer {
@@ -1163,6 +1191,8 @@ final class VideoPlayerModel: NSObject, ObservableObject, AVPictureInPictureCont
     }
 
     @objc private func appWentToBackground() {
+        HandsFree.shared.stop()
+        FlashGuard.shared.stop()
         guard VideoPlayerModel.backgroundAudio, isPlaying else { return }
         // L'Image dans l'image démarre juste après le passage en arrière-plan : on laisse
         // un instant pour le savoir, sinon on lui retirerait la vidéo sous les pieds.
@@ -1178,6 +1208,12 @@ final class VideoPlayerModel: NSObject, ObservableObject, AVPictureInPictureCont
     }
 
     @objc private func appCameBack() {
+        if HandsFree.isOn, !closed {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak self] in
+                if let self, !self.closed { HandsFree.shared.start(self) }
+            }
+        }
+        if FlashGuard.isOn, !closed, let track = current { FlashGuard.shared.start(track.fileURL, from: currentTime) }
         guard let layer = detachedLayer else { return }
         detachedLayer = nil
         // Pendant l'Image dans l'image, c'est elle qui tient la vidéo : on ne touche à rien.

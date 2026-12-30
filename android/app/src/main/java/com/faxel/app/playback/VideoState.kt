@@ -170,6 +170,19 @@ object VideoState {
         open = true
         if (asked == null && saved > 10_000) prepareRecall(files[index], saved)
         if (asked == null) resumeFromElsewhere(files[index])
+        watchFlashes()
+        HandsFree.start(appContext)
+    }
+
+    /** L'image d'abord : l'examen des flashs commence deux secondes après. */
+    fun watchFlashes() {
+        FlashGuard.stop()
+        if (!Prefs.flashAlert.value) return
+        val path = current?.absolutePath ?: return
+        handler.postDelayed({
+            val exo = player ?: return@postDelayed
+            if (current?.absolutePath == path) FlashGuard.start(appContext, File(path), exo.currentPosition / 1000.0)
+        }, 2_000)
     }
 
     // --- Reprise partout -------------------------------------------------------------------------
@@ -461,7 +474,7 @@ object VideoState {
         val currentFile = current ?: return
         val wasPlaying = exo.isPlaying
         val position = exo.currentPosition
-        val language = subtitle.nameWithoutExtension.substringAfterLast('.', "fr").takeIf { it.length in 2..3 } ?: "fr"
+        val language = subtitle.nameWithoutExtension.removeSuffix(".ia").substringAfterLast('.', "fr").takeIf { it.length in 2..3 } ?: "fr"
         val translated = SubtitleFile(
             file = subtitle,
             language = language,
@@ -557,6 +570,7 @@ object VideoState {
             if (path != null && reason != Player.MEDIA_ITEM_TRANSITION_REASON_PLAYLIST_CHANGED) resetRecall()
             if (reason != Player.MEDIA_ITEM_TRANSITION_REASON_REPEAT) {
                 chooseSecondSubtitle(null)
+                if (reason != Player.MEDIA_ITEM_TRANSITION_REASON_PLAYLIST_CHANGED) watchFlashes()
                 handler.removeCallbacks(countdownTick)
                 nextCountdown = null
                 cancelAutoNext = false
@@ -595,6 +609,38 @@ object VideoState {
         enhancerSessionId = sessionId
         volumeEnhancer = runCatching { LoudnessEnhancer(sessionId).apply { enabled = true } }.getOrNull()
         applyVolumeLevel()
+        applyClearVoice()
+    }
+
+    /** Android 9 et plus : le traitement est fait par le téléphone lui-même. */
+    val clearVoicePossible: Boolean get() = android.os.Build.VERSION.SDK_INT >= 28
+    private var clearVoice: android.media.audiofx.DynamicsProcessing? = null
+
+    /** Branche ou retire « Voix claire ». Éteinte, aucun traitement n'est branché. */
+    fun applyClearVoice() {
+        runCatching { clearVoice?.release() }
+        clearVoice = null
+        if (!clearVoicePossible || !Prefs.clearVoice.value || enhancerSessionId <= 0) return
+        clearVoice = runCatching { clearVoiceEffect(enhancerSessionId) }.getOrNull()
+    }
+
+    @androidx.annotation.RequiresApi(28)
+    private fun clearVoiceEffect(sessionId: Int): android.media.audiofx.DynamicsProcessing {
+        val config = android.media.audiofx.DynamicsProcessing.Config.Builder(
+            android.media.audiofx.DynamicsProcessing.VARIANT_FAVOR_FREQUENCY_RESOLUTION, 2, true, 4, true, 1, false, 0, true,
+        )
+        // Grondements baissés, consonnes montées (mêmes réglages que sur iPhone et Windows).
+        val tone = android.media.audiofx.DynamicsProcessing.Eq(true, true, 4)
+        listOf(120f to -4f, 1_000f to 0f, 4_500f to 4f, 20_000f to 0f).forEachIndexed { i, (cutoff, gain) ->
+            tone.setBand(i, android.media.audiofx.DynamicsProcessing.EqBand(true, cutoff, gain))
+        }
+        config.setPreEqAllChannelsTo(tone)
+        // Compression douce au-dessus de -28 dB, souffle non monté sous -60 dB, puis 8 dB rendus aux voix.
+        val squeeze = android.media.audiofx.DynamicsProcessing.Mbc(true, true, 1)
+        squeeze.setBand(0, android.media.audiofx.DynamicsProcessing.MbcBand(true, 20_000f, 10f, 250f, 2f, -28f, 6f, -60f, 1.5f, 0f, 8f))
+        config.setMbcAllChannelsTo(squeeze)
+        config.setLimiterAllChannelsTo(android.media.audiofx.DynamicsProcessing.Limiter(true, true, 0, 1f, 60f, 10f, -1f, 0f))
+        return android.media.audiofx.DynamicsProcessing(0, sessionId, config.build()).apply { enabled = true }
     }
 
     /** Geste vertical à droite : on agit sur le volume du téléphone, comme les autres lecteurs.
@@ -844,6 +890,9 @@ object VideoState {
         nextCountdown = null
         savePosition()
         resetRecall()
+        WatchParty.leave()
+        FlashGuard.stop()
+        HandsFree.stop()
         player?.run {
             removeListener(listener)
             release()
@@ -851,6 +900,8 @@ object VideoState {
         player = null
         runCatching { volumeEnhancer?.release() }
         volumeEnhancer = null
+        runCatching { clearVoice?.release() }
+        clearVoice = null
         enhancerSessionId = 0
         volumeLevel = 1f
         isPlaying = false

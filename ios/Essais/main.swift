@@ -42,8 +42,14 @@ check(SignatureDate.daysLeft(until: end, now: before(-50)) == 0, "jamais de jour
 let start = Date()
 for _ in 0..<100 { _ = SignatureDate.read(good) }
 print("lecture : \(Int(Date().timeIntervalSince(start) * 10_000)) µs en moyenne")
+kidsTests()
+voiceTests()
 if CommandLine.arguments.count > 1, let cases = try? String(contentsOfFile: CommandLine.arguments[1] + "/recall.txt", encoding: .utf8) {
     recallTests(cases)
+    sweepTests()
+    builderTests((try? String(contentsOfFile: CommandLine.arguments[1] + "/builder.txt", encoding: .utf8)) ?? "")
+    ordersTests((try? String(contentsOfFile: CommandLine.arguments[1] + "/orders.txt", encoding: .utf8)) ?? "")
+    flashTests((try? String(contentsOfFile: CommandLine.arguments[1] + "/flashes.txt", encoding: .utf8)) ?? "")
 } else {
     check(false, "cas communs du rappel introuvables")
 }

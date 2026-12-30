@@ -15,7 +15,7 @@ from PySide6.QtCore import QEvent, QLocale, QPoint, QRectF, QSettings, QSizeF, Q
 from PySide6.QtGui import QAction, QColor, QFont, QKeySequence, QLinearGradient, QPainter, QShortcut
 from PySide6.QtMultimedia import QAudioOutput, QMediaMetaData, QMediaPlayer
 from PySide6.QtMultimediaWidgets import QGraphicsVideoItem, QVideoWidget
-from PySide6.QtWidgets import (QFileDialog, QFrame, QGraphicsDropShadowEffect, QGraphicsScene, QGraphicsTextItem,
+from PySide6.QtWidgets import (QFileDialog, QFrame, QGraphicsDropShadowEffect, QGraphicsRectItem, QGraphicsScene, QGraphicsTextItem,
                                QGraphicsView, QHBoxLayout, QLabel, QMenu, QPushButton, QSlider, QToolTip,
                                QVBoxLayout, QWidget)
 
@@ -109,6 +109,12 @@ class _VideoView(QGraphicsView):
         self.setScene(self.scene_)
         self.video = QGraphicsVideoItem()
         self.scene_.addItem(self.video)
+        self.shade = QGraphicsRectItem()             # posé sur l'image, sous les sous-titres
+        self.shade.setBrush(QColor(0, 0, 0, 184))
+        self.shade.setPen(Qt.PenStyle.NoPen)
+        self.shade.setZValue(1)
+        self.shade.hide()
+        self.scene_.addItem(self.shade)
         self.subtitle = self._text_item()
         self.second = self._text_item(top=True)
         self.size_points = int(QSettings().value("subtitleSize", 26))
@@ -144,6 +150,7 @@ class _VideoView(QGraphicsView):
         width, height = max(1, self.viewport().width()), max(1, self.viewport().height())
         self.scene_.setSceneRect(QRectF(0, 0, width, height))
         self.video.setSize(QSizeF(width, height))
+        self.shade.setRect(0, 0, width, height)
         scale = max(0.6, min(1.7, height / 720))
         for item, ratio, top in ((self.subtitle, 1.0, False), (self.second, 0.85, True)):
             font = QFont("Segoe UI", max(9, int(self.size_points * ratio * scale)))
@@ -235,6 +242,15 @@ class VideoPlayer(QWidget):
         self.audio.setVolume(float(QSettings().value("videoVolume", 0.9)))
         self.player.setAudioOutput(self.audio)
         self.voiceover = voiceover.Voiceover(self, self.audio)
+        from .flashguard import FlashGuard
+        self.flashes = FlashGuard(self)
+        self._flash_warned = False
+        from .handsfree import HandsFree
+        self.hands = HandsFree(self)
+        self.hands.said.connect(self._obey)
+        self.hands.changed.connect(lambda on: self.mic.setVisible(on))
+        self.clear = None                            # « Voix claire », chargée au premier besoin
+        self._muted = False
         self._voice_at = 0.0
         self.view = _VideoView()
         self.player.setVideoOutput(self.view.video)
@@ -249,6 +265,7 @@ class VideoPlayer(QWidget):
         except (AttributeError, RuntimeError):
             pass
         self.titles = {}
+        self.engine = self.party = None              # « Séance à deux » (moteur donné par l'application)
         # « Où en étais-je ? »
         self.elsewhere = lambda _path, _duration, _since, _done: None    # un autre appareil est-il allé plus loin ?
         self.last_seen = lambda _path: None          # dernière lecture d'après l'historique (donnée par l'application)
@@ -304,13 +321,15 @@ class VideoPlayer(QWidget):
         self.audio_button = _glyph_button("music", L("Piste audio"))
         self.cc = _glyph_button("cc", L("Sous-titres"))
         self.shot_button = _glyph_button("\uE722", L("Enregistrer l'image affichée"))
+        self.party_button = _glyph_button("\uE716", L("Séance à deux"))
+        self.party_button.clicked.connect(self._party)
         self.mini_button = _glyph_button("\uE944", L("Mini-lecteur flottant"))
         self.speed_button.clicked.connect(self._speed_menu)
         self.audio_button.clicked.connect(self._audio_menu)
         self.cc.clicked.connect(self._subtitle_menu)
         self.shot_button.clicked.connect(self._screenshot)
         self.mini_button.clicked.connect(self.open_mini)
-        for button in (self.speed_button, self.audio_button, self.cc, self.shot_button, self.mini_button):
+        for button in (self.speed_button, self.audio_button, self.cc, self.shot_button, self.party_button, self.mini_button):
             top.addWidget(button)
 
         self.center = QWidget(host)
@@ -375,6 +394,13 @@ class VideoPlayer(QWidget):
         self.skip_button.hide()
         self.skip_button.clicked.connect(self._skip_clicked)
         self._skip_target = None
+        # Toujours visible quand le micro écoute, même commandes cachées ; un clic coupe le micro.
+        self.mic = QPushButton("", host)
+        self.mic.setStyleSheet("background: rgba(239,68,68,0.78); color:white; border:none; border-radius:13px; padding:5px 12px; font-weight:600;")
+        self.mic.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.mic.setToolTip(L("Couper le micro"))
+        self.mic.clicked.connect(lambda: self.hands.stop())
+        self.mic.hide()
         self.flash = QLabel("", host)
         self.flash.setStyleSheet("background: rgba(0,0,0,0.7); color: white; border-radius: 12px; padding: 10px 16px; font-size:15px;")
         self.flash.hide()
@@ -397,6 +423,8 @@ class VideoPlayer(QWidget):
         self.center.move((w - self.center.width()) // 2, (h - self.center.height()) // 2)
         self.skip_button.adjustSize()
         self.skip_button.move(w - self.skip_button.width() - 28, h - 112 - self.skip_button.height() - 12)
+        self.mic.adjustSize()
+        self.mic.move(24, 96)
         self.flash.adjustSize()
         self.flash.move((w - self.flash.width()) // 2, 96)
 
@@ -419,6 +447,7 @@ class VideoPlayer(QWidget):
     def show_controls(self):
         for widget in (self.top, self.bottom, self.center):
             widget.show()
+        self.party_button.setVisible(self.engine is not None and not self._online(self.current()) and QSettings().value("watchParty", True, type=bool))
         self.view.raised = True
         self.view.relayout()
         self.view.viewport().unsetCursor()
@@ -504,12 +533,26 @@ class VideoPlayer(QWidget):
         self._resume_at = saved - 1500 if saved > 10_000 and QSettings().value("resumeVideo", True, type=bool) else None
         self.player.setPlaybackRate(float(QSettings().value("videoSpeed", 1.0)))
         self._update_speed_label()
+        self._apply_clear_voice()
         self.player.play()
+        self.flashes.stop()
+        self._flash_warned = False
+        if not online and self.flashes.on():
+            # L'image d'abord : l'examen commence deux secondes après.
+            QTimer.singleShot(2000, self, lambda: path == self.current() and self.flashes.start(path, self.player.position() / 1000))
         if self._resume_at and not online:
             self._prepare_recall(path, saved, found)
         self._save_timer.start()
+        self._listen()
         self.show_controls()
         self._analyse_opening(path)
+
+    def _party(self):
+        if self.party is None:
+            from .party import PartyDialog
+            self.party = PartyDialog(self, self.engine)
+        self.party.show()
+        self.party.raise_()
 
     # -- reprise partout -------------------------------------------------------
 
@@ -574,6 +617,8 @@ class VideoPlayer(QWidget):
         if self.recall_step is not None:
             self._reset_recall()
         self.player.setPosition(max(0, int(ms)))
+        if self.clear is not None and self.clear.active:
+            self.clear.flush()
 
     def _reset_recall(self):
         self._recall_timer.stop()
@@ -746,6 +791,11 @@ class VideoPlayer(QWidget):
 
     def close_player(self):
         self.voiceover.stop()
+        self.flashes.stop()
+        self.hands.stop()
+        if self.party is not None:
+            self.party.leave()
+            self.party.hide()
         self.close_mini(resume=False)
         self._save_position(leaving=True)
         self._save_timer.stop()
@@ -808,7 +858,33 @@ class VideoPlayer(QWidget):
 
     # -- suivi ------------------------------------------------------------------
 
+    def _listen(self):
+        if not self.hands.on():
+            self.hands.stop()
+            return
+        from .handsfree import language
+        from faxel.core import orders
+        self.mic.setText("🎙 « " + orders.phrases(language())[0].split()[0] + "… »")
+        if not self.hands.start():
+            self._flash(L("Mains libres : aucun micro trouvé.") if self.hands.problem == "micro" else
+                        L("Mains libres : ajoutez la reconnaissance vocale de votre langue dans Windows (Paramètres › Heure et langue › Voix)."), 5)
+        self._place()
+
+    def _obey(self, order, text):
+        {"pause": self.player.pause, "play": self.player.play, "forward": lambda: self.skip(10), "back": lambda: self.skip(-10), "next": self.next,
+         "louder": lambda: self.volume.setValue(self.volume.value() + 15), "quieter": lambda: self.volume.setValue(self.volume.value() - 15)}[order]()
+        self._flash("🎙 " + text, 1.5)
+
+    def _shade(self, seconds):
+        """Image assombrie pendant un passage qui clignote, et avertissement au premier trouvé."""
+        flashing = self.flashes.flashing(seconds)
+        self.view.shade.setVisible(flashing)
+        if self.flashes.spans and not self._flash_warned:
+            self._flash_warned = True
+            self._flash(L("Flashs dans cette vidéo : image assombrie."), 6)
+
     def _position(self, ms):
+        self._shade(ms / 1000)
         self._follow_recall(ms)
         if not self.seek.isSliderDown():
             self.seek.setValue(ms)
@@ -899,14 +975,21 @@ class VideoPlayer(QWidget):
 
     def _volume(self, value):
         self.audio.setVolume(value / 100)
-        self.audio.setMuted(False)
+        self._mute(False)
         self.mute_button.setText(theme.ICON["volume" if value else "mute"])
         QSettings().setValue("videoVolume", value / 100)
 
     def _toggle_mute(self):
-        self.audio.setMuted(not self.audio.isMuted())
-        self.mute_button.setText(theme.ICON["mute" if self.audio.isMuted() else "volume"])
-        self._flash(L("Son coupé") if self.audio.isMuted() else L("Son rétabli"), 0.9)
+        self._mute(not self._muted)
+        self.mute_button.setText(theme.ICON["mute" if self._muted else "volume"])
+        self._flash(L("Son coupé") if self._muted else L("Son rétabli"), 0.9)
+
+    def _mute(self, on):
+        self._muted = on
+        if self.clear is not None and self.clear.active:
+            self.clear.volume(0 if on else self.audio.volume())
+        else:
+            self.audio.setMuted(on)
 
     def _update_speed_label(self):
         rate = self.player.playbackRate()
@@ -933,6 +1016,7 @@ class VideoPlayer(QWidget):
     def _set_speed(self, value):
         self.player.setPlaybackRate(value)
         QSettings().setValue("videoSpeed", value)
+        self._apply_clear_voice()
         self._update_speed_label()
         self._flash(f"{value:g}×".replace(".", ","), 0.9)
 
@@ -947,7 +1031,36 @@ class VideoPlayer(QWidget):
             name = title or (language.name if hasattr(language, "name") else "") or L("Piste {n}", n=i + 1)
             mark = "✓ " if i == self.player.activeAudioTrack() else "   "
             menu.addAction(mark + str(name)).triggered.connect(lambda _c=False, n=i: self.player.setActiveAudioTrack(n))
+        menu.addSeparator()
+        clear = QAction(L("Voix claire"), menu)
+        clear.setCheckable(True)
+        clear.setChecked(QSettings().value("clearVoice", False, type=bool))
+        clear.toggled.connect(self._clear_voice)
+        menu.addAction(clear)
         self._show_menu(menu, self.audio_button)
+
+    def _clear_voice(self, on):
+        QSettings().setValue("clearVoice", on)
+        self._apply_clear_voice()
+        if on and not (self.clear and self.clear.active):
+            self._flash(L("Voix claire marche à la vitesse normale, sans doublage."))
+        else:
+            self._flash(L("Voix claire") if on else L("Son d'origine"))
+
+    def _apply_clear_voice(self):
+        """Seulement à la vitesse normale et sans doublage ; sinon le son d'origine joue comme d'habitude."""
+        wanted = (QSettings().value("clearVoice", False, type=bool) and bool(self.current()) and not self.voiceover.active
+                  and abs(self.player.playbackRate() - 1) < 0.01)
+        if self.clear is None:
+            if not wanted:
+                return
+            from .voiceclear import ClearVoice
+            self.clear = ClearVoice(self.player, self.audio)
+        self.clear.set(wanted)
+        if self.clear.active:
+            self.clear.volume(0 if self._muted else self.audio.volume())
+        elif not self.voiceover.active:
+            self.audio.setMuted(self._muted)
 
     def _subtitle_menu(self):
         menu = self._menu()
@@ -1009,8 +1122,11 @@ class VideoPlayer(QWidget):
     def _dub(self, on):
         if not on:
             self.voiceover.stop()
+            self._apply_clear_voice()
             self._flash(L("Voix d'origine"))
             return
+        if self.clear is not None:
+            self.clear.set(False)
         language = voiceover.language_of(self.cues, self.subtitle_path)
         if not language:
             self._flash(L("Langue des sous-titres non reconnue."))

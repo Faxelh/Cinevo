@@ -1,0 +1,27 @@
+# langue | phrase | ordre rang (vide : aucun)
+fr|Cinéma, pause !|pause 1
+fr|cinema plus fort|louder 1
+fr|on met le film en pause|
+fr|J'aime le cinéma et la pause|
+fr|cinéma avance euh cinéma recule s'il te plaît|back 2
+fr|cinéma suivante|next 1
+fr|CINÉMA ARRIÈRE|back 1
+fr|cinéma|
+fr|cinéma plus|
+en|cinema next|next 1
+en|the cinema is back|
+en|cinema rewind please|back 1
+en|cinema louder cinema|louder 1
+es|cine más alto|louder 1
+es|cine atrás|back 1
+es|el cine, para|pause 1
+es|cine párate|
+de|Kino zurück|back 1
+de|kino nächstes|next 1
+de|Kino vor|forward 1
+de|kino vorstellung|
+ru|кино вперёд|forward 1
+ru|Кино, вперед|forward 1
+ru|кино пауза кино громче|louder 2
+ru|следующее кино|
+it|cinema pausa|

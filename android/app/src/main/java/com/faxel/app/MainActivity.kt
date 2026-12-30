@@ -29,10 +29,12 @@ class MainActivity : AppCompatActivity() {
         if (Build.VERSION.SDK_INT >= 33) wanted += Manifest.permission.POST_NOTIFICATIONS
         if (Build.VERSION.SDK_INT < 30) wanted += Manifest.permission.WRITE_EXTERNAL_STORAGE
         if (wanted.isNotEmpty() && savedInstanceState == null) askPermissions.launch(wanted.toTypedArray())
+        com.faxel.app.data.KidsSpace.load(this)
         handle(intent)
         setContent {
             FaxelTheme {
-                FaxelRoot()
+                // L'Espace enfant prend la place de l'app : rien d'elle n'est dessous.
+                if (com.faxel.app.data.KidsSpace.active) com.faxel.app.ui.KidsScreen() else FaxelRoot()
             }
         }
     }
@@ -51,6 +53,11 @@ class MainActivity : AppCompatActivity() {
             Intent.ACTION_VIEW -> intent.dataString
             else -> null
         } ?: return
+        if (text.startsWith("faxel://recevoir")) {
+            com.faxel.app.ui.NearSend.receive(text)
+            intent.action = null
+            return
+        }
         val link = Regex("""https?://\S+""").find(text)?.value ?: return
         Engine.pendingAutoDownload = Prefs.oneTapShare.value
         Engine.pendingLink = link
@@ -61,12 +68,18 @@ class MainActivity : AppCompatActivity() {
         super.onStart()
         visible = true
         Engine.foreground = true
+        if (VideoState.open) {
+            VideoState.watchFlashes()
+            com.faxel.app.playback.HandsFree.start(this)
+        }
     }
 
     override fun onStop() {
         super.onStop()
         visible = false
         Engine.foreground = false
+        com.faxel.app.playback.FlashGuard.stop()
+        com.faxel.app.playback.HandsFree.stop()
         VideoState.savePosition()
         // On quitte Cinevo pendant qu'un son joue : la bulle flottante prend le relais.
         if (com.faxel.app.playback.AudioConnection.isPlaying && !isChangingConfigurations) {

@@ -188,7 +188,8 @@ fun AiSubtitlesDialog(onClose: () -> Unit) {
                                     error = SpeechSubtitles.lastReason ?: str(R.string.db_nothing)
                                 } else {
                                     made = file
-                                    VideoState.attachTranslatedSubtitle(file)
+                                    // Un autre épisode a pu commencer pendant ce temps.
+                                    if (VideoState.current?.absolutePath == video.absolutePath) VideoState.attachTranslatedSubtitle(file)
                                 }
                             }
                         },

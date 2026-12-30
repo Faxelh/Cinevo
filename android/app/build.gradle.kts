@@ -119,6 +119,8 @@ dependencies {
     implementation("io.coil-kt:coil-video:2.7.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1")
     implementation("com.google.mlkit:translate:17.0.3")
+    // Lecteur de QR code des services Google (« De téléphone à téléphone ») : sans accès à l'appareil photo.
+    implementation("com.google.android.gms:play-services-code-scanner:16.1.0")
     // Reconnaissance vocale embarquée (sous-titres IA hors ligne, tous les Android).
     implementation("com.alphacephei:vosk-android:0.3.47@aar")
     implementation("net.java.dev.jna:jna:5.13.0@aar")

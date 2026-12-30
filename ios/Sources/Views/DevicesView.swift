@@ -91,16 +91,7 @@ struct DevicesSettings: View {
                 .padding(.vertical, 6)
             }
             HStack {
-                TextField(L("Code de l'autre appareil"), text: $typed)
-                    .textInputAutocapitalization(.characters)
-                    .autocorrectionDisabled()
-                    .font(.system(size: 17, design: .monospaced))
-                    // Les tirets se mettent tout seuls, tous les quatre signes.
-                    .onChange(of: typed) { text in
-                        let signs = Array(text.uppercased().filter { $0.isLetter || $0.isNumber }.prefix(16))
-                        let shown = stride(from: 0, to: signs.count, by: 4).map { String(signs[$0..<min($0 + 4, signs.count)]) }.joined(separator: "-")
-                        if shown != text { typed = shown }
-                    }
+                CodeField(text: $typed)
                 if link.busy { ProgressView() } else {
                     Button(L("Associer"), action: join).disabled(typed.count < 19)
                 }

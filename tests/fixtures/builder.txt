@@ -1,0 +1,189 @@
+# fr|Dialogue rapide, sans retard
+w|1.00|1.12|Tu
+w|1.16|1.36|viens
+w|1.40|1.52|?
+w|1.56|1.72|Non.
+w|1.76|2.08|Pourquoi
+w|2.12|2.24|?
+w|2.28|2.48|Parce
+w|2.52|2.64|que
+w|2.68|2.80|je
+w|2.84|3.00|suis
+w|3.04|3.36|fatigué.
+w|3.40|3.64|Encore
+w|3.68|3.80|?
+w|3.84|4.00|Oui,
+w|4.04|4.32|encore.
+w|4.36|4.52|Bon,
+w|4.56|4.76|alors
+w|4.80|4.92|je
+w|4.96|5.12|pars
+w|5.16|5.32|sans
+w|5.36|5.48|toi
+w|5.52|5.64|et
+w|5.68|5.80|tu
+w|5.84|5.96|te
+w|6.00|6.48|débrouilles.
+=|1.00|2.24|Tu viens ? Non. Pourquoi ?
+=|2.28|4.32|Parce que je suis fatigué. Encore ? Oui, encore.
+=|4.36|7.74|Bon, alors je pars sans toi et tu te débrouilles.
+# fr|Sans ponctuation, silences
+w|2.00|2.45|pourquoi
+w|2.49|2.61|tu
+w|2.65|2.82|dis
+w|2.86|2.98|ça
+w|4.02|4.30|quand
+w|4.34|4.46|il
+w|4.50|4.66|est
+w|4.70|5.04|arrivé
+w|5.08|5.30|tout
+w|5.34|5.46|le
+w|5.50|5.78|monde
+w|5.82|6.22|dormait
+w|7.26|7.38|je
+w|7.42|7.54|ne
+w|7.58|7.80|sais
+w|7.84|8.01|pas
+w|8.55|8.72|moi
+=|2.00|3.62|Pourquoi tu dis ça?
+=|4.02|6.99|Quand il est arrivé tout le monde dormait.
+=|7.26|8.94|Je ne sais pas, moi.
+# fr|Répétitions gardées, hésitations retirées
+w|0.00|0.22|Non,
+w|0.26|0.49|non,
+w|0.53|0.70|non
+w|0.74|0.86|!
+w|0.90|1.06|euh
+w|1.10|1.38|c'est
+w|1.42|1.65|très
+w|1.69|1.91|très
+w|1.95|2.23|loin.
+=|0.00|2.68|Non, non, non ! C'est très très loin.
+# de|Allemand : um reste
+w|0.00|0.17|Wir
+w|0.21|0.60|treffen
+w|0.64|0.81|uns
+w|0.85|0.97|um
+w|1.01|1.23|acht
+w|1.27|1.44|Uhr
+w|1.48|1.65|und
+w|1.69|1.97|gehen
+w|2.01|2.13|um
+w|2.17|2.34|die
+w|2.38|2.66|Ecke.
+=|0.00|3.44|Wir treffen uns um acht Uhr und gehen um die Ecke.
+# pt|Portugais : um reste
+w|0.00|0.12|Eu
+w|0.16|0.44|tenho
+w|0.48|0.60|um
+w|0.64|0.92|carro
+w|0.96|1.24|novo.
+=|0.00|1.85|Eu tenho um carro novo.
+# fr|Titres et nombres
+w|5.00|5.39|Bonjour
+w|5.43|5.55|M.
+w|5.59|5.98|Dupont,
+w|6.02|6.25|cela
+w|6.29|6.57|coûte
+w|6.61|6.78|3.5
+w|6.82|7.32|millions.
+w|7.36|7.48|J.
+w|7.52|7.86|Martin
+w|7.90|8.06|est
+w|8.10|8.27|là.
+=|5.00|7.32|Bonjour M. Dupont, cela coûte 3.5 millions.
+=|7.36|8.86|J. Martin est là.
+# fr|Longue phrase
+w|10.00|10.25|Quand
+w|10.29|10.49|nous
+w|10.53|10.83|sommes
+w|10.87|11.22|arrivés
+w|11.26|11.46|dans
+w|11.50|11.62|la
+w|11.66|12.01|vallée,
+w|12.05|12.17|le
+w|12.21|12.51|soleil
+w|12.55|12.67|se
+w|12.71|13.11|couchait
+w|13.15|13.55|derrière
+w|13.59|13.71|la
+w|13.75|14.15|montagne
+w|14.19|14.31|et
+w|14.35|14.50|les
+w|14.54|14.99|habitants
+w|15.03|15.15|du
+w|15.19|15.54|village
+w|15.58|16.08|rentraient
+w|16.12|16.57|doucement
+w|16.61|16.81|avec
+w|16.85|17.10|leurs
+w|17.14|17.59|troupeaux
+w|17.63|17.83|pour
+w|17.87|17.99|la
+w|18.03|18.28|nuit.
+=|10.00|12.01|Quand nous sommes arrivés dans la vallée,
+=|12.05|16.08|le soleil se couchait derrière la montagne et les habitants du village rentraient
+=|16.12|19.21|doucement avec leurs troupeaux pour la nuit.
+# en|Anglais sans ponctuation
+w|0.00|0.17|are
+w|0.21|0.38|you
+w|0.42|0.64|sure
+w|0.68|0.80|i
+w|0.84|1.12|think
+w|1.16|1.33|i'm
+w|1.37|1.59|late
+w|2.63|2.75|ok
+w|3.29|3.57|let's
+w|3.61|3.73|go
+=|0.00|2.26|Are you sure I think I'm late?
+=|2.63|3.89|Ok, let's go.
+# es|Espagnol
+w|0.00|0.28|dónde
+w|0.32|0.54|está
+w|0.58|0.70|mi
+w|0.74|1.14|hermano
+w|2.18|2.51|porque
+w|2.55|2.67|no
+w|2.71|2.83|lo
+w|2.87|3.04|veo
+=|0.00|1.85|¿Dónde está mi hermano?
+=|2.18|3.68|Porque no lo veo.
+# fr|Doublon de jointure
+w|1.00|1.40|bonjour
+w|1.05|1.40|Bonjour
+w|1.50|1.90|Marie.
+=|1.00|2.32|Bonjour Marie.
+# zh|Chinois
+w|0.00|0.18|今
+w|0.20|0.38|天
+w|0.40|0.58|天
+w|0.60|0.78|气
+w|0.80|0.98|很
+w|1.00|1.18|好
+w|1.20|1.38|我
+w|1.40|1.58|们
+w|1.60|1.78|一
+w|1.80|1.98|起
+w|2.00|2.18|去
+w|2.20|2.38|公
+w|2.40|2.58|园
+w|2.60|2.78|散
+w|2.80|2.98|步
+w|3.00|3.18|吧
+w|3.20|3.38|然
+w|3.40|3.58|后
+w|3.60|3.78|再
+w|3.80|3.98|去
+w|4.00|4.18|吃
+w|4.20|4.38|饭
+w|4.40|4.58|好
+w|4.60|4.78|不
+w|4.80|4.98|好
+w|5.00|5.18|你
+w|5.20|5.38|觉
+w|5.40|5.58|得
+w|5.60|5.78|怎
+w|5.80|5.98|么
+w|6.00|6.18|样
+=|0.00|5.16|今天天气很好我们一起去公园散步吧然后再去吃饭好不好你
+=|5.20|6.40|觉得怎么样

@@ -36,10 +36,6 @@ import kotlin.math.min
 object SpeechSubtitles {
 
     private const val RATE = 16_000            // le moteur de reconnaissance attend 16 kHz mono
-    private const val MAX_SPEECH_MS = 14_000L  // une réplique plus longue est coupée
-    private const val MIN_SPEECH_MS = 700L
-    private const val SILENCE_MS = 450L        // silence qui sépare deux répliques
-    private const val SLOT_MS = 50L            // pas d'analyse du niveau sonore
 
     /** Vrai si le moteur « sur l'appareil » d'Android existe (Android 13+, rarement fiable). */
     fun systemAvailable(context: Context): Boolean {
@@ -79,21 +75,38 @@ object SpeechSubtitles {
         language: String = "fr",
         progress: (Float) -> Unit = {},
     ): File? {
+        // Une seule à la fois : la deuxième annulait l'arrêt demandé pour la première.
+        if (!busy.compareAndSet(false, true)) {
+            lastReason = str(R.string.sp_busy)
+            return null
+        }
+        try {
+            return write(context, video, language, progress)
+        } finally {
+            busy.set(false)
+        }
+    }
+
+    private val busy = java.util.concurrent.atomic.AtomicBoolean(false)
+
+    private fun write(context: Context, video: File, language: String, progress: (Float) -> Unit): File? {
         var cues = transcribe(context, video, language, progress) ?: return null
         // Relecture IA du texte (orthographe, mots mal entendus), minutage inchangé.
         if (SubtitleReviewer.enabled && !cancelled) cues = SubtitleReviewer.review(cues, language, video.nameWithoutExtension)
-        val output = File(video.parentFile, video.nameWithoutExtension + "." + language + ".srt")
-        val body = SubtitleFormat.polish(SubtitleFormat.write(cues), french = language.startsWith("fr"))
-        val written = runCatching {
-            output.writeText(body, Charsets.UTF_8)
-            output
-        }.getOrNull() ?: return null
+        // « .ia » : les vrais sous-titres du film, à côté de la vidéo, ne sont plus écrasés.
+        val name = video.nameWithoutExtension + "." + language + ".ia.srt"
+        val french = language.startsWith("fr")
+        val body = SubtitleFormat.write(cues.map { it.copy(text = SubtitleFormat.wrap(SubtitleFormat.typography(it.text, french))) })
+        // Dossier de la vidéo protégé (carte SD…) : le fichier va dans « Sous-titres ».
+        val written = listOf(File(video.parentFile, name), File(folder(context), name)).firstOrNull { runCatching { it.writeText(body, Charsets.UTF_8) }.isSuccess }
+            ?: return null
         // Sons de la scène ([Acclamations], [Rires]…), puis un double dans « Sous-titres ».
         if (Prefs.subtitleSounds.value && !cancelled) {
             progress(1f)
             runCatching { SoundTags.annotate(context, written, video, language) { cancelled } }
         }
-        runCatching { written.copyTo(File(folder(context), written.name), overwrite = true) }
+        val copy = File(folder(context), name)
+        if (copy.absolutePath != written.absolutePath) runCatching { written.copyTo(copy, overwrite = true) }
         return written
     }
 
@@ -112,96 +125,91 @@ object SpeechSubtitles {
         lastError = -1
         // Transcription studio (Whisper, en ligne) si elle est choisie : bien plus précise.
         // En cas d'échec, on repasse par la reconnaissance du téléphone.
-        if (Prefs.subtitleWhisper.value && com.faxel.app.playback.CloudVoice.apiKey != null) {
-            val speech = segments(video)
-            if (speech != null && speech.isNotEmpty()) {
-                val viaWhisper = runCatching { whisper(speech, language, video.nameWithoutExtension, progress) }.getOrNull()
-                if (!viaWhisper.isNullOrEmpty()) return viaWhisper
-            }
+        val heard = ArrayList<SpokenWord>()
+        val key = com.faxel.app.playback.CloudVoice.apiKey
+        if (Prefs.subtitleWhisper.value && key != null && whisper(video, key, language, heard, progress) && heard.isNotEmpty()) {
+            return cues(heard, language)
         }
-        val useVosk = VoskEngine.ready(context, language) && VoskEngine.open(context, language)
-        if (!useVosk && !systemAvailable(context)) {
+        heard.clear()
+        val useVosk = !cancelled && VoskEngine.ready(context, language) && VoskEngine.open(context, language)
+        if (!cancelled && !useVosk && !systemAvailable(context)) {
             lastReason = str(R.string.ai_need_model)
             return null
         }
-        val speech = segments(video)
-        if (speech == null) {
-            lastReason = str(R.string.sp_no_audio)
-            return null
-        }
-        if (speech.isEmpty()) {
-            lastReason = str(R.string.sp_nothing)
-            return null
-        }
-        val cues = mutableListOf<SubtitleFormat.Cue>()
-        for ((index, segment) in speech.withIndex()) {
-            if (cancelled) break
+        var heardPassages = 0
+        // Chaque passage est transcrit dès qu'il est lu, puis oublié : un long film ne remplit plus la mémoire.
+        val read = passages(video, language) { start, samples, done ->
+            heardPassages++
             // Son nettoyé avant la reconnaissance : graves de la musique coupés, souffle
             // coupé, niveau remonté. C'est ce qui change le plus la justesse du texte.
-            val samples = clean(segment.samples)
-            val text = if (useVosk) VoskEngine.recognize(samples, language) else recognize(context, samples, language)
-            if (!text.isNullOrBlank()) {
-                cues.add(SubtitleFormat.Cue(segment.start, segment.end, text.trim()))
-            }
-            progress((index + 1).toFloat() / speech.size)
+            val clean = clean(samples)
+            val from = start / 1000.0
+            if (useVosk) VoskEngine.listen(clean).mapTo(heard) { it.copy(start = it.start + from, end = it.end + from) }
+            else recognize(context, clean, language)?.let { heard += SubtitleBuilder.words(it, from, from + samples.size.toDouble() / RATE, language) }
+            progress(done.coerceIn(0f, 0.99f))
         }
-        if (cues.isEmpty()) {
+        if (heard.isEmpty()) {
             // ERROR_LANGUAGE_UNAVAILABLE (12) et ERROR_LANGUAGE_NOT_SUPPORTED (13) :
             // le modèle de la langue n'est pas téléchargé sur ce téléphone.
-            lastReason = if (lastError == 12 || lastError == 13) str(R.string.sp_lang_missing)
-            else str(R.string.sp_nothing)
+            lastReason = when {
+                cancelled -> str(R.string.sp_stopped)
+                !read && heardPassages == 0 -> str(R.string.sp_no_audio)
+                lastError == 12 || lastError == 13 -> str(R.string.sp_lang_missing)
+                else -> str(R.string.sp_nothing)
+            }
             return null
         }
-        return cues
+        return cues(heard, language)
     }
+
+    private fun cues(heard: List<SpokenWord>, language: String) =
+        SubtitleBuilder.build(heard, language).map { SubtitleFormat.Cue((it.start * 1000).toLong(), (it.end * 1000).toLong(), it.text) }
 
     // ---------- Transcription studio (Whisper) ----------
 
     /**
-     * Les répliques sont regroupées en paquets d'environ 5 minutes de parole (avec un court
-     * silence entre deux répliques), envoyés à Whisper. Chaque phrase revient à sa vraie place
-     * grâce à la table des décalages, avec sa ponctuation.
+     * Les passages parlés sont regroupés en paquets d'environ 5 minutes (avec un court silence entre deux), envoyés à
+     * Whisper. Chaque mot revient à sa vraie place grâce à la table des décalages. Faux : à refaire sur le téléphone.
      */
-    private fun whisper(speech: List<Speech>, language: String, title: String, progress: (Float) -> Unit): List<SubtitleFormat.Cue>? {
-        val key = com.faxel.app.playback.CloudVoice.apiKey ?: return null
-        val gap = ShortArray(RATE * 3 / 10)
-        val batches = mutableListOf<List<Speech>>()
-        var current = mutableListOf<Speech>()
+    private fun whisper(video: File, key: String, language: String, heard: MutableList<SpokenWord>, progress: (Float) -> Unit): Boolean {
+        val gap = RATE * 3 / 10
+        val batch = ArrayList<Pair<Long, ShortArray>>()
         var length = 0
-        for (segment in speech) {
-            if (length + segment.samples.size > RATE * 300 && current.isNotEmpty()) {
-                batches.add(current); current = mutableListOf(); length = 0
-            }
-            current.add(segment); length += segment.samples.size + gap.size
-        }
-        if (current.isNotEmpty()) batches.add(current)
-        val cues = mutableListOf<SubtitleFormat.Cue>()
-        var prompt = title
-        for ((index, batch) in batches.withIndex()) {
-            if (cancelled) break
-            // Assemblage du paquet et table : position dans le paquet -> position dans la vidéo.
-            val table = mutableListOf<Triple<Double, Double, Long>>() // début, fin (s, paquet), début réel (ms)
-            val total = batch.sumOf { it.samples.size + gap.size }
-            val pcm = ShortArray(total)
+        var prompt = video.nameWithoutExtension
+        var failed = false
+        fun send() {
+            if (batch.isEmpty() || cancelled || failed) return
+            val pcm = ShortArray(length)
+            val table = ArrayList<Pair<Double, Double>>()       // place dans le paquet, place dans la vidéo (s)
             var at = 0
-            for (segment in batch) {
-                val cleaned = clean(segment.samples)
-                System.arraycopy(cleaned, 0, pcm, at, cleaned.size)
-                table.add(Triple(at.toDouble() / RATE, (at + cleaned.size).toDouble() / RATE, segment.start))
-                at += cleaned.size + gap.size
+            for ((start, samples) in batch) {
+                clean(samples).copyInto(pcm, at)
+                table.add(at.toDouble() / RATE to start / 1000.0)
+                at += samples.size + gap
             }
-            fun real(seconds: Double): Long {
-                val row = table.lastOrNull { seconds >= it.first } ?: table.first()
-                return row.third + ((seconds - row.first).coerceAtLeast(0.0) * 1000).toLong()
-            }
-            val segments = whisperRequest(key, wav(pcm), language, prompt) ?: return if (cues.isEmpty()) null else cues
+            batch.clear()
+            length = 0
+            val segments = whisperRequest(key, wav(pcm), language, prompt)
+            if (segments == null) { failed = true; return }
             for ((start, end, text) in segments) {
-                cues.add(SubtitleFormat.Cue(real(start), maxOf(real(end), real(start) + 400), text))
+                // Le mot est replacé seul : une phrase à cheval sur un silence ne traîne plus sur la suite.
+                for (word in SubtitleBuilder.words(text, start, end, language)) {
+                    val row = table.lastOrNull { word.start >= it.first - 0.05 } ?: table.first()
+                    val from = word.start - row.first + row.second
+                    heard.add(SpokenWord(from, from + word.end - word.start, word.text))
+                }
             }
-            prompt = segments.joinToString(" ") { it.third }.takeLast(220).ifBlank { title }
-            progress((index + 1).toFloat() / batches.size)
+            prompt = segments.joinToString(" ") { it.third }.takeLast(220).ifBlank { video.nameWithoutExtension }
         }
-        return cues
+        val read = passages(video, language) { start, samples, done ->
+            if (length + samples.size > RATE * 300) send()
+            batch.add(start to samples)
+            length += samples.size + gap
+            progress(done.coerceIn(0f, 0.99f))
+        }
+        send()
+        // Arrêté en route : ce qui est transcrit est gardé. Service coupé en plein film : on refait tout sur le téléphone.
+        return cancelled || read && !failed
     }
 
     private fun wav(samples: ShortArray): ByteArray {
@@ -254,7 +262,8 @@ object SpeechSubtitles {
                         val silent = item.optDouble("no_speech_prob", 0.0)
                         val unsure = item.optDouble("avg_logprob", 0.0)
                         // Phrase « imaginée » sur un silence : écartée.
-                        if (text.isEmpty() || (silent > 0.6 && unsure < -1)) null
+                        val looping = item.optDouble("compression_ratio", 0.0) > 2.4 && unsure < -0.5
+                        if (text.isEmpty() || (silent > 0.6 && unsure < -1) || looping || SubtitleBuilder.isPhantom(text, silent)) null
                         else Triple(item.optDouble("start"), item.optDouble("end"), text)
                     }
                 }
@@ -271,150 +280,101 @@ object SpeechSubtitles {
 
     // ---------- Découpage en répliques ----------
 
-    private class Speech(val start: Long, val end: Long, val samples: ShortArray)
-
     /**
-     * Décode tout le son en 16 kHz mono et le coupe en répliques : un passage parlé encadré
-     * de silences. C'est ce découpage qui donne le minutage des sous-titres.
+     * Décode le son en 16 kHz mono et donne chaque passage parlé à [found] (début en ms, son, avancement), l'un après
+     * l'autre. Renvoie faux si le son n'a pas pu être lu jusqu'au bout.
      */
-    private fun segments(video: File): List<Speech>? {
+    private fun passages(video: File, language: String, found: (start: Long, samples: ShortArray, done: Float) -> Unit): Boolean {
         val extractor = MediaExtractor()
         var codec: MediaCodec? = null
         try {
             extractor.setDataSource(video.absolutePath)
-            var trackIndex = -1
-            var format: MediaFormat? = null
-            for (i in 0 until extractor.trackCount) {
-                val f = extractor.getTrackFormat(i)
-                if (f.getString(MediaFormat.KEY_MIME)?.startsWith("audio/") == true) {
-                    trackIndex = i
-                    format = f
-                    break
-                }
-            }
-            val track = format ?: return null
-            extractor.selectTrack(trackIndex)
-            val mime = track.getString(MediaFormat.KEY_MIME) ?: return null
-            val rate = track.getInteger(MediaFormat.KEY_SAMPLE_RATE)
-            val channels = track.getInteger(MediaFormat.KEY_CHANNEL_COUNT).coerceAtLeast(1)
-            codec = MediaCodec.createDecoderByType(mime)
-            codec.configure(track, null, null, 0)
-            codec.start()
+            val tracks = (0 until extractor.trackCount).filter { extractor.getTrackFormat(it).getString(MediaFormat.KEY_MIME)?.startsWith("audio/") == true }
+            // Film à plusieurs pistes : celle de la langue choisie, sinon la première.
+            val wanted = runCatching { Locale(language).isO3Language }.getOrNull()
+            val index = tracks.firstOrNull { i ->
+                val tag = extractor.getTrackFormat(i).getString(MediaFormat.KEY_LANGUAGE) ?: return@firstOrNull false
+                wanted != null && runCatching { Locale(tag.substringBefore('-')).isO3Language }.getOrNull() == wanted
+            } ?: tracks.firstOrNull() ?: return false
+            val track = extractor.getTrackFormat(index)
+            extractor.selectTrack(index)
+            val total = if (track.containsKey(MediaFormat.KEY_DURATION)) track.getLong(MediaFormat.KEY_DURATION) / 1000f else 0f
+            var channels = track.getInteger(MediaFormat.KEY_CHANNEL_COUNT).coerceAtLeast(1)
+            var float = false
+            val decoder = MediaCodec.createDecoderByType(track.getString(MediaFormat.KEY_MIME)!!)
+            codec = decoder
+            decoder.configure(track, null, null, 0)
+            decoder.start()
 
-            val stride = rate.toDouble() / RATE
-            val samplesPerSlot = (RATE * SLOT_MS / 1000).toInt()
-            val out = mutableListOf<Speech>()
-            val slot = ShortArray(samplesPerSlot)
-            var slotCount = 0
-            var slotIndex = 0L
-            var current = ArrayList<Short>(RATE * 8)
-            var currentStart = 0L
-            var silentSlots = 0
-            var sinceLast = 0.0
-            val levels = ArrayList<Double>(4096)
-            var cachedThreshold = 0.0
-
-            fun closeSegment() {
-                val length = current.size.toLong() * 1000 / RATE
-                if (length >= MIN_SPEECH_MS) {
-                    val samples = ShortArray(current.size) { current[it] }
-                    out.add(Speech(currentStart, currentStart + length, samples))
-                }
-                current = ArrayList(RATE * 8)
-            }
-
+            val cutter = SpeechCutter { start, samples -> if (!cancelled) found(start, samples, if (total > 0) (start + samples.size / 16) / total else 0f) }
+            val narrow = To16k(cutter::add).apply { setRate(track.getInteger(MediaFormat.KEY_SAMPLE_RATE)) }
             val info = MediaCodec.BufferInfo()
             var inputDone = false
-            var guard = 0
-            while (!cancelled && guard++ < 2_000_000) {
+            var idle = 0
+            while (!cancelled) {
                 if (!inputDone) {
-                    val index = codec.dequeueInputBuffer(10_000)
-                    if (index >= 0) {
-                        val buffer = codec.getInputBuffer(index)
-                        val size = if (buffer != null) extractor.readSampleData(buffer, 0) else -1
+                    val input = decoder.dequeueInputBuffer(10_000)
+                    if (input >= 0) {
+                        val size = decoder.getInputBuffer(input)?.let { extractor.readSampleData(it, 0) } ?: -1
                         if (size < 0) {
-                            codec.queueInputBuffer(index, 0, 0, 0, MediaCodec.BUFFER_FLAG_END_OF_STREAM)
+                            decoder.queueInputBuffer(input, 0, 0, 0, MediaCodec.BUFFER_FLAG_END_OF_STREAM)
                             inputDone = true
                         } else {
-                            codec.queueInputBuffer(index, 0, size, extractor.sampleTime, 0)
+                            decoder.queueInputBuffer(input, 0, size, extractor.sampleTime, 0)
                             extractor.advance()
                         }
                     }
                 }
-                val index = codec.dequeueOutputBuffer(info, 10_000)
-                if (index >= 0) {
-                    val buffer = codec.getOutputBuffer(index)
-                    if (buffer != null && info.size > 0) {
-                        buffer.order(ByteOrder.nativeOrder())
-                        val shorts = buffer.asShortBuffer()
-                        var i = 0
-                        while (i + channels <= shorts.limit()) {
-                            sinceLast += 1.0
-                            if (sinceLast >= stride) {
-                                sinceLast -= stride
-                                var sum = 0
-                                for (c in 0 until channels) sum += shorts.get(i + c).toInt()
-                                val value = (sum / channels).toShort()
-                                slot[slotCount++] = value
-                                if (slotCount == samplesPerSlot) {
-                                    // Un pas de 50 ms est prêt : parlé ou silencieux ?
-                                    var energy = 0.0
-                                    for (v in slot) energy += abs(v.toInt()).toDouble()
-                                    energy /= samplesPerSlot
-                                    levels.add(energy)
-                                    if (levels.size % 40 == 0 || cachedThreshold <= 0) {
-                                        cachedThreshold = speechThreshold(levels)
-                                    }
-                                    val threshold = cachedThreshold
-                                    val loud = energy > threshold
-                                    val at = slotIndex * SLOT_MS
-                                    if (loud) {
-                                        if (current.isEmpty()) currentStart = max(0L, at - SLOT_MS)
-                                        silentSlots = 0
-                                        for (v in slot) current.add(v)
-                                    } else if (current.isNotEmpty()) {
-                                        silentSlots++
-                                        // On garde un peu de silence : la fin des mots n'est pas coupée.
-                                        if (silentSlots * SLOT_MS <= 200) for (v in slot) current.add(v)
-                                        if (silentSlots * SLOT_MS >= SILENCE_MS) {
-                                            closeSegment()
-                                            silentSlots = 0
-                                        }
-                                    }
-                                    if (current.size.toLong() * 1000 / RATE >= MAX_SPEECH_MS) {
-                                        closeSegment()
-                                        silentSlots = 0
-                                    }
-                                    slotCount = 0
-                                    slotIndex++
-                                }
-                            }
-                            i += channels
+                val output = decoder.dequeueOutputBuffer(info, 10_000)
+                if (output == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) {
+                    // Le vrai débit n'est connu qu'ici : avec le son HE-AAC, il est le double de celui annoncé, et tout était décalé.
+                    val real = decoder.outputFormat
+                    narrow.setRate(real.getInteger(MediaFormat.KEY_SAMPLE_RATE))
+                    channels = real.getInteger(MediaFormat.KEY_CHANNEL_COUNT).coerceAtLeast(1)
+                    float = real.containsKey(MediaFormat.KEY_PCM_ENCODING) && real.getInteger(MediaFormat.KEY_PCM_ENCODING) == AudioFormat.ENCODING_PCM_FLOAT
+                }
+                if (output < 0) {
+                    // Décodeur muet pendant une minute après la fin du fichier : on garde ce qui est lu.
+                    if (inputDone && ++idle > 6_000) break
+                    continue
+                }
+                idle = 0
+                val buffer = decoder.getOutputBuffer(output)
+                if (buffer != null && info.size > 0) {
+                    // Piste qui commence plus tard, ou trouée : la suite garde sa vraie place.
+                    val missing = info.presentationTimeUs / 1000 - cutter.position
+                    if (missing > 80) cutter.skip(minOf(missing, 36_000_000L))
+                    buffer.position(info.offset)
+                    buffer.limit(info.offset + info.size)
+                    val pcm = buffer.slice().order(ByteOrder.nativeOrder())
+                    if (float) {
+                        val values = pcm.asFloatBuffer()
+                        while (values.remaining() >= channels) {
+                            var sum = 0.0
+                            repeat(channels) { sum += values.get() }
+                            narrow.add(sum / channels * 32_767)
+                        }
+                    } else {
+                        val values = pcm.asShortBuffer()
+                        while (values.remaining() >= channels) {
+                            var sum = 0.0
+                            repeat(channels) { sum += values.get() }
+                            narrow.add(sum / channels)
                         }
                     }
-                    codec.releaseOutputBuffer(index, false)
-                    if (info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM != 0) break
                 }
+                decoder.releaseOutputBuffer(output, false)
+                if (info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM != 0) break
             }
-            if (current.isNotEmpty()) closeSegment()
-            return out
-        } catch (error: Throwable) {
-            return null
+            cutter.finish()
+            return true
+        } catch (_: Throwable) {
+            return false
         } finally {
             runCatching { codec?.stop() }
             runCatching { codec?.release() }
             runCatching { extractor.release() }
         }
-    }
-
-    /** Seuil de parole : au-dessus du fond sonore du film, recalculé au fil de la lecture. */
-    private fun speechThreshold(levels: List<Double>): Double {
-        if (levels.size < 40) return 300.0
-        val sample = if (levels.size > 4_000) levels.subList(levels.size - 4_000, levels.size) else levels
-        val sorted = sample.sorted()
-        val floorLevel = sorted[(sorted.size * 0.25).toInt().coerceAtMost(sorted.size - 1)]
-        val high = sorted[(sorted.size * 0.9).toInt().coerceAtMost(sorted.size - 1)]
-        return max(150.0, min(floorLevel * 2.2 + 60, high * 0.45))
     }
 
     /**

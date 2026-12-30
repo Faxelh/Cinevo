@@ -175,7 +175,7 @@ class SongRecognizer(private val context: Context) {
     private fun lyrics(pcm: ShortArray) {
         val language = Locale.getDefault().language
         if (VoskEngine.supports(language) && VoskEngine.ready(context, language) && VoskEngine.open(context, language)) {
-            val text = VoskEngine.recognize(pcm, language).orEmpty()
+            val text = VoskEngine.recognize(pcm)
             main.post { heard = text; search() }
             return
         }

@@ -249,9 +249,11 @@ fun LibraryScreen(onOpenAudio: () -> Unit) {
 
     var game by remember { mutableStateOf<SongGame?>(null) }
     Box(Modifier.fillMaxSize()) {
+    val grid = androidx.compose.foundation.lazy.grid.rememberLazyGridState()
     LazyVerticalGrid(
         gridCells,
-        Modifier.fillMaxSize(),
+        Modifier.fillMaxSize().sweepSelection(grid, selection) { selectable.mapTo(HashSet()) { it.path } },
+        state = grid,
         contentPadding = PaddingValues(start = 12.dp, end = 12.dp, bottom = if (selection.active) 150.dp else 48.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -876,6 +878,7 @@ private fun EntryMenu(entry: Entry, open: Boolean, playlistId: String? = null, o
                 if (playlistId != null) MenuAction(stringResource(R.string.remove_from_playlist)) { Engine.removeFromPlaylist(playlistId, entry.path); onClose() }
                 if (!entry.isFolder) MenuAction(stringResource(R.string.ms_my_review)) { com.faxel.app.data.MySpace.reviewing = entry; onClose() }
                 MenuAction(stringResource(R.string.share)) { share(context, entry); onClose() }
+                if (!entry.isFolder && com.faxel.app.data.Prefs.nearSend.value) MenuAction(stringResource(R.string.near_to_phone)) { NearSend.offer(listOf(entry)); onClose() }
                 if (entry.isVideo) MenuAction(str(R.string.lb_to_audio)) { convertRequested = true; onClose() }
                 if (entry.isVideo) {
                     val isFilm = com.faxel.app.data.FilmStore.isFilm(entry)

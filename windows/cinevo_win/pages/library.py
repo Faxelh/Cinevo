@@ -193,6 +193,10 @@ class LibraryPage(QWidget):
         self.count = QLabel("")
         self.count.setObjectName("subtitle")
         header.addWidget(self.count)
+        self.vault_trash = QPushButton(L("Corbeille du Coffre"))
+        self.vault_trash.clicked.connect(self._open_vault_trash)
+        self.vault_trash.hide()
+        header.addWidget(self.vault_trash)
         open_folder = QPushButton(L("Ouvrir le dossier"))
         open_folder.clicked.connect(lambda: reveal(self.engine.library and self._documents()))
         header.addWidget(open_folder)
@@ -364,6 +368,7 @@ class LibraryPage(QWidget):
                 shown.sort(key=lambda e: -(e.get("filesize") or 0))
             elif key == "duration":
                 shown.sort(key=lambda e: -(e.get("duration") or 0))
+        self.vault_trash.setVisible(tab == "vault" and self.vault_open)
         self.model.set_entries(shown)
         self.count.setText(L("1 élément") if len(shown) == 1 else L("{count} éléments", count=len(shown)))
         self.empty.setVisible(not shown)
@@ -521,11 +526,23 @@ class LibraryPage(QWidget):
             self.engine.call_async("playlist_rename", lambda _r: self.engine.refresh_library(), uid=uid, name=name.strip())
 
     def _delete(self, entries):
-        text = L("Supprimer {count} fichier(s) ? Cette action est définitive.", count=len(entries))
-        if QMessageBox.question(self, L("Supprimer"), text) != QMessageBox.StandardButton.Yes:
-            return
-        for entry in entries:
-            self.engine.call_async("delete", lambda _r: self.engine.refresh_library(), entry=entry)
+        def ask(state):
+            text = (L("Mettre {count} fichier(s) à la corbeille ? Ils y restent 30 jours.", count=len(entries)) if state.get("on")
+                    else L("Supprimer {count} fichier(s) ? Cette action est définitive.", count=len(entries)))
+            if QMessageBox.question(self, L("Supprimer"), text) != QMessageBox.StandardButton.Yes:
+                return
+            for entry in entries:
+                self.engine.call_async("delete", self._deleted, entry=entry)
+        self.engine.call_async("trash", ask, do="list")
+
+    def _deleted(self, result):
+        if not result.get("ok"):
+            self.window_.toast(L("Le fichier n'a pas pu être supprimé."))
+        self.engine.refresh_library()
+
+    def _open_vault_trash(self):
+        from ..trash import TrashDialog
+        TrashDialog(self.window_, vault=True).exec()
 
 
 def reveal(path):

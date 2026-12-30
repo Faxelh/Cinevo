@@ -11,8 +11,8 @@ enum SettingsPage: String, Hashable, CaseIterable, Identifiable {
     case subtitles, subtitleStyle
     case browser, browserHome, accounts, connected
     case look, text, home, shortcuts, icon, name
-    case library, sources, backup, devices
-    case privacy
+    case library, sources, backup, devices, near, suitcase, trash
+    case privacy, kids
     case updates
     case help, faq, changelog, rate, apps, log, about, legal
 
@@ -71,7 +71,11 @@ enum SettingsPage: String, Hashable, CaseIterable, Identifiable {
         case .sources: return L("Sources")
         case .backup: return L("Sauvegarde")
         case .devices: return L("Mes appareils")
+        case .suitcase: return L("Valise de voyage")
+        case .trash: return L("Corbeille")
+        case .near: return L("De téléphone à téléphone")
         case .privacy: return L("Confidentialité")
+        case .kids: return L("Espace enfant")
         case .updates: return L("Mises à jour")
         case .help: return L("Aide et à propos")
         case .faq: return L("Centre d'aide")
@@ -95,6 +99,10 @@ enum SettingsPage: String, Hashable, CaseIterable, Identifiable {
         case .library: return L("Importer, nettoyer, sources, sauvegarde")
         case .privacy: return L("Verrouillage et Coffre")
         case .devices: return L("Associer, reprendre la lecture partout")
+        case .kids: return L("Vidéos choisies, durée limitée, sortie par code")
+        case .suitcase: return L("De quoi regarder pendant le trajet")
+        case .trash: return L("Récupérer un fichier supprimé, 30 jours")
+        case .near: return L("Envoyer et recevoir en Wi-Fi, par QR code")
         case .help: return L("Aide, nouveautés, avis, nos applications")
         default: return nil
         }
@@ -133,7 +141,11 @@ enum SettingsPage: String, Hashable, CaseIterable, Identifiable {
         case .sources: return "externaldrive.connected.to.line.below.fill"
         case .backup: return "externaldrive.fill"
         case .devices: return "laptopcomputer.and.iphone"
+        case .suitcase: return "suitcase.fill"
+        case .trash: return "trash.fill"
+        case .near: return "iphone.radiowaves.left.and.right"
         case .privacy: return "lock.fill"
+        case .kids: return "figure.and.child.holdinghands"
         case .updates: return "arrow.triangle.2.circlepath"
         case .help: return "questionmark.circle.fill"
         case .faq: return "questionmark.circle.fill"
@@ -148,16 +160,16 @@ enum SettingsPage: String, Hashable, CaseIterable, Identifiable {
     var color: Color {
         switch self {
         case .downloads, .shortcuts, .icon, .name: return .brand
-        case .playback, .video, .rate, .budget: return .orange
-        case .audio, .text, .subtitleStyle: return .pink
+        case .playback, .video, .rate, .budget, .suitcase: return .orange
+        case .audio, .text, .subtitleStyle, .kids: return .pink
         case .subtitles, .connected, .apps, .downloadsWhen: return .indigo
-        case .browser, .browserHome, .home, .devices: return .blue
+        case .browser, .browserHome, .home, .devices, .near: return .blue
         case .space, .account, .profile, .history, .reviews, .stats, .discover, .card: return .brand
         case .accounts, .updates: return .green
         case .look, .playerLook: return .purple
         case .library, .changelog: return .teal
         case .sources, .help, .faq: return .orange
-        case .privacy: return .red
+        case .privacy, .trash: return .red
         case .backup, .log, .about, .legal, .downloadsMore: return .gray
         }
     }
@@ -177,7 +189,7 @@ enum SettingsPage: String, Hashable, CaseIterable, Identifiable {
     static let menu: [SettingsGroup] = [
         SettingsGroup(title: "Au quotidien", pages: [.downloads, .playback, .subtitles, .browser]),
         SettingsGroup(title: "Personnaliser", pages: [.look]),
-        SettingsGroup(title: "Vos fichiers", pages: [.library, .devices, .privacy]),
+        SettingsGroup(title: "Vos fichiers", pages: [.library, .trash, .near, .suitcase, .devices, .privacy, .kids]),
         SettingsGroup(title: "L'application", pages: [.updates, .help]),
     ]
 
@@ -191,7 +203,7 @@ enum SettingsPage: String, Hashable, CaseIterable, Identifiable {
             SettingsEntry.on(.budget, ["Plafond mensuel", "Utilisé ce mois-ci", "Remettre le compteur à zéro"]),
             SettingsEntry.on(.downloadsMore, ["Langue du son", "Ignorer les doublons", "Noms de fichiers propres", "Nouvelles tentatives", "Écran toujours allumé", "Vidéos 2K / 4K (AV1)"]),
             SettingsEntry.on(.playback, ["Écouter l'écran éteint", "Assombrir le fond"]),
-            SettingsEntry.on(.video, ["Vidéos horizontales en paysage", "Enchaîner les vidéos", "Où en étais-je ?"]),
+            SettingsEntry.on(.video, ["Vidéos horizontales en paysage", "Enchaîner les vidéos", "Où en étais-je ?", "Séance à deux", "Voix claire", "Alerte flashs", "Mains libres"]),
             SettingsEntry.on(.audio, ["Ouvrir le lecteur en plein écran", "Fenêtre flottante hors de l'app", "Pochettes trouvées en ligne"]),
             SettingsEntry.on(.playerLook, ["Fond du lecteur", "Pochette"]),
             SettingsEntry.on(.subtitles, ["Sous-titres automatiques", "Taille des sous-titres", "Sous-titres soignés"]),
@@ -202,6 +214,9 @@ enum SettingsPage: String, Hashable, CaseIterable, Identifiable {
             SettingsEntry.on(.home, ["Taille du titre"]),
             SettingsEntry.on(.library, ["Importer depuis Fichiers", "Transfert Wi-Fi depuis l'ordinateur", "Actualiser la bibliothèque", "Nettoyer la bibliothèque", "Ouvrir dans Fichiers"]),
             SettingsEntry.on(.backup, ["Sauvegarder", "Restaurer"]),
+            SettingsEntry.on(.near, ["Envoyer des fichiers…", "Recevoir"]),
+            SettingsEntry.on(.trash, ["Garder 30 jours les fichiers supprimés", "Vider la corbeille"]),
+            SettingsEntry.on(.kids, ["Vidéos autorisées", "Code des parents (4 à 8 chiffres)"]),
             SettingsEntry.on(.devices, ["Reprise partout", "Associer un appareil", "Synchroniser maintenant"]),
             SettingsEntry.on(.privacy, ["Verrouiller Cinevo à l'ouverture", "Coffre"]),
             SettingsEntry.on(.updates, ["Gardien d'expiration", "Me prévenir 48 h et 24 h avant"]),
@@ -269,7 +284,11 @@ struct SettingsPageView: View {
         case .sources: SourcesView().dockClearance()
         case .backup: BackupSettings()
         case .devices: DevicesSettings()
+        case .suitcase: SuitcaseView()
+        case .trash: TrashView()
+        case .near: NearSettings()
         case .privacy: PrivacySettings()
+        case .kids: KidsSettings()
         case .updates: UpdatesView().dockClearance()
         case .help: HelpSettings()
         case .faq: HelpView()
@@ -626,6 +645,11 @@ private struct VideoSettings: View {
     @AppStorage("autoLandscape") private var autoLandscape = true
     @AppStorage("autoNextVideo") private var autoNextVideo = true
     @AppStorage("recallOffer") private var recallOffer = true
+    @AppStorage(WatchParty.settingKey) private var watchParty = true
+    @AppStorage(VoiceTap.settingKey) private var clearVoice = false
+    @AppStorage(FlashGuard.settingKey) private var flashAlert = false
+    @AppStorage(HandsFree.settingKey) private var handsFree = false
+    @State private var handsProblem: String?
 
     var body: some View {
         SettingsForm(page: .video) {
@@ -643,6 +667,44 @@ private struct VideoSettings: View {
                 }
             } footer: {
                 Text(L("Après 3 jours sans regarder une vidéo commencée, un rappel de 30 secondes est proposé. Il n'utilise que des passages déjà vus, trouvés avec les sous-titres ou les chapitres : sans eux, rien n'est proposé."))
+            }
+            Section {
+                Toggle(isOn: $clearVoice) {
+                    SettingsLabel(title: L("Voix claire"), icon: "waveform.and.person.filled", color: .teal)
+                }
+            } footer: {
+                Text(L("Dialogues renforcés, sons forts adoucis. Le fichier n'est pas modifié."))
+            }
+            Section {
+                Toggle(isOn: $flashAlert) {
+                    SettingsLabel(title: L("Alerte flashs"), icon: "bolt.trianglebadge.exclamationmark.fill", color: .orange)
+                }
+            } footer: {
+                Text(L("Cinevo examine la vidéo pendant la lecture, prévient et assombrit les passages qui clignotent vite. Ce n'est pas une garantie médicale : des passages peuvent être manqués, surtout au début ou après un saut. En cas d'épilepsie photosensible, demandez l'avis d'un médecin."))
+            }
+            Section {
+                Toggle(isOn: $handsFree) {
+                    SettingsLabel(title: L("Mains libres"), icon: "mic.fill", color: .red)
+                }
+                .onChange(of: handsFree) { on in
+                    handsProblem = nil
+                    guard on else { return HandsFree.shared.stop() }
+                    HandsFree.prepare { problem in
+                        handsProblem = problem
+                        if problem != nil { handsFree = false }
+                    }
+                }
+                if let handsProblem { Label(handsProblem, systemImage: "exclamationmark.triangle").foregroundColor(.orange) }
+            } footer: {
+                Text(L("Dans le lecteur, dites par exemple : {examples}. Reconnu sur l'appareil, sans Internet, rien n'est enregistré. Le micro n'écoute que pendant une vidéo affichée, et un repère rouge le montre.",
+                       ["examples": VoiceOrders.phrases(HandsFree.language).filter { !$0.isEmpty }.prefix(8).map { "« \($0) »" }.joined(separator: ", ")]))
+            }
+            Section {
+                Toggle(isOn: $watchParty) {
+                    SettingsLabel(title: L("Séance à deux"), icon: "person.2.fill", color: .pink)
+                }
+            } footer: {
+                Text(L("Dans le lecteur, menu ⋯ : la même vidéo au même instant sur deux appareils du même Wi-Fi."))
             }
             Section { SettingsLink(page: .subtitles) }
         }

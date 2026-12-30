@@ -330,6 +330,11 @@ struct TrackActions: View {
                 ShareLink(item: track.fileURL) {
                     Label(L("Partager"), systemImage: "square.and.arrow.up")
                 }
+                if NearSend.isOn {
+                    Button { NearSend.shared.offer([track]) } label: {
+                        Label(L("Envoyer à un téléphone…"), systemImage: "iphone.radiowaves.left.and.right")
+                    }
+                }
             }
             if track.isVideo {
                 Button {
