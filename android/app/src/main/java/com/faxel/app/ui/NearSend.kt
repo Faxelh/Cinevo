@@ -47,6 +47,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.faxel.app.R
 import com.faxel.app.data.Entry
+import com.faxel.app.data.Find
 import com.faxel.app.data.KidsSpace
 import com.faxel.app.data.Prefs
 import com.faxel.app.engine.Engine
