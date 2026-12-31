@@ -1493,4 +1493,22 @@
     <string name="near_send_text">Выбрать видео и музыку</string>
     <string name="near_receive_text">Отсканировать код другого телефона</string>
     <string name="near_total">Файлов: %1$d, %2$s</string>
+    <string name="set_group_extras">Дополнительно</string>
+    <string name="imc_title">Рассчитать мой ИМТ</string>
+    <string name="imc_detail">Индекс массы тела по росту и весу</string>
+    <string name="imc_metric">см и кг</string>
+    <string name="imc_imperial">футы и фунты</string>
+    <string name="imc_height">Ваш рост</string>
+    <string name="imc_weight">Ваш вес</string>
+    <string name="imc_feet">футы</string>
+    <string name="imc_inches">дюймы</string>
+    <string name="imc_private">Рост хранится на этом устройстве. Вес никогда не сохраняется.</string>
+    <string name="imc_check">Проверьте рост и вес.</string>
+    <string name="imc_note">ИМТ — это ориентир для взрослых, а не диагноз. Он не подходит людям младше 18 лет, при беременности и очень мускулистым людям. По вопросам здоровья обратитесь к врачу.</string>
+    <string name="imc_yours">Ваш ИМТ</string>
+    <string name="imc_low">Недостаточный вес</string>
+    <string name="imc_normal">Нормальный вес</string>
+    <string name="imc_over">Избыточный вес</string>
+    <string name="imc_obese">Ожирение</string>
+    <string name="imc_range">Для вашего роста норма — от %1$s до %2$s.</string>
 </resources>

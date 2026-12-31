@@ -141,6 +141,7 @@ enum class SettingsPage(
     Near(R.string.near_title, Icons.Rounded.Language, Color(0xFF3B82F6), detail = R.string.near_detail),
     Trash(R.string.tr_title, Icons.Rounded.Delete, Color(0xFFEF4444), detail = R.string.tr_detail),
     Kids(R.string.kids_title, Icons.Rounded.Person, Color(0xFFEC4899), detail = R.string.kids_detail),
+    BodyMassPage(R.string.imc_title, Icons.Rounded.Person, Color(0xFF22C55E), detail = R.string.imc_detail),
     Sources(R.string.src_title, Icons.Rounded.CreateNewFolder, Color(0xFFF97316), Files),
     Updates(R.string.upd_section, Icons.Rounded.SystemUpdate, Color(0xFF22C55E)),
     Help(R.string.set_help, Icons.AutoMirrored.Rounded.Help, Color(0xFFF97316), detail = R.string.set_help_hint),
@@ -167,6 +168,7 @@ enum class SettingsPage(
             R.string.set_group_daily to listOf(Downloads, Playback, Subtitles, BrowserPage),
             R.string.set_group_personal to listOf(Look),
             R.string.set_group_files to listOf(Files, Trash, Near, Suitcase, Devices, Kids),
+            R.string.set_group_extras to listOf(BodyMassPage),
             R.string.set_group_app to listOf(Updates, Help),
         )
 
@@ -405,6 +407,7 @@ private fun PageContent(page: SettingsPage) {
                 Toggle(stringResource(R.string.sch_night), "", Prefs.downloadNightOnly.value) { Prefs.downloadNightOnly.value = it }
             }
             SettingsPage.Budget -> BudgetPage()
+            SettingsPage.BodyMassPage -> BodyMassContent()
             SettingsPage.DownloadsMore -> DownloadsMorePage()
             SettingsPage.Playback -> PlaybackPage()
             SettingsPage.PlayerLook -> PlayerLookPage()

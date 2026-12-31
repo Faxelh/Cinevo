@@ -13,6 +13,7 @@ enum SettingsPage: String, Hashable, CaseIterable, Identifiable {
     case look, text, home, shortcuts, icon, name
     case library, sources, backup, devices, near, suitcase, trash
     case privacy, kids
+    case bodyMass
     case updates
     case help, faq, changelog, rate, apps, log, about, legal
 
@@ -78,6 +79,7 @@ enum SettingsPage: String, Hashable, CaseIterable, Identifiable {
         case .near: return L("De téléphone à téléphone")
         case .privacy: return L("Confidentialité")
         case .kids: return L("Espace enfant")
+        case .bodyMass: return L("Calculer mon IMC")
         case .updates: return L("Mises à jour")
         case .help: return L("Aide et à propos")
         case .faq: return L("Centre d'aide")
@@ -102,6 +104,7 @@ enum SettingsPage: String, Hashable, CaseIterable, Identifiable {
         case .privacy: return L("Verrouillage et Coffre")
         case .devices: return L("Associer, reprendre la lecture partout")
         case .kids: return L("Vidéos choisies, durée limitée, sortie par code")
+        case .bodyMass: return L("Indice de masse corporelle, avec votre taille et votre poids")
         case .suitcase: return L("De quoi regarder pendant le trajet")
         case .trash: return L("Récupérer un fichier supprimé, 30 jours")
         case .near: return L("Envoyer et recevoir en Wi-Fi, par QR code")
@@ -150,6 +153,7 @@ enum SettingsPage: String, Hashable, CaseIterable, Identifiable {
         case .near: return "iphone.radiowaves.left.and.right"
         case .privacy: return "lock.fill"
         case .kids: return "figure.and.child.holdinghands"
+        case .bodyMass: return "figure.arms.open"
         case .updates: return "arrow.triangle.2.circlepath"
         case .help: return "questionmark.circle.fill"
         case .faq: return "questionmark.circle.fill"
@@ -169,7 +173,7 @@ enum SettingsPage: String, Hashable, CaseIterable, Identifiable {
         case .subtitles, .connected, .apps, .downloadsWhen: return .indigo
         case .browser, .browserHome, .home, .devices, .near: return .blue
         case .space, .account, .profile, .history, .reviews, .stats, .discover, .ideas, .tv, .card: return .brand
-        case .accounts, .updates: return .green
+        case .accounts, .updates, .bodyMass: return .green
         case .look, .playerLook: return .purple
         case .library, .changelog: return .teal
         case .sources, .help, .faq: return .orange
@@ -189,11 +193,12 @@ enum SettingsPage: String, Hashable, CaseIterable, Identifiable {
         return names.joined(separator: " › ")
     }
 
-    /// Page principale : quatre groupes, du plus utilisé au plus rare.
+    /// Page principale : les groupes, du plus utilisé au plus rare.
     static let menu: [SettingsGroup] = [
         SettingsGroup(title: "Au quotidien", pages: [.downloads, .playback, .subtitles, .browser]),
         SettingsGroup(title: "Personnaliser", pages: [.look]),
         SettingsGroup(title: "Vos fichiers", pages: [.library, .trash, .near, .suitcase, .devices, .privacy, .kids]),
+        SettingsGroup(title: "Extras", pages: [.bodyMass]),
         SettingsGroup(title: "L'application", pages: [.updates, .help]),
     ]
 
@@ -295,6 +300,7 @@ struct SettingsPageView: View {
         case .near: NearSettings()
         case .privacy: PrivacySettings()
         case .kids: KidsSettings()
+        case .bodyMass: BodyMassView()
         case .updates: UpdatesView().dockClearance()
         case .help: HelpSettings()
         case .faq: HelpView()

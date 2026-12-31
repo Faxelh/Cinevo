@@ -1493,4 +1493,22 @@
     <string name="near_send_text">Choose videos and music</string>
     <string name="near_receive_text">Scan the other phone\'s code</string>
     <string name="near_total">%1$d file(s), %2$s</string>
+    <string name="set_group_extras">Extras</string>
+    <string name="imc_title">Calculate my BMI</string>
+    <string name="imc_detail">Body mass index, from your height and weight</string>
+    <string name="imc_metric">cm and kg</string>
+    <string name="imc_imperial">feet and pounds</string>
+    <string name="imc_height">Your height</string>
+    <string name="imc_weight">Your weight</string>
+    <string name="imc_feet">ft</string>
+    <string name="imc_inches">in</string>
+    <string name="imc_private">Your height is kept on this device. Your weight is never saved.</string>
+    <string name="imc_check">Check the height and weight.</string>
+    <string name="imc_note">BMI is a guide for adults, not a diagnosis. It is not suited to people under 18, during pregnancy, or to very muscular people. For any health question, talk to a doctor.</string>
+    <string name="imc_yours">Your BMI</string>
+    <string name="imc_low">Underweight</string>
+    <string name="imc_normal">Normal weight</string>
+    <string name="imc_over">Overweight</string>
+    <string name="imc_obese">Obesity</string>
+    <string name="imc_range">For your height, the normal range is %1$s to %2$s.</string>
 </resources>

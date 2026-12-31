@@ -68,6 +68,9 @@ object Prefs {
     lateinit var appContext: Context
 
     val defaultMedia = StringPref("defaultMedia", "video")
+    /** IMC : la taille (cm) est retenue, le poids jamais. Unités : « », « metric » ou « imperial ». */
+    val bodyHeight = FloatPref("bodyHeight", 0f)
+    val bodyUnits = StringPref("bodyUnits", "")
     val defaultQuality = StringPref("defaultQuality", "Meilleure")
     val accent = StringPref("accent", "0EA5E9")
     val appFont = StringPref("appFont", "default")

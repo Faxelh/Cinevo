@@ -1493,4 +1493,22 @@
     <string name="near_send_text">Elegir vídeos y música</string>
     <string name="near_receive_text">Escanear el código del otro teléfono</string>
     <string name="near_total">%1$d archivo(s), %2$s</string>
+    <string name="set_group_extras">Extras</string>
+    <string name="imc_title">Calcular mi IMC</string>
+    <string name="imc_detail">Índice de masa corporal, con su altura y su peso</string>
+    <string name="imc_metric">cm y kg</string>
+    <string name="imc_imperial">pies y libras</string>
+    <string name="imc_height">Su altura</string>
+    <string name="imc_weight">Su peso</string>
+    <string name="imc_feet">pies</string>
+    <string name="imc_inches">pulgadas</string>
+    <string name="imc_private">Su altura se guarda en este dispositivo. Su peso nunca se guarda.</string>
+    <string name="imc_check">Compruebe la altura y el peso.</string>
+    <string name="imc_note">El IMC es una referencia para adultos, no un diagnóstico. No es adecuado para menores de 18 años, durante el embarazo ni para personas muy musculosas. Para una cuestión de salud, hable con un médico.</string>
+    <string name="imc_yours">Su IMC</string>
+    <string name="imc_low">Peso insuficiente</string>
+    <string name="imc_normal">Peso normal</string>
+    <string name="imc_over">Sobrepeso</string>
+    <string name="imc_obese">Obesidad</string>
+    <string name="imc_range">Para su altura, la zona normal va de %1$s a %2$s.</string>
 </resources>

@@ -160,6 +160,11 @@ class ToolsPage(QWidget):
             card.clicked.connect(lambda _c=False, k=key: self.choose(k))
             grid.addWidget(card, i // 3, i % 3)
             self.tool_buttons[key] = card
+        # Extra : ne touche à aucun fichier, s'ouvre dans sa propre fenêtre.
+        self.body_card = _ToolCard("\uE77B", "#22C55E", L("Calculer mon IMC"), L("Indice de masse corporelle, avec votre taille et votre poids"))
+        self.body_card.setCheckable(False)
+        self.body_card.clicked.connect(self.open_body_mass)
+        grid.addWidget(self.body_card, len(self.tools) // 3, len(self.tools) % 3)
         layout.addLayout(grid)
 
         # Le fichier : zone de dépôt, puis aperçu une fois choisi.
@@ -563,6 +568,10 @@ class ToolsPage(QWidget):
         self.options.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Expanding if key == "watermark"
                                    else QSizePolicy.Policy.Maximum)
         self.options.setMaximumHeight(16777215 if key == "watermark" else self.options.currentWidget().sizeHint().height())
+
+    def open_body_mass(self):
+        from .bodymass import BodyMassDialog
+        BodyMassDialog(self.window_).exec()
 
     def open_with(self, path, key="compress"):
         self.set_source(path)

@@ -1,5 +1,42 @@
 [
   {
+    "date": "2026-12-31T17:55:01Z",
+    "titre": "Nouveautés du 31 décembre",
+    "titre_en": "What's new on December 31",
+    "titre_es": "Novedades del 31 de diciembre",
+    "titre_de": "Neu am 31. Dezember",
+    "titre_ru": "Новое 31 декабря",
+    "items": [
+      {
+        "plateforme": "ios",
+        "texte": "Nouveau, Réglages › Extras : calculez votre IMC avec votre taille et votre poids, en cm et kg ou en pieds et livres",
+        "en": "New, Settings › Extras: calculate your BMI from your height and weight, in cm and kg or feet and pounds",
+        "es": "Nuevo, Ajustes › Extras: calcule su IMC con su altura y su peso, en cm y kg o en pies y libras",
+        "de": "Neu, Einstellungen › Extras: Berechnen Sie Ihren BMI aus Größe und Gewicht, in cm und kg oder Fuß und Pfund",
+        "ru": "Новое, Настройки › Дополнительно: рассчитайте ИМТ по росту и весу, в см и кг или в футах и фунтах",
+        "date": "2026-12-31T17:55:01Z"
+      },
+      {
+        "plateforme": "android",
+        "texte": "Nouveau, Réglages › Extras : calculez votre IMC avec votre taille et votre poids, en cm et kg ou en pieds et livres",
+        "en": "New, Settings › Extras: calculate your BMI from your height and weight, in cm and kg or feet and pounds",
+        "es": "Nuevo, Ajustes › Extras: calcule su IMC con su altura y su peso, en cm y kg o en pies y libras",
+        "de": "Neu, Einstellungen › Extras: Berechnen Sie Ihren BMI aus Größe und Gewicht, in cm und kg oder Fuß und Pfund",
+        "ru": "Новое, Настройки › Дополнительно: рассчитайте ИМТ по росту и весу, в см и кг или в футах и фунтах",
+        "date": "2026-12-31T17:55:01Z"
+      },
+      {
+        "plateforme": "windows",
+        "texte": "Nouveau, dans Outils : calculez votre IMC avec votre taille et votre poids, en cm et kg ou en pieds et livres",
+        "en": "New, in Tools: calculate your BMI from your height and weight, in cm and kg or feet and pounds",
+        "es": "Nuevo, en Herramientas: calcule su IMC con su altura y su peso, en cm y kg o en pies y libras",
+        "de": "Neu, unter Werkzeuge: Berechnen Sie Ihren BMI aus Größe und Gewicht, in cm und kg oder Fuß und Pfund",
+        "ru": "Новое, в Инструментах: рассчитайте ИМТ по росту и весу, в см и кг или в футах и фунтах",
+        "date": "2026-12-31T17:55:01Z"
+      }
+    ]
+  },
+  {
     "date": "2026-12-30T23:28:47Z",
     "titre": "Nouveautés du 30 décembre",
     "titre_en": "What's new on December 30",

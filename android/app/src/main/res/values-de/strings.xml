@@ -1493,4 +1493,22 @@
     <string name="near_send_text">Videos und Musik auswählen</string>
     <string name="near_receive_text">Code des anderen Telefons scannen</string>
     <string name="near_total">%1$d Datei(en), %2$s</string>
+    <string name="set_group_extras">Extras</string>
+    <string name="imc_title">Meinen BMI berechnen</string>
+    <string name="imc_detail">Body-Mass-Index aus Größe und Gewicht</string>
+    <string name="imc_metric">cm und kg</string>
+    <string name="imc_imperial">Fuß und Pfund</string>
+    <string name="imc_height">Ihre Größe</string>
+    <string name="imc_weight">Ihr Gewicht</string>
+    <string name="imc_feet">Fuß</string>
+    <string name="imc_inches">Zoll</string>
+    <string name="imc_private">Ihre Größe bleibt auf diesem Gerät gespeichert. Ihr Gewicht wird nie gespeichert.</string>
+    <string name="imc_check">Prüfen Sie Größe und Gewicht.</string>
+    <string name="imc_note">Der BMI ist ein Richtwert für Erwachsene, keine Diagnose. Er eignet sich nicht für unter 18-Jährige, in der Schwangerschaft oder für sehr muskulöse Menschen. Bei Gesundheitsfragen sprechen Sie mit einem Arzt.</string>
+    <string name="imc_yours">Ihr BMI</string>
+    <string name="imc_low">Untergewicht</string>
+    <string name="imc_normal">Normalgewicht</string>
+    <string name="imc_over">Übergewicht</string>
+    <string name="imc_obese">Adipositas</string>
+    <string name="imc_range">Für Ihre Größe reicht der Normalbereich von %1$s bis %2$s.</string>
 </resources>
