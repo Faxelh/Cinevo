@@ -299,6 +299,8 @@ EN = {
     "mettez Cinevo à jour.":
         "YouTube couldn't be decoded with the phone's JavaScript engine. Try again; if it keeps happening, "
         "update Cinevo.",
+    "YouTube demande une pause à cette connexion Internet. Cinevo réessaiera tout seul dans une demi-heure. Pour ne pas attendre, connectez-vous à YouTube dans l’onglet Navigateur, puis relancez.":
+        "YouTube asks this Internet connection to pause. Cinevo will retry on its own in half an hour. To avoid waiting, sign in to YouTube in the Browser tab, then retry.",
     "YouTube demande de confirmer que vous n’êtes pas un robot. Attendez un peu, ou connectez-vous à "
     "YouTube dans l’onglet Navigateur puis réessayez.":
         "YouTube is asking to confirm you're not a robot. Wait a bit, or sign in to YouTube in the Browser "

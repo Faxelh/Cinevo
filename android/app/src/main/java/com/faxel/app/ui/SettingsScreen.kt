@@ -148,6 +148,7 @@ enum class SettingsPage(
     Updates(R.string.upd_section, Icons.Rounded.SystemUpdate, Color(0xFF22C55E)),
     Help(R.string.set_help, Icons.AutoMirrored.Rounded.Help, Color(0xFFF97316), detail = R.string.set_help_hint),
     Faq(R.string.ms_faq, Icons.AutoMirrored.Rounded.Help, Color(0xFFF97316), Help),
+    Checkup(R.string.chk_title, Icons.Rounded.VerifiedUser, Color(0xFF22C55E), Help, detail = R.string.chk_detail),
     Feedback(R.string.ms_feedback, Icons.AutoMirrored.Rounded.Help, Color(0xFFF97316), Help),
     About(R.string.ms_about, Icons.AutoMirrored.Rounded.Help, Color(0xFF8E8E93), Help),
     Legal(R.string.ab_legal, Icons.AutoMirrored.Rounded.Help, Color(0xFF8E8E93), About);
@@ -199,6 +200,7 @@ enum class SettingsPage(
             Kids to listOf(R.string.kids_videos, R.string.kids_make_code),
             Devices to listOf(R.string.dev_resume, R.string.dev_pair, R.string.dev_sync),
             Updates to listOf(R.string.upd_check),
+            Checkup to listOf(R.string.chk_copies),
             Help to listOf(R.string.changelog_title, R.string.share_app, R.string.apps_title),
         )
     }
@@ -318,7 +320,7 @@ private fun PageTitle(text: String) {
 
 /** Groupe de lignes dans une carte arrondie. */
 @Composable
-private fun SettingsCard(content: @Composable () -> Unit) {
+fun SettingsCard(content: @Composable () -> Unit) {
     Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 5.dp).clip(RoundedCornerShape(18.dp)).background(Surface1)) { content() }
 }
 
@@ -411,6 +413,7 @@ private fun PageContent(page: SettingsPage) {
             }
             SettingsPage.Budget -> BudgetPage()
             SettingsPage.BodyMassPage -> BodyMassContent()
+            SettingsPage.Checkup -> CheckupContent()
             SettingsPage.DownloadsMore -> DownloadsMorePage()
             SettingsPage.Playback -> PlaybackPage()
             SettingsPage.PlayerLook -> PlayerLookPage()

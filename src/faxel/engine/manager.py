@@ -48,6 +48,7 @@ STATUS_LABELS = {
 MAX_ATTEMPTS = {"network": 5, "timeout": 5, "server": 3, "rate_limit": 3, "parse": 2, "stalled": 2,
                 "unknown": 2, "forbidden": 2}
 BACKOFF = [3, 8, 20, 45, 90]
+REST = 30 * 60                 # YouTube a demandé une pause : insister ne ferait que la prolonger
 
 
 def is_online(timeout=3.0):
@@ -111,6 +112,7 @@ class Job:
         self.eta = None
         self.message = ""
         self.category = None
+        self.rested = False         # a déjà attendu la pause demandée par YouTube
         self.attempts = 0
         self.result = None
         self.created = time.time()
@@ -291,6 +293,7 @@ class DownloadManager:
             job.stop_event = threading.Event()
             job.stop_reason = None
             job.attempts = 0
+            job.rested = False
             job.not_before = 0.0
             job.force = force or job.status == "skipped"
             job.fraction = 0.0
@@ -603,7 +606,21 @@ class DownloadManager:
             self._set(job, "retrying", message=f"{message} Nouvelle tentative dans {delay} s.",
                       label=f"Nouvelle tentative ({job.attempts + 1})…")
             return
+        if category == "robot" and self.settings.get("auto_retry") and not job.rested:
+            self._rest(job.platform, message)
+            job.rested = True
+            self._set(job, "retrying", message=message)
+            return
         self._set(job, "failed", message=message)
+
+    def _rest(self, platform, message):
+        """Tous les téléchargements de ce site attendent ; les autres continuent. « Reprendre » passe outre."""
+        until = time.monotonic() + REST
+        for job in self._jobs.values():
+            if job.platform == platform and (job.status in ("queued", "retrying", "waiting") or job.id in self._running and job.category == "robot"):
+                job.not_before = until
+                if job.status != "retrying" and job.id not in self._running:
+                    self._set(job, "retrying", message=message)
 
     def _cleanup(self, job):
         if config.WORK_DIR:

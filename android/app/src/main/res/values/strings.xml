@@ -1548,4 +1548,25 @@
     <string name="home_surprise">Vidéo surprise</string>
     <string name="home_newest">Dernier ajout</string>
     <string name="home_none">Aucun raccourci affiché.</string>
+    <string name="chk_title">Bilan de santé</string>
+    <string name="chk_detail">Place, fichiers, file d\'attente et moteur</string>
+    <string name="chk_looking">Vérification…</string>
+    <string name="chk_good">Tout va bien.</string>
+    <string name="chk_worries">%1$d point(s) à regarder</string>
+    <string name="chk_freed">%1$s libérés.</string>
+    <string name="chk_clean">Nettoyer les restes (%1$s)</string>
+    <string name="chk_again">Vérifier à nouveau</string>
+    <string name="chk_storage">Place libre : %1$s</string>
+    <string name="chk_storage_low">Place libre : %1$s. C\'est peu : supprimez ou compressez des vidéos.</string>
+    <string name="chk_library">Bibliothèque : %1$d fichier(s), tous présents</string>
+    <string name="chk_library_missing">%1$d fichier(s) introuvable(s) : supprimés ailleurs, ou carte débranchée</string>
+    <string name="chk_empty">%1$d fichier(s) vide(s), illisible(s)</string>
+    <string name="chk_left_none">Aucun reste de téléchargement</string>
+    <string name="chk_left">Restes de téléchargements interrompus : %1$s</string>
+    <string name="chk_queue_none">Aucun téléchargement en échec</string>
+    <string name="chk_queue">%1$d téléchargement(s) en échec dans la file</string>
+    <string name="chk_engine">Moteur de téléchargement récent : %1$d jour(s)</string>
+    <string name="chk_engine_old">Moteur de téléchargement ancien : %1$d jours. Regardez Mises à jour.</string>
+    <string name="chk_copies">Copie de secours de la bibliothèque prête</string>
+    <string name="chk_copies_later">Copie de secours de la bibliothèque : créée au prochain changement</string>
 </resources>

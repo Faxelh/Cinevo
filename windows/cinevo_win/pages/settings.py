@@ -413,6 +413,9 @@ class SettingsPage(QWidget):
                 (L("Comment rendre une vidéo plus légère ?"), L("Outils › Compresser une copie. Choisissez une ou plusieurs vidéos, puis une qualité ou une taille à ne pas dépasser. La taille obtenue est annoncée avant de commencer.")),
                 (L("Pourquoi un téléchargement échoue ?"), L("Le contenu est peut-être privé, supprimé, en direct ou protégé (DRM). Pour un contenu réservé aux abonnés, connectez-vous dans le Navigateur puis réessayez."))):
             text(form, question, answer)
+        check = QPushButton(L("Bilan de santé"))
+        check.clicked.connect(self._checkup)
+        form.addRow("", check)
         feedback = QPushButton(L("Donner mon avis"))
         feedback.clicked.connect(lambda: FeedbackDialog(self, window.version).exec())
         form.addRow("", feedback)
@@ -440,6 +443,10 @@ class SettingsPage(QWidget):
     def _category(self, row):
         self.stack.setCurrentIndex(row)
         QSettings().setValue("settingsCategory", row)
+
+    def _checkup(self):
+        from .checkup import CheckupDialog
+        CheckupDialog(self.window_).open()
 
     def _section(self, category, title):
         layout = self.layouts[category]

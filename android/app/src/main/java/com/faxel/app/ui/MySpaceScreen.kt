@@ -214,6 +214,7 @@ private fun count(n: Int) = if (n > 0) "$n" else ""
 @Composable
 fun HelpRows() {
     SpaceRow(Icons.Rounded.Help, stringResource(R.string.ms_faq), stringResource(R.string.ms_faq_text)) { SettingsNav.open(SettingsPage.Faq) }
+    SpaceRow(Icons.Rounded.Favorite, stringResource(R.string.chk_title), stringResource(R.string.chk_detail)) { SettingsNav.open(SettingsPage.Checkup) }
     SpaceRow(Icons.Rounded.Feedback, stringResource(R.string.ms_feedback), stringResource(R.string.ms_feedback_text)) { SettingsNav.open(SettingsPage.Feedback) }
     SpaceRow(Icons.Rounded.Info, stringResource(R.string.ms_about), stringResource(R.string.ms_about_text)) { SettingsNav.open(SettingsPage.About) }
 }

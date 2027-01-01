@@ -4,7 +4,7 @@ import SwiftUI
 enum HomeShortcut: String, CaseIterable, Identifiable {
     case shuffle, favorites, resume, randomVideo, newest, series, compress, download, vault
     // Outils intégrés
-    case convert, watermark, clip, phrase, recognize, cleanup, wifi, near, suitcase, devices, tv, club, ideas, discover, kids, bodyMass, trash
+    case convert, watermark, clip, phrase, recognize, cleanup, wifi, near, suitcase, devices, tv, club, ideas, discover, kids, bodyMass, trash, checkup
 
     var id: String { rawValue }
 
@@ -60,6 +60,7 @@ enum HomeShortcut: String, CaseIterable, Identifiable {
         case .kids: return .kids
         case .bodyMass: return .bodyMass
         case .trash: return .trash
+        case .checkup: return .checkup
         default: return nil
         }
     }

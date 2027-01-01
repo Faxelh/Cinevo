@@ -1546,4 +1546,25 @@
     <string name="home_surprise">Surprise video</string>
     <string name="home_newest">Latest addition</string>
     <string name="home_none">No shortcut shown.</string>
+    <string name="chk_title">Health check</string>
+    <string name="chk_detail">Space, files, queue and engine</string>
+    <string name="chk_looking">Checking…</string>
+    <string name="chk_good">All good.</string>
+    <string name="chk_worries">%1$d thing(s) to look at</string>
+    <string name="chk_freed">%1$s freed.</string>
+    <string name="chk_clean">Clean up leftovers (%1$s)</string>
+    <string name="chk_again">Check again</string>
+    <string name="chk_storage">Free space: %1$s</string>
+    <string name="chk_storage_low">Free space: %1$s. That\'s low: delete or compress some videos.</string>
+    <string name="chk_library">Library: %1$d file(s), all present</string>
+    <string name="chk_library_missing">%1$d file(s) not found: deleted elsewhere, or card unplugged</string>
+    <string name="chk_empty">%1$d empty, unreadable file(s)</string>
+    <string name="chk_left_none">No download leftovers</string>
+    <string name="chk_left">Leftovers from interrupted downloads: %1$s</string>
+    <string name="chk_queue_none">No failed downloads</string>
+    <string name="chk_queue">%1$d failed download(s) in the queue</string>
+    <string name="chk_engine">Download engine is recent: %1$d day(s)</string>
+    <string name="chk_engine_old">Download engine is old: %1$d days. See Updates.</string>
+    <string name="chk_copies">Library safety copy ready</string>
+    <string name="chk_copies_later">Library safety copy: made at the next change</string>
 </resources>

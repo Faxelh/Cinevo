@@ -102,6 +102,7 @@ class History:
         self._exists.clear()
         try:
             config.write_json_atomic(self.path, self._entries[:MAX_ENTRIES])
+            config.keep_copy(self.path, empty=not self._entries)
         except OSError as error:
             log.warning("Impossible d'enregistrer l'historique : %s", error)
         for callback in list(self._listeners):
@@ -333,6 +334,7 @@ class Playlists:
     def _save(self):
         try:
             config.write_json_atomic(self.path, self._entries)
+            config.keep_copy(self.path, empty=not self._entries)
         except OSError as error:
             log.warning("Playlists non enregistrées : %s", error)
         for callback in list(self._listeners):

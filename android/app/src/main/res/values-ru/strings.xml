@@ -1546,4 +1546,25 @@
     <string name="home_surprise">Видео-сюрприз</string>
     <string name="home_newest">Последнее добавленное</string>
     <string name="home_none">Ярлыков нет.</string>
+    <string name="chk_title">Проверка состояния</string>
+    <string name="chk_detail">Место, файлы, очередь и движок</string>
+    <string name="chk_looking">Проверка…</string>
+    <string name="chk_good">Всё в порядке.</string>
+    <string name="chk_worries">Обратите внимание: %1$d</string>
+    <string name="chk_freed">Освобождено %1$s.</string>
+    <string name="chk_clean">Удалить остатки (%1$s)</string>
+    <string name="chk_again">Проверить снова</string>
+    <string name="chk_storage">Свободно: %1$s</string>
+    <string name="chk_storage_low">Свободно: %1$s. Это мало: удалите или сожмите видео.</string>
+    <string name="chk_library">Библиотека: файлов %1$d, все на месте</string>
+    <string name="chk_library_missing">Не найдено файлов: %1$d. Удалены или карта отключена</string>
+    <string name="chk_empty">Пустых нечитаемых файлов: %1$d</string>
+    <string name="chk_left_none">Остатков загрузок нет</string>
+    <string name="chk_left">Остатки прерванных загрузок: %1$s</string>
+    <string name="chk_queue_none">Неудачных загрузок нет</string>
+    <string name="chk_queue">Неудачных загрузок в очереди: %1$d</string>
+    <string name="chk_engine">Движок загрузки свежий: %1$d дн.</string>
+    <string name="chk_engine_old">Движок загрузки устарел: %1$d дн. См. Обновления.</string>
+    <string name="chk_copies">Резервная копия библиотеки готова</string>
+    <string name="chk_copies_later">Резервная копия библиотеки будет создана при следующем изменении</string>
 </resources>

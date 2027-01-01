@@ -95,10 +95,24 @@ def op_init(args):
         S.manager.resume_saved_queue()
     added = _rescan()
     engine_update.check_later(lambda: S.settings.get("engine_auto"))
-    from faxel.core import trash
+    from faxel.core import checkup, trash
     trash.purge_later()
+    checkup.clean_later(_job_ids)
     log.info("Moteur Cinevo prêt (%d fichier(s) ajouté(s) depuis Fichiers)", added)
     return dict(op_info({}), ok=True)
+
+
+def _job_ids():
+    with S.manager._lock:
+        return set(S.manager._jobs)
+
+
+def op_checkup(args):
+    """Bilan de santé. {"fix": true} : efface d'abord les restes de téléchargements interrompus."""
+    from faxel.core import checkup
+    freed = checkup.clean(_job_ids()) if args.get("fix") is True else 0
+    failed = sum(1 for job in list(S.manager._jobs.values()) if job.status == "failed")
+    return {"points": checkup.look(S.history.entries(), _job_ids(), failed, op_info({}).get("ytdlp")), "freed": freed}
 
 
 def op_info(args):

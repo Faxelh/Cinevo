@@ -1,12 +1,48 @@
 [
   {
-    "date": "2027-01-01T13:22:39Z",
+    "date": "2027-01-01T15:07:51Z",
     "titre": "Nouveautés du 1er janvier",
     "titre_en": "What's new on January 1",
     "titre_es": "Novedades del 1 de enero",
     "titre_de": "Neu am 1. Januar",
     "titre_ru": "Новое 1 января",
     "items": [
+      {
+        "plateforme": "tous",
+        "texte": "Nouveau : « Bilan de santé ». Cinevo vérifie la place libre, les fichiers introuvables, les téléchargements en échec et le moteur, puis nettoie les restes. Réglages › Aide, ou sur l'accueil",
+        "en": "New: \"Health check\". Cinevo checks free space, missing files, failed downloads and the engine, then cleans up leftovers. Settings › Help, or on Home",
+        "es": "Nuevo: «Chequeo». Cinevo revisa el espacio libre, los archivos perdidos, las descargas fallidas y el motor, y limpia los restos. Ajustes › Ayuda, o en el inicio",
+        "de": "Neu: „Gesundheitscheck“. Cinevo prüft freien Speicher, fehlende Dateien, fehlgeschlagene Downloads und die Engine und räumt Reste auf. Einstellungen › Hilfe oder Startseite",
+        "ru": "Новое: «Проверка состояния». Cinevo проверяет место, пропавшие файлы, неудачные загрузки и движок и убирает остатки. Настройки › Справка или на главной",
+        "date": "2027-01-01T15:07:51Z"
+      },
+      {
+        "plateforme": "tous",
+        "texte": "Plus stable : la bibliothèque, les favoris, les playlists et le Coffre ont une copie de secours. Si le fichier est abîmé, la copie prend le relais",
+        "en": "More stable: the library, favorites, playlists and Vault have a safety copy. If the file is damaged, the copy takes over",
+        "es": "Más estable: la biblioteca, los favoritos, las listas y la Caja fuerte tienen una copia de seguridad. Si el archivo se daña, la copia toma el relevo",
+        "de": "Stabiler: Bibliothek, Favoriten, Playlists und Tresor haben eine Sicherheitskopie. Ist die Datei beschädigt, übernimmt die Kopie",
+        "ru": "Стабильнее: у библиотеки, избранного, плейлистов и сейфа есть резервная копия. Если файл повреждён, используется она",
+        "date": "2027-01-01T15:07:51Z"
+      },
+      {
+        "plateforme": "tous",
+        "texte": "Correction : quand YouTube demande une pause, Cinevo attend une demi-heure puis reprend tout seul, au lieu d'insister. Les autres sites continuent",
+        "en": "Fix: when YouTube asks for a pause, Cinevo waits half an hour and resumes on its own instead of insisting. Other sites continue",
+        "es": "Corrección: cuando YouTube pide una pausa, Cinevo espera media hora y reanuda solo, en vez de insistir. Los demás sitios continúan",
+        "de": "Behoben: Verlangt YouTube eine Pause, wartet Cinevo eine halbe Stunde und macht dann selbst weiter, statt zu drängen. Andere Seiten laufen weiter",
+        "ru": "Исправлено: когда YouTube просит паузу, Cinevo ждёт полчаса и сам продолжает, а не настаивает. Остальные сайты работают",
+        "date": "2027-01-01T15:07:51Z"
+      },
+      {
+        "plateforme": "tous",
+        "texte": "Correction : les restes de téléchargements coupés (batterie vide, fermeture) ne s'accumulent plus sur l'appareil",
+        "en": "Fix: leftovers from interrupted downloads (flat battery, app closed) no longer pile up on the device",
+        "es": "Corrección: los restos de descargas cortadas (batería agotada, cierre) ya no se acumulan en el dispositivo",
+        "de": "Behoben: Reste abgebrochener Downloads (leerer Akku, Schließen) sammeln sich nicht mehr auf dem Gerät an",
+        "ru": "Исправлено: остатки прерванных загрузок (севшая батарея, закрытие) больше не накапливаются",
+        "date": "2027-01-01T15:07:51Z"
+      },
       {
         "plateforme": "ios",
         "texte": "Navigateur : Cinevo annonce maintenant aux sites la vraie version de votre iPhone, et non plus iOS 17.5. Un site peut quand même demander une connexion",

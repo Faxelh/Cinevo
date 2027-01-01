@@ -102,9 +102,9 @@ def explain(error, platform=None):
         )
     if has("sign in to confirm", "not a bot"):
         return (
-            "YouTube demande de confirmer que vous n’êtes pas un robot. Attendez un peu, "
-            "ou connectez-vous à YouTube dans l’onglet Navigateur puis réessayez.",
-            "auth",
+            "YouTube demande une pause à cette connexion Internet. Cinevo réessaiera tout seul dans une demi-heure. "
+            "Pour ne pas attendre, connectez-vous à YouTube dans l’onglet Navigateur, puis relancez.",
+            "robot",
         )
 
     # --- Accès / connexion ---------------------------------------------------

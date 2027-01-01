@@ -23,6 +23,7 @@ import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Devices
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.EmojiEvents
+import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.FitnessCenter
 import androidx.compose.material.icons.rounded.Face
 import androidx.compose.material.icons.rounded.KeyboardArrowUp
@@ -85,7 +86,8 @@ enum class HomeTool(val title: Int, val icon: ImageVector, private val from: Lon
     Discover(R.string.di_title, Icons.Rounded.Insights, 0xFF7C3AED, 0xFFA78BFA, SettingsPage.Discover),
     Kids(R.string.kids_title, Icons.Rounded.Face, 0xFFEC4899, 0xFFF9A8D4, SettingsPage.Kids),
     BodyMass(R.string.imc_title, Icons.Rounded.FitnessCenter, 0xFF16A34A, 0xFF4ADE80, SettingsPage.BodyMassPage),
-    Trash(R.string.tr_title, Icons.Rounded.Delete, 0xFFB91C1C, 0xFFEF4444, SettingsPage.Trash);
+    Trash(R.string.tr_title, Icons.Rounded.Delete, 0xFFB91C1C, 0xFFEF4444, SettingsPage.Trash),
+    Checkup(R.string.chk_title, Icons.Rounded.Favorite, 0xFF15803D, 0xFF22C55E, SettingsPage.Checkup);
 
     val colors get() = listOf(Color(from), Color(to))
 

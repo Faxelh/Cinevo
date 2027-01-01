@@ -123,6 +123,10 @@ def home_tools(window):
         from ..suitcase import SuitcaseDialog
         SuitcaseDialog(window).exec()
 
+    def checkup():
+        from .checkup import CheckupDialog
+        CheckupDialog(window).open()
+
     def receive():
         from .near import NearDialog
         NearDialog(window).open()
@@ -140,6 +144,7 @@ def home_tools(window):
         "suitcase": ("\uE821", L("Valise de voyage"), suitcase), "ideas": ("\uE82F", L("Idées du moment"), ideas()),
         "tv": ("\uE7F4", L("Ma TV"), ideas(tv=True)), "club": ("\uE7FC", L("Jeux et tops"), ideas(club=True)),
         "space": ("\uE77B", L("Mon espace"), page("space_page")), "planned": ("\uE787", L("Programmé"), page("planned")),
+        "checkup": ("\uE95E", L("Bilan de santé"), checkup),
         "library": ("library", L("Bibliothèque"), page("library")), "settings": ("settings", L("Réglages"), page("settings_page")),
     }
 

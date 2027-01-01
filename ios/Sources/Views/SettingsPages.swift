@@ -15,7 +15,7 @@ enum SettingsPage: String, Hashable, CaseIterable, Identifiable {
     case privacy, kids
     case bodyMass
     case updates
-    case help, faq, changelog, rate, apps, log, about, legal
+    case help, faq, checkup, changelog, rate, apps, log, about, legal
 
     var id: String { rawValue }
 
@@ -32,7 +32,7 @@ enum SettingsPage: String, Hashable, CaseIterable, Identifiable {
         case .text, .home, .icon, .name: return .look
         case .shortcuts: return .home
         case .sources, .backup: return .library
-        case .faq, .changelog, .rate, .apps, .log, .about: return .help
+        case .faq, .checkup, .changelog, .rate, .apps, .log, .about: return .help
         default: return nil
         }
     }
@@ -84,6 +84,7 @@ enum SettingsPage: String, Hashable, CaseIterable, Identifiable {
         case .updates: return L("Mises à jour")
         case .help: return L("Aide et à propos")
         case .faq: return L("Centre d'aide")
+        case .checkup: return L("Bilan de santé")
         case .changelog: return L("Historique des nouveautés")
         case .rate: return L("Donner mon avis")
         case .apps: return L("Nos applications")
@@ -110,6 +111,7 @@ enum SettingsPage: String, Hashable, CaseIterable, Identifiable {
         case .trash: return L("Récupérer un fichier supprimé, 30 jours")
         case .near: return L("Envoyer et recevoir en Wi-Fi, par QR code")
         case .help: return L("Aide, nouveautés, avis, nos applications")
+        case .checkup: return L("Place, fichiers, file d'attente et moteur")
         default: return nil
         }
     }
@@ -159,6 +161,7 @@ enum SettingsPage: String, Hashable, CaseIterable, Identifiable {
         case .updates: return "arrow.triangle.2.circlepath"
         case .help: return "questionmark.circle.fill"
         case .faq: return "questionmark.circle.fill"
+        case .checkup: return "stethoscope"
         case .changelog: return "clock.arrow.circlepath"
         case .rate: return "star.fill"
         case .apps: return "square.grid.2x2.fill"
@@ -175,7 +178,7 @@ enum SettingsPage: String, Hashable, CaseIterable, Identifiable {
         case .subtitles, .connected, .apps, .downloadsWhen: return .indigo
         case .browser, .browserHome, .home, .devices, .near: return .blue
         case .space, .account, .profile, .history, .reviews, .stats, .discover, .ideas, .tv, .club, .card: return .brand
-        case .accounts, .updates, .bodyMass: return .green
+        case .accounts, .updates, .bodyMass, .checkup: return .green
         case .look, .playerLook: return .purple
         case .library, .changelog: return .teal
         case .sources, .help, .faq: return .orange
@@ -232,6 +235,7 @@ enum SettingsPage: String, Hashable, CaseIterable, Identifiable {
             SettingsEntry.on(.privacy, ["Verrouiller Cinevo à l'ouverture", "Coffre"]),
             SettingsEntry.on(.updates, ["Gardien d'expiration", "Me prévenir 48 h et 24 h avant"]),
             SettingsEntry.on(.help, ["Partager Cinevo"]),
+            SettingsEntry.on(.checkup, ["Copie de secours de la bibliothèque prête"]),
             SettingsEntry.on(.about, ["Moteur de téléchargement"]),
         ]
         return groups.flatMap { $0 }
@@ -304,6 +308,7 @@ struct SettingsPageView: View {
         case .privacy: PrivacySettings()
         case .kids: KidsSettings()
         case .bodyMass: BodyMassView()
+        case .checkup: CheckupView()
         case .updates: UpdatesView().dockClearance()
         case .help: HelpSettings()
         case .faq: HelpView()
@@ -1053,6 +1058,7 @@ private struct HelpSettings: View {
         SettingsForm(page: .help) {
             Section {
                 SettingsLink(page: .faq)
+                SettingsLink(page: .checkup)
                 SettingsLink(page: .changelog)
             }
             Section {

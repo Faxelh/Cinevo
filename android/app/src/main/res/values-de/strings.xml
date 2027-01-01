@@ -1546,4 +1546,25 @@
     <string name="home_surprise">Überraschungsvideo</string>
     <string name="home_newest">Zuletzt hinzugefügt</string>
     <string name="home_none">Keine Kurzbefehle angezeigt.</string>
+    <string name="chk_title">Gesundheitscheck</string>
+    <string name="chk_detail">Speicher, Dateien, Warteschlange und Engine</string>
+    <string name="chk_looking">Wird geprüft…</string>
+    <string name="chk_good">Alles in Ordnung.</string>
+    <string name="chk_worries">%1$d Punkt(e) ansehen</string>
+    <string name="chk_freed">%1$s freigegeben.</string>
+    <string name="chk_clean">Reste löschen (%1$s)</string>
+    <string name="chk_again">Erneut prüfen</string>
+    <string name="chk_storage">Freier Speicher: %1$s</string>
+    <string name="chk_storage_low">Freier Speicher: %1$s. Das ist wenig: Videos löschen oder komprimieren.</string>
+    <string name="chk_library">Bibliothek: %1$d Datei(en), alle vorhanden</string>
+    <string name="chk_library_missing">%1$d Datei(en) nicht gefunden: anderswo gelöscht oder Karte entfernt</string>
+    <string name="chk_empty">%1$d leere, unlesbare Datei(en)</string>
+    <string name="chk_left_none">Keine Download-Reste</string>
+    <string name="chk_left">Reste abgebrochener Downloads: %1$s</string>
+    <string name="chk_queue_none">Keine fehlgeschlagenen Downloads</string>
+    <string name="chk_queue">%1$d fehlgeschlagene(r) Download(s) in der Warteschlange</string>
+    <string name="chk_engine">Download-Engine aktuell: %1$d Tag(e)</string>
+    <string name="chk_engine_old">Download-Engine veraltet: %1$d Tage. Siehe Updates.</string>
+    <string name="chk_copies">Sicherheitskopie der Bibliothek bereit</string>
+    <string name="chk_copies_later">Sicherheitskopie der Bibliothek: wird bei der nächsten Änderung erstellt</string>
 </resources>

@@ -1546,4 +1546,25 @@
     <string name="home_surprise">Vídeo sorpresa</string>
     <string name="home_newest">Último añadido</string>
     <string name="home_none">Ningún atajo mostrado.</string>
+    <string name="chk_title">Chequeo</string>
+    <string name="chk_detail">Espacio, archivos, cola y motor</string>
+    <string name="chk_looking">Comprobando…</string>
+    <string name="chk_good">Todo va bien.</string>
+    <string name="chk_worries">%1$d punto(s) por revisar</string>
+    <string name="chk_freed">%1$s liberados.</string>
+    <string name="chk_clean">Limpiar restos (%1$s)</string>
+    <string name="chk_again">Comprobar de nuevo</string>
+    <string name="chk_storage">Espacio libre: %1$s</string>
+    <string name="chk_storage_low">Espacio libre: %1$s. Es poco: elimina o comprime vídeos.</string>
+    <string name="chk_library">Biblioteca: %1$d archivo(s), todos presentes</string>
+    <string name="chk_library_missing">%1$d archivo(s) no encontrado(s): eliminados fuera o tarjeta desconectada</string>
+    <string name="chk_empty">%1$d archivo(s) vacío(s), ilegible(s)</string>
+    <string name="chk_left_none">Sin restos de descargas</string>
+    <string name="chk_left">Restos de descargas interrumpidas: %1$s</string>
+    <string name="chk_queue_none">Ninguna descarga fallida</string>
+    <string name="chk_queue">%1$d descarga(s) fallida(s) en la cola</string>
+    <string name="chk_engine">Motor de descarga reciente: %1$d día(s)</string>
+    <string name="chk_engine_old">Motor de descarga antiguo: %1$d días. Mira Actualizaciones.</string>
+    <string name="chk_copies">Copia de seguridad de la biblioteca lista</string>
+    <string name="chk_copies_later">Copia de seguridad de la biblioteca: se hará en el próximo cambio</string>
 </resources>

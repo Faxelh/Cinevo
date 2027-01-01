@@ -11,10 +11,12 @@ Les dossiers sont fixés au démarrage par l'application (init) :
 import json
 import os
 import re
+import shutil
 import tempfile
 import threading
 
 APP_NAME = "Faxel"
+COPY = ".copie"                 # double de la bibliothèque, lu si le fichier est abîmé
 APP_VERSION = "1.0.0"
 
 DOCUMENTS_DIR = None
@@ -90,14 +92,38 @@ def read_json(path, default):
         with open(path, "r", encoding="utf-8") as handle:
             return json.load(handle)
     except FileNotFoundError:
-        return default
-    except (OSError, ValueError):
-        # Fichier abîmé : on le met de côté plutôt que de planter.
+        return _read_copy(path, default)
+    except ValueError:
+        # Fichier abîmé : mis de côté, et sa copie prend le relais.
         try:
             os.replace(path, path + ".abime")
         except OSError:
             pass
+        return _read_copy(path, default)
+    except OSError:
+        return _read_copy(path, default)        # illisible un instant (antivirus, disque) : il n'est pas touché
+
+
+def _read_copy(path, default):
+    try:
+        with open(path + COPY, "r", encoding="utf-8") as handle:
+            return json.load(handle)
+    except (OSError, ValueError):
         return default
+
+
+def keep_copy(path, empty=False):
+    """Double d'un fichier qui vient d'être bien enregistré. Une liste vidée par l'utilisateur ne laisse pas de double."""
+    copy = path + COPY
+    try:
+        if empty:
+            if os.path.exists(copy):
+                os.remove(copy)
+            return
+        shutil.copyfile(path, copy + ".tmp")
+        os.replace(copy + ".tmp", copy)
+    except OSError:
+        pass
 
 
 def write_json_atomic(path, data):
