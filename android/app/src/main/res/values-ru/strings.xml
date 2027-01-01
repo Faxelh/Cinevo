@@ -1514,4 +1514,8 @@
     <string name="start_title">Cinevo восстановился</string>
     <string name="start_text">Cinevo дважды подряд закрылся при запуске. Теперь он открывается с Главной, без последнего экрана и ссылки. Ваши файлы и настройки в сохранности.</string>
     <string name="start_copy">Скопировать отчёт</string>
+    <string name="club_title">Игры и топы</string>
+    <string name="club_text">Хит-парад, викторина, бинго месяца, кассета</string>
+    <string name="club_hint">Топы, викторина, бинго и кассета из вашей библиотеки.</string>
+    <string name="club_again">Новый набор</string>
 </resources>

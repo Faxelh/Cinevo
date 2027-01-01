@@ -185,7 +185,7 @@ class Discoveries(QWidget):
         for block in blocks:
             if block["kind"] != "story":
                 side = 0 if weights[0] <= weights[1] else 1
-                weights[side] += {"badges": 9, "titles": 2 + len(block.get("items") or []), "grid": 5, "bars": 4}.get(block["kind"], 3)
+                weights[side] += {"badges": 3 + 2 * -(-len(block.get("items") or []) // 4), "quiz": 5, "titles": 2 + len(block.get("items") or []), "grid": 5, "bars": 4}.get(block["kind"], 3)
                 columns[side].addWidget(self._card(block))
         for column in columns:
             column.addStretch(1)
@@ -250,6 +250,8 @@ class Discoveries(QWidget):
                 cell.setToolTip(f'{item["text"]} · {int(item["value"] * 100)} %')
                 grid.addWidget(cell, k // 4, k % 4)
             box.addLayout(grid)
+        elif kind == "quiz":
+            self._quiz(box, block)
         elif kind == "bars":
             box.addWidget(_Drawn("bars", block, 104))
         elif kind == "grid":
@@ -275,6 +277,28 @@ class Discoveries(QWidget):
         if block.get("note"):
             box.addWidget(_label(block["note"], "font-size:11px;", True))
         return card
+
+    def _quiz(self, box, block):
+        """Une réponse, puis la bonne s'allume."""
+        buttons, verdict = [], _label("", "font-weight:700;")
+        verdict.hide()
+
+        def answer(chosen):
+            for button, item in zip(buttons, block["items"]):
+                button.setEnabled(False)
+                if item["done"] or button is buttons[chosen]:
+                    button.setText(("✓   " if item["done"] else "✗   ") + button.text())
+                    button.setStyleSheet("text-align:left; padding:9px 12px; color:white; background:" + ("#16A34A" if item["done"] else "#DC2626"))
+            verdict.setText(block["labels"][0 if block["items"][chosen]["done"] else 1])
+            verdict.show()
+        for k, item in enumerate(block["items"]):
+            button = QPushButton(self.fontMetrics().elidedText(item["title"], Qt.TextElideMode.ElideRight, 340))
+            button.setToolTip(item["title"])
+            button.setStyleSheet("text-align:left; padding:9px 12px;")
+            button.clicked.connect(lambda _c=False, k=k: answer(k))
+            buttons.append(button)
+            box.addWidget(button)
+        box.addWidget(verdict)
 
     def _play(self, paths):
         import os
@@ -310,10 +334,10 @@ class Discoveries(QWidget):
 class Ideas(Discoveries):
     """« Idées du moment » : quoi lancer selon le temps libre (faxel.core.ideas), avec les mêmes cartes."""
 
-    def __init__(self, window, tv=False):
+    def __init__(self, window, tv=False, club=False):
         super().__init__(window, None)
         import random
-        self.tv = tv
+        self.tv, self.club = tv, club
         self.minutes, self.seed, self.asked = int(QSettings().value("ideaMinutes", 30) or 30), random.randint(1, 10 ** 6), 0
         bar = QFrame()
         bar.setObjectName("card")
@@ -334,6 +358,14 @@ class Ideas(Discoveries):
             timer = QTimer(self)
             timer.timeout.connect(self.refresh)
             timer.start(30_000)
+        if club:
+            name.setText(L("Classements, quiz, bingo et cassette, faits avec votre bibliothèque."))
+            name.setObjectName("subtitle")
+            again = QPushButton(L("Nouveau tirage"))
+            again.setObjectName("primary")
+            again.clicked.connect(self._again)
+            self.row.addWidget(again)
+            self.row.addStretch(1)
 
     def refresh(self):
         from ..suitcase import library_videos
@@ -350,7 +382,9 @@ class Ideas(Discoveries):
         self.asked += 1
         turn = self.asked
         engine.call_async("ideas", lambda result: turn == self.asked and self._found(result), videos=videos, songs=songs,
-                          events=[dict(e) for e in self.window_.space.journal.events], minutes=self.minutes, seed=self.seed, lang=i18n.code(), do="tv" if self.tv else "ideas")
+                          events=[dict(e) for e in self.window_.space.journal.events], minutes=self.minutes, seed=self.seed, lang=i18n.code(), do="tv" if self.tv else "club" if self.club else "ideas",
+                          days={k: dict(v) for k, v in self.window_.space.journal.days.items()},
+                          rated=[r.get("date") for r in self.window_.space.reviews.values() if r.get("stars")])
 
     def _found(self, result):
         if not self.buttons and result.get("times"):
@@ -381,10 +415,10 @@ class Ideas(Discoveries):
 
 
 class IdeasDialog(QDialog):
-    def __init__(self, window, tv=False):
+    def __init__(self, window, tv=False, club=False):
         super().__init__(window)
         from PySide6.QtWidgets import QScrollArea
-        self.setWindowTitle(L("Ma TV") if tv else L("Idées du moment"))
+        self.setWindowTitle(L("Ma TV") if tv else L("Jeux et tops") if club else L("Idées du moment"))
         self.resize(900, 720)
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
@@ -394,7 +428,7 @@ class IdeasDialog(QDialog):
         inside = QWidget()
         column = QVBoxLayout(inside)
         column.setContentsMargins(22, 20, 22, 20)
-        self.ideas = Ideas(window, tv)
+        self.ideas = Ideas(window, tv, club)
         column.addWidget(self.ideas)
         column.addStretch(1)
         scroll.setWidget(inside)

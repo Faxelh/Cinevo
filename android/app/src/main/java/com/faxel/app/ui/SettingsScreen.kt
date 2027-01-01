@@ -88,6 +88,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AddAPhoto
 import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.ui.layout.ContentScale
@@ -120,6 +121,7 @@ enum class SettingsPage(
     Stats(R.string.ms_stats, Icons.Rounded.Tune, Color(0xFF14B8A6), Space),
     Discover(R.string.di_title, Icons.Rounded.Tune, Color(0xFF14B8A6), Space),
     MyTv(R.string.tv_title, Icons.Rounded.PlayCircle, Color(0xFFEF4444), Space),
+    Club(R.string.club_title, Icons.Rounded.Star, Color(0xFFF59E0B), Space),
     Ideas(R.string.idea_title, Icons.Rounded.Tune, Color(0xFF14B8A6), Space),
     ShareCard(R.string.ms_card, Icons.Rounded.Person, Color(0xFF14B8A6), Space),
     Downloads(R.string.downloads, Icons.Rounded.Download, Color(0xFF14B8A6), detail = R.string.set_downloads_hint),
@@ -395,6 +397,7 @@ private fun PageContent(page: SettingsPage) {
             SettingsPage.Discover -> DiscoveriesPage()
             SettingsPage.Ideas -> IdeasPage()
             SettingsPage.MyTv -> IdeasPage(tv = true)
+            SettingsPage.Club -> IdeasPage(club = true)
             SettingsPage.ShareCard -> ShareCardPage()
             SettingsPage.Faq -> FaqPage()
             SettingsPage.Feedback -> FeedbackPage()

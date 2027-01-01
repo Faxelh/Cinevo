@@ -138,7 +138,7 @@ private fun playLive(context: android.content.Context, entries: List<Entry>, fro
 
 /** « Idées du moment » (ideas.py) : quoi lancer selon le temps libre. Avec [tv], « Ma TV » (channels.py). */
 @Composable
-fun IdeasPage(tv: Boolean = false) {
+fun IdeasPage(tv: Boolean = false, club: Boolean = false) {
     var minutes by remember { mutableIntStateOf(Prefs.prefs.getInt("ideaMinutes", 30)) }
     var seed by remember { mutableIntStateOf((1..1_000_000).random()) }
     var found by remember { mutableStateOf<JSONObject?>(null) }
@@ -157,13 +157,21 @@ fun IdeasPage(tv: Boolean = false) {
         MySpace.journal.events.forEach {
             events.put(JSONObject().put("path", it.path).put("title", it.title).put("video", it.video).put("start", it.start).put("seconds", it.seconds))
         }
-        val args = JSONObject().put("do", if (tv) "tv" else "ideas").put("videos", described(false)).put("songs", described(true)).put("events", events).put("minutes", minutes).put("seed", seed)
+        val days = JSONObject()
+        MySpace.journal.days.forEach { (day, time) -> days.put(day, JSONObject().put("video", time.video).put("audio", time.audio)) }
+        val rated = JSONArray()
+        MySpace.reviews.values.forEach { if (it.stars > 0) rated.put(it.date) }
+        val args = JSONObject().put("do", if (tv) "tv" else if (club) "club" else "ideas").put("days", days).put("rated", rated).put("videos", described(false)).put("songs", described(true)).put("events", events).put("minutes", minutes).put("seed", seed)
             .put("lang", (AppCompatDelegate.getApplicationLocales()[0] ?: Locale.getDefault()).language)
         val asked = minutes to seed
         Engine.fire("ideas", args) { result -> if (asked == minutes to seed && result.has("blocks")) found = result }
     }
     Column {
         if (tv) Box(Modifier.padding(horizontal = 18.dp, vertical = 8.dp)) { Hint(stringResource(R.string.tv_hint)) }
+        else if (club) Row(Modifier.padding(start = 18.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.weight(1f)) { Hint(stringResource(R.string.club_hint)) }
+            TextButton(onClick = { seed++ }) { Text(stringResource(R.string.club_again), fontWeight = FontWeight.Bold) }
+        }
         else ProCard {
             Text(stringResource(R.string.idea_time), color = Ink, fontSize = 17.sp, fontWeight = FontWeight.Bold)
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -241,6 +249,7 @@ private fun InsightCard(block: JSONObject) = ProCard {
             }
         }
         "badges" -> Badges(items)
+        "quiz" -> Quiz(block, items)
         "bars" -> Hours(block)
         "grid" -> Weeks(block.optJSONArray("cells"))
         "rows" -> items.forEach { item ->
@@ -267,6 +276,24 @@ private fun InsightCard(block: JSONObject) = ProCard {
     }
     if (block.optString("text").isNotEmpty()) Hint(block.optString("text"))
     if (block.optString("note").isNotEmpty()) Text(block.optString("note"), color = Muted, fontSize = 11.sp, lineHeight = 15.sp)
+}
+
+/** Une réponse, puis la bonne s'allume. */
+@Composable
+private fun Quiz(block: JSONObject, items: List<JSONObject>) {
+    var chosen by remember(block.optString("id")) { mutableIntStateOf(-1) }
+    items.forEachIndexed { k, item ->
+        val right = item.optBoolean("done")
+        val shown = chosen >= 0 && (right || k == chosen)
+        Text(
+            (if (!shown) "" else if (right) "✓  " else "✗  ") + item.optString("title"),
+            color = if (shown) Color.White else Ink, fontSize = 15.sp, lineHeight = 19.sp, fontWeight = FontWeight.Medium, maxLines = 2, overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
+                .background(if (!shown) Surface2 else if (right) Color(0xFF16A34A) else Color(0xFFDC2626))
+                .clickable(enabled = chosen < 0) { chosen = k }.padding(horizontal = 14.dp, vertical = 11.dp),
+        )
+    }
+    if (chosen in items.indices) Text(block.optJSONArray("labels")?.optString(if (items[chosen].optBoolean("done")) 0 else 1).orEmpty(), color = Ink, fontSize = 15.sp, fontWeight = FontWeight.Bold)
 }
 
 @Composable

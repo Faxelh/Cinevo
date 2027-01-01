@@ -127,6 +127,7 @@ final class IdeaCenter: ObservableObject {
     @Published var minutes = UserDefaults.standard.object(forKey: "ideaMinutes") as? Int ?? 30
     private var seed = Int.random(in: 1...1_000_000)
     var tv = false
+    var club = false
     private var asked = 0
 
     func refresh(_ model: AppModel, again: Bool = false) {
@@ -144,8 +145,10 @@ final class IdeaCenter: ObservableObject {
         let events = MySpace.shared.journal.events.map {
             ["path": MySpace.path($0.path), "title": $0.title, "video": $0.video, "start": $0.start, "seconds": $0.seconds] as [String: Any]
         }
+        let days = MySpace.shared.journal.days.mapValues { ["video": $0.video, "audio": $0.audio] }
+        let rated = MySpace.shared.reviews.values.filter { $0.stars > 0 }.map(\.date)
         PythonEngine.shared.run("ideas", ["videos": described(model.videos), "songs": described(model.songs), "events": events,
-                                          "minutes": minutes, "seed": seed, "do": tv ? "tv" : "ideas", "lang": Lang.code]) { [weak self] result in
+                                          "minutes": minutes, "seed": seed, "do": tv ? "tv" : club ? "club" : "ideas", "days": days, "rated": rated, "lang": Lang.code]) { [weak self] result in
             guard let self, turn == self.asked, let list = result["blocks"] as? [Any] else { return }
             self.blocks = list.compactMap { InsightBlock($0) }
             self.times = (result["times"] as? [[String: Any]] ?? []).compactMap { item in
@@ -160,18 +163,23 @@ struct DiscoveriesView: View {
     var ideas = false
     /// « Ma TV » (channels.py) : des chaînes qui tournent en continu.
     var tv = false
+    /// « Jeux et tops » (club.py) : classements, quiz, bingo, cassette…
+    var club = false
     private let tick = Timer.publish(every: 30, on: .main, in: .common).autoconnect()
     @StateObject private var maker = IdeaCenter()
     @EnvironmentObject private var model: AppModel
     @ObservedObject private var center = InsightCenter.shared
     @State private var story: InsightBlock?
     @State private var badge: InsightBlock.Item?
+    /// Réponses données au quiz : bloc → rang choisi.
+    @State private var answers: [String: Int] = [:]
 
     var body: some View {
         ScrollView {
             LazyVStack(spacing: 14) {
                 if ideas { ideaBar }
                 if tv { tvHint }
+                if club { clubBar }
                 if blocks.isEmpty { ProgressView().padding(.vertical, 80) }
                 ForEach(blocks) { block in
                     if block.kind == "story" { storyCard(block) } else { card(block) }
@@ -181,11 +189,12 @@ struct DiscoveriesView: View {
         }
         .background(Color(.systemGroupedBackground))
         .dockClearance()
-        .navigationTitle(tv ? L("Ma TV") : ideas ? L("Idées du moment") : L("Découvertes"))
+        .navigationTitle(tv ? L("Ma TV") : club ? L("Jeux et tops") : ideas ? L("Idées du moment") : L("Découvertes"))
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {
             maker.tv = tv
-            if ideas || tv { maker.refresh(model) } else { center.refresh() }
+            maker.club = club
+            if ideas || tv || club { maker.refresh(model) } else { center.refresh() }
         }
         .onReceive(tick) { _ in if tv { maker.refresh(model) } }
         .fullScreenCover(item: $story) { StoryView(pages: $0.items) }
@@ -194,11 +203,50 @@ struct DiscoveriesView: View {
         } message: { Text((badge?.detail ?? "") + " · \(Int((badge?.value ?? 0) * 100)) %") }
     }
 
-    private var blocks: [InsightBlock] { ideas || tv ? maker.blocks : center.blocks }
+    private var blocks: [InsightBlock] { ideas || tv || club ? maker.blocks : center.blocks }
 
     private var tvHint: some View {
         Text(L("Vos chaînes tournent en continu : lancez-en une, vous arrivez en plein programme. Touchez un titre pour le voir depuis le début."))
             .font(.ui(size: 14)).foregroundColor(.secondary).frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var clubBar: some View {
+        HStack(spacing: 12) {
+            Text(L("Classements, quiz, bingo et cassette, faits avec votre bibliothèque."))
+                .font(.ui(size: 14)).foregroundColor(.secondary).frame(maxWidth: .infinity, alignment: .leading)
+            Button {
+                answers = [:]
+                maker.refresh(model, again: true)
+            } label: {
+                Label(L("Nouveau tirage"), systemImage: "arrow.triangle.2.circlepath").font(.ui(size: 15, weight: .semibold))
+            }
+        }
+    }
+
+    /// Une réponse, puis la bonne s'allume.
+    private func quiz(_ block: InsightBlock) -> some View {
+        let chosen = answers[block.id]
+        return VStack(alignment: .leading, spacing: 8) {
+            ForEach(block.items) { item in
+                let shown = chosen != nil && (item.done || chosen == item.id)
+                Button { answers[block.id] = item.id } label: {
+                    HStack {
+                        Text(item.title).font(.ui(size: 15, weight: .medium)).multilineTextAlignment(.leading).lineLimit(2)
+                        Spacer(minLength: 8)
+                        if shown { Image(systemName: item.done ? "checkmark.circle.fill" : "xmark.circle.fill") }
+                    }
+                    .foregroundColor(shown ? .white : .primary)
+                    .padding(.horizontal, 14).padding(.vertical, 11)
+                    .background(shown ? (item.done ? Color.green : Color.red) : Color(.tertiarySystemFill), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .disabled(chosen != nil)
+            }
+            if let chosen, block.labels.count == 2, block.items.indices.contains(chosen) {
+                Text(block.labels[block.items[chosen].done ? 0 : 1]).font(.ui(size: 15, weight: .bold))
+            }
+        }
     }
 
     /// Le temps libre, puis « Autres idées ».
@@ -296,6 +344,8 @@ struct DiscoveriesView: View {
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: 4), spacing: 14) {
                 ForEach(block.items) { item in badgeCell(item) }
             }
+        case "quiz":
+            quiz(block)
         case "bars":
             bars(block)
         case "grid":

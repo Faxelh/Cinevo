@@ -2001,4 +2001,8 @@ let ES: [String: String] = [
     "Cinevo a repris en douceur": "Cinevo se ha recuperado",
     "Cinevo s'était fermé deux fois de suite à l'ouverture. Il repart de l'Accueil, sans rouvrir le dernier écran ni le dernier lien. Vos fichiers et vos réglages sont intacts.": "Cinevo se había cerrado dos veces seguidas al abrirse. Vuelve a empezar en Inicio, sin reabrir la última pantalla ni el último enlace. Sus archivos y ajustes están intactos.",
     "Copier le rapport": "Copiar el informe",
+    "Jeux et tops": "Juegos y listas",
+    "Hit-parade, quiz, bingo du mois, cassette": "Lista de éxitos, quiz, bingo del mes, casete",
+    "Classements, quiz, bingo et cassette, faits avec votre bibliothèque.": "Listas, quiz, bingo y casete, hechos con su biblioteca.",
+    "Nouveau tirage": "Nuevo sorteo",
 ]

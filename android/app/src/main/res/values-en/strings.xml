@@ -1514,4 +1514,8 @@
     <string name="start_title">Cinevo recovered</string>
     <string name="start_text">Cinevo had closed twice in a row while opening. It starts from Home, without reopening the last screen or link. Your files and settings are intact.</string>
     <string name="start_copy">Copy the report</string>
+    <string name="club_title">Games and charts</string>
+    <string name="club_text">Charts, quiz, monthly bingo, mixtape</string>
+    <string name="club_hint">Charts, quiz, bingo and mixtape, made from your library.</string>
+    <string name="club_again">New draw</string>
 </resources>

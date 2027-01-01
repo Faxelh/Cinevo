@@ -1,12 +1,48 @@
 [
   {
-    "date": "2027-01-01T07:12:35Z",
+    "date": "2027-01-01T07:43:24Z",
     "titre": "Nouveautés du 1er janvier",
     "titre_en": "What's new on January 1",
     "titre_es": "Novedades del 1 de enero",
     "titre_de": "Neu am 1. Januar",
     "titre_ru": "Новое 1 января",
     "items": [
+      {
+        "plateforme": "tous",
+        "texte": "Nouvelle page, Mon espace › Jeux et tops : 13 nouveautés faites avec votre bibliothèque, calculées sur l'appareil",
+        "en": "New page, My space › Games and charts: 13 new things made from your library, worked out on your device",
+        "es": "Página nueva, Mi espacio › Juegos y listas: 13 novedades hechas con su biblioteca, calculadas en el dispositivo",
+        "de": "Neue Seite, Mein Bereich › Spiele und Charts: 13 Neuheiten aus Ihrer Bibliothek, auf dem Gerät berechnet",
+        "ru": "Новая страница, Моё пространство › Игры и топы: 13 новинок из вашей библиотеки, всё считается на устройстве",
+        "date": "2027-01-01T07:43:24Z"
+      },
+      {
+        "plateforme": "tous",
+        "texte": "À jouer : un quiz sur vos titres, un bingo de 16 cases qui change chaque mois, et l'abécédaire, un titre à lire pour chaque lettre",
+        "en": "To play: a quiz about your titles, a 16-square bingo that changes every month, and the alphabet, one title to play for each letter",
+        "es": "Para jugar: un quiz sobre sus títulos, un bingo de 16 casillas que cambia cada mes y el abecedario, un título por cada letra",
+        "de": "Zum Spielen: ein Quiz über Ihre Titel, ein Bingo mit 16 Feldern, das jeden Monat wechselt, und das Alphabet mit einem Titel pro Buchstabe",
+        "ru": "Поиграть: викторина о вашей библиотеке, бинго на 16 клеток, новое каждый месяц, и алфавит — по названию на каждую букву",
+        "date": "2027-01-01T07:43:24Z"
+      },
+      {
+        "plateforme": "tous",
+        "texte": "À lancer : la cassette de 60 minutes avec ses deux faces, la machine à remonter le temps et la soirée spéciale d'un auteur",
+        "en": "To play back: a 60-minute mixtape with two sides, the time machine and a night devoted to one author",
+        "es": "Para reproducir: la casete de 60 minutos con sus dos caras, la máquina del tiempo y la noche especial de un autor",
+        "de": "Zum Abspielen: die 60-Minuten-Kassette mit zwei Seiten, die Zeitmaschine und der Abend eines Autors",
+        "ru": "Включить: 60-минутная кассета с двумя сторонами, машина времени и вечер одного автора",
+        "date": "2027-01-01T07:43:24Z"
+      },
+      {
+        "plateforme": "tous",
+        "texte": "À regarder : hit-parade de la semaine, auteurs préférés, cette semaine face à la précédente, semaine type, part de découvertes, et votre bibliothèque en chiffres et mois par mois",
+        "en": "To look at: chart of the week, favourite authors, this week against the last, your typical week, share of new finds, and your library in numbers and month by month",
+        "es": "Para mirar: lista de éxitos de la semana, autores favoritos, esta semana frente a la anterior, semana típica, parte de novedades, y su biblioteca en cifras y mes a mes",
+        "de": "Zum Ansehen: Hitparade der Woche, Lieblingsautoren, diese Woche gegen die letzte, typische Woche, Anteil an Neuem sowie Ihre Bibliothek in Zahlen und Monat für Monat",
+        "ru": "Посмотреть: хит-парад недели, любимые авторы, эта неделя против прошлой, обычная неделя, доля нового, а также библиотека в цифрах и по месяцам",
+        "date": "2027-01-01T07:43:24Z"
+      },
       {
         "plateforme": "tous",
         "texte": "Mon espace › Découvertes : le bilan du mois en images, du 1er au 7 de chaque mois. Celui de décembre vous attend, avec votre année 2026",

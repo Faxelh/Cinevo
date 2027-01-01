@@ -1514,4 +1514,8 @@
     <string name="start_title">Cinevo hat sich erholt</string>
     <string name="start_text">Cinevo hatte sich beim Öffnen zweimal hintereinander geschlossen. Es startet jetzt auf der Startseite, ohne den letzten Bildschirm oder Link. Ihre Dateien und Einstellungen sind unversehrt.</string>
     <string name="start_copy">Bericht kopieren</string>
+    <string name="club_title">Spiele und Charts</string>
+    <string name="club_text">Hitparade, Quiz, Monatsbingo, Kassette</string>
+    <string name="club_hint">Charts, Quiz, Bingo und Kassette aus Ihrer Bibliothek.</string>
+    <string name="club_again">Neu mischen</string>
 </resources>

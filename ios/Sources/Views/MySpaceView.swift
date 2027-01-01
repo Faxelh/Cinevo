@@ -87,6 +87,9 @@ struct MySpaceView: View {
                 NavigationLink(value: SettingsPage.tv) {
                     SpaceRow(icon: "tv.fill", title: L("Ma TV"), detail: L("Vos chaînes, faites avec votre bibliothèque"))
                 }
+                NavigationLink(value: SettingsPage.club) {
+                    SpaceRow(icon: "trophy.fill", title: L("Jeux et tops"), detail: L("Hit-parade, quiz, bingo du mois, cassette"))
+                }
                 NavigationLink(value: SettingsPage.ideas) {
                     SpaceRow(icon: "lightbulb.fill", title: L("Idées du moment"), detail: L("Quoi lancer, selon votre temps libre"))
                 }

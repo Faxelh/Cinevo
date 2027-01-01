@@ -2002,4 +2002,8 @@ let DE: [String: String] = [
     "Cinevo a repris en douceur": "Cinevo hat sich erholt",
     "Cinevo s'était fermé deux fois de suite à l'ouverture. Il repart de l'Accueil, sans rouvrir le dernier écran ni le dernier lien. Vos fichiers et vos réglages sont intacts.": "Cinevo hatte sich beim Öffnen zweimal hintereinander geschlossen. Es startet jetzt auf der Startseite, ohne den letzten Bildschirm oder Link. Ihre Dateien und Einstellungen sind unversehrt.",
     "Copier le rapport": "Bericht kopieren",
+    "Jeux et tops": "Spiele und Charts",
+    "Hit-parade, quiz, bingo du mois, cassette": "Hitparade, Quiz, Monatsbingo, Kassette",
+    "Classements, quiz, bingo et cassette, faits avec votre bibliothèque.": "Charts, Quiz, Bingo und Kassette aus Ihrer Bibliothek.",
+    "Nouveau tirage": "Neu mischen",
 ]

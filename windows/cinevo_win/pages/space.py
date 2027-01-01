@@ -539,6 +539,11 @@ class SpacePage(QWidget):
         channels.setToolTip(L("Vos chaînes, faites avec votre bibliothèque"))
         channels.clicked.connect(lambda _c=False: IdeasDialog(window, tv=True).open())
         line.addWidget(channels)
+        club = QPushButton("🏆   " + L("Jeux et tops"))
+        club.setObjectName("primary")
+        club.setToolTip(L("Hit-parade, quiz, bingo du mois, cassette"))
+        club.clicked.connect(lambda _c=False: IdeasDialog(window, club=True).open())
+        line.addWidget(club)
         layout.addLayout(line)
         self.progress = 0.0
         self.discover = Discoveries(window, self._level)
