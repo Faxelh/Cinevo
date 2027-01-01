@@ -1,12 +1,21 @@
 [
   {
-    "date": "2027-01-01T10:01:45Z",
+    "date": "2027-01-01T13:22:39Z",
     "titre": "Nouveautés du 1er janvier",
     "titre_en": "What's new on January 1",
     "titre_es": "Novedades del 1 de enero",
     "titre_de": "Neu am 1. Januar",
     "titre_ru": "Новое 1 января",
     "items": [
+      {
+        "plateforme": "ios",
+        "texte": "Navigateur : Cinevo annonce maintenant aux sites la vraie version de votre iPhone, et non plus iOS 17.5. Un site peut quand même demander une connexion",
+        "en": "Browser: Cinevo now tells sites your iPhone's real version instead of iOS 17.5. A site may still ask you to sign in",
+        "es": "Navegador: Cinevo indica ahora a los sitios la versión real de tu iPhone en lugar de iOS 17.5. Un sitio puede seguir pidiendo que inicies sesión",
+        "de": "Browser: Cinevo nennt Websites jetzt die echte Version Ihres iPhones statt iOS 17.5. Eine Website kann trotzdem eine Anmeldung verlangen",
+        "ru": "Браузер: Cinevo теперь сообщает сайтам настоящую версию iPhone, а не iOS 17.5. Сайт всё равно может попросить войти",
+        "date": "2027-01-01T13:22:39Z"
+      },
       {
         "plateforme": "tous",
         "texte": "Nouveau : mettez vos outils sur l'accueil et retirez ceux dont vous ne vous servez pas. Filigrane, extrait, IMC, photos à envoyer, valise, Ma TV, jeux… avec le bouton « Ajouter ou retirer un outil »",

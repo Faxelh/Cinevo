@@ -1175,6 +1175,7 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
             configuration = given
         } else {
             configuration = WKWebViewConfiguration()
+            configuration.applicationNameForUserAgent = BrowserModel.agentEnd
             configuration.allowsInlineMediaPlayback = true
             configuration.allowsPictureInPictureMediaPlayback = true
             // Les reels démarrent seuls, comme dans Safari ; sans cela certains restaient figés sur la première image.
@@ -1199,14 +1200,17 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
         let view = WKWebView(frame: .zero, configuration: configuration)
         view.allowsBackForwardNavigationGestures = true
         view.scrollView.contentInsetAdjustmentBehavior = .never
-        view.customUserAgent = BrowserModel.mobileAgent
         view.navigationDelegate = self
         view.uiDelegate = self
         return view
     }
 
-    static let mobileAgent = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 "
-        + "(KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1"
+    /// Fin de l'identité du navigateur ; le début est donné par iOS. Une version figée (iOS 17.5) ne correspondait plus
+    /// au téléphone : des sites affichaient une ancienne page ou se méfiaient.
+    static let agentEnd: String = {
+        let system = ProcessInfo.processInfo.operatingSystemVersion
+        return "Version/\(system.majorVersion).\(system.minorVersion) Mobile/15E148 Safari/604.1"
+    }()
     static let desktopAgent = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 "
         + "(KHTML, like Gecko) Version/17.5 Safari/605.1.15"
 
@@ -1217,7 +1221,7 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
     func toggleDesktopSite() {
         let tab = currentTab
         tab.desktop.toggle()
-        tab.webView.customUserAgent = tab.desktop ? Self.desktopAgent : Self.mobileAgent
+        tab.webView.customUserAgent = tab.desktop ? Self.desktopAgent : nil
         desktopMode = tab.desktop
         if tab.webView.url != nil { tab.webView.reload() }
     }
