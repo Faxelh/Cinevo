@@ -25,11 +25,33 @@ final class MySpace: ObservableObject {
     private init() {
         folder = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("MonEspace", isDirectory: true)
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        if let data = try? Data(contentsOf: folder.appendingPathComponent("journal.json")),
-           let known = try? JSONDecoder().decode(PlayJournal.self, from: data) { journal = known }
-        if let data = try? Data(contentsOf: folder.appendingPathComponent("notes.json")),
-           let known = try? JSONDecoder().decode([String: Review].self, from: data) { reviews = known }
+        if let known: PlayJournal = Self.load("journal.json", in: folder) { journal = known }
+        if let known: [String: Review] = Self.load("notes.json", in: folder) { reviews = known }
+        if journal.ledger == nil, !journal.events.isEmpty {
+            // Premier relevé : avec ce que l'historique sait encore.
+            var ledger = MonthLedger()
+            for event in journal.events where event.seconds >= 8 {
+                ledger.add(month: month(event), path: event.path, title: event.title, video: event.video, seconds: event.seconds, play: true)
+            }
+            journal.ledger = ledger
+        }
     }
+
+    /// Un fichier abîmé (batterie vide pendant l'écriture) ne fait rien perdre : la copie de la dernière ouverture reprend.
+    private static func load<Value: Decodable>(_ name: String, in folder: URL) -> Value? {
+        let file = folder.appendingPathComponent(name), copy = folder.appendingPathComponent(name + ".copie")
+        func read(_ url: URL) -> (Data, Value)? {
+            guard let data = try? Data(contentsOf: url), let value = try? JSONDecoder().decode(Value.self, from: data) else { return nil }
+            return (data, value)
+        }
+        if let (data, value) = read(file) {
+            try? data.write(to: copy, options: .atomic)
+            return value
+        }
+        return read(copy)?.1
+    }
+
+    private func month(_ event: PlayJournal.Event) -> String { String(day(Date(timeIntervalSince1970: event.start)).prefix(7)) }
 
     /// Le dossier de l'app change de place à chaque installation : on garde l'adresse à partir de « Documents ».
     static func key(_ path: String) -> String {
@@ -69,6 +91,7 @@ final class MySpace: ObservableObject {
 
     func forget(_ event: PlayJournal.Event) {
         journal.events.removeAll { $0.id == event.id }
+        journal.ledger?.forget(month: month(event), path: event.path, seconds: event.seconds)
         save()
     }
 

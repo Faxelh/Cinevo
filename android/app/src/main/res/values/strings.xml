@@ -1513,4 +1513,7 @@
     <string name="imc_over">Surpoids</string>
     <string name="imc_obese">Obésité</string>
     <string name="imc_range">Pour votre taille, la zone normale va de %1$s à %2$s.</string>
+    <string name="start_title">Cinevo a repris en douceur</string>
+    <string name="start_text">Cinevo s\'était fermé deux fois de suite à l\'ouverture. Il repart de l\'Accueil, sans rouvrir le dernier écran ni le dernier lien. Vos fichiers et vos réglages sont intacts.</string>
+    <string name="start_copy">Copier le rapport</string>
 </resources>

@@ -4,6 +4,7 @@ Tout reste sur l'ordinateur. Même calcul que PlayJournal.swift et PlayJournal.k
 import datetime
 import json
 import os
+import shutil
 import time
 
 from PySide6.QtCore import QObject, QSettings, Signal
@@ -11,11 +12,48 @@ from PySide6.QtCore import QObject, QSettings, Signal
 MOST = 400
 
 
+class MonthLedger:
+    """Les titres lus, mois par mois. L'historique ne garde que les 400 dernières lectures : sans ce relevé,
+    le bilan de l'année oublierait les premiers mois. Même calcul que MonthLedger.swift et MonthLedger.kt."""
+    TITLES, KEPT = 200, 25
+
+    def __init__(self, months=None):
+        self.months = {}         # « 2027-01 » → chemin → {"title", "video", "seconds", "plays"}
+        for month, titles in (months if isinstance(months, dict) else {}).items():
+            if isinstance(titles, dict):
+                self.months[month] = {path: t for path, t in titles.items() if isinstance(t, dict) and "title" in t
+                                      and isinstance(t.get("seconds"), (int, float)) and isinstance(t.get("plays"), int)}
+
+    def add(self, month, path, title, video, seconds, play):
+        titles = self.months.setdefault(month, {})
+        if path not in titles and len(titles) >= self.TITLES:        # mois plein : le moins lu laisse sa place
+            del titles[min(titles, key=lambda p: (titles[p]["seconds"], p))]
+        item = titles.setdefault(path, {"title": title, "video": video, "seconds": 0.0, "plays": 0})
+        item["seconds"] += seconds
+        item["plays"] += bool(play)
+        if len(self.months) > self.KEPT:
+            del self.months[min(self.months)]
+
+    def forget(self, month, path, seconds):
+        """Une lecture retirée de l'historique disparaît aussi du bilan."""
+        item = self.months.get(month, {}).get(path)
+        if item:
+            item["seconds"] -= seconds
+            item["plays"] -= 1
+            if item["plays"] <= 0 or item["seconds"] < 8:
+                del self.months[month][path]
+
+
+def month_of(event):
+    return datetime.datetime.fromtimestamp(event["start"]).strftime("%Y-%m")
+
+
 class PlayJournal:
     def __init__(self):
         self.events = []         # du plus récent au plus ancien : {"path", "title", "video", "start", "seconds"}
         self.days = {}           # « 2026-12-25 » → {"video": s, "audio": s}
         self.video = self.audio = 0.0
+        self.ledger = MonthLedger()
         self._last = 0.0
 
     def touch(self, path, title, video, now, day):
@@ -28,7 +66,10 @@ class PlayJournal:
             if gap > 6:                      # une pause : elle ne compte pas
                 return
             kind = "video" if video else "audio"
+            before = current["seconds"]
             current["seconds"] += gap
+            if before + gap >= 8:            # compté à partir de 8 secondes, comme dans l'historique
+                self.ledger.add(day[:7], path, title, video, before + gap if before < 8 else gap, before < 8)
             self.days.setdefault(day, {"video": 0.0, "audio": 0.0})[kind] += gap
             setattr(self, kind, getattr(self, kind) + gap)
             return
@@ -81,6 +122,11 @@ class Space(QObject):
             self.journal.events = [e for e in data.get("events", []) if isinstance(e, dict) and "path" in e and "seconds" in e]
             self.journal.days = data.get("days", {})
             self.journal.video, self.journal.audio = data.get("video", 0.0), data.get("audio", 0.0)
+            self.journal.ledger = MonthLedger(data.get("months"))
+            if "months" not in data:         # premier relevé : avec ce que l'historique sait encore
+                for event in self.journal.events:
+                    if event["seconds"] >= 8:
+                        self.journal.ledger.add(month_of(event), event["path"], event.get("title") or "", bool(event.get("video")), event["seconds"], True)
         data = self._read("notes.json")
         if isinstance(data, dict):
             self.reviews = data
@@ -90,11 +136,23 @@ class Space(QObject):
         return QSettings().value("keepHistory", True, type=bool)
 
     def _read(self, name):
-        try:
-            with open(os.path.join(self.folder, name), encoding="utf-8") as file:
-                return json.load(file)
-        except (OSError, ValueError):
-            return None
+        """Un fichier abîmé (coupure pendant l'écriture) ne fait rien perdre : la copie de la dernière ouverture reprend."""
+        path = os.path.join(self.folder, name)
+        for place in (path, path + ".copie"):
+            try:
+                with open(place, encoding="utf-8") as file:
+                    data = json.load(file)
+            except (OSError, ValueError):
+                continue
+            if not isinstance(data, dict):
+                continue
+            if place == path:
+                try:
+                    shutil.copyfile(path, path + ".copie")
+                except OSError:
+                    pass
+            return data
+        return None
 
     def _write(self, name, data):
         try:
@@ -118,11 +176,12 @@ class Space(QObject):
     def save(self):
         self._saved = time.time()
         j = self.journal
-        self._write("journal.json", {"events": j.events, "days": j.days, "video": j.video, "audio": j.audio})
+        self._write("journal.json", {"events": j.events, "days": j.days, "video": j.video, "audio": j.audio, "months": j.ledger.months})
 
     def forget(self, event):
         if event in self.journal.events:
             self.journal.events.remove(event)
+            self.journal.ledger.forget(month_of(event), event["path"], event["seconds"])
             self.save()
             self.changed.emit()
 

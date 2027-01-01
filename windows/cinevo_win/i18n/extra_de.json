@@ -380,5 +380,6 @@
 "Ouvrir la corbeille": "Papierkorb öffnen",
 "Mettre {count} fichier(s) à la corbeille ? Ils y restent 30 jours.": "{count} Datei(en) in den Papierkorb legen? Sie bleiben dort 30 Tage.",
 "Effacer {count} fichier(s) ? Cette action est définitive.": "{count} Datei(en) löschen? Das kann nicht rückgängig gemacht werden.",
-"Toujours demander : vidéo ou son ?": "Immer fragen: Video oder Ton?"
+"Toujours demander : vidéo ou son ?": "Immer fragen: Video oder Ton?",
+"Cinevo s'était fermé deux fois de suite à l'ouverture. Cette fois, il s'ouvre sans l'accélération graphique du navigateur. Vos fichiers et vos réglages sont intacts.": "Cinevo hatte sich beim Öffnen zweimal hintereinander geschlossen. Diesmal öffnet es sich ohne die Grafikbeschleunigung des Browsers. Ihre Dateien und Einstellungen sind unversehrt."
 }

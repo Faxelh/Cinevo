@@ -9,6 +9,14 @@ import math
 
 LANGS = ("fr", "en", "es", "de", "ru")
 GOALS = (15, 30, 60, 90, 120)
+YEAR_GOALS = (25, 50, 100, 200)          # heures
+MONTHS = (
+    ("janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"),
+    ("January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"),
+    ("enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"),
+    ("Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"),
+    ("январь", "февраль", "март", "апрель", "май", "июнь", "июль", "август", "сентябрь", "октябрь", "ноябрь", "декабрь"),
+)
 
 # clé : (français, anglais, espagnol, allemand, russe)
 TEXTS = {
@@ -76,6 +84,19 @@ TEXTS = {
     "s_day": ("Votre plus grosse journée", "Your biggest day", "Tu mayor día", "Dein stärkster Tag", "Ваш самый активный день"),
     "s_titles": ("titres différents", "different titles", "títulos distintos", "verschiedene Titel", "разных названий"),
     "s_end": ("Merci d'avoir passé cette année avec Cinevo.", "Thank you for spending this year with Cinevo.", "Gracias por pasar este año con Cinevo.", "Danke für dieses Jahr mit Cinevo.", "Спасибо, что провели этот год с Cinevo."),
+    "month": ("Bilan : {m} {y}", "Recap: {m} {y}", "Resumen: {m} {y}", "Rückblick: {m} {y}", "Итоги: {m} {y}"),
+    "month_t": ("Votre mois en images, visible jusqu'au 7.", "Your month, page by page, until the 7th.", "Tu mes, página a página, hasta el día 7.", "Dein Monat zum Durchblättern, bis zum 7.", "Итоги месяца, доступны до 7-го числа."),
+    "m_song": ("Votre morceau du mois", "Your song of the month", "Tu canción del mes", "Dein Song des Monats", "Ваш трек месяца"),
+    "m_video": ("Votre vidéo du mois", "Your video of the month", "Tu vídeo del mes", "Dein Video des Monats", "Ваше видео месяца"),
+    "m_days": ("jours avec Cinevo", "days with Cinevo", "días con Cinevo", "Tage mit Cinevo", "дней с Cinevo"),
+    "m_end": ("Un nouveau mois commence. Bonne écoute !", "A new month begins. Enjoy!", "Empieza un nuevo mes. ¡Disfruta!", "Ein neuer Monat beginnt. Viel Spaß!", "Начинается новый месяц. Приятного прослушивания!"),
+    "year": ("Votre objectif {y}", "Your {y} goal", "Tu objetivo de {y}", "Dein Ziel für {y}", "Ваша цель на {y} год"),
+    "year_new": ("Combien d'heures de musique et de vidéos cette année ? À vous de choisir.", "How many hours of music and video this year? You choose.", "¿Cuántas horas de música y vídeo este año? Tú eliges.", "Wie viele Stunden Musik und Video dieses Jahr? Du entscheidest.", "Сколько часов музыки и видео в этом году? Решать вам."),
+    "year_pace": ("À ce rythme, environ {n} h à la fin de l'année.", "At this pace, about {n} h by the end of the year.", "A este ritmo, unas {n} h a final de año.", "In diesem Tempo etwa {n} Std. bis Jahresende.", "В таком темпе к концу года будет около {n} ч."),
+    "year_done": ("Objectif de l'année atteint !", "Yearly goal reached!", "¡Objetivo del año cumplido!", "Jahresziel erreicht!", "Цель года достигнута!"),
+    "hours_n": ("{n} h", "{n} h", "{n} h", "{n} Std.", "{n} ч"),
+    "months": ("Mois par mois", "Month by month", "Mes a mes", "Monat für Monat", "По месяцам"),
+    "months_t": ("Votre meilleur mois : {m} {y}, {t}.", "Your best month: {m} {y}, {t}.", "Tu mejor mes: {m} {y}, {t}.", "Dein bester Monat: {m} {y}, {t}.", "Лучший месяц: {m} {y}, {t}."),
     "less": ("moins d'une minute", "less than a minute", "menos de un minuto", "weniger als eine Minute", "меньше минуты"),
     "min": ("{n} min", "{n} min", "{n} min", "{n} Min.", "{n} мин"),
     "hour": ("{h} h {m} min", "{h} h {m} min", "{h} h {m} min", "{h} Std. {m} Min.", "{h} ч {m} мин"),
@@ -244,27 +265,103 @@ def _persona(say, events, groups):
     return {"id": "persona", "icon": "person", "kind": "text", "title": say("persona"), "big": emoji + "  " + say("p_" + name), "text": say("p_" + name + "_t")}
 
 
+def _ledger(months):
+    """Relevé mois par mois envoyé par l'app : (année, mois) → titres, comme _group."""
+    out = {}
+    for key, titles in (months.items() if isinstance(months, dict) else ()):
+        try:
+            first = datetime.date.fromisoformat(f"{key}-01")
+        except ValueError:
+            continue
+        for path, item in (titles.items() if isinstance(titles, dict) else ()):
+            seconds, title = _number(item.get("seconds")) if isinstance(item, dict) else 0, ""
+            if seconds >= 8:
+                title = " ".join(str(item.get("title") or "").split())
+            if title:
+                out.setdefault((first.year, first.month), {})[str(path)] = {
+                    "path": str(path), "title": title, "video": bool(item.get("video")), "seconds": seconds, "plays": max(1, int(_number(item.get("plays"))))}
+    return out
+
+
+def _merged(lists):
+    out = {}
+    for titles in lists:
+        for path, item in titles.items():
+            known = out.setdefault(path, {**item, "seconds": 0.0, "plays": 0})
+            known["seconds"] += item["seconds"]
+            known["plays"] += item["plays"]
+    return out
+
+
+def _bests(say, groups, song, video):
+    pages = []
+    for is_video, emoji, key in ((False, "🎵", song), (True, "🎬", video)):
+        best = max((g for g in groups.values() if g["video"] == is_video), key=lambda g: g["seconds"], default=None)
+        if best:
+            pages.append({"emoji": emoji, "big": best["title"], "small": say(key) + " · " + say.spent(best["seconds"])})
+    return pages
+
+
+def _month(say, ledger, days, now):
+    """Le bilan du mois qui vient de finir, pendant la première semaine du suivant."""
+    if now.day > 7:
+        return None
+    last = now.date().replace(day=1) - datetime.timedelta(days=1)
+    totals = {day: total for day, total in days.items() if (day.year, day.month) == (last.year, last.month)}
+    groups = ledger.get((last.year, last.month)) or {}
+    if not groups or sum(totals.values()) < 600:
+        return None
+    name = say("month", m=MONTHS[say.k][last.month - 1], y=last.year)
+    best = max(totals, key=totals.get)
+    pages = [{"emoji": "🗓️", "big": say.spent(sum(totals.values())), "small": say("s_total")},
+             {"emoji": "🎯", "big": str(len(groups)), "small": say("s_titles")}, *_bests(say, groups, "m_song", "m_video"),
+             {"emoji": "🔥", "big": str(sum(1 for t in totals.values() if t >= 60)), "small": say("m_days")},
+             {"emoji": "📅", "big": _date(best), "small": say("r_day") + " · " + say.spent(totals[best])},
+             {"emoji": "🌱", "big": name, "small": say("m_end")}]
+    return {"id": "month", "icon": "calendar", "kind": "story", "title": name, "text": say("month_t"), "pages": pages}
+
+
+def _year(say, days, wanted, today):
+    """L'objectif de l'année, en heures, et où mène le rythme actuel."""
+    goal = min(YEAR_GOALS, key=lambda g: abs(g - wanted))
+    done = sum(total for day, total in days.items() if day.year == today.year and day <= today)
+    passed, length = today.timetuple().tm_yday, datetime.date(today.year, 12, 31).timetuple().tm_yday
+    text = say("year_done") if done >= goal * 3600 else say("year_new") if passed < 14 or done < 600 else say("year_pace", n=max(1, round(done / passed * length / 3600)))
+    return {"id": "year", "icon": "target", "kind": "goal", "title": say("year", y=today.year), "big": say.spent(done), "goal": goal, "choices": list(YEAR_GOALS),
+            "labels": [say("hours_n", n=g) for g in YEAR_GOALS], "value": round(min(1.0, done / 3600 / goal), 3), "text": text}
+
+
+def _months(say, days, today):
+    """Les douze derniers mois, côte à côte."""
+    names = [divmod(today.year * 12 + today.month - 1 - back, 12) for back in range(11, -1, -1)]
+    values = [sum(total for day, total in days.items() if (day.year, day.month - 1) == name) for name in names]
+    if sum(value >= 60 for value in values) < 2:
+        return None
+    peak = values.index(max(values))
+    return {"id": "months", "icon": "calendar", "kind": "bars", "title": say("months"), "values": [round(value / 60, 1) for value in values], "peak": peak,
+            "text": say("months_t", m=MONTHS[say.k][names[peak][1]], y=names[peak][0], t=say.spent(values[peak])),
+            "labels": [MONTHS[say.k][month][:3] for _, month in names[::3]]}
+
+
 def _date(day):
     return day.strftime("%d/%m/%Y")
 
 
-def _story(say, events, days, now):
+def _story(say, events, ledger, days, now):
     """Le bilan de l'année ; en janvier, encore celui de l'année qui vient de finir."""
     year = now.year - 1 if now.month == 1 else now.year
     mine = [e for e in events if e["when"].year == year]
     totals = {day: total for day, total in days.items() if day.year == year}
-    if not mine or sum(totals.values()) < 600:
+    # Le relevé va plus loin que l'historique, qui s'arrête aux 400 dernières lectures.
+    groups = _merged(titles for (y, _m), titles in ledger.items() if y == year) or _group(mine)
+    if not groups or sum(totals.values()) < 600:
         return None
-    groups = _group(mine)
     pages = [{"emoji": "✨", "big": say.spent(sum(totals.values())), "small": say("s_total")},
              {"emoji": "🎯", "big": str(len(groups)), "small": say("s_titles")}]
-    for video, emoji, key in ((False, "🎵", "s_song"), (True, "🎬", "s_video")):
-        best = max((g for g in groups.values() if g["video"] == video), key=lambda g: g["seconds"], default=None)
-        if best:
-            pages.append({"emoji": emoji, "big": best["title"], "small": say(key) + " · " + say.spent(best["seconds"])})
+    pages += _bests(say, groups, "s_song", "s_video")
     day = max(totals, key=totals.get)
     pages.append({"emoji": "📅", "big": _date(day), "small": say("s_day") + " · " + say.spent(totals[day])})
-    persona = _persona(say, mine, groups)
+    persona = _persona(say, mine, _group(mine))
     if persona:
         pages.append({"emoji": persona["big"].split("  ")[0], "big": persona["big"].split("  ")[1], "small": persona["text"]})
     pages.append({"emoji": "💚", "big": say("story", y=year), "small": say("s_end")})
@@ -297,9 +394,8 @@ def build(args, now=None):
     active = sum(1 for value in days.values() if value >= 60)
     blocks = []
 
-    story = _story(say, events, days, now)
-    if story:
-        blocks.append(story)
+    ledger = _ledger(args.get("months"))
+    blocks += [story for story in (_story(say, events, ledger, days, now), _month(say, ledger, days, now)) if story]
 
     # Niveau n atteint à 30·n·(n−1) points : de plus en plus long, jamais bloqué.
     points = int(total // 60) + 10 * active + 20 * sum(1 for r in reviews if r["stars"])
@@ -316,6 +412,7 @@ def build(args, now=None):
     blocks.append({"id": "goal", "icon": "target", "kind": "goal", "title": say("goal"), "big": say.spent(done), "goal": goal, "choices": list(GOALS),
                    "labels": [say("min", n=g) for g in GOALS], "value": round(min(1.0, done / 60 / goal), 3),
                    "text": say("goal_done") if done >= goal * 60 else say("goal_left", t=say.spent(math.ceil((goal * 60 - done) / 60) * 60))})
+    blocks.append(_year(say, days, int(_number(args.get("yearGoal"))) or 100, today))
     blocks.append(_challenge(say, events, reviews, now))
     blocks.append(_badges(say, events, groups, days, total, best, reviews))
 
@@ -355,6 +452,9 @@ def build(args, now=None):
         peak = hours.index(max(hours))
         blocks.append({"id": "clock", "icon": "clock", "kind": "bars", "title": say("clock"), "text": say("clock_peak", h=peak),
                        "values": [round(value / 60, 1) for value in hours], "labels": ["0", "6", "12", "18"], "peak": peak})
+    months = _months(say, days, today)
+    if months:
+        blocks.append(months)
     if days:
         monday = today - datetime.timedelta(days=today.weekday() + 77)
         cells = []

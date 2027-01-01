@@ -1998,4 +1998,7 @@ let ES: [String: String] = [
     "Obésité": "Obesidad",
     "Pour votre taille, la zone normale va de {low} à {high}.": "Para su altura, la zona normal va de {low} a {high}.",
     "Unités": "Unidades",
+    "Cinevo a repris en douceur": "Cinevo se ha recuperado",
+    "Cinevo s'était fermé deux fois de suite à l'ouverture. Il repart de l'Accueil, sans rouvrir le dernier écran ni le dernier lien. Vos fichiers et vos réglages sont intacts.": "Cinevo se había cerrado dos veces seguidas al abrirse. Vuelve a empezar en Inicio, sin reabrir la última pantalla ni el último enlace. Sus archivos y ajustes están intactos.",
+    "Copier le rapport": "Copiar el informe",
 ]

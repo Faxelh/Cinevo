@@ -44,6 +44,7 @@ for _ in 0..<100 { _ = SignatureDate.read(good) }
 print("lecture : \(Int(Date().timeIntervalSince(start) * 10_000)) µs en moyenne")
 kidsTests()
 voiceTests()
+ledgerTests()
 if CommandLine.arguments.count > 1, let cases = try? String(contentsOfFile: CommandLine.arguments[1] + "/recall.txt", encoding: .utf8) {
     recallTests(cases)
     sweepTests()

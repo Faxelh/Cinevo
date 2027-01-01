@@ -13,6 +13,7 @@ struct FaxelApp: App {
     @Environment(\.scenePhase) private var scenePhase
 
     init() {
+        StartGuard.begin()
         // « Faxel » était le nom de départ pour tout le monde : chacun retrouve le sien, ou aucun.
         if !UserDefaults.standard.bool(forKey: "ownNameOnly") {
             UserDefaults.standard.set(true, forKey: "ownNameOnly")
@@ -62,7 +63,10 @@ struct FaxelApp: App {
                 }
                 .onChange(of: scenePhase) { phase in
                     model.scenePhaseChanged(phase)
-                    if phase == .background { browser.exportCookies() }
+                    if phase == .background {
+                        browser.exportCookies()
+                        StartGuard.calm()
+                    }
                 }
                 .onChange(of: language) { _ in
                     model.setEngineLanguage()
@@ -92,6 +96,11 @@ struct FaxelApp: App {
                     }
                 }
                 .updatePrompt()
+                .modifier(StartNotice())
+                .task {
+                    try? await Task.sleep(nanoseconds: 20_000_000_000)
+                    if !Task.isCancelled { StartGuard.calm() }
+                }
             }
         }
     }

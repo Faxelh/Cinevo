@@ -22,7 +22,9 @@ class MainActivity : AppCompatActivity() {
     private val askPermissions = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {}
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
+        // Ouverture protégée : ni l'écran ni le lien d'avant ne sont repris.
+        val guarded = com.faxel.app.data.StartGuard.safe && savedInstanceState != null && com.faxel.app.data.StartGuard.notice
+        super.onCreate(if (guarded) null else savedInstanceState)
         enableEdgeToEdge()
         AudioConnection.connect(this)
         val wanted = mutableListOf<String>()
@@ -30,7 +32,7 @@ class MainActivity : AppCompatActivity() {
         if (Build.VERSION.SDK_INT < 30) wanted += Manifest.permission.WRITE_EXTERNAL_STORAGE
         if (wanted.isNotEmpty() && savedInstanceState == null) askPermissions.launch(wanted.toTypedArray())
         com.faxel.app.data.KidsSpace.load(this)
-        handle(intent)
+        if (!com.faxel.app.data.StartGuard.notice) handle(intent)
         setContent {
             FaxelTheme {
                 // L'Espace enfant prend la place de l'app : rien d'elle n'est dessous.

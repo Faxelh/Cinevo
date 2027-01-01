@@ -1511,4 +1511,7 @@
     <string name="imc_over">Übergewicht</string>
     <string name="imc_obese">Adipositas</string>
     <string name="imc_range">Für Ihre Größe reicht der Normalbereich von %1$s bis %2$s.</string>
+    <string name="start_title">Cinevo hat sich erholt</string>
+    <string name="start_text">Cinevo hatte sich beim Öffnen zweimal hintereinander geschlossen. Es startet jetzt auf der Startseite, ohne den letzten Bildschirm oder Link. Ihre Dateien und Einstellungen sind unversehrt.</string>
+    <string name="start_copy">Bericht kopieren</string>
 </resources>

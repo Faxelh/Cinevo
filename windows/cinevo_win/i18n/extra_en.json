@@ -380,5 +380,6 @@
 "Ouvrir la corbeille": "Open trash",
 "Mettre {count} fichier(s) à la corbeille ? Ils y restent 30 jours.": "Move {count} file(s) to the trash? They stay there for 30 days.",
 "Effacer {count} fichier(s) ? Cette action est définitive.": "Erase {count} file(s)? This can't be undone.",
-"Toujours demander : vidéo ou son ?": "Always ask: video or audio?"
+"Toujours demander : vidéo ou son ?": "Always ask: video or audio?",
+"Cinevo s'était fermé deux fois de suite à l'ouverture. Cette fois, il s'ouvre sans l'accélération graphique du navigateur. Vos fichiers et vos réglages sont intacts.": "Cinevo had closed twice in a row while opening. This time it opens without the browser's graphics acceleration. Your files and settings are intact."
 }

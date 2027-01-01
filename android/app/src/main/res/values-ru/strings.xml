@@ -1511,4 +1511,7 @@
     <string name="imc_over">Избыточный вес</string>
     <string name="imc_obese">Ожирение</string>
     <string name="imc_range">Для вашего роста норма — от %1$s до %2$s.</string>
+    <string name="start_title">Cinevo восстановился</string>
+    <string name="start_text">Cinevo дважды подряд закрылся при запуске. Теперь он открывается с Главной, без последнего экрана и ссылки. Ваши файлы и настройки в сохранности.</string>
+    <string name="start_copy">Скопировать отчёт</string>
 </resources>

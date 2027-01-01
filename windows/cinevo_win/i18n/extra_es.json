@@ -380,5 +380,6 @@
 "Ouvrir la corbeille": "Abrir la papelera",
 "Mettre {count} fichier(s) à la corbeille ? Ils y restent 30 jours.": "¿Mover {count} archivo(s) a la papelera? Se quedan 30 días.",
 "Effacer {count} fichier(s) ? Cette action est définitive.": "¿Borrar {count} archivo(s)? No se puede deshacer.",
-"Toujours demander : vidéo ou son ?": "Preguntar siempre: ¿vídeo o sonido?"
+"Toujours demander : vidéo ou son ?": "Preguntar siempre: ¿vídeo o sonido?",
+"Cinevo s'était fermé deux fois de suite à l'ouverture. Cette fois, il s'ouvre sans l'accélération graphique du navigateur. Vos fichiers et vos réglages sont intacts.": "Cinevo se había cerrado dos veces seguidas al abrirse. Esta vez se abre sin la aceleración gráfica del navegador. Sus archivos y ajustes están intactos."
 }

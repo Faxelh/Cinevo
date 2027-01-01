@@ -28,9 +28,11 @@ struct PlayJournal: Codable, Equatable {
     var days: [String: Day] = [:]
     var video = 0.0
     var audio = 0.0
+    /// Relevé mois par mois, pour les bilans ; absent des anciens journaux.
+    var ledger: MonthLedger?
     private var last = 0.0
 
-    private enum CodingKeys: String, CodingKey { case events, days, video, audio }
+    private enum CodingKeys: String, CodingKey { case events, days, video, audio, ledger }
 
     /// Appelé régulièrement pendant la lecture (au moins toutes les cinq secondes). `now` : secondes depuis 1970.
     mutating func touch(path: String, title: String, isVideo: Bool, now: Double, day: String) {
@@ -39,7 +41,13 @@ struct PlayJournal: Codable, Equatable {
             if gap < 1 { return }
             last = now
             guard gap <= 6 else { return }            // une pause : elle ne compte pas
+            let before = events[0].seconds
             events[0].seconds += gap
+            // Compté à partir de 8 secondes, comme dans l'historique.
+            if before + gap >= 8 {
+                if ledger == nil { ledger = MonthLedger() }
+                ledger?.add(month: String(day.prefix(7)), path: path, title: title, video: isVideo, seconds: before < 8 ? before + gap : gap, play: before < 8)
+            }
             if isVideo { video += gap; days[day, default: Day()].video += gap } else { audio += gap; days[day, default: Day()].audio += gap }
             return
         }

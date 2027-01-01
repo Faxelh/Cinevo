@@ -13,6 +13,7 @@ import com.faxel.app.engine.Engine
 class FaxelApplication : Application(), ImageLoaderFactory {
     override fun onCreate() {
         super.onCreate()
+        com.faxel.app.data.StartGuard.install(this)
         Prefs.init(this)
         com.faxel.app.data.MySpace.init(this)
         com.faxel.app.data.LyricsStore.init(this)

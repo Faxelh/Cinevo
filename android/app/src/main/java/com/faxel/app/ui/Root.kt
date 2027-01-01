@@ -355,6 +355,7 @@ fun FaxelRoot() {
     }
 
     StorageAccessDialog()
+    StartNotice()
     com.faxel.app.update.UpdateCheck()
     SeasonWishes(busy = VideoState.open || audioOpen)
 }
@@ -388,6 +389,28 @@ private fun DockIcon(icon: ImageVector, selected: Boolean, label: String, modifi
 }
 
 /** Au premier lancement : proposer le dossier « Faxel » visible dans tout le téléphone. */
+/** Après deux plantages de suite à l'ouverture (StartGuard). */
+@Composable
+private fun StartNotice() {
+    val guard = com.faxel.app.data.StartGuard
+    if (!guard.notice) return
+    val context = LocalContext.current
+    val details = remember { guard.details() }
+    AlertDialog(
+        onDismissRequest = { guard.notice = false },
+        title = { Text(stringResource(R.string.start_title)) },
+        text = { Text(stringResource(R.string.start_text)) },
+        confirmButton = { TextButton(onClick = { guard.notice = false }) { Text(stringResource(R.string.ok)) } },
+        dismissButton = {
+            if (details != null) TextButton(onClick = {
+                guard.notice = false
+                (context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as? android.content.ClipboardManager)
+                    ?.setPrimaryClip(android.content.ClipData.newPlainText("Cinevo", details))
+            }) { Text(stringResource(R.string.start_copy)) }
+        },
+    )
+}
+
 @Composable
 private fun StorageAccessDialog() {
     val context = LocalContext.current

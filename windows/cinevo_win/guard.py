@@ -49,6 +49,40 @@ class SingleInstance(QObject):
         self.activated.emit()
 
 
+class StartGuard:
+    """Démarrage protégé : si Cinevo s'est fermé deux fois de suite juste après l'ouverture, la troisième repart
+    sans l'accélération graphique du navigateur ni la place de la fenêtre, causes les plus fréquentes."""
+    KEY = "startPending"
+
+    def __init__(self):
+        from PySide6.QtCore import QSettings
+        self.settings = QSettings()
+        self.pending = int(self.settings.value(self.KEY, 0) or 0)
+        self.safe = self.pending >= 2
+        if self.safe:
+            flags = os.environ.get("QTWEBENGINE_CHROMIUM_FLAGS", "")
+            os.environ["QTWEBENGINE_CHROMIUM_FLAGS"] = (flags + " --disable-gpu --disable-gpu-compositing").strip()
+            self.settings.remove("geometry")
+
+    def begin(self):
+        self.settings.setValue(self.KEY, 1 if self.safe else self.pending + 1)
+        self.settings.sync()
+
+    def calm(self):
+        """Tout va bien : ouvert depuis assez longtemps, ou fermé normalement."""
+        self.settings.setValue(self.KEY, 0)
+        self.settings.sync()
+
+    @staticmethod
+    def details():
+        from .engine import data_dir
+        try:
+            with open(os.path.join(data_dir(), "plantages.txt"), encoding="utf-8", errors="replace") as file:
+                return file.read()[-20_000:].strip()
+        except OSError:
+            return ""
+
+
 def install_logs():
     """Une erreur dans un bouton est notée dans plantages.txt au lieu de disparaître."""
     global _crash_file

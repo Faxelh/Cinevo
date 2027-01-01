@@ -35,7 +35,7 @@ class Insights(unittest.TestCase):
 
     def test_empty(self):
         result, b = self.blocks(lang="fr")
-        self.assertEqual([x["id"] for x in result["blocks"]], ["level", "goal", "challenge", "badges"])
+        self.assertEqual([x["id"] for x in result["blocks"]], ["level", "goal", "year", "challenge", "badges"])
         self.assertEqual(result["level"]["level"], 1)
         self.assertFalse(any(i["done"] for i in b["badges"]["items"]))
 
@@ -67,6 +67,31 @@ class Insights(unittest.TestCase):
             self.assertTrue(0 <= head["value"] < 1, head)
             last = head["level"]
 
+    def test_year_story_goes_beyond_the_last_plays(self):
+        """L'historique ne sait plus rien de mars, le relevé si."""
+        now = datetime.datetime(2027, 1, 1, 10)
+        months = {"2026-03": {"m": {"title": "Mars", "video": False, "seconds": 90000, "plays": 400}},
+                  "2026-12": {"d": {"title": "Décembre", "video": False, "seconds": 900, "plays": 3}, "v": {"title": "Film", "video": True, "seconds": 5000, "plays": 1}}}
+        days = {"2026-03-10": {"audio": 90000}, "2026-12-20": {"audio": 900, "video": 5000}}
+        events = [{"path": "d", "title": "Décembre", "video": False, "start": datetime.datetime(2026, 12, 20, 9).timestamp(), "seconds": 300}]
+        b = {x["id"]: x for x in insights.build({"events": events, "days": days, "months": months, "lang": "fr"}, now)["blocks"]}
+        self.assertEqual(b["story"]["title"], "Votre année 2026")
+        self.assertIn("Mars", [p["big"] for p in b["story"]["pages"]])
+        self.assertEqual(b["month"]["title"], "Bilan : décembre 2026")
+        self.assertIn("Décembre", [p["big"] for p in b["month"]["pages"]])
+        self.assertNotIn("Mars", [p["big"] for p in b["month"]["pages"]])
+        self.assertEqual((b["year"]["title"], b["year"]["value"]), ("Votre objectif 2027", 0))
+        self.assertEqual((len(b["months"]["values"]), b["months"]["peak"], b["months"]["labels"]), (12, 1, ["fév", "mai", "aoû", "nov"]))
+        later = {x["id"] for x in insights.build({"events": events, "days": days, "months": months}, now.replace(day=9))["blocks"]}
+        self.assertNotIn("month", later)
+
+    def test_year_goal(self):
+        now = datetime.datetime(2027, 4, 10, 12)
+        days = {(now.date() - datetime.timedelta(days=d)).isoformat(): {"audio": 3600} for d in range(100)}
+        block = lambda goal: next(x for x in insights.build({"days": days, "yearGoal": goal, "lang": "fr"}, now)["blocks"] if x["id"] == "year")     # noqa: E731
+        self.assertEqual((block(200)["value"], block(200)["text"]), (0.5, "À ce rythme, environ 365 h à la fin de l'année."))
+        self.assertEqual(block(100)["text"], "Objectif de l'année atteint !")
+
     def test_bad_data(self):
         rng = random.Random(3)
         junk = [None, "x", -1, 1e30, float("nan"), {}, [], True, "2026-13-40"]
@@ -74,7 +99,7 @@ class Insights(unittest.TestCase):
             pick = lambda: rng.choice(junk)          # noqa: E731
             insights.build({"events": [{"path": pick(), "title": pick(), "video": pick(), "start": pick(), "seconds": pick()}, pick()],
                             "days": {str(pick()): pick(), "2026-12-01": {"video": pick()}}, "reviews": [{"stars": pick(), "date": pick()}, pick()],
-                            "goal": pick(), "total": pick(), "lang": pick()}, NOW)
+                            "goal": pick(), "yearGoal": pick(), "months": pick() if rng.random() < .3 else {str(pick()): pick(), "2026-11": {"a": pick(), "b": {"title": pick(), "seconds": pick(), "plays": pick()}}}, "total": pick(), "lang": pick()}, NOW)
 
 
 if __name__ == "__main__":

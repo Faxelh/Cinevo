@@ -1,5 +1,51 @@
 [
   {
+    "date": "2027-01-01T07:12:35Z",
+    "titre": "Nouveautés du 1er janvier",
+    "titre_en": "What's new on January 1",
+    "titre_es": "Novedades del 1 de enero",
+    "titre_de": "Neu am 1. Januar",
+    "titre_ru": "Новое 1 января",
+    "items": [
+      {
+        "plateforme": "tous",
+        "texte": "Mon espace › Découvertes : le bilan du mois en images, du 1er au 7 de chaque mois. Celui de décembre vous attend, avec votre année 2026",
+        "en": "My space › Discoveries: your month in pictures, from the 1st to the 7th of each month. December is waiting for you, along with your 2026",
+        "es": "Mi espacio › Descubrimientos: el resumen del mes en imágenes, del 1 al 7 de cada mes. El de diciembre ya está, junto con su 2026",
+        "de": "Mein Bereich › Entdeckungen: der Monatsrückblick in Bildern, vom 1. bis 7. jedes Monats. Der Dezember wartet, zusammen mit Ihrem Jahr 2026",
+        "ru": "Моё пространство › Открытия: итоги месяца в картинках, с 1-го по 7-е число. Декабрь уже ждёт вас, вместе с итогами 2026 года",
+        "date": "2027-01-01T07:12:35Z"
+      },
+      {
+        "plateforme": "tous",
+        "texte": "Votre objectif 2027 : choisissez un nombre d'heures, Cinevo montre où mène votre rythme. Et vos douze derniers mois, côte à côte",
+        "en": "Your 2027 goal: pick a number of hours and Cinevo shows where your pace leads. Plus your last twelve months, side by side",
+        "es": "Su objetivo de 2027: elija un número de horas y Cinevo muestra adónde lleva su ritmo. Y sus doce últimos meses, lado a lado",
+        "de": "Ihr Ziel für 2027: Wählen Sie eine Stundenzahl, Cinevo zeigt, wohin Ihr Tempo führt. Dazu Ihre letzten zwölf Monate nebeneinander",
+        "ru": "Ваша цель на 2027 год: выберите число часов, и Cinevo покажет, куда ведёт ваш темп. И последние двенадцать месяцев рядом",
+        "date": "2027-01-01T07:12:35Z"
+      },
+      {
+        "plateforme": "tous",
+        "texte": "Stabilité : si Cinevo se ferme deux fois de suite à l'ouverture, il repart en mode protégé, sans toucher à vos fichiers ni à vos réglages",
+        "en": "Stability: if Cinevo closes twice in a row while opening, it restarts in protected mode, without touching your files or settings",
+        "es": "Estabilidad: si Cinevo se cierra dos veces seguidas al abrirse, vuelve a empezar en modo protegido, sin tocar sus archivos ni ajustes",
+        "de": "Stabilität: Schließt sich Cinevo beim Öffnen zweimal hintereinander, startet es geschützt, ohne Ihre Dateien oder Einstellungen anzutasten",
+        "ru": "Стабильность: если Cinevo дважды подряд закроется при запуске, он откроется в защищённом режиме, не затрагивая файлы и настройки",
+        "date": "2027-01-01T07:12:35Z"
+      },
+      {
+        "plateforme": "tous",
+        "texte": "Historique et notes : une copie de secours reprend si le fichier est abîmé par une coupure. Le bilan de l'année compte désormais tous les mois, et plus seulement les 400 dernières lectures",
+        "en": "History and ratings: a backup copy takes over if the file is damaged by a power cut. The yearly recap now counts every month, not just the last 400 plays",
+        "es": "Historial y notas: una copia de seguridad toma el relevo si el archivo se daña por un corte. El resumen del año cuenta ahora todos los meses, no solo las 400 últimas reproducciones",
+        "de": "Verlauf und Bewertungen: Eine Sicherungskopie springt ein, wenn die Datei durch einen Ausfall beschädigt wird. Der Jahresrückblick zählt jetzt alle Monate statt nur die letzten 400 Wiedergaben",
+        "ru": "История и оценки: если файл повредится при сбое, его заменит резервная копия. Итоги года теперь учитывают все месяцы, а не только последние 400 воспроизведений",
+        "date": "2027-01-01T07:12:35Z"
+      }
+    ]
+  },
+  {
     "date": "2026-12-31T17:55:01Z",
     "titre": "Nouveautés du 31 décembre",
     "titre_en": "What's new on December 31",

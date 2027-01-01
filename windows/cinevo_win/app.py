@@ -455,6 +455,16 @@ def self_test(report):
     return 0 if outcome.get("ok") else 1
 
 
+def start_notice(window, details):
+    box = QMessageBox(QMessageBox.Icon.Information, L("Cinevo a repris en douceur"),
+                      L("Cinevo s'était fermé deux fois de suite à l'ouverture. Cette fois, il s'ouvre sans l'accélération graphique du navigateur. Vos fichiers et vos réglages sont intacts."),
+                      QMessageBox.StandardButton.Ok, window)
+    if details:
+        copy = box.addButton(L("Copier le rapport"), QMessageBox.ButtonRole.ActionRole)
+        copy.clicked.connect(lambda: QApplication.clipboard().setText(details))
+    box.open()
+
+
 def own_name_only():
     """« Faxel » était le nom de départ pour tout le monde : chacun retrouve le sien, ou aucun."""
     settings = QSettings()
@@ -485,12 +495,15 @@ def main():
         # Réglages › Navigateur : à désactiver si l'image scintille avec une carte graphique particulière.
         flags = os.environ.get("QTWEBENGINE_CHROMIUM_FLAGS", "")
         os.environ["QTWEBENGINE_CHROMIUM_FLAGS"] = (flags + " --disable-gpu --disable-gpu-compositing").strip()
-    app = QApplication(sys.argv)
     from . import guard
+    start = guard.StartGuard()
+    app = QApplication(sys.argv)
     guard.install_logs()
     lock = guard.SingleInstance()
     if not lock.first:
         return 0          # Cinevo est déjà ouvert : sa fenêtre vient d'être ramenée devant
+    start.begin()
+    QTimer.singleShot(20_000, start.calm)
     if os.path.exists(resource("cinevo.ico")):
         app.setWindowIcon(QIcon(resource("cinevo.ico")))
     i18n.init()
@@ -502,8 +515,11 @@ def main():
         window.open_kids(kids)
     else:
         window.show()
+        if start.safe:
+            QTimer.singleShot(1200, lambda: start_notice(window, start.details()))
     lock.activated.connect(window.bring_forward)
     code = app.exec()
+    start.calm()
     if getattr(window, "restart", False):
         lock.release()
         # Une application construite avec PyInstaller doit repartir de zéro, pas comme un enfant de celle-ci.

@@ -109,7 +109,7 @@ object InsightCenter {
         val reviews = JSONArray()
         MySpace.reviews.values.forEach { reviews.put(JSONObject().put("stars", it.stars).put("date", it.date)) }
         val args = JSONObject().put("events", events).put("days", days).put("reviews", reviews).put("total", journal.video + journal.audio)
-            .put("goal", Prefs.prefs.getInt("dailyGoal", 30)).put("lang", (AppCompatDelegate.getApplicationLocales()[0] ?: Locale.getDefault()).language)
+            .put("goal", Prefs.prefs.getInt("dailyGoal", 30)).put("yearGoal", Prefs.prefs.getInt("yearGoal", 100)).put("months", journal.monthsJson()).put("lang", (AppCompatDelegate.getApplicationLocales()[0] ?: Locale.getDefault()).language)
         Engine.fire("insights", args) { result ->
             result.optJSONArray("blocks")?.let { list ->
                 blocks = list.objects()
@@ -118,8 +118,9 @@ object InsightCenter {
         }
     }
 
-    fun goal(minutes: Int) {
-        Prefs.prefs.edit().putInt("dailyGoal", minutes).apply()
+    /** Minutes par jour, ou heures pour l'année ([block] « year »). */
+    fun goal(value: Int, block: String) {
+        Prefs.prefs.edit().putInt(if (block == "year") "yearGoal" else "dailyGoal", value).apply()
         refresh()
     }
 }
@@ -235,7 +236,7 @@ private fun InsightCard(block: JSONObject) = ProCard {
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 for (k in 0 until (choices?.length() ?: 0)) {
                     val minutes = choices!!.optInt(k)
-                    Chip(labels?.optString(k) ?: "$minutes", minutes == block.optInt("goal")) { InsightCenter.goal(minutes) }
+                    Chip(labels?.optString(k) ?: "$minutes", minutes == block.optInt("goal")) { InsightCenter.goal(minutes, block.optString("id")) }
                 }
             }
         }

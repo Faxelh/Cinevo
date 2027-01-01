@@ -20,6 +20,7 @@ fun check(ok: Boolean, name: String) {
 
 fun main(args: Array<String>) {
     kidsTests()
+    ledgerTests()
     recallTests(File(args[0], "recall.txt").readText())
     ordersTests(File(args[0], "orders.txt").readText())
     sweepTests()

@@ -52,7 +52,7 @@ class _Drawn(QWidget):
             painter.drawRoundedRect(QRectF(k * step + 1.5, 82 - tall, step - 3, tall), 3, 3)
         painter.setPen(QColor(theme.colors()["muted"]))
         for k, name in enumerate(self.data["labels"]):
-            painter.drawText(QRectF(k * 6 * step + 2, 84, 40, 18), Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter, name)
+            painter.drawText(QRectF(k * self.width() / len(self.data["labels"]) + 2, 84, 40, 18), Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter, name)
 
     def _grid(self, painter, accent, soft):
         side = min(18.0, self.width() / 12 - 4)
@@ -151,7 +151,8 @@ class Discoveries(QWidget):
         journal = space.journal
         self.window_.engine.call_async("insights", self._show, events=[dict(e) for e in journal.events], days={k: dict(v) for k, v in journal.days.items()},
                                        reviews=[{"stars": r.get("stars"), "date": r.get("date")} for r in space.reviews.values()],
-                                       total=journal.video + journal.audio, goal=int(QSettings().value("dailyGoal", 30) or 30), lang=i18n.code())
+                                       total=journal.video + journal.audio, goal=int(QSettings().value("dailyGoal", 30) or 30),
+                                       yearGoal=int(QSettings().value("yearGoal", 100) or 100), months={m: {p: dict(t) for p, t in v.items()} for m, v in journal.ledger.months.items()}, lang=i18n.code())
 
     def _show(self, result):
         blocks = result.get("blocks")
@@ -231,7 +232,7 @@ class Discoveries(QWidget):
                 button.setCheckable(True)
                 button.setChecked(minutes == block["goal"])
                 button.setStyleSheet(theme.toggle())
-                button.clicked.connect(lambda _c=False, m=minutes: [QSettings().setValue("dailyGoal", m), self.refresh()])
+                button.clicked.connect(lambda _c=False, m=minutes: [QSettings().setValue("yearGoal" if block["id"] == "year" else "dailyGoal", m), self.refresh()])
                 choices.addWidget(button)
             box.addLayout(choices)
         elif kind == "badges":

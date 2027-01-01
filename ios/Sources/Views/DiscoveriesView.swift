@@ -97,7 +97,11 @@ final class InsightCenter: ObservableObject {
         let days = space.journal.days.mapValues { ["video": $0.video, "audio": $0.audio] }
         let reviews = space.reviews.values.map { ["stars": $0.stars, "date": $0.date] as [String: Any] }
         let goal = UserDefaults.standard.object(forKey: "dailyGoal") as? Int ?? 30
-        PythonEngine.shared.run("insights", ["events": events, "days": days, "reviews": reviews, "goal": goal, "lang": Lang.code,
+        let yearGoal = UserDefaults.standard.object(forKey: "yearGoal") as? Int ?? 100
+        let months = (space.journal.ledger?.months ?? [:]).mapValues { list in
+            list.mapValues { ["title": $0.title, "video": $0.video, "seconds": $0.seconds, "plays": $0.plays] as [String: Any] }
+        }
+        PythonEngine.shared.run("insights", ["events": events, "days": days, "reviews": reviews, "goal": goal, "yearGoal": yearGoal, "months": months, "lang": Lang.code,
                                              "total": space.journal.video + space.journal.audio]) { [weak self] result in
             guard let self else { return }
             self.running = false
@@ -276,7 +280,7 @@ struct DiscoveriesView: View {
                 ForEach(Array(block.choices.enumerated()), id: \.element) { index, minutes in
                     let on = minutes == block.goal
                     Button {
-                        UserDefaults.standard.set(minutes, forKey: "dailyGoal")
+                        UserDefaults.standard.set(minutes, forKey: block.id == "year" ? "yearGoal" : "dailyGoal")
                         center.refresh()
                     } label: {
                         Text(block.labels.indices.contains(index) ? block.labels[index] : "\(minutes)")

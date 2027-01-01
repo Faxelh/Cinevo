@@ -42,12 +42,31 @@ object MySpace {
         if (folder != null) return
         val place = File(context.filesDir, "mon-espace").apply { mkdirs() }
         folder = place
-        journal = runCatching { PlayJournal.of(File(place, "journal.json").readText()) }.getOrDefault(PlayJournal())
-        reviews = runCatching {
-            val root = JSONObject(File(place, "notes.json").readText())
+        journal = load(place, "journal.json") { PlayJournal.of(it) } ?: PlayJournal()
+        if (journal.ledger == null) {
+            // Premier relevé : avec ce que l'historique sait encore.
+            journal.ledger = MonthLedger().apply {
+                journal.events.filter { it.seconds >= 8 }.forEach { add(month(it), it.path, it.title, it.video, it.seconds, true) }
+            }
+        }
+        reviews = load(place, "notes.json") { text ->
+            val root = JSONObject(text)
             root.keys().asSequence().associateWith { k -> root.getJSONObject(k).let { Review(it.optString("title"), it.optInt("stars"), it.optString("text"), it.optDouble("date", 0.0)) } }
-        }.getOrDefault(emptyMap())
+        } ?: emptyMap()
     }
+
+    /** Un fichier abîmé (batterie vide pendant l'écriture) ne fait rien perdre : la copie de la dernière ouverture reprend. */
+    private fun <T : Any> load(place: File, name: String, read: (String) -> T): T? {
+        val file = File(place, name)
+        val copy = File(place, "$name.copie")
+        runCatching { read(file.readText()) }.getOrNull()?.let { value ->
+            runCatching { file.copyTo(copy, overwrite = true) }
+            return value
+        }
+        return runCatching { read(copy.readText()) }.getOrNull()
+    }
+
+    private fun month(event: PlayJournal.Event) = day(Date((event.start * 1000).toLong())).take(7)
 
     private fun day(date: Date) = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(date)
 
@@ -108,6 +127,7 @@ object MySpace {
 
     fun forget(event: PlayJournal.Event) {
         journal.forget(event)
+        journal.ledger?.forget(month(event), event.path, event.seconds)
         save()
     }
 
