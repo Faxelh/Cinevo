@@ -614,7 +614,9 @@ def _tkhd(track, new_id, duration):
     else:
         head = struct.pack(">IIIII", 0, 0, new_id, 0, duration)
         version = 0
-    tail = struct.pack(">8xhhH2x", 0, 0, volume) + matrix + struct.pack(">II", width, height)
+    # Les pistes d'une même famille (plusieurs langues) se remplacent l'une l'autre.
+    group = 2 if track.kind in ("text", "sbtl") else 0
+    tail = struct.pack(">8xhhH2x", 0, group, volume) + matrix + struct.pack(">II", width, height)
     return _full("tkhd", version, 0x000003, head, tail)
 
 
@@ -882,6 +884,74 @@ def merge(video_path, audio_path, out_path, progress=None, cancel=None):
     if not tracks:
         raise Mp4Error("Rien à assembler.")
     return _write(tracks, out_path, progress, cancel)
+
+
+def _text_track(cues, language, samples_path):
+    """Piste de sous-titres « tx3g » (lue par l'iPhone et l'Apple TV) à partir de [(début, fin, texte)]."""
+    track = Track()
+    track.kind, track.timescale = "sbtl", 1000
+    code = (language or "und").lower()
+    if len(code) == 3 and code.isalpha() and code.isascii():
+        track.language = struct.pack(">H", sum((ord(c) - 0x60) << shift for c, shift in zip(code, (10, 5, 0))))
+    samples, clock = [], 0
+    for index, (start, end, text) in enumerate(cues):
+        begin, stop = max(clock, int(start * 1000)), int(end * 1000)
+        if index + 1 < len(cues):
+            stop = min(stop, int(cues[index + 1][0] * 1000))
+        if stop - begin < 40:
+            continue
+        if begin > clock:
+            samples.append((b"\x00\x00", begin - clock))           # rien à l'écran entre deux répliques
+        raw = text.strip().encode("utf-8")[:4000].decode("utf-8", "ignore").encode("utf-8")
+        samples.append((struct.pack(">H", len(raw)) + raw, stop - begin))
+        clock = stop
+    samples.append((b"\x00\x00", 1000))
+    at = 0
+    with open(samples_path, "wb") as handle:
+        for data, duration in samples:
+            handle.write(data)
+            track.offsets.append(at)
+            track.sizes.append(len(data))
+            track.durations.append(duration)
+            at += len(data)
+    count = len(samples)
+    track.cts, track.sync, track.sdi = [0] * count, [True] * count, [1] * count
+    identity = struct.pack(">9I", 0x10000, 0, 0, 0, 0x10000, 0, 0, 0, 0x40000000)
+    track.tkhd = _full("tkhd", 0, 3, b"\x00" * 36, identity, b"\x00" * 8)[8:]
+    track.hdlr = _full("hdlr", 0, 0, struct.pack(">I4s12x", 0, b"sbtl"), b"Sous-titres\x00")
+    track.media_header = _full("nmhd", 0, 0)
+    entry = (b"\x00" * 6 + struct.pack(">HI", 1, 0) + bytes((1, 0xFF)) + b"\x00\x00\x00\x00" + b"\x00" * 8
+             + struct.pack(">HHHBB", 0, 0, 1, 0, 18) + b"\xff\xff\xff\xff"
+             + _box("ftab", struct.pack(">HHB", 1, 1, 5), b"Serif"))
+    track.stsd = _full("stsd", 0, 0, struct.pack(">I", 1), _box("tx3g", entry))
+
+    class Samples:
+        path, size = samples_path, at
+    track.source = Samples
+    return track
+
+
+def with_subtitles(path, tracks, out_path, progress=None, cancel=None):
+    """Copie de la vidéo avec des sous-titres dedans : `tracks` = [(répliques, langue sur trois lettres)].
+    L'image et toutes les voix sont recopiées telles quelles."""
+    source = Source(path)
+    kept = [track for track in source.tracks if track.kind in ("vide", "soun")]
+    if not any(track.kind == "vide" for track in kept):
+        raise Mp4Error("Aucune piste vidéo dans le fichier vidéo.")
+    for track in kept:
+        track.source = source
+    extra = []
+    try:
+        for number, (cues, language) in enumerate(tracks):
+            extra.append(f"{out_path}.texte{number}")
+            kept.append(_text_track(cues, language, extra[-1]))
+        return _write(kept, out_path, progress, cancel)
+    finally:
+        for name in extra:
+            try:
+                os.remove(name)
+            except OSError:
+                pass
 
 
 def remux(path, out_path, kinds=("vide", "soun"), progress=None, cancel=None):

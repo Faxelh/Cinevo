@@ -664,6 +664,7 @@ private struct PlaybackSettings: View {
 private struct VideoSettings: View {
     @AppStorage("autoLandscape") private var autoLandscape = true
     @AppStorage("autoNextVideo") private var autoNextVideo = true
+    @AppStorage(SystemSurface.settingKey) private var playerChoice = "cinevo"
     @AppStorage("recallOffer") private var recallOffer = true
     @AppStorage(WatchParty.settingKey) private var watchParty = true
     @AppStorage(VoiceTap.settingKey) private var clearVoice = false
@@ -673,6 +674,16 @@ private struct VideoSettings: View {
 
     var body: some View {
         SettingsForm(page: .video) {
+            Section {
+                Picker(selection: $playerChoice) {
+                    Text("Cinevo").tag("cinevo")
+                    Text(L("Lecteur système")).tag("system")
+                } label: {
+                    SettingsLabel(title: L("Lecteur par défaut"), icon: "play.rectangle.fill", color: .blue)
+                }
+            } footer: {
+                Text(L("Le lecteur système a les commandes d'Apple. VLC ne peut pas être ouvert automatiquement par une autre app sur iPhone : dans le lecteur, menu « … », « Ouvrir dans VLC ou une autre app »."))
+            }
             Section {
                 Toggle(isOn: $autoLandscape) {
                     SettingsLabel(title: L("Vidéos horizontales en paysage"), icon: "rectangle.landscape.rotate", color: .orange)

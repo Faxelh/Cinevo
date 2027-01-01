@@ -56,7 +56,7 @@ private struct FlashShade: View {
 
 private enum PlayerPanel: String, Identifiable {
     case subtitles, options, episodes, translation, speed, ai, dubbing
-    case watermark, chapters, clip, marks, search, party
+    case watermark, chapters, clip, marks, search, party, cast
     var id: String { rawValue }
 }
 
@@ -154,6 +154,8 @@ struct VideoPlayerView: View {
     @AppStorage("autoLandscape") private var autoLandscape = true
     @AppStorage("autoSubtitles") private var autoSubtitles = true
     @AppStorage("autoNextVideo") private var autoNextVideo = true
+    @AppStorage(SystemSurface.settingKey) private var playerChoice = "cinevo"
+    @ObservedObject private var cast = CastCenter.shared
     @AppStorage(VoiceTap.settingKey) private var clearVoice = false
     @AppStorage("videoNightLevel") private var nightLevel: Double = 0
     @AppStorage("subtitlesOnline") private var subtitlesOnline = false
@@ -218,11 +220,15 @@ struct VideoPlayerView: View {
             let landscape = geometry.size.width > geometry.size.height
             ZStack {
                 Color.black.ignoresSafeArea()
-                VideoSurface(video: video, fill: video.fill)
-                    .scaleEffect(zoom)
-                    .offset(pan)
-                    .ignoresSafeArea()
-                    .animation(.easeOut(duration: 0.15), value: zoom)
+                if systemPlayer {
+                    SystemSurface(video: video).ignoresSafeArea()
+                } else {
+                    VideoSurface(video: video, fill: video.fill)
+                        .scaleEffect(zoom)
+                        .offset(pan)
+                        .ignoresSafeArea()
+                        .animation(.easeOut(duration: 0.15), value: zoom)
+                }
                 // Mode nuit : assombrit l'image au-delà du minimum de l'iPhone.
                 FlashShade(clock: video.clock)
                 MicMark()
@@ -236,9 +242,13 @@ struct VideoPlayerView: View {
                     .frame(width: 2, height: 2)
                     .allowsHitTesting(false)
 
-                gestureLayer(size: geometry.size)
-
-                subtitleLayer(landscape: landscape, size: geometry.size)
+                if systemPlayer {
+                    // Les commandes sont celles d'iOS : rien ne doit arrêter le doigt par-dessus.
+                    subtitleLayer(landscape: landscape, size: geometry.size).allowsHitTesting(false)
+                } else {
+                    gestureLayer(size: geometry.size)
+                    subtitleLayer(landscape: landscape, size: geometry.size)
+                }
 
                 if video.isBuffering && !scrubbing {
                     ProgressView()
@@ -321,7 +331,11 @@ struct VideoPlayerView: View {
                     nextEpisodeCard(landscape: landscape)
                 }
 
-                if touchLocked {
+                if cast.active { castCover }
+
+                if systemPlayer {
+                    systemBar
+                } else if touchLocked {
                     lockedOverlay
                 } else if controlsVisible || keysLinger {
                     controls(landscape: landscape)
@@ -432,6 +446,8 @@ struct VideoPlayerView: View {
                     chaptersPage
                 case .party:
                     PartyPanel(video: video)
+                case .cast:
+                    CastPanel(video: video)
                 case .marks:
                     marksPage
                 case .search:
@@ -1364,6 +1380,47 @@ struct VideoPlayerView: View {
         }
     }
 
+    private var systemPlayer: Bool { playerChoice == "system" }
+
+    /// Lecteur système : fermer, revenir au lecteur de Cinevo, sous-titres. Tout le reste est dans les commandes d'iOS.
+    private var systemBar: some View {
+        VStack {
+            HStack(spacing: 4) {
+                systemKey("xmark", L("Fermer"), action: close)
+                systemKey("captions.bubble", L("Sous-titres")) { playerPanel = .subtitles }
+                systemKey("tv", L("Regarder sur la TV")) { playerPanel = .cast }
+                systemKey("play.rectangle.on.rectangle", L("Revenir au lecteur Cinevo")) { playerChoice = "cinevo" }
+            }
+            .foregroundColor(.white)
+            .background(Capsule().fill(Color.black.opacity(0.55)))
+            .padding(.top, 54)
+            Spacer()
+        }
+    }
+
+    private func systemKey(_ icon: String, _ label: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: icon).font(.ui(size: 16, weight: .semibold)).frame(width: 46, height: 40).contentShape(Rectangle())
+        }
+        .accessibilityLabel(label)
+    }
+
+    /// Pendant la diffusion, l'image est sur la TV : ici, on rappelle où elle est et on ouvre la télécommande.
+    private var castCover: some View {
+        ZStack {
+            Color.black.opacity(0.88).ignoresSafeArea()
+            Button { playerPanel = .cast } label: {
+                VStack(spacing: 12) {
+                    Image(systemName: "tv").font(.ui(size: 46))
+                    Text(cast.casting ? L("Sur {name}", ["name": cast.state.name]) : L("Connexion à {name}…", ["name": cast.state.name])).font(.ui(.headline))
+                    Text(L("Toucher pour la télécommande")).font(.ui(.footnote)).opacity(0.7)
+                }
+                .foregroundColor(.white).padding(30).contentShape(Rectangle())
+            }
+            .padding(.top, 120)
+        }
+    }
+
     private var topBar: some View {
         HStack(spacing: 6) {
             Button(action: close) {
@@ -1405,6 +1462,16 @@ struct VideoPlayerView: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(L("Épisodes"))
+            }
+            if cast.active || verticalSizeClass == .compact || video.items.count < 2 {
+                Button {
+                    hideWork?.cancel()
+                    playerPanel = .cast
+                } label: {
+                    Image(systemName: "tv").font(.ui(size: 17, weight: .semibold)).frame(width: 36, height: 40)
+                        .foregroundColor(cast.active ? .brand : .white)
+                }
+                .accessibilityLabel(L("Regarder sur la TV"))
             }
             if verticalSizeClass == .compact { quickButtons }
             aiMenu
@@ -2045,6 +2112,18 @@ struct VideoPlayerView: View {
                     }
                 }
                 if let track = video.current {
+                    Section(L("Lecteur")) {
+                        Button {
+                            playerPanel = .cast
+                        } label: { Label(L("Regarder sur la TV"), systemImage: "tv") }
+                        Button {
+                            playerPanel = nil
+                            playerChoice = "system"
+                        } label: { Label(L("Utiliser le lecteur système"), systemImage: "play.rectangle") }
+                        if !track.path.contains("/.coffre/"), !model.vault.contains(where: { $0.path == track.path }) {
+                            ShareLink(item: track.fileURL) { Label(L("Ouvrir dans VLC ou une autre app…"), systemImage: "arrow.up.forward.app") }
+                        }
+                    }
                     Section(L("Outils")) {
                         Button {
                             video.pause()

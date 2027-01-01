@@ -281,6 +281,12 @@ class MainWindow(QMainWindow):
 
     def play_videos(self, files, index=0):
         self.audio_engine.pause()
+        choice = QSettings().value("videoPlayer", "cinevo")
+        if choice != "cinevo" and files and not self.video.pending_start:
+            from . import otherplayer
+            index = max(0, min(index, len(files) - 1))
+            if otherplayer.open_with(choice, files, index, int(QSettings().value("pos/" + files[index], 0)) / 1000, self.engine.library):
+                return
         self.stack.setCurrentWidget(self.video)
         self.video.open_files(files, index)
 

@@ -763,6 +763,13 @@ private fun DownloadsMorePage() {
 private fun PlaybackPage() {
     val context = LocalContext.current
     SettingsCard {
+        ChoiceText(
+            stringResource(R.string.player_default),
+            listOf("cinevo" to "Cinevo", "system" to stringResource(R.string.player_system), "vlc" to "VLC"), Prefs.videoPlayer.value,
+        ) { Prefs.videoPlayer.value = it }
+        if (Prefs.videoPlayer.value != "cinevo") {
+            Text(stringResource(R.string.player_note), fontSize = 12.sp, lineHeight = 16.sp, modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp))
+        }
         Toggle(stringResource(R.string.set_auto_next), stringResource(R.string.set_auto_next_hint), Prefs.autoNextVideo.value) { Prefs.autoNextVideo.value = it }
         Toggle(stringResource(R.string.recall_title), stringResource(R.string.recall_hint), Prefs.recallOffer.value) { Prefs.recallOffer.value = it }
         if (com.faxel.app.playback.VideoState.clearVoicePossible) {

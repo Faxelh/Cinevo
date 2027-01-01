@@ -385,5 +385,11 @@
 "Photos, vidéos et musique": "Fotos, Videos und Musik",
 "Tapez le code affiché sur l'autre téléphone.": "Geben Sie den Code vom anderen Telefon ein.",
 "Envoyez des photos, des vidéos et de la musique de ce PC vers un téléphone, ou recevez les siennes. Même Wi-Fi, sans Internet ni compte, et rien ne part sans accord.": "Senden Sie Fotos, Videos und Musik von diesem PC an ein Telefon oder empfangen Sie dessen Dateien. Gleiches WLAN, ohne Internet oder Konto, und nichts ohne Zustimmung.",
-"Cochez ce que vous voulez voir sur l'accueil, et glissez pour changer l'ordre.": "Markieren Sie, was auf der Startseite erscheinen soll, und ziehen Sie zum Sortieren."
+"Cochez ce que vous voulez voir sur l'accueil, et glissez pour changer l'ordre.": "Markieren Sie, was auf der Startseite erscheinen soll, und ziehen Sie zum Sortieren.",
+"Retirer de la file": "Aus der Warteschlange entfernen",
+"La TV et le PC sont sur le même réseau. Gardez Cinevo ouvert : c'est lui qui envoie la vidéo. Si Windows demande d'autoriser l'accès au réseau, acceptez pour les réseaux privés. Le Coffre n'est jamais envoyé.": "TV und PC sind im selben Netzwerk. Lassen Sie Cinevo geöffnet: Es sendet das Video. Wenn Windows nach Netzwerkzugriff fragt, erlauben Sie ihn für private Netzwerke. Der Tresor wird nie gesendet.",
+"VLC (pas installé)": "VLC (nicht installiert)",
+"Les sous-titres ajoutés, la reprise et les outils de Cinevo ne fonctionnent que dans son lecteur. Le Coffre s'ouvre toujours dans Cinevo.": "Hinzugefügte Untertitel, Fortsetzen und die Cinevo-Werkzeuge funktionieren nur im eigenen Player. Der Tresor öffnet sich immer in Cinevo.",
+"Couper le son": "Stummschalten",
+"Remettre le son": "Ton einschalten"
 }

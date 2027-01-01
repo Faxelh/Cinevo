@@ -229,7 +229,9 @@ class VideoPlayer(QWidget):
 
     def __init__(self, parent=None):
         super().__init__(parent)
-        self.setStyleSheet("background:black;")
+        # Pour lui seul : ses fenêtres (Séance à deux, TV) héritaient du noir, illisibles en thème clair.
+        self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
+        self.setStyleSheet("VideoPlayer { background:black; }")
         self.files, self.index, self.cues, self.second_cues = [], 0, [], []
         self.subtitle_path, self.delay = None, 0.0
         self._word, self.word_follow = None, QSettings().value("subtitleWordFollow", False, type=bool)
@@ -265,7 +267,7 @@ class VideoPlayer(QWidget):
         except (AttributeError, RuntimeError):
             pass
         self.titles = {}
-        self.engine = self.party = None              # « Séance à deux » (moteur donné par l'application)
+        self.engine = self.party = self.caster = None              # « Séance à deux » (moteur donné par l'application)
         # « Où en étais-je ? »
         self.elsewhere = lambda _path, _duration, _since, _done: None    # un autre appareil est-il allé plus loin ?
         self.last_seen = lambda _path: None          # dernière lecture d'après l'historique (donnée par l'application)
@@ -323,13 +325,15 @@ class VideoPlayer(QWidget):
         self.shot_button = _glyph_button("\uE722", L("Enregistrer l'image affichée"))
         self.party_button = _glyph_button("\uE716", L("Séance à deux"))
         self.party_button.clicked.connect(self._party)
+        self.cast_button = _glyph_button("\uE7F4", L("Regarder sur la TV"))
+        self.cast_button.clicked.connect(self._cast)
         self.mini_button = _glyph_button("\uE944", L("Mini-lecteur flottant"))
         self.speed_button.clicked.connect(self._speed_menu)
         self.audio_button.clicked.connect(self._audio_menu)
         self.cc.clicked.connect(self._subtitle_menu)
         self.shot_button.clicked.connect(self._screenshot)
         self.mini_button.clicked.connect(self.open_mini)
-        for button in (self.speed_button, self.audio_button, self.cc, self.shot_button, self.party_button, self.mini_button):
+        for button in (self.speed_button, self.audio_button, self.cc, self.shot_button, self.party_button, self.cast_button, self.mini_button):
             top.addWidget(button)
 
         self.center = QWidget(host)
@@ -491,6 +495,7 @@ class VideoPlayer(QWidget):
         return path.startswith(("http://", "https://"))
 
     pending_start = None
+    second_path = None
 
     def open_files(self, files, index=0):
         self.files = [f for f in files if f]
@@ -520,6 +525,7 @@ class VideoPlayer(QWidget):
         self.prev_button.setVisible(len(self.files) > 1)
         self.next_button.setVisible(len(self.files) > 1)
         self.second_cues = []
+        self.second_path = None
         found = [] if online else subtitles.find(path)
         self.subtitle_path = found[0] if found and QSettings().value("autoSubtitles", True, type=bool) else None
         self.cues = subtitles.load(self.subtitle_path) if self.subtitle_path else []
@@ -550,6 +556,13 @@ class VideoPlayer(QWidget):
         self._listen()
         self.show_controls()
         self._analyse_opening(path)
+
+    def _cast(self):
+        if self.caster is None:
+            from .castdialog import CastDialog
+            self.caster = CastDialog(self, self.engine)
+        self.caster.show()
+        self.caster.raise_()
 
     def _party(self):
         if self.party is None:
@@ -797,6 +810,9 @@ class VideoPlayer(QWidget):
         self.voiceover.stop()
         self.flashes.stop()
         self.hands.stop()
+        if self.caster is not None:
+            self.caster.stop()
+            self.caster.hide()
         if self.party is not None:
             self.party.leave()
             self.party.hide()
@@ -1153,6 +1169,7 @@ class VideoPlayer(QWidget):
 
     def _choose_second(self, path):
         self.second_cues = subtitles.load(path) if path else []
+        self.second_path = path
         self._shown2 = None
         self._refresh_subtitles(self.player.position() / 1000)
 

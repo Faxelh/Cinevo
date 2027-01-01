@@ -19,7 +19,7 @@ import time
 import urllib.parse
 import urllib.request
 
-from faxel.core import budget, config, errors, formats, mp4mux, naming, platforms, tiktok_photo, voices
+from faxel.core import budget, config, errors, fastget, formats, mp4mux, naming, platforms, tiktok_photo, voices
 from faxel.engine import jsc, private_session
 
 log = logging.getLogger("faxel.engine")
@@ -78,7 +78,7 @@ def base_options(logger, settings=None):
         "fixup": "never",            # les corrections passent par FFmpeg, absent ici
         "cachedir": os.path.join(config.CACHE_DIR or "", "yt-dlp"),
         "http_chunk_size": 10 * 1024 * 1024,
-        "concurrent_fragment_downloads": 3,
+        "concurrent_fragment_downloads": 6,
         "remote_components": ["ejs:github"],
         "check_formats": False,
         # Pas d'échec « Requested format is not available » au moment de lire les infos :
@@ -465,13 +465,16 @@ class Reporter:
     def __init__(self, emit, weights):
         self.emit = emit
         self.weights = weights
-        self.done = 0.0
-        self.started = time.monotonic()
+        self.parts = [(0.0, 0, 0)] * len(weights)
+        self._lock = threading.Lock()
 
     def part(self, index, fraction, speed=None, eta=None):
-        start = sum(self.weights[:index])
-        total = start + self.weights[index] * max(0.0, min(1.0, fraction))
-        self.emit("progress", {"fraction": min(0.97, total), "speed": speed, "eta": eta})
+        """L'image et le son arrivent en même temps : chacun avance de son côté."""
+        with self._lock:
+            self.parts[index] = (max(0.0, min(1.0, fraction)), speed or 0, eta or 0)
+            total = sum(weight * part[0] for weight, part in zip(self.weights, self.parts))
+            speed, eta = sum(part[1] for part in self.parts), max(part[2] for part in self.parts)
+        self.emit("progress", {"fraction": min(0.95, total), "speed": speed or None, "eta": eta or None})
 
 
 def _fetch_format(info, fmt, work_dir, name, stop, on_progress, logger):
@@ -533,6 +536,8 @@ def _fetch_format(info, fmt, work_dir, name, stop, on_progress, logger):
 
     with _new_ydl(options) as ydl:
         expected = ydl.prepare_filename(single)
+        if _fast(ydl, single, expected, stop, on_progress, watch):
+            return expected
         ydl.process_info(single)
     path = single.get("filepath") or expected
     if not os.path.isfile(path):
@@ -546,14 +551,110 @@ def _fetch_format(info, fmt, work_dir, name, stop, on_progress, logger):
     return path
 
 
+def _fast(ydl, fmt, target, stop, on_progress, watch):
+    """Plusieurs connexions pour un fichier d'un seul tenant. False : yt-dlp s'en charge, comme avant."""
+    url = str(fmt.get("url") or "")
+    if (not url.startswith(("http://", "https://")) or str(fmt.get("protocol") or "https") not in ("http", "https")
+            or fmt.get("fragments") or os.path.exists(target) or os.path.exists(target + ".part")):
+        return False
+    from yt_dlp.networking import Request
+    headers = {k: v for k, v in (fmt.get("http_headers") or {}).items() if k.lower() != "range"}
+    headers["Accept-Encoding"] = "identity"
+    speed = fastget.Speed()
+
+    def get(begin, end):
+        return ydl.urlopen(Request(url, headers={**headers, "Range": f"bytes={begin}-{end}"}))
+
+    def received(done, total, new):
+        budget.count(new)
+        watch["bytes"], watch["moved"] = done, time.monotonic()
+        rate = speed.of(done)
+        on_progress(done / total, rate, (total - done) / rate if rate else None)
+
+    def halted():
+        if time.monotonic() - watch["moved"] > STALL_SECONDS:
+            raise FaxelError("faxel:stalled")
+        return stop()
+    os.makedirs(os.path.dirname(target), exist_ok=True)
+    watch["moved"] = time.monotonic()
+    try:
+        complete = fastget.fetch(get, target, halted, received)
+    except FaxelError:
+        raise
+    except Exception as error:  # noqa: BLE001
+        if stop():
+            raise Stop() from error
+        log.info("Téléchargement à plusieurs connexions abandonné (%s)", error)
+        fastget.forget(target)
+        return False
+    if not complete and stop():
+        raise Stop()                                # les morceaux reçus restent pour la reprise
+    if complete:
+        on_progress(1.0, None, 0)
+    return complete
+
+
+def _ready(path):
+    """Ce MP4 se lit-il tel quel partout : index devant les données, d'un seul tenant, étiquettes lisibles par l'iPhone ?"""
+    if not _moov_first(path):
+        return False
+    try:
+        with open(path, "rb") as handle:
+            head = handle.read(4 * 1024 * 1024)
+        return b"moof" not in head and b"mvex" not in head and b"hev1" not in head and bool(mp4mux.probe(path).get("video"))
+    except (OSError, mp4mux.Mp4Error):
+        return False
+
+
+def _need_room(folder, size):
+    """Dit tout de suite que la place manque, au lieu d'échouer à la dernière étape."""
+    try:
+        free = shutil.disk_usage(folder).free
+    except OSError:
+        return
+    if size > 1024 * 1024 and free < size:
+        raise FaxelError("No space left on device")
+
+
+def _together(tasks, stop):
+    """Lance l'image et le son ensemble. Si l'un échoue, l'autre s'arrête aussi."""
+    results, errors, halt = [None] * len(tasks), [], threading.Event()
+    session = private_session.current()
+
+    def halted():
+        return halt.is_set() or stop()
+
+    def run(index, task):
+        try:
+            with private_session.using(session):
+                results[index] = task(halted)
+        except BaseException as error:  # noqa: BLE001 — rendu à l'appelant
+            if not halt.is_set():
+                errors.append(error)
+            halt.set()
+    threads = [threading.Thread(target=run, args=item, daemon=True, name="faxel-piste") for item in enumerate(tasks)]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join()
+    if stop():
+        raise Stop()
+    if errors:
+        raise errors[0]
+    return results
+
+
 def _finalize_single(source, target, stop, emit):
     """MP4 complet : réécrit proprement (index au début, étiquettes lisibles par
     l'iPhone). Si la réécriture échoue, le fichier d'origine est gardé tel quel."""
     if not mp4mux.is_mp4(source):
         raise FaxelError("faxel:container")
+    if _ready(source):
+        shutil.move(source, target)                 # rien à réécrire : immédiat, sans deuxième copie
+        return target
     emit("phase", {"phase": "processing", "label": "Finalisation de la vidéo…"})
     try:
-        mp4mux.remux(source, target, cancel=stop)
+        mp4mux.remux(source, target, progress=_finishing(emit), cancel=stop)
     except mp4mux.Cancelled:
         _discard(target)
         raise
@@ -564,6 +665,17 @@ def _finalize_single(source, target, stop, emit):
         return target
     _discard(source)
     return target
+
+
+def _finishing(emit):
+    """La barre avance aussi pendant l'assemblage : elle paraissait bloquée sur un long film."""
+    last = [0.0]
+
+    def moved(part):
+        if part - last[0] >= 0.02 or part >= 1:
+            last[0] = part
+            emit("progress", {"fraction": 0.95 + 0.045 * part, "speed": None, "eta": None})
+    return moved
 
 
 def _moov_first(path):
@@ -646,10 +758,12 @@ def _with_timeout(work, timeout, stop=None):
     """Lance work() dans un fil à part ; au-delà de timeout secondes sans réponse,
     on abandonne (le nouvel essai passe par une autre méthode) au lieu d'attendre sans fin."""
     box = {}
+    session = private_session.current()             # un onglet privé garde ses propres connexions dans ce fil aussi
 
     def run():
         try:
-            box["value"] = work()
+            with private_session.using(session):
+                box["value"] = work()
         except BaseException as error:  # noqa: BLE001 — renvoyée telle quelle
             box["error"] = error
 
@@ -670,10 +784,11 @@ def _with_timeout(work, timeout, stop=None):
 def _save_subtitles(info, languages, base, logger, stop):
     """Range les sous-titres demandés à côté de la vidéo (« titre.fr.srt »). Un échec ne fait pas perdre la vidéo."""
     saved = []
+    deadline = time.monotonic() + 40
     for code in list(languages)[:20]:
         tracks = (info.get("subtitles") or {}).get(code) or (info.get("automatic_captions") or {}).get(code) or []
         track = next((t for ext in ("srt", "vtt") for t in tracks if t.get("ext") == ext), None)
-        if track is None or stop():
+        if track is None or stop() or time.monotonic() > deadline:
             continue
         safe = "".join(c for c in str(code) if c.isalnum() or c in "-_")[:24]
         target = f"{base}.{safe}.{track['ext']}"
@@ -682,11 +797,15 @@ def _save_subtitles(info, languages, base, logger, stop):
                 with open(target, "w", encoding="utf-8", newline="") as handle:
                     handle.write(track["data"])
             else:
-                with _new_ydl(base_options(logger)) as ydl:
-                    wanted = copy.copy(track)
-                    if wanted.get("http_headers") is None:
-                        wanted["http_headers"] = info.get("http_headers")
-                    ydl.dl(target, wanted, subtitle=True)
+                wanted = copy.copy(track)
+                if wanted.get("http_headers") is None:
+                    wanted["http_headers"] = info.get("http_headers")
+
+                def receive(target=target, wanted=wanted):
+                    with _new_ydl({**base_options(logger), "retries": 1, "socket_timeout": 10}) as ydl:
+                        ydl.dl(target, wanted, subtitle=True)
+                # Un serveur de sous-titres muet retenait la vidéo, déjà complète, à la dernière étape.
+                _with_timeout(receive, max(1, deadline - time.monotonic()), stop)
             if os.path.isfile(target) and os.path.getsize(target):
                 saved.append(target)
         except Exception as error:  # noqa: BLE001
@@ -806,6 +925,17 @@ def download(job, emit, stop, history=None):
         # Aucun client n'a fait mieux : on prend quand même la meilleure qualité disponible.
         _clear(work_dir)
         return _download_once(job, emit, stop, history, real_url, settings, work_dir, None)
+
+    if category == "mux" and job.get("media_type", "video") == "video":
+        try:
+            _clear(work_dir)
+            return _download_once(job, emit, stop, history, real_url, settings, work_dir, None, whole=True)
+        except Stop:
+            raise
+        except Exception:  # noqa: BLE001 — on garde la première erreur
+            log.info("Pas de version déjà assemblée", exc_info=True)
+            if stop():
+                raise Stop()
 
     # Lien direct vers un fichier vidéo / audio (hébergeur quelconque) refusé ou non reconnu : lecture directe.
     if platform == "other" and looks_like_media_url(real_url) and \
@@ -962,7 +1092,7 @@ class LowQuality(Exception):
     """Qualité nettement inférieure à celle demandée (YouTube) : un autre client fera mieux."""
 
 
-def _download_once(job, emit, stop, history, real_url, settings, work_dir, client=None, want_better=False):
+def _download_once(job, emit, stop, history, real_url, settings, work_dir, client=None, want_better=False, whole=False):
     media_type = job.get("media_type", "video")
     quality = job.get("quality") or formats.BEST
     # Choix faits dans la fenêtre de téléchargement : codec, flux précis, langue du son, sous-titres.
@@ -1000,11 +1130,16 @@ def _download_once(job, emit, stop, history, real_url, settings, work_dir, clien
     # (jamais un doublage automatique comme les traductions Meta AI de Facebook).
     audio_lang = wishes.get("audio") or settings.get("audio_language") or "original"
     original_lang = info.get("language")
-    plan = formats.choose(info.get("formats") or [info], media_type, quality, original_lang=original_lang, audio_lang=audio_lang,
+    offered = info.get("formats") or [info]
+    if whole:                       # l'assemblage a échoué : une version où l'image et le son sont déjà ensemble
+        offered = [f for f in offered if isinstance(f, dict) and formats.has_video(f) and formats.has_audio(f)]
+        if not offered:
+            raise FaxelError("faxel:noformat")
+    plan = formats.choose(offered, media_type, quality, original_lang=original_lang, audio_lang=audio_lang,
                           codec=wishes.get("codec"), stream=wishes.get("stream"))
     if plan is None:
         # Aucun format « iPhone » : on tente un fichier complet tel quel (WebM…) plutôt que d'échouer.
-        plan = formats.choose(info.get("formats") or [info], media_type, quality, relaxed=True,
+        plan = formats.choose(offered, media_type, quality, relaxed=True,
                               original_lang=original_lang, audio_lang=audio_lang)
         if plan is not None:
             log.info("Format hors liste utilisé : %s", (plan.get("video") or plan.get("audio") or {}).get("format_id"))
@@ -1038,25 +1173,28 @@ def _download_once(job, emit, stop, history, real_url, settings, work_dir, clien
     mode = plan["mode"]
     target = None
     try:
-        for index, (key, fmt) in enumerate(parts):
-            if stop():
-                raise Stop()
-            files[key] = _fetch_format(
-                info, fmt, work_dir, key, stop,
-                lambda fraction, speed, eta, i=index: reporter.part(i, fraction, speed, eta),
-                logger,
-            )
+        # Les fichiers reçus, puis le fichier final à côté : il faut la place des deux.
+        known = sum(size for size in sizes if size > 1.0)
+        _need_room(folder, known * (2 if mode == "merge" else 1.1))
+
+        def piste(index, key, fmt):
+            return lambda halted: _fetch_format(info, fmt, work_dir, key, halted,
+                                                lambda fraction, speed, eta: reporter.part(index, fraction, speed, eta), logger)
+        got = _together([piste(index, key, fmt) for index, (key, fmt) in enumerate(parts)], stop)
+        files = {key: path for (key, _fmt), path in zip(parts, got)}
 
         if stop():
             raise Stop()
         emit("phase", {"phase": "processing", "label": "Assemblage…"})
-        emit("progress", {"fraction": 0.96, "speed": None, "eta": None})
+        emit("progress", {"fraction": 0.95, "speed": None, "eta": None})
+        if mode == "merge":
+            _need_room(folder, sum(os.path.getsize(path) for path in files.values()))
         if mode == "merge":
             for key in ("video", "audio"):
                 if not mp4mux.is_mp4(files[key]):
                     raise FaxelError("faxel:container")
             target = os.path.join(folder, stem + ".mp4")
-            mp4mux.merge(files["video"], files["audio"], target, cancel=stop)
+            mp4mux.merge(files["video"], files["audio"], target, progress=_finishing(emit), cancel=stop)
         elif mode == "single" and plan.get("raw") and not mp4mux.is_mp4(files["video"]):
             # Fichier gardé dans son format d'origine (WebM, MKV…) : lisible par Faxel sur Android et sur iPhone récent.
             ext = os.path.splitext(files["video"])[1] or ".mp4"

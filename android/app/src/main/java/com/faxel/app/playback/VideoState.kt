@@ -129,6 +129,11 @@ object VideoState {
     fun play(context: Context, files: List<File>, start: Int) {
         appContext = context.applicationContext
         if (files.isEmpty()) return
+        // Un passage précis a été demandé, ou le lecteur est déjà ouvert : c'est celui de Cinevo.
+        if (Prefs.videoPlayer.value != "cinevo" && pendingStart == null && !open) {
+            val file = files[start.coerceIn(files.indices)]
+            if (OtherPlayer.open(appContext, file, Prefs.videoPlayer.value, savedPosition(file.absolutePath))) return AudioConnection.pause()
+        }
         VideoDubber.stop()
         AudioConnection.pause()
         val exo = player ?: ExoPlayer.Builder(appContext)
@@ -890,6 +895,7 @@ object VideoState {
         nextCountdown = null
         savePosition()
         resetRecall()
+        CastCenter.stop(back = false)
         WatchParty.leave()
         FlashGuard.stop()
         HandsFree.stop()

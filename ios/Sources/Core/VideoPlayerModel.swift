@@ -116,6 +116,10 @@ final class VideoPlayerModel: NSObject, ObservableObject, AVPictureInPictureCont
     var currentCues: [SubtitleCue] { cues }
     private var timeObserver: Any?
     private var endObserver: NSObjectProtocol?
+    private var externalObserver: NSKeyValueObservation?
+    /// Copie provisoire avec les sous-titres dedans, lue pendant AirPlay (chemin de la vidéo d'origine, sous-titres).
+    private var airplayCopy: (path: String, subtitles: String)?
+    private var airplayPreparing = false
     private var controlObserver: NSKeyValueObservation?
     private var pipObserver: NSKeyValueObservation?
     private var pip: AVPictureInPictureController?
@@ -156,6 +160,9 @@ final class VideoPlayerModel: NSObject, ObservableObject, AVPictureInPictureCont
             let seconds = item.currentTime().seconds
             if seconds.isFinite { self.pipSkipCheck(seconds) }
         }
+        externalObserver = player.observe(\.isExternalPlaybackActive, options: [.new]) { [weak self] _, _ in
+            DispatchQueue.main.async { self?.externalPlaybackChanged() }
+        }
         controlObserver = player.observe(\.timeControlStatus, options: [.initial, .new]) { [weak self] player, _ in
             let status = player.timeControlStatus
             DispatchQueue.main.async {
@@ -183,6 +190,106 @@ final class VideoPlayerModel: NSObject, ObservableObject, AVPictureInPictureCont
         }
     }
 
+    // MARK: - AirPlay
+
+    /// La TV n'affiche que les sous-titres contenus dans la vidéo : ceux d'un fichier à côté (ou en deux langues)
+    /// sont mis dans une copie provisoire, lue par la TV. Ils restent ainsi exactement calés sur l'image.
+    private func externalPlaybackChanged() {
+        if player.isExternalPlaybackActive {
+            // Cinevo ne retient plus les sous-titres intégrés : la TV les affiche elle-même.
+            if let item = player.currentItem, let output = legibleOutput {
+                item.remove(output)
+                legibleOutput = nil
+            }
+            sendSubtitlesToAirPlay()
+        } else if airplayCopy != nil || legibleOutput == nil {
+            // Changer de fichier coupe parfois AirPlay un instant : on ne revient à l'original que si c'est bien fini.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 4) { [weak self] in
+                guard let self, !self.closed, !self.player.isExternalPlaybackActive, self.airplayCopy != nil || self.legibleOutput == nil,
+                      let track = self.current else { return }
+                let playing = self.isPlaying
+                let position = self.currentTime
+                let hadCopy = self.airplayCopy != nil
+                self.airplayCopy = nil
+                self.swapItem(track.fileURL, at: position, playing: playing, showInside: false)
+                if hadCopy { PythonEngine.shared.run("airplay", ["do": "clear"]) }
+            }
+        }
+    }
+
+    private func sendSubtitlesToAirPlay() {
+        guard player.isExternalPlaybackActive, !airplayPreparing, let track = current, let subtitle = selectedExternal else { return }
+        let wanted = [subtitle.path, secondSubtitle?.path ?? "", String(subtitleDelay)].joined(separator: "|")
+        if let copy = airplayCopy, copy.path == track.path, copy.subtitles == wanted { return }
+        airplayPreparing = true
+        notice = L("Préparation des sous-titres pour la TV…")
+        var values: [String: Any] = ["path": track.path, "subtitle": subtitle.path, "delay": subtitleDelay]
+        if let second = secondSubtitle { values["second"] = second.path }
+        PythonEngine.shared.run("airplay", values, slow: true) { [weak self] result in
+            guard let self else { return }
+            self.airplayPreparing = false
+            guard self.current?.path == track.path, !self.closed else { return }
+            guard let made = jsonString(result["path"]) else {
+                self.notice = jsonString(result["error"]) == "place" ? L("Pas assez de place pour envoyer les sous-titres à la TV.")
+                    : L("Ces sous-titres ne peuvent pas être envoyés à la TV.")
+                return
+            }
+            self.airplayCopy = (track.path, wanted)
+            self.swapItem(URL(fileURLWithPath: made), at: self.currentTime, playing: self.isPlaying, showInside: true)
+        }
+    }
+
+    /// Change de fichier sans perdre la position (même vidéo, avec ou sans sous-titres dedans).
+    private func swapItem(_ url: URL, at position: Double, playing: Bool, showInside: Bool) {
+        let item = AVPlayerItem(url: url)
+        if !showInside {
+            let output = AVPlayerItemLegibleOutput(mediaSubtypesForNativeRepresentation: [])
+            output.suppressesPlayerRendering = true
+            output.setDelegate(self, queue: .main)
+            item.add(output)
+            legibleOutput = output
+        }
+        embeddedText = nil
+        if let observer = endObserver { NotificationCenter.default.removeObserver(observer) }
+        endObserver = NotificationCenter.default.addObserver(forName: .AVPlayerItemDidPlayToEndTime, object: item, queue: .main) { [weak self] _ in
+            self?.finished()
+        }
+        let voice = selectedAudio?.extendedLanguageTag
+        let inside = selectedEmbedded?.extendedLanguageTag
+        lastTick = nil
+        ownSeekUntil = Date().addingTimeInterval(2.5)
+        player.replaceCurrentItem(with: item)
+        player.seek(to: CMTime(seconds: position, preferredTimescale: 600), toleranceBefore: .zero, toleranceAfter: .zero)
+        if playing {
+            player.play()
+            player.rate = rate
+        }
+        Task { [weak self] in
+            let legible = try? await item.asset.loadMediaSelectionGroup(for: .legible)
+            let audible = try? await item.asset.loadMediaSelectionGroup(for: .audible)
+            DispatchQueue.main.async {
+                guard let self, self.player.currentItem === item else { return }
+                self.legibleGroup = legible
+                self.audibleGroup = audible
+                if let group = audible, group.options.count > 1,
+                   let option = group.options.first(where: { voice != nil && $0.extendedLanguageTag == voice }) ?? group.defaultOption {
+                    item.select(option, in: group)
+                    self.selectedAudio = option
+                }
+                self.audioOptions = (audible?.options.count ?? 0) > 1 ? (audible?.options ?? []) : []
+                guard let group = legible else { return }
+                if showInside {
+                    item.select(group.options.last, in: group)
+                } else {
+                    self.embeddedSubtitles = group.options
+                    let option = inside == nil ? nil : group.options.first { $0.extendedLanguageTag == inside }
+                    item.select(option, in: group)
+                    self.selectedEmbedded = option
+                }
+            }
+        }
+    }
+
     // MARK: - Ouverture
 
     func open(_ tracks: [Track], start: Int) {
@@ -200,6 +307,7 @@ final class VideoPlayerModel: NSObject, ObservableObject, AVPictureInPictureCont
         ownSeekUntil = Date().addingTimeInterval(2.5)
         guard let track = current else { return }
         stopCountdown()
+        airplayCopy = nil
         cancelAutoNext = false
         boosted = false
         let session = AVAudioSession.sharedInstance()
@@ -263,6 +371,10 @@ final class VideoPlayerModel: NSObject, ObservableObject, AVPictureInPictureCont
             selectExternal(first)
         }
         loadSelectionGroups(item.asset, item: item, path: track.path)
+        // Vidéo suivante pendant AirPlay : ses sous-titres aussi partent vers la TV.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak self] in
+            if let self, self.player.isExternalPlaybackActive { self.externalPlaybackChanged() }
+        }
 
         let opensHere = VideoPlayerModel.pendingStart?.path != track.path
         if let pending = VideoPlayerModel.pendingStart, pending.path == track.path {
@@ -649,6 +761,7 @@ final class VideoPlayerModel: NSObject, ObservableObject, AVPictureInPictureCont
 
     func close() {
         guard !closed else { return }
+        CastCenter.shared.stop()
         stopCountdown()
         closed = true
         dismissedForPiP = false
@@ -828,6 +941,7 @@ final class VideoPlayerModel: NSObject, ObservableObject, AVPictureInPictureCont
                     self.notice = L("Ce fichier de sous-titres est vide ou illisible.")
                 }
                 self.refreshSubtitle()
+                self.sendSubtitlesToAirPlay()
             }
         }
     }

@@ -67,6 +67,8 @@ object Prefs {
     /** Contexte de l'app : sert à lire les textes traduits hors des écrans Compose. */
     lateinit var appContext: Context
 
+    /** « cinevo », « system » (lecteur du téléphone) ou « vlc ». */
+    val videoPlayer = StringPref("videoPlayer", "cinevo")
     val defaultMedia = StringPref("defaultMedia", "video")
     /** IMC : la taille (cm) est retenue, le poids jamais. Unités : « », « metric » ou « imperial ». */
     val bodyHeight = FloatPref("bodyHeight", 0f)

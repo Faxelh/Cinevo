@@ -88,6 +88,7 @@ import androidx.compose.material.icons.rounded.SkipNext
 import androidx.compose.material.icons.rounded.SkipPrevious
 import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.rounded.Timer
+import androidx.compose.material.icons.rounded.Cast
 import androidx.compose.material.icons.rounded.VolumeOff
 import androidx.compose.material.icons.rounded.VolumeUp
 import androidx.compose.material3.AlertDialog
@@ -240,6 +241,8 @@ fun VideoScreen(onClose: () -> Unit) {
     var burnOpen by remember { mutableStateOf(false) }
     var partyOpen by remember { mutableStateOf(false) }
     if (partyOpen) PartyDialog { partyOpen = false }
+    var castOpen by remember { mutableStateOf(false) }
+    if (castOpen) CastDialog { castOpen = false }
     // Répliques du fichier de sous-titres de la vidéo : sert à nommer les chapitres
     // et à chercher une phrase dans le film.
     // Lu en arrière-plan : un gros fichier .srt ne fige plus l'ouverture de la vidéo.
@@ -470,8 +473,8 @@ fun VideoScreen(onClose: () -> Unit) {
 
     // L'écran reste allumé seulement pendant la lecture : en pause, ou après la minuterie
     // de sommeil, le téléphone peut de nouveau se mettre en veille.
-    LaunchedEffect(VideoState.isPlaying) {
-        view.keepScreenOn = VideoState.isPlaying
+    LaunchedEffect(VideoState.isPlaying, com.faxel.app.playback.CastCenter.active) {
+        view.keepScreenOn = VideoState.isPlaying || com.faxel.app.playback.CastCenter.active
     }
 
     // Position (barre de progression, épisode suivant).
@@ -1000,6 +1003,9 @@ fun VideoScreen(onClose: () -> Unit) {
                     if (screenWidth >= 380) {
                         QuickButton(Icons.Rounded.Speed, str(R.string.v_speed), VideoState.speed != 1f, accent) { menu = "speed"; show() }
                     }
+                    if (screenWidth >= 560 || com.faxel.app.playback.CastCenter.active) {
+                        QuickButton(Icons.Rounded.Cast, str(R.string.cast_title), com.faxel.app.playback.CastCenter.active, accent) { castOpen = true }
+                    }
                     if (screenWidth >= 560) {
                         QuickButton(Icons.Rounded.Bedtime, str(R.string.v_night), nightLevel > 0f, accent) { menu = "night"; show() }
                         QuickButton(Icons.Rounded.Timer, str(R.string.v_sleep), VideoState.sleepEnd != null || VideoState.sleepAtEnd, accent) { menu = "sleep"; show() }
@@ -1055,6 +1061,7 @@ fun VideoScreen(onClose: () -> Unit) {
                             onQuiz = { quizOpen = true },
                             onBurn = { VideoState.pause(); burnOpen = true },
                             onParty = { partyOpen = true },
+                            onCast = { castOpen = true },
                             seriesIntro = introKey != null,
                             introStarted = introStart >= 0,
                             onIntroStart = { introStart = VideoState.player?.currentPosition ?: 0L },
@@ -1572,6 +1579,7 @@ private fun MoreMenu(
     onChapters: () -> Unit,
     onFindLine: () -> Unit,
     onQuiz: () -> Unit = {},
+    onCast: () -> Unit = {},
     onBurn: () -> Unit = {},
     onParty: () -> Unit = {},
     seriesIntro: Boolean,
@@ -1676,6 +1684,22 @@ private fun MoreMenu(
                         VideoState.applyClearVoice()
                     },
                 )
+                DropdownMenuItem(text = { Text(stringResource(R.string.cast_title) + "…") }, onClick = { onClose(); onCast() })
+                val shownFile = VideoState.current
+                if (shownFile != null && com.faxel.app.playback.OtherPlayer.allowed(shownFile)) {
+                    val owner = LocalContext.current
+                    val missing = stringResource(R.string.player_missing)
+                    listOf("vlc" to R.string.player_open_vlc, "system" to R.string.player_open_system).forEach { (kind, label) ->
+                        DropdownMenuItem(text = { Text(stringResource(label)) }, onClick = {
+                            onClose()
+                            val at = VideoState.player?.currentPosition ?: 0L
+                            VideoState.pause()
+                            if (!com.faxel.app.playback.OtherPlayer.open(owner, shownFile, kind, at)) {
+                                android.widget.Toast.makeText(owner, missing, android.widget.Toast.LENGTH_LONG).show()
+                            }
+                        })
+                    }
+                }
                 if (Prefs.watchParty.value) DropdownMenuItem(text = { Text(stringResource(R.string.party_title) + "…") }, onClick = { onClose(); onParty() })
                 if (seriesIntro) {
                     DropdownMenuItem(

@@ -261,6 +261,17 @@ class SettingsPage(QWidget):
 
         # Lecture
         _box, form = self._section("playback", L("Vidéo"))
+        from .. import otherplayer
+        self.video_player = QComboBox()
+        for key, text in (("cinevo", "Cinevo"), ("system", L("Lecteur système")), ("vlc", "VLC" if otherplayer.vlc() else L("VLC (pas installé)"))):
+            self.video_player.addItem(text, key)
+        self.video_player.setCurrentIndex(max(0, self.video_player.findData(QSettings().value("videoPlayer", "cinevo"))))
+        self.video_player.activated.connect(lambda _i: QSettings().setValue("videoPlayer", self.video_player.currentData()))
+        form.addRow(L("Lecteur par défaut"), self.video_player)
+        note = QLabel(L("Les sous-titres ajoutés, la reprise et les outils de Cinevo ne fonctionnent que dans son lecteur. Le Coffre s'ouvre toujours dans Cinevo."))
+        note.setObjectName("subtitle")
+        note.setWordWrap(True)
+        form.addRow("", note)
         for key, label, tip in (("resumeVideo", L("Reprendre là où je m'étais arrêté"), ""),
                                 ("autoNextVideo", L("Enchaîner les vidéos"), L("À la fin, la vidéo suivante de la liste démarre toute seule.")),
                                 ("recallOffer", L("Où en étais-je ?"), L("Après 3 jours sans regarder une vidéo commencée, un rappel de 30 secondes est proposé. Il n'utilise que des passages déjà vus, trouvés avec les sous-titres : sans eux, rien n'est proposé.")),

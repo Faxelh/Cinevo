@@ -1,12 +1,75 @@
 [
   {
-    "date": "2027-01-01T15:07:51Z",
+    "date": "2027-01-01T19:06:37Z",
     "titre": "Nouveautés du 1er janvier",
     "titre_en": "What's new on January 1",
     "titre_es": "Novedades del 1 de enero",
     "titre_de": "Neu am 1. Januar",
     "titre_ru": "Новое 1 января",
     "items": [
+      {
+        "plateforme": "tous",
+        "texte": "Téléchargements plus rapides : l'image et le son arrivent ensemble, par plusieurs connexions à la fois quand le site l'accepte.",
+        "en": "Faster downloads: picture and sound arrive together, over several connections when the site allows it.",
+        "es": "Descargas más rápidas: imagen y sonido llegan a la vez, por varias conexiones cuando el sitio lo permite.",
+        "de": "Schnellere Downloads: Bild und Ton kommen gleichzeitig, über mehrere Verbindungen, wenn die Seite es zulässt.",
+        "ru": "Загрузки быстрее: изображение и звук приходят вместе, по нескольким соединениям, если сайт это разрешает.",
+        "date": "2027-01-01T19:06:37Z"
+      },
+      {
+        "plateforme": "tous",
+        "texte": "Les téléchargements ne restent plus bloqués à la dernière étape : l'assemblage avance à l'écran, le manque de place est dit dès le début.",
+        "en": "Downloads no longer get stuck at the last step: assembly shows its progress, and missing space is reported at the start.",
+        "es": "Las descargas ya no se bloquean en el último paso: el montaje muestra su avance y la falta de espacio se avisa al principio.",
+        "de": "Downloads bleiben nicht mehr beim letzten Schritt hängen: Das Zusammenfügen zeigt seinen Fortschritt, fehlender Speicher wird gleich gemeldet.",
+        "ru": "Загрузки больше не зависают на последнем шаге: сборка показывает ход, о нехватке места сообщается сразу.",
+        "date": "2027-01-01T19:06:37Z"
+      },
+      {
+        "plateforme": "tous",
+        "texte": "Regarder sur la TV avec Google Cast : volume, pistes audio, sous-titres (deux langues aussi, chinois, japonais et coréen compris), file d'attente et répétition.",
+        "en": "Watch on TV with Google Cast: volume, audio tracks, subtitles (two languages too, including Chinese, Japanese and Korean), queue and repeat.",
+        "es": "Ver en la TV con Google Cast: volumen, pistas de audio, subtítulos (también en dos idiomas, incluidos chino, japonés y coreano), cola y repetición.",
+        "de": "Auf dem TV ansehen mit Google Cast: Lautstärke, Tonspuren, Untertitel (auch zweisprachig, auch Chinesisch, Japanisch und Koreanisch), Warteschlange und Wiederholung.",
+        "ru": "Просмотр на ТВ через Google Cast: громкость, звуковые дорожки, субтитры (в том числе на двух языках, включая китайский, японский и корейский), очередь и повтор.",
+        "date": "2027-01-01T19:06:37Z"
+      },
+      {
+        "plateforme": "ios",
+        "texte": "Lecteur système : choisissez votre lecteur par défaut dans Réglages › Lecture. VLC s'ouvre depuis le menu « … » du lecteur.",
+        "en": "System player: choose your default player in Settings › Playback. VLC opens from the player's “…” menu.",
+        "es": "Reproductor del sistema: elige tu reproductor predeterminado en Ajustes › Reproducción. VLC se abre desde el menú «…» del reproductor.",
+        "de": "System-Player: Wählen Sie Ihren Standard-Player in Einstellungen › Wiedergabe. VLC öffnet sich über das Menü „…“ des Players.",
+        "ru": "Системный плеер: выберите плеер по умолчанию в Настройки › Воспроизведение. VLC открывается из меню «…» плеера.",
+        "date": "2027-01-01T19:06:37Z"
+      },
+      {
+        "plateforme": "ios",
+        "texte": "AirPlay : les sous-titres ajoutés, même en deux langues, s'affichent sur la TV, calés sur l'image.",
+        "en": "AirPlay: added subtitles, even in two languages, show on the TV, in sync with the picture.",
+        "es": "AirPlay: los subtítulos añadidos, incluso en dos idiomas, se ven en la TV, sincronizados con la imagen.",
+        "de": "AirPlay: Hinzugefügte Untertitel, auch zweisprachig, erscheinen synchron auf dem TV.",
+        "ru": "AirPlay: добавленные субтитры, даже на двух языках, показываются на ТВ синхронно с изображением.",
+        "date": "2027-01-01T19:06:37Z"
+      },
+      {
+        "plateforme": "android",
+        "texte": "Lecteur par défaut au choix : Cinevo, le lecteur du téléphone ou VLC.",
+        "en": "Choose your default player: Cinevo, the phone's player or VLC.",
+        "es": "Elige tu reproductor predeterminado: Cinevo, el del teléfono o VLC.",
+        "de": "Standard-Player nach Wahl: Cinevo, der Player des Telefons oder VLC.",
+        "ru": "Плеер по умолчанию на выбор: Cinevo, плеер телефона или VLC.",
+        "date": "2027-01-01T19:06:37Z"
+      },
+      {
+        "plateforme": "windows",
+        "texte": "Lecteur par défaut au choix : Cinevo, le lecteur de Windows ou VLC. Les fenêtres ouvertes depuis le lecteur sont de nouveau lisibles en thème clair.",
+        "en": "Choose your default player: Cinevo, the Windows player or VLC. Windows opened from the player are readable again in the light theme.",
+        "es": "Elige tu reproductor predeterminado: Cinevo, el de Windows o VLC. Las ventanas abiertas desde el reproductor vuelven a leerse en el tema claro.",
+        "de": "Standard-Player nach Wahl: Cinevo, der Windows-Player oder VLC. Aus dem Player geöffnete Fenster sind im hellen Design wieder lesbar.",
+        "ru": "Плеер по умолчанию на выбор: Cinevo, плеер Windows или VLC. Окна, открытые из плеера, снова читаются в светлой теме.",
+        "date": "2027-01-01T19:06:37Z"
+      },
       {
         "plateforme": "tous",
         "texte": "Nouveau : « Bilan de santé ». Cinevo vérifie la place libre, les fichiers introuvables, les téléchargements en échec et le moteur, puis nettoie les restes. Réglages › Aide, ou sur l'accueil",

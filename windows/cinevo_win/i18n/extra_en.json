@@ -385,5 +385,11 @@
 "Photos, vidéos et musique": "Photos, videos and music",
 "Tapez le code affiché sur l'autre téléphone.": "Type the code shown on the other phone.",
 "Envoyez des photos, des vidéos et de la musique de ce PC vers un téléphone, ou recevez les siennes. Même Wi-Fi, sans Internet ni compte, et rien ne part sans accord.": "Send photos, videos and music from this PC to a phone, or receive its own. Same Wi-Fi, no internet or account, and nothing is sent without consent.",
-"Cochez ce que vous voulez voir sur l'accueil, et glissez pour changer l'ordre.": "Tick what you want on Home, and drag to change the order."
+"Cochez ce que vous voulez voir sur l'accueil, et glissez pour changer l'ordre.": "Tick what you want on Home, and drag to change the order.",
+"Retirer de la file": "Remove from queue",
+"La TV et le PC sont sur le même réseau. Gardez Cinevo ouvert : c'est lui qui envoie la vidéo. Si Windows demande d'autoriser l'accès au réseau, acceptez pour les réseaux privés. Le Coffre n'est jamais envoyé.": "The TV and the PC are on the same network. Keep Cinevo open: it sends the video. If Windows asks to allow network access, accept for private networks. The Vault is never sent.",
+"VLC (pas installé)": "VLC (not installed)",
+"Les sous-titres ajoutés, la reprise et les outils de Cinevo ne fonctionnent que dans son lecteur. Le Coffre s'ouvre toujours dans Cinevo.": "Added subtitles, resume and Cinevo's tools only work in its own player. The Vault always opens in Cinevo.",
+"Couper le son": "Mute",
+"Remettre le son": "Unmute"
 }

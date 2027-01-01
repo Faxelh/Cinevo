@@ -33,6 +33,7 @@ SEARCH_LIMIT = 25
 class _State:
     manager = None
     link = None
+    cast = None                 # diffusion vers une TV en cours
     history = None
     playlists = None
     settings = None
@@ -166,6 +167,8 @@ def op_engine_update(args):
 
 
 def op_shutdown(args):
+    if S.cast is not None:
+        S.cast.stop()
     if S.manager is not None:
         S.manager.shutdown(save=True)
     return {"ok": True}
@@ -416,6 +419,91 @@ def op_transfer(args):
         transfer.listed = True
         _rescan()                       # les fichiers reçus entrent dans la bibliothèque
     return state
+
+
+def op_cast(args):
+    """Regarder sur la TV (Google Cast). {"do": "find" | "start" | "status" | "stop" | un ordre, "value"} ; renvoie l'état.
+
+    « start » : `items` [{path, title}], `index`, `position`, `repeat`, et pour la vidéo ouverte `subtitle`, `second`
+    (fichiers) et `delay`. Le Coffre n'est jamais envoyé : son fichier serait servi sur le Wi-Fi."""
+    from faxel.core import cast
+    action = args.get("do")
+    if action == "find":
+        return {"devices": cast.find()}
+    if S.cast is None:
+        if action in (None, "status", "stop"):
+            return {"phase": "idle"}
+        S.cast = cast.Cast()
+    if action == "start":
+        index, items, place = int(args.get("index") or 0), [], 0
+        for n, item in enumerate(args.get("items") or []):
+            path = str(item.get("path") or "")
+            if os.path.isfile(path) and not _hidden(os.path.realpath(path)) and not _hidden(path) and os.path.splitext(path)[1].lower() in cast.TYPES:
+                place = len(items) if n == index else place
+                items.append({"path": path, "title": item.get("title"),
+                              "subtitles": _cast_subtitles(path, args if n == index else {}, bool(args.get("auto", True)))})
+        if not items or not link_local(args.get("host")):
+            return {"phase": "failed", "failure": "format"}
+        S.cast.start(args["host"], args.get("name"), items, place, float(args.get("position") or 0), args.get("repeat") or "off")
+    elif action == "stop":
+        S.cast.stop()
+    elif action not in (None, "status"):
+        S.cast.later(action, args.get("value"))
+    return S.cast.status()
+
+
+def _cast_subtitles(path, asked, auto):
+    """Sous-titres à proposer sur la TV : ceux choisis dans le lecteur d'abord (une ou deux langues), puis ceux d'à côté."""
+    from faxel.core import captions
+    chosen, second, delay = asked.get("subtitle"), asked.get("second"), float(asked.get("delay") or 0)
+    files = captions.find(path)
+    if chosen and chosen not in files:
+        files.insert(0, chosen)
+    out = []
+
+    def add(cues, name, language, on):
+        if cues:
+            out.append({"name": name, "language": language, "on": on, "cues": [(max(0, s + delay), e + delay, t) for s, e, t in cues if e + delay > 0]})
+    if chosen and second and chosen != second:
+        names = [captions.label(f, path) for f in (chosen, second)]
+        add(captions.together(captions.read(chosen), captions.read(second)), " + ".join(names), captions.language(chosen), True)
+    for number, file in enumerate(files[:10]):
+        on = not out and (file == chosen if "subtitle" in asked else auto and number == 0)
+        add(captions.read(file), captions.label(file, path), captions.language(file), on)
+    return out
+
+
+def op_airplay(args):
+    """AirPlay n'emporte que ce qui est dans le fichier : copie provisoire avec les sous-titres affichés dedans.
+    {"path", "subtitle", "second", "delay"} → {"path"} ou {"error"}. {"do": "clear"} : copies effacées."""
+    import shutil
+    from faxel.core import captions, config, mp4mux
+    folder = os.path.join(config.CACHE_DIR, "airplay")
+    shutil.rmtree(folder, ignore_errors=True)
+    if args.get("do") == "clear":
+        return {"ok": True}
+    path, delay = str(args.get("path") or ""), float(args.get("delay") or 0)
+    cues = captions.read(str(args.get("subtitle") or ""))
+    if args.get("second"):
+        cues = captions.together(cues, captions.read(args["second"]))
+    cues = [(max(0, s + delay), e + delay, t) for s, e, t in cues if e + delay > 0]
+    if not cues or not os.path.isfile(path):
+        return {"error": "vide"}
+    os.makedirs(folder, exist_ok=True)
+    if shutil.disk_usage(folder).free < os.path.getsize(path) * 1.1 + 200_000_000:
+        return {"error": "place"}
+    target = os.path.join(folder, "tv.mp4")
+    try:
+        mp4mux.with_subtitles(path, [(cues, "und")], target)
+    except (mp4mux.Mp4Error, OSError) as error:
+        log.info("Copie pour AirPlay impossible : %s", error)
+        return {"error": "format"}
+    return {"path": target}
+
+
+def link_local(host):
+    from faxel.core import link
+    return link.is_local(str(host or ""))
 
 
 def op_suitcase(args):

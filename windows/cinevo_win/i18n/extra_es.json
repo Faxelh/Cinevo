@@ -385,5 +385,11 @@
 "Photos, vidéos et musique": "Fotos, vídeos y música",
 "Tapez le code affiché sur l'autre téléphone.": "Escriba el código que muestra el otro teléfono.",
 "Envoyez des photos, des vidéos et de la musique de ce PC vers un téléphone, ou recevez les siennes. Même Wi-Fi, sans Internet ni compte, et rien ne part sans accord.": "Envíe fotos, vídeos y música de este PC a un teléfono, o reciba los suyos. Misma Wi-Fi, sin Internet ni cuenta, y nada sale sin permiso.",
-"Cochez ce que vous voulez voir sur l'accueil, et glissez pour changer l'ordre.": "Marca lo que quieres ver en el inicio y arrastra para cambiar el orden."
+"Cochez ce que vous voulez voir sur l'accueil, et glissez pour changer l'ordre.": "Marca lo que quieres ver en el inicio y arrastra para cambiar el orden.",
+"Retirer de la file": "Quitar de la cola",
+"La TV et le PC sont sur le même réseau. Gardez Cinevo ouvert : c'est lui qui envoie la vidéo. Si Windows demande d'autoriser l'accès au réseau, acceptez pour les réseaux privés. Le Coffre n'est jamais envoyé.": "La TV y el PC están en la misma red. Mantén Cinevo abierto: es quien envía el vídeo. Si Windows pide permitir el acceso a la red, acepta para redes privadas. La Caja fuerte nunca se envía.",
+"VLC (pas installé)": "VLC (no instalado)",
+"Les sous-titres ajoutés, la reprise et les outils de Cinevo ne fonctionnent que dans son lecteur. Le Coffre s'ouvre toujours dans Cinevo.": "Los subtítulos añadidos, la reanudación y las herramientas de Cinevo solo funcionan en su reproductor. La Caja fuerte siempre se abre en Cinevo.",
+"Couper le son": "Silenciar",
+"Remettre le son": "Activar el sonido"
 }
