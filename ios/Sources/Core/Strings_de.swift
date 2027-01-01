@@ -2006,4 +2006,12 @@ let DE: [String: String] = [
     "Hit-parade, quiz, bingo du mois, cassette": "Hitparade, Quiz, Monatsbingo, Kassette",
     "Classements, quiz, bingo et cassette, faits avec votre bibliothèque.": "Charts, Quiz, Bingo und Kassette aus Ihrer Bibliothek.",
     "Nouveau tirage": "Neu mischen",
+    "Envoyer des photos": "Fotos senden",
+    "Photos et vidéos de ce téléphone, vers un iPhone ou un Android": "Fotos und Videos dieses Telefons an ein iPhone oder Android",
+    "Préparation : {n} sur {m}": "Vorbereitung: {n} von {m}",
+    "L'autre appareil doit avoir la dernière version de Cinevo pour recevoir des photos.": "Das andere Gerät braucht die neueste Version von Cinevo, um Fotos zu empfangen.",
+    "{n} fichier(s) reçu(s).": "{n} Datei(en) empfangen.",
+    "{n} photo(s) ajoutée(s) à l'app Photos.": "{n} Foto(s) zur App „Fotos“ hinzugefügt.",
+    "Certaines photos n'ont pas pu être ajoutées à l'app Photos. Elles restent dans l'app Fichiers, dossier Cinevo › Photos reçues.": "Einige Fotos konnten nicht zur App „Fotos“ hinzugefügt werden. Sie liegen weiter in der App „Dateien“ unter Cinevo › Photos reçues.",
+    "{n} fichier(s) n'ont pas pu être préparés pour l'envoi.": "{n} Datei(en) konnten nicht zum Senden vorbereitet werden.",
 ]

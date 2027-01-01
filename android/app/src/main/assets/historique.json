@@ -1,12 +1,48 @@
 [
   {
-    "date": "2027-01-01T07:43:24Z",
+    "date": "2027-01-01T08:42:08Z",
     "titre": "Nouveautés du 1er janvier",
     "titre_en": "What's new on January 1",
     "titre_es": "Novedades del 1 de enero",
     "titre_de": "Neu am 1. Januar",
     "titre_ru": "Новое 1 января",
     "items": [
+      {
+        "plateforme": "ios",
+        "texte": "Nouveau : envoyez les photos et vidéos de votre iPhone à un Android, un autre iPhone ou un PC. Réglages › De téléphone à téléphone › Envoyer des photos. Les photos HEIC partent en JPEG, pour s'ouvrir partout",
+        "en": "New: send photos and videos from your iPhone to an Android, another iPhone or a PC. Settings › Phone to phone › Send photos. HEIC photos are sent as JPEG, so they open everywhere",
+        "es": "Nuevo: envíe fotos y vídeos de su iPhone a un Android, otro iPhone o un PC. Ajustes › De teléfono a teléfono › Enviar fotos. Las fotos HEIC se envían en JPEG para abrirse en todas partes",
+        "de": "Neu: Senden Sie Fotos und Videos Ihres iPhones an ein Android, ein anderes iPhone oder einen PC. Einstellungen › Von Telefon zu Telefon › Fotos senden. HEIC-Fotos werden als JPEG gesendet und öffnen sich überall",
+        "ru": "Новое: отправляйте фото и видео с iPhone на Android, другой iPhone или ПК. Настройки › С телефона на телефон › Отправить фото. Снимки HEIC уходят в JPEG и открываются везде",
+        "date": "2027-01-01T08:42:08Z"
+      },
+      {
+        "plateforme": "android",
+        "texte": "Nouveau : envoyez les photos et vidéos de votre galerie à un iPhone, un autre Android ou un PC. Réglages › De téléphone à téléphone › Envoyer des photos",
+        "en": "New: send photos and videos from your gallery to an iPhone, another Android or a PC. Settings › Phone to phone › Send photos",
+        "es": "Nuevo: envíe fotos y vídeos de su galería a un iPhone, otro Android o un PC. Ajustes › De teléfono a teléfono › Enviar fotos",
+        "de": "Neu: Senden Sie Fotos und Videos aus Ihrer Galerie an ein iPhone, ein anderes Android oder einen PC. Einstellungen › Von Telefon zu Telefon › Fotos senden",
+        "ru": "Новое: отправляйте фото и видео из галереи на iPhone, другой Android или ПК. Настройки › С телефона на телефон › Отправить фото",
+        "date": "2027-01-01T08:42:08Z"
+      },
+      {
+        "plateforme": "windows",
+        "texte": "Nouveau, dans Mes appareils : envoyez des photos, des vidéos et de la musique du PC vers un téléphone, ou recevez les siennes",
+        "en": "New, in My devices: send photos, videos and music from the PC to a phone, or receive its own",
+        "es": "Nuevo, en Mis dispositivos: envíe fotos, vídeos y música del PC a un teléfono, o reciba los suyos",
+        "de": "Neu unter Meine Geräte: Senden Sie Fotos, Videos und Musik vom PC an ein Telefon oder empfangen Sie dessen Dateien",
+        "ru": "Новое в разделе «Мои устройства»: отправляйте фото, видео и музыку с ПК на телефон или получайте их с телефона",
+        "date": "2027-01-01T08:42:08Z"
+      },
+      {
+        "plateforme": "tous",
+        "texte": "Les photos reçues rejoignent tout de suite la galerie du téléphone. Même Wi-Fi, sans Internet ni compte, en qualité d'origine ou presque, et rien ne part sans accord",
+        "en": "Received photos go straight to the phone's gallery. Same Wi-Fi, no internet or account, original or near-original quality, and nothing is sent without consent",
+        "es": "Las fotos recibidas van directamente a la galería del teléfono. Misma Wi-Fi, sin Internet ni cuenta, con calidad original o casi, y nada sale sin permiso",
+        "de": "Empfangene Fotos landen sofort in der Galerie des Telefons. Gleiches WLAN, ohne Internet oder Konto, in Originalqualität oder fast, und nichts ohne Zustimmung",
+        "ru": "Полученные фото сразу попадают в галерею телефона. Один Wi-Fi, без интернета и аккаунта, в исходном или почти исходном качестве, и ничего без согласия",
+        "date": "2027-01-01T08:42:08Z"
+      },
       {
         "plateforme": "tous",
         "texte": "Nouvelle page, Mon espace › Jeux et tops : 13 nouveautés faites avec votre bibliothèque, calculées sur l'appareil",

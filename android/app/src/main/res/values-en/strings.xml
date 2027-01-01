@@ -1486,7 +1486,7 @@
     <string name="near_step1">Same Wi-Fi as this one, with Cinevo open.</string>
     <string name="near_step2">Settings › Phone to phone › Receive.</string>
     <string name="near_step3">Scan this code, then accept.</string>
-    <string name="near_skipped">%1$d file(s) can\'t be sent: they are not in the Cinevo library.</string>
+    <string name="near_skipped">%1$d file(s) could not be prepared for sending.</string>
     <string name="near_network">Couldn\'t start sending on this network. Check the Wi-Fi, then try again.</string>
     <string name="near_see">See in the library</string>
     <string name="near_scan_text">Scan the code shown on the other phone.</string>
@@ -1518,4 +1518,11 @@
     <string name="club_text">Charts, quiz, monthly bingo, mixtape</string>
     <string name="club_hint">Charts, quiz, bingo and mixtape, made from your library.</string>
     <string name="club_again">New draw</string>
+    <string name="near_photos">Send photos</string>
+    <string name="near_photos_text">Photos and videos from this phone, to an iPhone or an Android</string>
+    <string name="near_photos_step">Preparing: %1$d of %2$d</string>
+    <string name="near_photos_note">The other device needs the latest version of Cinevo to receive photos.</string>
+    <string name="near_received_any">%1$d file(s) received.</string>
+    <string name="near_photos_ok">%1$d photo(s) added to the gallery.</string>
+    <string name="near_photos_no">Some photos could not be added to the gallery. They are still in Cinevo\'s folder, “Photos reçues”.</string>
 </resources>

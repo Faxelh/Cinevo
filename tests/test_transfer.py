@@ -59,7 +59,7 @@ class TransferTest(unittest.TestCase):
         url = self.sender._url(self.sender._code[0])
         self.assertTrue(self.ask(url))
         state = self.receiver.status()
-        self.assertEqual((state["phase"], state["peer"], state["files"]), ("asking", "Ama", [{"title": "Mon film", "size": len(self.data), "audio": False, "path": ""}]))
+        self.assertEqual((state["phase"], state["peer"], state["files"]), ("asking", "Ama", [{"title": "Mon film", "size": len(self.data), "photo": False, "audio": False, "path": ""}]))
         time.sleep(0.3)
         self.assertEqual((os.listdir(self.inbox), self.sender.status()["done"]), ([], 0), "rien ne part avant l'accord")
         Path(self.inbox, "film é.mp4").write_bytes(b"deja la")
@@ -127,6 +127,19 @@ class TransferTest(unittest.TestCase):
         self.assertTrue(wait(lambda: self.receiver.status()["phase"] == "failed"))
         self.assertTrue(wait(lambda: os.listdir(self.inbox) == []))
 
+    def test_photos_go_to_their_own_folder(self):
+        photo = os.path.join(self.root, "plage.JPG")
+        Path(photo).write_bytes(b"\xff\xd8" + os.urandom(5000))
+        self.assertTrue(self.sender.offer([{"path": photo, "title": "plage"}, {"path": self.film, "title": "film"}]))
+        self.assertEqual([f["photo"] for f in self.sender.status()["files"]], [True, False])
+        place = os.path.join(self.root, "photos")
+        self.receiver.receive(self.sender.status()["code"], self.inbox, ALLOWED | transfer.PHOTOS, place)
+        self.assertTrue(wait(lambda: self.receiver.status()["phase"] == "asking"))
+        self.receiver.reply(True)
+        self.assertTrue(wait(lambda: self.receiver.status()["phase"] == "done"))
+        self.assertEqual((os.listdir(place), os.listdir(self.inbox)), (["plage.JPG"], ["film é.mp4"]))
+        self.assertEqual(Path(place, "plage.JPG").read_bytes(), Path(photo).read_bytes())
+
     def test_names(self):
         safe = transfer.safe_name
         self.assertEqual(safe("../../Bibliothèque/a.mp4", ALLOWED), "a.mp4")
@@ -170,6 +183,14 @@ class Bridge(unittest.TestCase):
             state = bridge.op_transfer({"do": "offer", "paths": [hidden, path]})
             self.assertEqual((state["phase"], state["failure"], state["skipped"], state["files"]), ("failed", "fichiers", 2, []))
             self.assertIsNone(bridge.S.link._server, "plus rien n'écoute")
+            # Photos choisies une par une : seuls les bons types, et jamais le Coffre.
+            folder = bridge.op_transfer({"do": "place"})["folder"]
+            photo = os.path.join(folder, "a.jpg")
+            Path(photo).write_bytes(b"x")
+            state = bridge.op_transfer({"do": "offer", "picked": [photo, hidden, "/etc/passwd", "a.jpg"], "asked": 5})
+            self.assertEqual((state["phase"], [f["title"] for f in state["files"]], state["skipped"]), ("waiting", ["a.jpg"], 4))
+            bridge.op_transfer({"do": "cancel"})
+            self.assertFalse(os.path.exists(folder), "les copies sont effacées")
         finally:
             bridge.op_transfer({"do": "cancel"})
 

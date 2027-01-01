@@ -1486,7 +1486,7 @@
     <string name="near_step1">Та же сеть Wi-Fi, что и здесь, и открытый Cinevo.</string>
     <string name="near_step2">Настройки › С телефона на телефон › Получить.</string>
     <string name="near_step3">Отсканировать этот код и принять.</string>
-    <string name="near_skipped">Файлов, которые нельзя отправить: %1$d. Их нет в библиотеке Cinevo.</string>
+    <string name="near_skipped">Не удалось подготовить к отправке файлов: %1$d.</string>
     <string name="near_network">Не удалось начать отправку в этой сети. Проверьте Wi-Fi и повторите.</string>
     <string name="near_see">Открыть в библиотеке</string>
     <string name="near_scan_text">Отсканируйте код с другого телефона.</string>
@@ -1518,4 +1518,11 @@
     <string name="club_text">Хит-парад, викторина, бинго месяца, кассета</string>
     <string name="club_hint">Топы, викторина, бинго и кассета из вашей библиотеки.</string>
     <string name="club_again">Новый набор</string>
+    <string name="near_photos">Отправить фото</string>
+    <string name="near_photos_text">Фото и видео с этого телефона на iPhone или Android</string>
+    <string name="near_photos_step">Подготовка: %1$d из %2$d</string>
+    <string name="near_photos_note">Чтобы получать фото, на другом устройстве нужна последняя версия Cinevo.</string>
+    <string name="near_received_any">Получено файлов: %1$d.</string>
+    <string name="near_photos_ok">Добавлено в галерею: %1$d.</string>
+    <string name="near_photos_no">Некоторые фото не удалось добавить в галерею. Они остались в папке Cinevo «Photos reçues».</string>
 </resources>

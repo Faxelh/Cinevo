@@ -42,7 +42,8 @@ data class Notice(val text: String, val path: String? = null, val error: Boolean
 object Engine {
     private const val TAG = "Faxel"
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
-    private lateinit var appContext: Context
+    lateinit var appContext: Context
+        private set
     private var bridge: PyObject? = null
 
     var ready by mutableStateOf(false)

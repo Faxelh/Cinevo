@@ -11,6 +11,7 @@ final class NearSend: ObservableObject {
         let title: String, path: String
         let size: Double
         let audio: Bool
+        let photo: Bool
     }
 
     struct State: Equatable {
@@ -21,6 +22,8 @@ final class NearSend: ObservableObject {
         var index = 0, speed = 0.0, remaining = 0.0, seconds = 0.0, left = 0.0, skipped = 0
         var count = 0
         var qr: [String] = []
+        /// Photos reçues, à ajouter à l'app Photos.
+        var photos: [String] = []
     }
 
     @Published var shown = false
@@ -31,11 +34,40 @@ final class NearSend: ObservableObject {
     weak var model: AppModel?
     /// Gardés pour « Réessayer ».
     private(set) var offered: [Track] = []
+    private var offeredFiles: [String] = []
+    var offering: Bool { !offered.isEmpty || !offeredFiles.isEmpty }
+    /// nil : rien reçu ou en cours ; sinon, les photos sont-elles dans l'app Photos ?
+    @Published private(set) var photosSaved: Bool?
 
     func offer(_ tracks: [Track]) {
         open()
+        offeredFiles = []
         offered = tracks
         send(["do": "offer", "paths": tracks.filter { $0.exists && !$0.isFolder }.map(\.path)])
+    }
+
+    /// Dossier vide où copier les photos choisies.
+    func place(_ then: @escaping (URL?) -> Void) {
+        PythonEngine.shared.run("transfer", ["do": "place"]) { then(jsonString($0["folder"]).map { URL(fileURLWithPath: $0, isDirectory: true) }) }
+    }
+
+    /// Photos et vidéos déjà copiées dans ce dossier.
+    func offer(files: [String], asked: Int) {
+        open()
+        offered = []
+        offeredFiles = files
+        send(["do": "offer", "picked": files, "asked": asked])
+    }
+
+    func again() { if offeredFiles.isEmpty { offer(offered) } else { offer(files: offeredFiles, asked: offeredFiles.count) } }
+
+    private func keepPhotos(_ paths: [String]) {
+        PhotoSaver.saveMany(videos: [], images: paths.map { URL(fileURLWithPath: $0) }) { [weak self] ok, _ in
+            DispatchQueue.main.async {
+                if ok { paths.forEach { try? FileManager.default.removeItem(atPath: $0) } }
+                self?.photosSaved = ok
+            }
+        }
     }
 
     /// Lien `faxel://recevoir?…` lu par l'appareil photo. Renvoie false si ce n'en est pas un.
@@ -48,6 +80,7 @@ final class NearSend: ObservableObject {
     func receive(_ code: String) {
         open()
         offered = []
+        offeredFiles = []
         send(["do": "receive", "code": code])
     }
 
@@ -64,6 +97,7 @@ final class NearSend: ObservableObject {
     func open() {
         state = State()
         refreshed = false
+        photosSaved = nil
         shown = true
         ScreenAwake.set("near", true)
         timer?.invalidate()
@@ -84,14 +118,16 @@ final class NearSend: ObservableObject {
             guard let self, let phase = jsonString(result["phase"]) else { return }
             let files = result["files"] as? [[String: Any]] ?? []
             let new = State(phase: phase, peer: jsonString(result["peer"]) ?? "", failure: jsonString(result["failure"]) ?? "", code: jsonString(result["code"]) ?? "",
-                            files: files.map { File(title: jsonString($0["title"]) ?? "", path: jsonString($0["path"]) ?? "", size: jsonDouble($0["size"]) ?? 0, audio: jsonBool($0["audio"])) },
+                            files: files.map { File(title: jsonString($0["title"]) ?? "", path: jsonString($0["path"]) ?? "", size: jsonDouble($0["size"]) ?? 0, audio: jsonBool($0["audio"]), photo: jsonBool($0["photo"])) },
                             total: jsonDouble(result["total"]) ?? 0, done: jsonDouble(result["done"]) ?? 0,
                             index: Int(jsonDouble(result["index"]) ?? 0), speed: jsonDouble(result["speed"]) ?? 0, remaining: jsonDouble(result["remaining"]) ?? 0,
                             seconds: jsonDouble(result["seconds"]) ?? 0, left: jsonDouble(result["left"]) ?? 0, skipped: Int(jsonDouble(result["skipped"]) ?? 0),
-                            count: Int(jsonDouble(result["count"]) ?? 0), qr: (result["qr"] as? [Any] ?? []).compactMap { jsonString($0) })
+                            count: Int(jsonDouble(result["count"]) ?? 0), qr: (result["qr"] as? [Any] ?? []).compactMap { jsonString($0) },
+                            photos: (result["photos"] as? [Any] ?? []).compactMap { jsonString($0) })
             if new != self.state { self.state = new }
             if ["done", "failed"].contains(phase), new.count > 0, !self.refreshed {
                 self.refreshed = true
+                if !new.photos.isEmpty { self.keepPhotos(new.photos) }
                 self.model?.refreshLibrary()
             }
         }
@@ -222,7 +258,7 @@ private struct NearSendView: View {
                     case "refused": result("hand.raised.fill", .orange, L("L'autre téléphone a refusé."), ""); retry
                     default:
                         if !state.failure.isEmpty { result("exclamationmark.triangle.fill", .orange, problem(state), "") }
-                        if near.offered.isEmpty { receiving } else if state.failure != "fichiers" { retry }
+                        if !near.offering { receiving } else if state.failure != "fichiers" { retry }
                     }
                 }
                 .padding(16)
@@ -262,7 +298,7 @@ private struct NearSendView: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
-            if state.skipped > 0 { note(L("{n} fichier(s) ne peuvent pas être envoyés : ils ne sont pas dans la bibliothèque de Cinevo.", ["n": "\(state.skipped)"])) }
+            if state.skipped > 0 { note(L("{n} fichier(s) n'ont pas pu être préparés pour l'envoi.", ["n": "\(state.skipped)"])) }
             files(state)
         }
     }
@@ -310,9 +346,16 @@ private struct NearSendView: View {
 
     private func finished(_ state: NearSend.State) -> some View {
         Group {
-            result("checkmark.circle.fill", .green, state.count > 0 ? L("{n} fichier(s) reçu(s), dans votre bibliothèque.", ["n": "\(state.count)"]) : L("Tout est envoyé."),
+            result("checkmark.circle.fill", .green, state.count > 0 ? (state.photos.isEmpty ? L("{n} fichier(s) reçu(s), dans votre bibliothèque.", ["n": "\(state.count)"]) : L("{n} fichier(s) reçu(s).", ["n": "\(state.count)"])) : L("Tout est envoyé."),
                    Fmt.size(state.total) + (state.seconds >= 1 ? " · " + Fmt.clock(state.seconds) : ""))
-            if state.count > 0 {
+            if !state.photos.isEmpty {
+                switch near.photosSaved {
+                case true?: note(L("{n} photo(s) ajoutée(s) à l'app Photos.", ["n": "\(state.photos.count)"]))
+                case false?: note(L("Certaines photos n'ont pas pu être ajoutées à l'app Photos. Elles restent dans l'app Fichiers, dossier Cinevo › Photos reçues."))
+                case nil: ProgressView()
+                }
+            }
+            if state.count > state.photos.count {
                 Button(L("Voir dans la bibliothèque")) {
                     let model = near.model
                     near.close()
@@ -363,8 +406,8 @@ private struct NearSendView: View {
     }
 
     @ViewBuilder private var retry: some View {
-        if !near.offered.isEmpty {
-            Button(L("Réessayer")) { near.offer(near.offered) }.buttonStyle(PrimaryButtonStyle())
+        if near.offering {
+            Button(L("Réessayer")) { near.again() }.buttonStyle(PrimaryButtonStyle())
         }
     }
 
@@ -427,10 +470,12 @@ private struct NearSendView: View {
                 Text(L("{n} fichier(s), {size}", ["n": "\(state.files.count)", "size": Fmt.size(state.total)])).font(.ui(size: 15, weight: .bold))
                 ForEach(Array(state.files.enumerated()), id: \.offset) { index, file in
                     HStack(spacing: 12) {
-                        if let track = near.model?.track(path: file.path) {
+                        if file.photo, let image = NearPhotos.thumbnail(file.path) {
+                            Image(uiImage: image).resizable().scaledToFill().frame(width: 44, height: 44).clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                        } else if let track = near.model?.track(path: file.path) {
                             TrackArtwork(track: track, width: file.audio ? 44 : 70, height: 44)
                         } else {
-                            Artwork(url: nil, seed: file.title, icon: file.audio ? "music.note" : "film", width: file.audio ? 44 : 70, height: 44, radius: 8)
+                            Artwork(url: nil, seed: file.title, icon: file.audio ? "music.note" : file.photo ? "photo" : "film", width: file.audio || file.photo ? 44 : 70, height: 44, radius: 8)
                         }
                         VStack(alignment: .leading, spacing: 2) {
                             Text(file.title).font(.ui(size: 15, weight: .medium)).lineLimit(2)
@@ -451,7 +496,7 @@ private struct NearSendView: View {
         case "introuvable": return L("Téléphone introuvable. Les deux doivent être sur le même Wi-Fi, avec le code encore affiché.")
         case "place": return L("Pas assez de place libre pour recevoir ces fichiers.")
         case "délai": return L("Pas de réponse à temps. Recommencez.")
-        case "fichiers": return L("{n} fichier(s) ne peuvent pas être envoyés : ils ne sont pas dans la bibliothèque de Cinevo.", ["n": "\(state.skipped)"])
+        case "fichiers": return L("{n} fichier(s) n'ont pas pu être préparés pour l'envoi.", ["n": "\(state.skipped)"])
         case "réseau": return L("Impossible d'ouvrir l'envoi sur ce réseau. Vérifiez le Wi-Fi, puis réessayez.")
         default: return L("La connexion a été coupée. Les fichiers déjà reçus en entier sont gardés.")
         }
@@ -474,6 +519,9 @@ struct NearSettings: View {
                     }
                     .listRowInsets(EdgeInsets())
                     .listRowBackground(Color.clear)
+                }
+                Section { NearPhotosButton() } footer: {
+                    Text(L("L'autre appareil doit avoir la dernière version de Cinevo pour recevoir des photos."))
                 }
             }
             Section {

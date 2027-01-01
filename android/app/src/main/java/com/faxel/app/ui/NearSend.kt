@@ -31,6 +31,7 @@ import androidx.compose.material.icons.rounded.ArrowDownward
 import androidx.compose.material.icons.rounded.ArrowUpward
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.PhotoLibrary
 import androidx.compose.material.icons.rounded.QrCodeScanner
 import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.AlertDialog
@@ -72,6 +73,9 @@ import com.faxel.app.data.Find
 import com.faxel.app.data.KidsSpace
 import com.faxel.app.data.Prefs
 import com.faxel.app.engine.Engine
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -85,16 +89,75 @@ object NearSend {
     var offered: List<Entry> = emptyList()
         private set
 
+    private var offeredFiles: List<String> = emptyList()
+    val offering get() = offered.isNotEmpty() || offeredFiles.isNotEmpty()
+    /** null : rien reçu ou en cours ; sinon, les photos sont-elles dans la galerie ? */
+    var photosSaved by mutableStateOf<Boolean?>(null)
+        private set
+    private val work = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Main + kotlinx.coroutines.SupervisorJob())
+
     fun open() {
         state = null
         refreshed = false
+        photosSaved = null
         shown = true
     }
 
     fun offer(entries: List<Entry>) {
         open()
+        offeredFiles = emptyList()
         offered = entries
         send("offer") { put("paths", JSONArray(entries.filter { it.exists && !it.isFolder }.map { it.path })) }
+    }
+
+    /** Photos et vidéos choisies dans la galerie : copiées à part, puis proposées. [step] : combien sont prêtes. */
+    fun offerPhotos(context: Context, picked: List<android.net.Uri>, step: (Int) -> Unit, ready: () -> Unit) {
+        Engine.fire("transfer", JSONObject().put("do", "place")) { result ->
+            val folder = result.optString("folder")
+            if (folder.isEmpty()) return@fire ready()
+            work.launch {
+                val paths = ArrayList<String>()
+                picked.forEachIndexed { k, uri ->
+                    withContext(Dispatchers.IO) { copy(context, uri, k, java.io.File(folder)) }?.let { paths += it }
+                    step(k + 1)
+                }
+                ready()
+                offerFiles(paths, picked.size)
+            }
+        }
+    }
+
+    private fun copy(context: Context, uri: android.net.Uri, k: Int, folder: java.io.File): String? = runCatching {
+        val resolver = context.contentResolver
+        val named = resolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)?.use { if (it.moveToFirst()) it.getString(0) else null }.orEmpty()
+        val known = named.substringAfterLast('.', "").lowercase()
+        val kind = if (known in KINDS) known else android.webkit.MimeTypeMap.getSingleton().getExtensionFromMimeType(resolver.getType(uri)) ?: "jpg"
+        val stem = named.substringBeforeLast('.').replace(Regex("[^\\p{L}\\p{N} ._-]"), " ").trim().take(80).ifEmpty { "Cinevo" }
+        var target = java.io.File(folder, "$stem.$kind")
+        if (target.exists()) target = java.io.File(folder, "$stem ${k + 1}.$kind")
+        (resolver.openInputStream(uri) ?: return null).use { input -> target.outputStream().use { input.copyTo(it) } }
+        target.absolutePath
+    }.getOrNull()
+
+    private val KINDS = setOf("jpg", "jpeg", "png", "webp", "gif", "heic", "heif", "mp4", "mov", "m4v", "3gp")
+
+    private fun offerFiles(paths: List<String>, asked: Int) {
+        open()
+        offered = emptyList()
+        offeredFiles = paths
+        send("offer") { put("picked", JSONArray(paths)).put("asked", asked) }
+    }
+
+    fun again() = if (offeredFiles.isEmpty()) offer(offered) else offerFiles(offeredFiles, offeredFiles.size)
+
+    private fun keepPhotos(paths: List<String>) {
+        val context = Engine.appContext
+        work.launch {
+            val files = paths.map { java.io.File(it) }
+            val saved = Exporter.toGallery(context, files) == files.size
+            if (saved) withContext(Dispatchers.IO) { files.forEach { it.delete() } }
+            photosSaved = saved
+        }
     }
 
     /** Code tapé, ou lien `faxel://recevoir?…` du QR code. */
@@ -102,6 +165,7 @@ object NearSend {
         if (!Prefs.nearSend.value || KidsSpace.active) return
         open()
         offered = emptyList()
+        offeredFiles = emptyList()
         send("receive") { put("code", code) }
     }
 
@@ -111,6 +175,7 @@ object NearSend {
     fun receiveForm() {
         open()
         offered = emptyList()
+        offeredFiles = emptyList()
     }
 
     fun close() {
@@ -126,6 +191,7 @@ object NearSend {
             if (it.optString("phase") in listOf("done", "failed") && it.optInt("count") > 0 && !refreshed) {
                 refreshed = true
                 Engine.refreshLibrary(force = true)
+                it.optJSONArray("photos")?.let { list -> List(list.length()) { k -> list.optString(k) } }?.takeIf { list -> list.isNotEmpty() }?.let { list -> keepPhotos(list) }
             }
         }
     }
@@ -243,9 +309,16 @@ private fun NearSteps(state: JSONObject?, phase: String) {
         "done" -> {
             val received = state?.optInt("count") ?: 0
             val seconds = state?.optDouble("seconds", 0.0) ?: 0.0
-            NearResult(Icons.Rounded.CheckCircle, Color(0xFF22C55E), if (received > 0) stringResource(R.string.near_received, received) else stringResource(R.string.near_sent),
+            val photos = state?.optJSONArray("photos")?.length() ?: 0
+            NearResult(Icons.Rounded.CheckCircle, Color(0xFF22C55E), if (received > 0) stringResource(if (photos > 0) R.string.near_received_any else R.string.near_received, received) else stringResource(R.string.near_sent),
                 formatSize(total) + if (seconds >= 1) " · " + formatTime(seconds) else "")
-            if (received > 0) NearButton(stringResource(R.string.near_see), Modifier.fillMaxWidth()) {
+            if (photos > 0) Text(
+                when (NearSend.photosSaved) {
+                    true -> stringResource(R.string.near_photos_ok, photos)
+                    false -> stringResource(R.string.near_photos_no)
+                    null -> "…"
+                }, color = Muted, fontSize = 14.sp, lineHeight = 19.sp, textAlign = TextAlign.Center)
+            if (received > photos) NearButton(stringResource(R.string.near_see), Modifier.fillMaxWidth()) {
                 NearSend.close()
                 SpaceNav.library = true
             }
@@ -262,7 +335,7 @@ private fun NearSteps(state: JSONObject?, phase: String) {
                 "réseau" -> stringResource(R.string.near_network)
                 else -> stringResource(R.string.near_cut)
             }, "")
-            if (NearSend.offered.isEmpty()) ReceiveForm() else if (failure.isNotEmpty() && failure != "fichiers") NearRetry()
+            if (!NearSend.offering) ReceiveForm() else if (failure.isNotEmpty() && failure != "fichiers") NearRetry()
         }
     }
 }
@@ -282,7 +355,7 @@ private fun NearButton(text: String, modifier: Modifier = Modifier, enabled: Boo
 
 @Composable
 private fun NearRetry() {
-    if (NearSend.offered.isNotEmpty()) NearButton(stringResource(R.string.retry), Modifier.fillMaxWidth()) { NearSend.offer(NearSend.offered) }
+    if (NearSend.offering) NearButton(stringResource(R.string.retry), Modifier.fillMaxWidth()) { NearSend.again() }
 }
 
 @Composable
@@ -325,9 +398,10 @@ private fun NearFiles(state: JSONObject?, phase: String) {
             val file = files.getJSONObject(i)
             val path = file.optString("path")
             val audio = file.optBoolean("audio")
+            val photo = file.optBoolean("photo")
             val entry = if (path.isEmpty()) null else remember(path) { Engine.entries.firstOrNull { it.path == path } }
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Thumb(entry?.thumbnail, path.ifEmpty { file.optString("title") }, modifier = Modifier.width(if (audio) 44.dp else 70.dp).height(44.dp), audio = audio)
+                Thumb(if (photo && path.isNotEmpty()) path else entry?.thumbnail, path.ifEmpty { file.optString("title") }, modifier = Modifier.width(if (audio || photo) 44.dp else 70.dp).height(44.dp), audio = audio)
                 Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
                     Text(file.optString("title"), color = Ink, fontSize = 15.sp, lineHeight = 19.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     Text(formatSize(file.optDouble("size", 0.0)), color = Muted, fontSize = 12.sp)
@@ -372,6 +446,7 @@ fun NearSetup() {
             NearChoice(Icons.Rounded.ArrowUpward, stringResource(R.string.near_send), stringResource(R.string.near_send_text), Modifier.weight(1f)) { choosing = true }
             NearChoice(Icons.Rounded.ArrowDownward, stringResource(R.string.near_receive), stringResource(R.string.near_receive_text), Modifier.weight(1f)) { NearSend.receiveForm() }
         }
+        if (Prefs.nearSend.value) NearPhotos()
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(R.string.near_title), color = Ink, fontSize = 16.sp, modifier = Modifier.weight(1f))
             Switch(checked = Prefs.nearSend.value, onCheckedChange = { Prefs.nearSend.value = it })
@@ -379,6 +454,35 @@ fun NearSetup() {
         Text(stringResource(R.string.near_hint), color = Muted, fontSize = 12.5.sp, lineHeight = 17.sp)
     }
     if (choosing) NearChooser { choosing = false }
+}
+
+/** Photos et vidéos de la galerie. Le sélecteur d'Android ne montre à Cinevo que ce qui est coché : aucune autorisation. */
+@Composable
+private fun NearPhotos() {
+    val context = LocalContext.current.applicationContext
+    var total by remember { mutableStateOf(0) }
+    var done by remember { mutableStateOf(0) }
+    val picker = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.PickMultipleVisualMedia(100)) { picked ->
+        if (picked.isNotEmpty()) {
+            total = picked.size
+            done = 0
+            NearSend.offerPhotos(context, picked, { done = it }) { total = 0 }
+        }
+    }
+    Row(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Surface2).clickable(enabled = total == 0) {
+            picker.launch(androidx.activity.result.PickVisualMediaRequest(androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia.ImageAndVideo))
+        }.padding(16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(Icons.Rounded.PhotoLibrary, null, tint = accent, modifier = Modifier.size(34.dp))
+        Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
+            Text(stringResource(R.string.near_photos), color = Ink, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+            Text(if (total > 0) stringResource(R.string.near_photos_step, done, total) else stringResource(R.string.near_photos_text), color = Muted, fontSize = 13.sp, lineHeight = 17.sp)
+        }
+        if (total > 0) CircularProgressIndicator(Modifier.size(24.dp), color = accent, strokeWidth = 2.dp)
+    }
+    Text(stringResource(R.string.near_photos_note), color = Muted, fontSize = 12.5.sp, lineHeight = 17.sp)
 }
 
 @Composable

@@ -18,11 +18,12 @@ THINK = 180                         # secondes laissées au destinataire pour r�
 PIECE = 1024 * 1024
 MANY = 200
 SOUNDS = {".m4a", ".mp3", ".aac", ".wav", ".flac", ".ogg", ".opus", ".aif", ".aiff", ".m4b", ".wma"}
+PHOTOS = {".jpg", ".jpeg", ".png", ".webp", ".gif", ".heic", ".heif"}
 RESERVE = 300 * 1024 * 1024         # place toujours laissée au téléphone
 
 
 def safe_name(name, allowed):
-    """Nom de fichier sans dossier ni piège, ou None si ce n'est pas un son ou une vidéo."""
+    """Nom de fichier sans dossier ni piège, ou None si ce n'est ni un son, ni une vidéo, ni une photo."""
     name = re.sub(r'[\x00-\x1f\x7f<>:"/\\|?*]', " ", str(name).replace("\\", "/").rsplit("/", 1)[-1]).strip(" .")
     stem, extension = os.path.splitext(name)
     if extension.lower() not in allowed or not stem.strip(" ."):
@@ -74,7 +75,8 @@ class Transfer:
     def _shown(file):
         """Ce que l'écran affiche. `path` : chez l'expéditeur seulement, pour la vignette ; il n'est jamais envoyé."""
         name = file.get("name") or file.get("path") or ""
-        return {"title": file["title"], "size": file["size"], "audio": os.path.splitext(name)[1].lower() in SOUNDS, "path": file.get("path") or ""}
+        return {"title": file["title"], "size": file["size"], "audio": os.path.splitext(name)[1].lower() in SOUNDS,
+                "photo": os.path.splitext(name)[1].lower() in PHOTOS, "path": file.get("path") or ""}
 
     def _progress(self):
         """Fichier en cours (à partir de 0), octets par seconde, secondes restantes, durée."""
@@ -204,8 +206,9 @@ class Transfer:
 
     # -- recevoir -------------------------------------------------------------------
 
-    def receive(self, text, folder, allowed):
-        """`text` : lien du QR code, ou code tapé. Demande la liste ; la suite dépend de reply()."""
+    def receive(self, text, folder, allowed, photos=None):
+        """`text` : lien du QR code, ou code tapé. Demande la liste ; la suite dépend de reply().
+        `photos` : dossier des photos, à part de la bibliothèque."""
         address, code = None, str(text)
         if "://" in code:
             values = parse_qs(urlsplit(code).query)
@@ -220,7 +223,7 @@ class Transfer:
                 self.phase, self.failure = "failed", "code"
                 return
             self.phase, turn = "looking", self._turn
-        threading.Thread(target=self._fetch, args=(turn, code, address, folder, allowed), daemon=True, name="cinevo-reception").start()
+        threading.Thread(target=self._fetch, args=(turn, code, address, folder, allowed, photos or folder), daemon=True, name="cinevo-reception").start()
 
     def reply(self, accept):
         with self._lock:
@@ -229,7 +232,7 @@ class Transfer:
                 self.phase = "receiving" if accept else "idle"
                 self._answer_ready.set()
 
-    def _fetch(self, turn, code, address, folder, allowed):
+    def _fetch(self, turn, code, address, folder, allowed, photos):
         key = link.Link._code_key(code)
 
         def greet(sock, fresh, _address, _port):
@@ -274,7 +277,7 @@ class Transfer:
                     self._start()
                 sock.settimeout(20)
                 for file in files:
-                    self._write(turn, channel, file, folder)
+                    self._write(turn, channel, file, photos if os.path.splitext(file["name"])[1].lower() in PHOTOS else folder)
                 channel.send({"ok": True})
                 self._end(turn, "done")
             except (OSError, link.LinkError, ValueError):

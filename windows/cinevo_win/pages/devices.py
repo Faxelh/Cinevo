@@ -6,6 +6,7 @@ from PySide6.QtWidgets import QApplication, QCheckBox, QFrame, QHBoxLayout, QLab
 
 from ..connect import Connect
 from ..i18n import L
+from . import near as near_page
 
 
 def qr_pixmap(text, side=260):
@@ -88,6 +89,29 @@ class DevicesPage(QWidget):
         safety.setObjectName("subtitle")
         safety.setWordWrap(True)
         layout.addWidget(safety)
+        # Envoi direct, avec le même code que les téléphones.
+        head = QLabel(L("Photos, vidéos et musique"))
+        head.setStyleSheet("font-size:17px; font-weight:700; margin-top:14px;")
+        layout.addWidget(head)
+        near = QFrame()
+        near.setObjectName("card")
+        box = QVBoxLayout(near)
+        box.setContentsMargins(22, 18, 22, 18)
+        box.setSpacing(12)
+        text = QLabel(L("Envoyez des photos, des vidéos et de la musique de ce PC vers un téléphone, ou recevez les siennes. Même Wi-Fi, sans Internet ni compte, et rien ne part sans accord."))
+        text.setObjectName("subtitle")
+        text.setWordWrap(True)
+        box.addWidget(text)
+        line = QHBoxLayout()
+        send, receive = QPushButton(L("Envoyer des fichiers…")), QPushButton(L("Recevoir"))
+        send.setObjectName("primary")
+        send.clicked.connect(lambda: near_page.choose(window))
+        receive.clicked.connect(lambda: near_page.NearDialog(window).open())
+        line.addWidget(send)
+        line.addWidget(receive)
+        line.addStretch(1)
+        box.addLayout(line)
+        layout.addWidget(near)
         self.link_place = QVBoxLayout()
         layout.addLayout(self.link_place)
         layout.addStretch(1)
