@@ -170,6 +170,13 @@ class CastTest(unittest.TestCase):
         self.cast.start("127.0.0.1", "", self.films, port=port)
         self.assertTrue(wait(lambda: self.cast.status()["failure"] == "injoignable"))
 
+    def test_start_never_asks_for_the_device_name(self):
+        def slow(*_args):
+            raise AssertionError("recherche du nom : plusieurs secondes perdues sur iPhone")
+        before, socket.getfqdn = socket.getfqdn, slow
+        self.addCleanup(setattr, socket, "getfqdn", before)
+        self.assertEqual(self.begin(Tv())["phase"], "casting")
+
     def test_message_format(self):
         data = cast.encode("a", "b", cast.MEDIA, "é" * 300)
         self.assertEqual(cast.decode(data), ("a", "b", cast.MEDIA, "é" * 300))

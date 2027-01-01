@@ -13,6 +13,7 @@ import re
 import secrets
 import selectors
 import socket
+import socketserver
 import ssl
 import struct
 import threading
@@ -105,6 +106,12 @@ class _Shelf(http.server.ThreadingHTTPServer):
     def __init__(self, host):
         super().__init__((host, 0), _Page)
         self.items = {}                 # secret : (chemin ou texte, type)
+
+
+    def server_bind(self):
+        # Sans chercher le nom de l'appareil : sur iPhone et Mac, cette recherche bloque plusieurs secondes.
+        socketserver.TCPServer.server_bind(self)
+        self.server_name, self.server_port = self.server_address[:2]
 
 
 class _Page(http.server.BaseHTTPRequestHandler):
