@@ -217,6 +217,7 @@ fun FaxelRoot() {
                                     onSearch = { searchOpen = true },
                                     onCompression = { compressionOpen = true },
                                     onConvert = { conversionEntry = it },
+                                    onOpenAudio = { audioOpen = true },
                                 )
                                 Tab.Download -> DownloadScreen(onSearch = { searchOpen = true })
                                 Tab.Library -> LibraryScreen(onOpenAudio = { audioOpen = true })

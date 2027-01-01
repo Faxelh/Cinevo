@@ -20,12 +20,20 @@ private struct HomeShelves {
 struct HomeView: View {
     private enum ToolSheet: Identifiable {
         case chooseVideo, convert(Track), compress, compressApp
+        case watermark(Track), clip(Track), phrase, recognize, cleanup, wifi, customize
         var id: String {
             switch self {
             case .chooseVideo: return "choose-video"
             case .compress: return "compress"
             case .compressApp: return "compress-app"
             case .convert(let track): return "convert-\(track.id)"
+            case .watermark(let track): return "watermark-\(track.id)"
+            case .clip(let track): return "clip-\(track.id)"
+            case .phrase: return "phrase"
+            case .recognize: return "recognize"
+            case .cleanup: return "cleanup"
+            case .wifi: return "wifi"
+            case .customize: return "customize"
             }
         }
     }
@@ -36,6 +44,8 @@ struct HomeView: View {
     @State private var importing = false
     @State private var toolSheet: ToolSheet?
     @State private var conversionSearch = ""
+    /// L'outil qui attend la vidéo choisie : conversion, filigrane ou extrait.
+    @State private var toolForVideo = HomeShortcut.convert
     @State private var shelvesMemo = Memo<String, HomeShelves>()
     @State private var cachedConversionGroups: [ConversionFolderGroup] = []
     @State private var cachedConversionVideos: [Track] = []
@@ -43,6 +53,8 @@ struct HomeView: View {
     @AppStorage("faxelProfileName") private var profileName = ""
     @AppStorage("homeTitleSize") private var titleSize = 30.0
     @AppStorage("homeShortcuts") private var shortcutsRaw = HomeShortcut.defaultRaw
+    @AppStorage("homeCompressCard") private var compressCard = true
+    @AppStorage("homeSpaceCard") private var spaceCard = true
 
     private var greeting: String {
         if let season = Season.current { return season.hello + "," }
@@ -167,33 +179,8 @@ struct HomeView: View {
                             .padding(.horizontal, 16)
                     }
                     quickActions
-                    Button { toolSheet = .compress } label: {
-                        HStack(spacing: 12) {
-                            Image(systemName: "arrow.down.right.and.arrow.up.left")
-                                .font(.ui(size: 21, weight: .semibold))
-                                .foregroundStyle(.white)
-                                .frame(width: 46, height: 46)
-                                .background(Color.brand, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                            VStack(alignment: .leading, spacing: 3) {
-                                Text(L("Compresser une vidéo"))
-                                    .font(.ui(size: 16, weight: .bold))
-                                    .foregroundStyle(.primary)
-                                Text(L("Créer une version plus légère sans remplacer l'original"))
-                                    .font(.ui(size: 12))
-                                    .foregroundStyle(.secondary)
-                                    .lineLimit(2)
-                            }
-                            Spacer(minLength: 0)
-                            Image(systemName: "chevron.right")
-                                .font(.ui(size: 13, weight: .bold))
-                                .foregroundStyle(.secondary)
-                        }
-                        .padding(14)
-                        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-                    }
-                    .buttonStyle(.plain)
-                    .padding(.horizontal, 16)
-                    spaceSuggestion
+                    if compressCard { compressionCard }
+                    if spaceCard { spaceSuggestion }
                     content
                 }
                 .padding(.vertical, 8)
@@ -205,7 +192,7 @@ struct HomeView: View {
                 ToolbarItem(placement: .navigationBarLeading) {
                     Menu {
                         Button {
-                            toolSheet = .chooseVideo
+                            run(.convert)
                         } label: {
                             Label(L("Convertir une vidéo en audio"), systemImage: "waveform")
                         }
@@ -282,8 +269,67 @@ struct HomeView: View {
                     CompressionView().environmentObject(model)
                 case .compressApp:
                     CompressionView(startOnApp: true).environmentObject(model)
+                default:
+                    toolView(sheet)
                 }
             }
+        }
+    }
+
+    private var compressionCard: some View {
+        Button { toolSheet = .compress } label: {
+            HStack(spacing: 12) {
+                Image(systemName: "arrow.down.right.and.arrow.up.left")
+                    .font(.ui(size: 21, weight: .semibold))
+                    .foregroundStyle(.white)
+                    .frame(width: 46, height: 46)
+                    .background(Color.brand, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(L("Compresser une vidéo"))
+                        .font(.ui(size: 16, weight: .bold))
+                        .foregroundStyle(.primary)
+                    Text(L("Créer une version plus légère sans remplacer l'original"))
+                        .font(.ui(size: 12))
+                        .foregroundStyle(.secondary)
+                        .lineLimit(2)
+                }
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.right")
+                    .font(.ui(size: 13, weight: .bold))
+                    .foregroundStyle(.secondary)
+            }
+            .padding(14)
+            .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        }
+        .buttonStyle(.plain)
+        .contextMenu { removeCard { compressCard = false } }
+        .padding(.horizontal, 16)
+    }
+
+    /// Les outils ajoutés à l'accueil.
+    @ViewBuilder
+    private func toolView(_ sheet: ToolSheet) -> some View {
+        switch sheet {
+        case .watermark(let track):
+            WatermarkView(track: track).environmentObject(model)
+        case .clip(let track):
+            ClipView(track: track, start: 0).environmentObject(model)
+        case .phrase:
+            PhraseSearchView().environmentObject(model)
+        case .recognize:
+            SongRecognitionView().environmentObject(model)
+        case .cleanup:
+            CleanupView().environmentObject(model)
+        case .wifi:
+            WifiTransferView().environmentObject(model)
+        case .customize:
+            NavigationStack {
+                HomeShortcutsEditor()
+                    .toolbar { ToolbarItem(placement: .confirmationAction) {
+                        Button(L("Terminé")) { toolSheet = nil }
+                    } }
+            }
+        default: EmptyView()
         }
     }
 
@@ -322,8 +368,15 @@ struct HomeView: View {
                 .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
             }
             .buttonStyle(.plain)
+            .contextMenu { removeCard { spaceCard = false } }
             .padding(.horizontal, 16)
         }
+    }
+
+    @ViewBuilder
+    private func removeCard(_ remove: @escaping () -> Void) -> some View {
+        Button(role: .destructive, action: remove) { Label(L("Retirer de l'accueil"), systemImage: "minus.circle") }
+        Button { toolSheet = .customize } label: { Label(L("Modifier l'accueil"), systemImage: "slider.horizontal.3") }
     }
 
     /// Vidéos commencées, la dernière regardée d'abord.
@@ -349,7 +402,7 @@ struct HomeView: View {
 
     private var quickActions: some View {
         let list = HomeShortcut.parse(shortcutsRaw)
-        return LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
+        return VStack(spacing: 10) { LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
             ForEach(Array(list.enumerated()), id: \.element.id) { index, item in
                 Button {
                     run(item)
@@ -360,7 +413,17 @@ struct HomeView: View {
                 }
                 .buttonStyle(PrimaryButtonStyle(filled: index == 0))
                 .disabled(!enabled(item))
+                .contextMenu { removeCard { shortcutsRaw = HomeShortcut.encode(list.filter { $0 != item }) } }
             }
+        }
+            Button { toolSheet = .customize } label: {
+                Label(L("Ajouter ou retirer un outil"), systemImage: "slider.horizontal.3")
+                    .font(.ui(size: 13, weight: .semibold))
+                    .foregroundStyle(.secondary)
+                    .padding(.vertical, 6)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
         }
         .padding(.horizontal, 16)
     }
@@ -372,6 +435,7 @@ struct HomeView: View {
         case .resume: return lastVideo != nil
         case .randomVideo: return !model.videos.isEmpty
         case .newest: return !model.recentlyAdded.isEmpty
+        case .convert, .watermark, .clip, .phrase: return !model.videos.isEmpty
         default: return true
         }
     }
@@ -401,13 +465,28 @@ struct HomeView: View {
             model.tab = .download
         case .vault:
             model.openVault()
+        case .convert, .watermark, .clip:
+            toolForVideo = item
+            toolSheet = .chooseVideo
+        case .phrase: toolSheet = .phrase
+        case .recognize: toolSheet = .recognize
+        case .cleanup: toolSheet = .cleanup
+        case .wifi: toolSheet = .wifi
+        default:
+            guard let page = item.page else { return }
+            SettingsNavigator.shared.come(from: .home, to: page)
+            model.tab = .settings
         }
     }
 
     private func conversionVideoRow(_ track: Track) -> some View {
         Button {
             conversionSearch = ""
-            toolSheet = .convert(track)
+            switch toolForVideo {
+            case .watermark: toolSheet = .watermark(track)
+            case .clip: toolSheet = .clip(track)
+            default: toolSheet = .convert(track)
+            }
         } label: {
             HStack(spacing: 12) {
                 Image(systemName: "video.fill").foregroundStyle(Color.brand).frame(width: 26)

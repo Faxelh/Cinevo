@@ -1537,4 +1537,13 @@
     <string name="near_app_failed">Android konnte diese App nicht installieren.</string>
     <string name="near_app_incompatible">Diese App ist nicht für dieses Telefon gemacht.</string>
     <string name="near_app_conflict">Eine andere, anders signierte Version dieser App ist bereits installiert.</string>
+    <string name="home_edit">Werkzeug hinzufügen oder entfernen</string>
+    <string name="home_edit_title">Startseite bearbeiten</string>
+    <string name="home_shown">Angezeigt</string>
+    <string name="home_hidden">Verfügbar</string>
+    <string name="home_up">Nach oben</string>
+    <string name="home_clip">Ausschnitt schneiden</string>
+    <string name="home_surprise">Überraschungsvideo</string>
+    <string name="home_newest">Zuletzt hinzugefügt</string>
+    <string name="home_none">Keine Kurzbefehle angezeigt.</string>
 </resources>

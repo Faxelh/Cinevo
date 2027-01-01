@@ -4,7 +4,7 @@ import datetime
 
 from PySide6.QtCore import QLocale, QSettings, QSize, Qt, QTimer
 from PySide6.QtGui import QGuiApplication, QIcon
-from PySide6.QtWidgets import (QFrame, QGridLayout, QHBoxLayout, QLabel, QLineEdit, QListWidget, QListWidgetItem,
+from PySide6.QtWidgets import (QDialog, QFrame, QGridLayout, QHBoxLayout, QLabel, QLineEdit, QListWidget, QListWidgetItem, QMenu,
                                QProgressBar, QPushButton, QScrollArea, QVBoxLayout, QWidget)
 
 from .. import i18n
@@ -105,6 +105,94 @@ class _Active(QFrame):
         self.bar.setValue(int(fraction * 1000))
 
 
+def home_tools(window):
+    """{clé : (icône, nom, action)} : tout ce qu'on peut mettre sur l'accueil."""
+    def page(name):
+        return lambda: window.open_page(name)
+
+    def tool(key):
+        return lambda: (window.open_page("tools"), window.tools.choose(key))
+
+    def ideas(**which):
+        def run():
+            from .discover import IdeasDialog
+            IdeasDialog(window, **which).open()
+        return run
+
+    def suitcase():
+        from ..suitcase import SuitcaseDialog
+        SuitcaseDialog(window).exec()
+
+    def receive():
+        from .near import NearDialog
+        NearDialog(window).open()
+
+    def send():
+        from .near import choose
+        choose(window)
+    return {
+        "browser": ("globe", L("Navigateur"), page("browser")), "films": ("\uE8B2", L("Films libres"), page("films")),
+        "tools": ("\uE90F", L("Outils"), page("tools")), "devices": ("\uE8EA", L("Mes appareils"), page("devices")),
+        "compress": ("\uE7B8", L("Compresser une vidéo"), tool("compress")), "clip": ("\uE8C6", L("Couper un extrait"), tool("clip")),
+        "audio": ("\uE8D6", L("Extraire le son"), tool("audio")), "watermark": ("\uE771", L("Retirer un filigrane"), tool("watermark")),
+        "burn": ("\uE7F0", L("Incruster les sous-titres"), tool("burn")), "imc": ("\uE77B", L("Calculer mon IMC"), lambda: window.tools.open_body_mass()),
+        "send": ("\uE724", L("Envoyer des photos"), send), "receive": ("\uE896", L("Recevoir"), receive),
+        "suitcase": ("\uE821", L("Valise de voyage"), suitcase), "ideas": ("\uE82F", L("Idées du moment"), ideas()),
+        "tv": ("\uE7F4", L("Ma TV"), ideas(tv=True)), "club": ("\uE7FC", L("Jeux et tops"), ideas(club=True)),
+        "space": ("\uE77B", L("Mon espace"), page("space_page")), "planned": ("\uE787", L("Programmé"), page("planned")),
+        "library": ("library", L("Bibliothèque"), page("library")), "settings": ("settings", L("Réglages"), page("settings_page")),
+    }
+
+
+def shown_tools(every):
+    saved = QSettings().value("home/tools", None)
+    if saved is None:
+        return ["browser", "films", "tools", "devices"]
+    return [key for key in dict.fromkeys(str(saved).split(",")) if key in every]
+
+
+class ToolsDialog(QDialog):
+    """Cocher ce qui est sur l'accueil, glisser pour changer l'ordre."""
+
+    def __init__(self, window):
+        super().__init__(window)
+        self.setWindowTitle(L("Modifier l'accueil"))
+        self.resize(440, 620)
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(22, 20, 22, 18)
+        layout.setSpacing(12)
+        hint = QLabel(L("Cochez ce que vous voulez voir sur l'accueil, et glissez pour changer l'ordre."))
+        hint.setObjectName("subtitle")
+        hint.setWordWrap(True)
+        layout.addWidget(hint)
+        self.list = QListWidget()
+        self.list.setDragDropMode(QListWidget.DragDropMode.InternalMove)
+        self.list.setIconSize(QSize(20, 20))
+        every = home_tools(window)
+        shown = shown_tools(every)
+        for key in shown + [k for k in every if k not in shown]:
+            item = QListWidgetItem(glyph_icon(every[key][0]), every[key][1])
+            item.setData(Qt.ItemDataRole.UserRole, key)
+            item.setSizeHint(QSize(0, 42))
+            item.setFlags((item.flags() | Qt.ItemFlag.ItemIsUserCheckable) & ~Qt.ItemFlag.ItemIsDropEnabled)
+            item.setCheckState(Qt.CheckState.Checked if key in shown else Qt.CheckState.Unchecked)
+            self.list.addItem(item)
+        layout.addWidget(self.list, 1)
+        row = QHBoxLayout()
+        row.addStretch(1)
+        for text, action, name in ((L("Annuler"), self.reject, ""), (L("Enregistrer"), self.accept, "primary")):
+            button = QPushButton(text)
+            button.setObjectName(name)
+            button.setMinimumHeight(40)
+            button.clicked.connect(action)
+            row.addWidget(button)
+        layout.addLayout(row)
+
+    def chosen(self):
+        items = [self.list.item(k) for k in range(self.list.count())]
+        return [i.data(Qt.ItemDataRole.UserRole) for i in items if i.checkState() == Qt.CheckState.Checked]
+
+
 class HomePage(QWidget):
     def __init__(self, window):
         super().__init__()
@@ -164,19 +252,16 @@ class HomePage(QWidget):
         self.season = SeasonBanner(lambda season: SeasonWishes(window.centralWidget(), season))
         layout.addWidget(self.season)
 
-        shortcuts = QGridLayout()
-        shortcuts.setSpacing(12)
-        for column, (glyph, label, name) in enumerate((("globe", L("Navigateur"), "browser"), ("\uE8B2", L("Films libres"), "films"),
-                                                       ("\uE90F", L("Outils"), "tools"), ("\uE8EA", L("Mes appareils"), "devices"))):
-            tile = QPushButton("  " + label)
-            tile.setObjectName("tile")
-            tile.setIcon(glyph_icon(glyph))
-            tile.setIconSize(QSize(22, 22))
-            tile.setMinimumHeight(58)
-            tile.setCursor(Qt.CursorShape.PointingHandCursor)
-            tile.clicked.connect(lambda _c=False, n=name: window.open_page(n))
-            shortcuts.addWidget(tile, 0, column)
-        layout.addLayout(shortcuts)
+        self.shortcuts = QGridLayout()
+        self.shortcuts.setSpacing(12)
+        layout.addLayout(self.shortcuts)
+        edit = QPushButton(L("Ajouter ou retirer un outil"))
+        edit.setIcon(glyph_icon("\uE70F", size=16))
+        edit.setFlat(True)
+        edit.setCursor(Qt.CursorShape.PointingHandCursor)
+        edit.clicked.connect(self.edit_tools)
+        layout.addWidget(edit, 0, Qt.AlignmentFlag.AlignHCenter)
+        self._tiles()
 
         self.active_box = QWidget()
         active = QVBoxLayout(self.active_box)
@@ -212,6 +297,45 @@ class HomePage(QWidget):
         self.engine.library_changed.connect(lambda _l: self.refresh())
         self.engine.jobs_changed.connect(self._jobs)
         self._fill()
+
+    def _tiles(self):
+        """Les outils choisis, quatre par ligne. Un clic droit retire une tuile."""
+        while self.shortcuts.count():
+            self.shortcuts.takeAt(0).widget().deleteLater()
+        every = home_tools(self.window_)
+        for place, key in enumerate(shown_tools(every)):
+            glyph, label, action = every[key]
+            tile = QPushButton("  " + label)
+            tile.setObjectName("tile")
+            tile.setToolTip(label)
+            tile.setIcon(glyph_icon(glyph))
+            tile.setIconSize(QSize(22, 22))
+            tile.setMinimumHeight(58)
+            tile.setCursor(Qt.CursorShape.PointingHandCursor)
+            tile.clicked.connect(lambda _c=False, run=action: run())
+            tile.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
+            tile.customContextMenuRequested.connect(lambda at, t=tile, k=key: self._menu(t.mapToGlobal(at), k))
+            self.shortcuts.addWidget(tile, place // 4, place % 4)
+        for column in range(4):
+            self.shortcuts.setColumnStretch(column, 1)
+
+    def _menu(self, where, key):
+        menu = QMenu(self)
+        remove, edit = menu.addAction(L("Retirer de l'accueil")), menu.addAction(L("Modifier l'accueil"))
+        chosen = menu.exec(where)
+        if chosen is remove:
+            self.keep_tools([k for k in shown_tools(home_tools(self.window_)) if k != key])
+        elif chosen is edit:
+            self.edit_tools()
+
+    def keep_tools(self, keys):
+        QSettings().setValue("home/tools", ",".join(keys))
+        self._tiles()
+
+    def edit_tools(self):
+        dialog = ToolsDialog(self.window_)
+        if dialog.exec():
+            self.keep_tools(dialog.chosen())
 
     def showEvent(self, event):
         super().showEvent(event)

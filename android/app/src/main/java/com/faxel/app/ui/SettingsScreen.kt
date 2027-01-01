@@ -455,6 +455,10 @@ private fun PageContent(page: SettingsPage) {
             SettingsPage.Look -> LookPage()
             SettingsPage.TextLook -> TextPage()
             SettingsPage.HomeLook -> SettingsCard {
+                var editing by remember { mutableStateOf(false) }
+                if (editing) HomeToolsEditor { editing = false }
+                Text(stringResource(R.string.home_edit), color = accent, fontSize = 16.sp,
+                    modifier = Modifier.fillMaxWidth().clickable { editing = true }.padding(16.dp))
                 // Taille du titre de l'accueil, comme sur iPhone.
                 SizeSlider(stringResource(R.string.home_title_size), Prefs.homeTitleSize.value, 10f..40f, 22f, { "${it.toInt()}" }) {
                     Prefs.homeTitleSize.value = it.roundToInt().toFloat()

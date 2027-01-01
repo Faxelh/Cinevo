@@ -1,12 +1,30 @@
 [
   {
-    "date": "2027-01-01T09:00:52Z",
+    "date": "2027-01-01T10:01:45Z",
     "titre": "Nouveautés du 1er janvier",
     "titre_en": "What's new on January 1",
     "titre_es": "Novedades del 1 de enero",
     "titre_de": "Neu am 1. Januar",
     "titre_ru": "Новое 1 января",
     "items": [
+      {
+        "plateforme": "tous",
+        "texte": "Nouveau : mettez vos outils sur l'accueil et retirez ceux dont vous ne vous servez pas. Filigrane, extrait, IMC, photos à envoyer, valise, Ma TV, jeux… avec le bouton « Ajouter ou retirer un outil »",
+        "en": "New: put your tools on Home and remove the ones you don't use. Watermark, clip, BMI, photo sending, suitcase, My TV, games… with the \"Add or remove a tool\" button",
+        "es": "Nuevo: pon tus herramientas en el inicio y quita las que no uses. Marca de agua, fragmento, IMC, envío de fotos, maleta, Mi TV, juegos… con el botón «Añadir o quitar una herramienta»",
+        "de": "Neu: Legen Sie Ihre Werkzeuge auf die Startseite und entfernen Sie ungenutzte. Wasserzeichen, Ausschnitt, BMI, Fotos senden, Koffer, Mein TV, Spiele… über „Werkzeug hinzufügen oder entfernen“",
+        "ru": "Новое: добавляйте инструменты на главную и убирайте ненужные. Водяной знак, фрагмент, ИМТ, отправка фото, чемодан, Моё ТВ, игры… кнопкой «Добавить или убрать инструмент»",
+        "date": "2027-01-01T10:01:45Z"
+      },
+      {
+        "plateforme": "ios",
+        "texte": "Nouveau : les grandes cartes « Compresser une vidéo » et « Libérer de l'espace » peuvent aussi être retirées. Appuyez longtemps dessus",
+        "en": "New: the large \"Compress a video\" and \"Free up space\" cards can also be removed. Long-press them",
+        "es": "Nuevo: las tarjetas grandes «Comprimir un vídeo» y «Liberar espacio» también se pueden quitar. Mantenlas pulsadas",
+        "de": "Neu: Auch die großen Karten „Video komprimieren“ und „Speicher freigeben“ lassen sich entfernen. Lange darauf drücken",
+        "ru": "Новое: большие карточки «Сжать видео» и «Освободить место» тоже можно убрать долгим нажатием",
+        "date": "2027-01-01T10:01:45Z"
+      },
       {
         "plateforme": "tous",
         "texte": "Correction : les vidéos Facebook mises en attente puis reprises n'échouent plus parce que vous êtes connecté à Facebook dans le Navigateur. Cinevo relit la page sans le compte si Facebook bloque",

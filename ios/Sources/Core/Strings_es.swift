@@ -2015,4 +2015,11 @@ let ES: [String: String] = [
     "{n} fichier(s) n'ont pas pu être préparés pour l'envoi.": "{n} archivo(s) no se han podido preparar para el envío.",
     "Ce sont des applications Android : un iPhone ne peut pas les installer. Envoyez-les à un Android.": "Son aplicaciones Android: un iPhone no puede instalarlas. Envíalas a un Android.",
     "Facebook n’a pas donné cette vidéo : elle est peut-être privée, supprimée ou réservée à un groupe. Ouvrez-la dans l’onglet Navigateur, puis téléchargez-la de là.": "Facebook no ha dado este vídeo: puede ser privado, estar eliminado o reservado a un grupo. Ábrelo en la pestaña Navegador y descárgalo desde allí.",
+    "Vidéo en audio": "Vídeo a audio",
+    "Mes outils": "Mis herramientas",
+    "Musique et vidéos": "Música y vídeos",
+    "Grandes cartes": "Tarjetas grandes",
+    "Retirer de l'accueil": "Quitar del inicio",
+    "Modifier l'accueil": "Editar el inicio",
+    "Ajouter ou retirer un outil": "Añadir o quitar una herramienta",
 ]

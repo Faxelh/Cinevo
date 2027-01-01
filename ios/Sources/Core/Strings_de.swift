@@ -2016,4 +2016,11 @@ let DE: [String: String] = [
     "{n} fichier(s) n'ont pas pu être préparés pour l'envoi.": "{n} Datei(en) konnten nicht zum Senden vorbereitet werden.",
     "Ce sont des applications Android : un iPhone ne peut pas les installer. Envoyez-les à un Android.": "Das sind Android-Apps: Ein iPhone kann sie nicht installieren. Senden Sie sie an ein Android-Gerät.",
     "Facebook n’a pas donné cette vidéo : elle est peut-être privée, supprimée ou réservée à un groupe. Ouvrez-la dans l’onglet Navigateur, puis téléchargez-la de là.": "Facebook hat dieses Video nicht geliefert: Es ist vielleicht privat, gelöscht oder einer Gruppe vorbehalten. Öffnen Sie es im Browser-Tab und laden Sie es von dort.",
+    "Vidéo en audio": "Video zu Audio",
+    "Mes outils": "Meine Werkzeuge",
+    "Musique et vidéos": "Musik und Videos",
+    "Grandes cartes": "Große Karten",
+    "Retirer de l'accueil": "Vom Startbildschirm entfernen",
+    "Modifier l'accueil": "Startseite bearbeiten",
+    "Ajouter ou retirer un outil": "Werkzeug hinzufügen oder entfernen",
 ]

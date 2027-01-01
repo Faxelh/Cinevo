@@ -1537,4 +1537,13 @@
     <string name="near_app_failed">Android couldn\'t install this app.</string>
     <string name="near_app_incompatible">This app isn\'t made for this phone.</string>
     <string name="near_app_conflict">Another version of this app, signed differently, is already installed.</string>
+    <string name="home_edit">Add or remove a tool</string>
+    <string name="home_edit_title">Edit Home</string>
+    <string name="home_shown">Shown</string>
+    <string name="home_hidden">Available</string>
+    <string name="home_up">Move up</string>
+    <string name="home_clip">Cut a clip</string>
+    <string name="home_surprise">Surprise video</string>
+    <string name="home_newest">Latest addition</string>
+    <string name="home_none">No shortcut shown.</string>
 </resources>

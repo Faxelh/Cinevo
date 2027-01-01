@@ -2016,4 +2016,11 @@ let EN: [String: String] = [
     "{n} fichier(s) n'ont pas pu être préparés pour l'envoi.": "{n} file(s) could not be prepared for sending.",
     "Ce sont des applications Android : un iPhone ne peut pas les installer. Envoyez-les à un Android.": "These are Android apps: an iPhone can't install them. Send them to an Android.",
     "Facebook n’a pas donné cette vidéo : elle est peut-être privée, supprimée ou réservée à un groupe. Ouvrez-la dans l’onglet Navigateur, puis téléchargez-la de là.": "Facebook did not provide this video: it may be private, deleted or limited to a group. Open it in the Browser tab, then download it from there.",
+    "Vidéo en audio": "Video to audio",
+    "Mes outils": "My tools",
+    "Musique et vidéos": "Music and videos",
+    "Grandes cartes": "Large cards",
+    "Retirer de l'accueil": "Remove from Home",
+    "Modifier l'accueil": "Edit Home",
+    "Ajouter ou retirer un outil": "Add or remove a tool",
 ]

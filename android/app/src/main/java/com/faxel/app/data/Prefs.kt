@@ -137,6 +137,8 @@ object Prefs {
     val subtitleReview = BoolPref("subtitleReview", false)
     val visualizerPermissionAsked = BoolPref("visualizerPermissionAsked", false)
     /** Taille du titre de l'accueil, réglable comme sur iPhone. */
+    /** Tuiles de l'accueil, dans l'ordre choisi (ui/HomeTools.kt). */
+    val homeTools = StringPref("homeTools", "Download,Library,Browser,Settings,Compress,Convert,Cleanup")
     val homeTitleSize = FloatPref("homeTitleSize", 22f)
     val textScale = FloatPref("textScale", 1f)
     val subtitleTextSize = FloatPref("subtitleTextSize", 18f)

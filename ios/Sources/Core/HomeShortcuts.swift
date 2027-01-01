@@ -3,6 +3,8 @@ import SwiftUI
 /// Les raccourcis de l'écran d'accueil : l'utilisateur choisit lesquels afficher et dans quel ordre.
 enum HomeShortcut: String, CaseIterable, Identifiable {
     case shuffle, favorites, resume, randomVideo, newest, series, compress, download, vault
+    // Outils intégrés
+    case convert, watermark, clip, phrase, recognize, cleanup, wifi, near, suitcase, devices, tv, club, ideas, discover, kids, bodyMass, trash
 
     var id: String { rawValue }
 
@@ -19,6 +21,14 @@ enum HomeShortcut: String, CaseIterable, Identifiable {
         case .compress: return L("Compresser")
         case .download: return L("Télécharger")
         case .vault: return L("Coffre")
+        case .convert: return L("Vidéo en audio")
+        case .watermark: return L("Retirer un filigrane")
+        case .clip: return L("Couper un extrait")
+        case .phrase: return L("Trouver une réplique")
+        case .recognize: return L("Reconnaître un morceau")
+        case .cleanup: return L("Nettoyer la bibliothèque")
+        case .wifi: return L("Transfert Wi-Fi")
+        default: return page?.title ?? rawValue
         }
     }
 
@@ -33,8 +43,29 @@ enum HomeShortcut: String, CaseIterable, Identifiable {
         case .compress: return L("Alléger une vidéo")
         case .download: return L("Ouvre l'écran de téléchargement")
         case .vault: return L("Ouvre le Coffre (Face ID)")
+        default: return page?.detail ?? ""
         }
     }
+
+    /// Outil qui a sa page dans les Réglages : l'ouvrir, puis « retour » ramène à l'accueil.
+    var page: SettingsPage? {
+        switch self {
+        case .near: return .near
+        case .suitcase: return .suitcase
+        case .devices: return .devices
+        case .tv: return .tv
+        case .club: return .club
+        case .ideas: return .ideas
+        case .discover: return .discover
+        case .kids: return .kids
+        case .bodyMass: return .bodyMass
+        case .trash: return .trash
+        default: return nil
+        }
+    }
+
+    static let media: [HomeShortcut] = [.shuffle, .favorites, .resume, .randomVideo, .newest, .series, .download, .vault]
+    static let tools: [HomeShortcut] = allCases.filter { !media.contains($0) }
 
     var icon: String {
         switch self {
@@ -47,6 +78,14 @@ enum HomeShortcut: String, CaseIterable, Identifiable {
         case .compress: return "arrow.down.right.and.arrow.up.left"
         case .download: return "arrow.down.circle.fill"
         case .vault: return "lock.fill"
+        case .convert: return "waveform"
+        case .watermark: return "wand.and.stars"
+        case .clip: return "scissors"
+        case .phrase: return "text.magnifyingglass"
+        case .recognize: return "waveform.circle.fill"
+        case .cleanup: return "trash.slash.fill"
+        case .wifi: return "wifi"
+        default: return page?.icon ?? "square.grid.2x2.fill"
         }
     }
 
@@ -60,12 +99,13 @@ enum HomeShortcut: String, CaseIterable, Identifiable {
     }
 }
 
-/// Réglages › Accueil › Raccourcis : afficher, masquer et réordonner.
+/// Réglages › Accueil › Raccourcis, et bouton « Modifier » de l'accueil : afficher, masquer et réordonner.
 struct HomeShortcutsEditor: View {
     @AppStorage("homeShortcuts") private var raw = HomeShortcut.defaultRaw
+    @AppStorage("homeCompressCard") private var compressCard = true
+    @AppStorage("homeSpaceCard") private var spaceCard = true
 
     private var shown: [HomeShortcut] { HomeShortcut.parse(raw) }
-    private var hidden: [HomeShortcut] { HomeShortcut.allCases.filter { !shown.contains($0) } }
 
     var body: some View {
         List {
@@ -90,26 +130,38 @@ struct HomeShortcutsEditor: View {
             } header: {
                 Text(L("Affichés"))
             }
-            if !hidden.isEmpty {
-                Section(L("Disponibles")) {
-                    ForEach(hidden) { item in
-                        Button {
-                            raw = HomeShortcut.encode(shown + [item])
-                        } label: {
-                            HStack {
-                                Label(item.title, systemImage: item.icon)
-                                Spacer()
-                                Image(systemName: "plus.circle.fill").foregroundStyle(Color.brand)
-                            }
-                            .contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain)
-                    }
-                }
+            available(L("Mes outils"), HomeShortcut.tools)
+            available(L("Musique et vidéos"), HomeShortcut.media)
+            Section(L("Grandes cartes")) {
+                Toggle(L("Compresser une vidéo"), isOn: $compressCard)
+                Toggle(L("Libérer de l'espace"), isOn: $spaceCard)
             }
         }
         .environment(\.editMode, .constant(.active))
         .navigationTitle(L("Raccourcis"))
         .navigationBarTitleDisplayMode(.inline)
+    }
+
+    @ViewBuilder
+    private func available(_ title: String, _ all: [HomeShortcut]) -> some View {
+        let hidden = all.filter { !shown.contains($0) }
+        if !hidden.isEmpty {
+            Section(title) {
+                ForEach(hidden) { item in
+                    Button {
+                        raw = HomeShortcut.encode(shown + [item])
+                    } label: {
+                        HStack {
+                            Label(item.title, systemImage: item.icon)
+                            Spacer()
+                            Image(systemName: "plus.circle.fill").foregroundStyle(Color.brand)
+                        }
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(L("Ajouter") + " " + item.title)
+                }
+            }
+        }
     }
 }

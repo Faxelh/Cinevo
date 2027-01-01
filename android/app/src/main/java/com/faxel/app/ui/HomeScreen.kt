@@ -1,6 +1,7 @@
 package com.faxel.app.ui
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import com.faxel.app.data.str
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -19,19 +20,12 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Build
-import androidx.compose.material.icons.rounded.AutoFixHigh
-import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.Search
-import androidx.compose.material.icons.rounded.Storage
 import androidx.compose.material.icons.rounded.Person
-import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.VideoLibrary
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -63,8 +57,23 @@ import com.faxel.app.engine.Engine
 import coil.compose.AsyncImage
 
 @Composable
-fun HomeScreen(onNavigate: (Tab) -> Unit, onSearch: () -> Unit, onCompression: () -> Unit, onConvert: (Entry) -> Unit) {
-    var toolsExpanded by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+fun HomeScreen(onNavigate: (Tab) -> Unit, onSearch: () -> Unit, onCompression: () -> Unit, onConvert: (Entry) -> Unit, onOpenAudio: () -> Unit) {
+    val context = LocalContext.current
+    var editing by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+    var phrase by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+    var recognize by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+    // L'outil qui attend la vidéo choisie, puis celui qui travaille dessus.
+    var waiting by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(HomeTool.Convert) }
+    var clip by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<File?>(null) }
+    var watermark by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<File?>(null) }
+    watermark?.let { file ->
+        WatermarkScreen(file) { watermark = null }
+        return
+    }
+    clip?.let { file -> VideoEditDialog(file = file) { clip = null } }
+    if (editing) HomeToolsEditor { editing = false }
+    if (phrase) PhraseSearchDialog { phrase = false }
+    if (recognize) SongRecognitionDialog(onClose = { recognize = false })
     var chooseVideo by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
     var cleanup by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
     if (cleanup) CleanupDialog(onClose = { cleanup = false })
@@ -93,7 +102,33 @@ fun HomeScreen(onNavigate: (Tab) -> Unit, onSearch: () -> Unit, onCompression: (
             if (matching.isEmpty()) null else Triple(path, name, matching)
         }
     }
-    val season = SeasonCenter.current(LocalContext.current)
+    val season = SeasonCenter.current(context)
+
+    fun run(tool: HomeTool) {
+        val available = Engine.entries.filter { it.exists && !it.isFolder }
+        when (tool) {
+            HomeTool.Download -> onNavigate(Tab.Download)
+            HomeTool.Library -> onNavigate(Tab.Library)
+            HomeTool.Browser -> onNavigate(Tab.Browser)
+            HomeTool.Settings -> onNavigate(Tab.Settings)
+            HomeTool.Compress -> onCompression()
+            HomeTool.Cleanup -> cleanup = true
+            HomeTool.Phrase -> phrase = true
+            HomeTool.Recognize -> recognize = true
+            HomeTool.Convert, HomeTool.Watermark, HomeTool.Clip -> {
+                waiting = tool
+                conversionSearch = ""
+                chooseVideo = true
+            }
+            HomeTool.Surprise -> videos.randomOrNull()?.let { openEntry(context, it, listOf(it), onOpenAudio) }
+            HomeTool.Newest -> available.firstOrNull()?.let { openEntry(context, it, listOf(it), onOpenAudio) }
+            else -> tool.page?.let { page ->
+                SettingsNav.pages = listOf(page)
+                TabReturn.settings = Tab.Home
+                onNavigate(Tab.Settings)
+            }
+        }
+    }
     LazyColumn(
         Modifier.fillMaxSize(),
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 24.dp),
@@ -140,46 +175,17 @@ fun HomeScreen(onNavigate: (Tab) -> Unit, onSearch: () -> Unit, onCompression: (
             }
         }
         if (season != null && SeasonCenter.hidden != season.today) item { SeasonBanner(season) }
-        // Des tuiles colorées plutôt qu'une liste grise : deux par ligne.
-        item {
+        // Des tuiles colorées, deux par ligne, choisies par l'utilisateur (un appui long ouvre aussi la liste).
+        items(HomeTool.shown.chunked(2)) { pair ->
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                HomeTile(Icons.Rounded.Download, stringResource(R.string.tab_download),
-                    listOf(Color(0xFFFF2D60), Color(0xFFFF6B8B)), Modifier.weight(1f)) { onNavigate(Tab.Download) }
-                HomeTile(Icons.Rounded.VideoLibrary, stringResource(R.string.tab_library),
-                    listOf(Color(0xFF6C4BFF), Color(0xFF9B7BFF)), Modifier.weight(1f)) { onNavigate(Tab.Library) }
+                pair.forEach { tool -> HomeTile(tool.icon, stringResource(tool.title), tool.colors, Modifier.weight(1f), { editing = true }) { run(tool) } }
             }
         }
         item {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                HomeTile(Icons.Rounded.Language, stringResource(R.string.tab_browser),
-                    listOf(Color(0xFF0EA5E9), Color(0xFF58CCF5)), Modifier.weight(1f)) { onNavigate(Tab.Browser) }
-                HomeTile(Icons.Rounded.Settings, stringResource(R.string.tab_settings),
-                    listOf(Color(0xFF14B8A6), Color(0xFF5BD6C8)), Modifier.weight(1f)) { onNavigate(Tab.Settings) }
+            TextButton(onClick = { editing = true }, modifier = Modifier.fillMaxWidth()) {
+                Icon(Icons.Rounded.Build, null, tint = Muted, modifier = Modifier.size(16.dp))
+                Text(stringResource(R.string.home_edit), color = Muted, fontSize = 13.sp, modifier = Modifier.padding(start = 8.dp))
             }
-        }
-        item {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                HomeTile(Icons.Rounded.AutoFixHigh, stringResource(R.string.home_compress),
-                    listOf(Color(0xFFF59E0B), Color(0xFFFFC75A)), Modifier.weight(1f), onClick = onCompression)
-                Box(Modifier.weight(1f)) {
-                    HomeTile(Icons.Rounded.Build, str(R.string.hm_tools),
-                        listOf(Color(0xFF64748B), Color(0xFF94A3B8)), Modifier.fillMaxWidth()) { toolsExpanded = true }
-                    DropdownMenu(expanded = toolsExpanded, onDismissRequest = { toolsExpanded = false }) {
-                        DropdownMenuItem(
-                            text = { Text(str(R.string.hm_convert)) },
-                            onClick = { toolsExpanded = false; conversionSearch = ""; chooseVideo = true },
-                        )
-                        DropdownMenuItem(
-                            text = { Text(str(R.string.hm_compress)) },
-                            onClick = { toolsExpanded = false; onCompression() },
-                        )
-                    }
-                }
-            }
-        }
-        item {
-            HomeTile(Icons.Rounded.Storage, str(R.string.cl_title),
-                listOf(Color(0xFF334155), Color(0xFF475569)), Modifier.fillMaxWidth(), onClick = { cleanup = true })
         }
     }
     if (chooseVideo) {
@@ -217,7 +223,11 @@ fun HomeScreen(onNavigate: (Tab) -> Unit, onSearch: () -> Unit, onCompression: (
                                         Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).clickable {
                                             chooseVideo = false
                                             conversionSearch = ""
-                                            onConvert(entry)
+                                            when (waiting) {
+                                                HomeTool.Watermark -> watermark = File(entry.path)
+                                                HomeTool.Clip -> clip = File(entry.path)
+                                                else -> onConvert(entry)
+                                            }
                                         }.padding(vertical = 13.dp, horizontal = 8.dp),
                                         verticalAlignment = Alignment.CenterVertically,
                                     ) {
@@ -239,19 +249,21 @@ fun HomeScreen(onNavigate: (Tab) -> Unit, onSearch: () -> Unit, onCompression: (
 }
 
 /** Tuile colorée de l'accueil : une icône, un titre, un dégradé. */
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
 private fun HomeTile(
     icon: ImageVector,
     title: String,
     colors: List<Color>,
     modifier: Modifier = Modifier,
+    onLong: () -> Unit,
     onClick: () -> Unit,
 ) {
     Column(
         modifier
             .clip(RoundedCornerShape(20.dp))
             .background(Brush.linearGradient(colors))
-            .clickable(onClick = onClick)
+            .combinedClickable(onLongClick = onLong, onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 18.dp),
         verticalArrangement = Arrangement.spacedBy(28.dp),
     ) {
