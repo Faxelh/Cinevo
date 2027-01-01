@@ -262,7 +262,8 @@ class DownloadManager:
             job.stop_reason = None
             job.not_before = 0.0
             job.later = job.held = False
-            self._set(job, "queued")
+            job.attempts = 0
+            self._set(job, "queued", message="")
             if save:
                 self._save_queue()
             self._wake.notify_all()

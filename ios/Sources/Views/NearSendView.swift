@@ -258,7 +258,7 @@ private struct NearSendView: View {
                     case "refused": result("hand.raised.fill", .orange, L("L'autre téléphone a refusé."), ""); retry
                     default:
                         if !state.failure.isEmpty { result("exclamationmark.triangle.fill", .orange, problem(state), "") }
-                        if !near.offering { receiving } else if state.failure != "fichiers" { retry }
+                        if !near.offering { receiving } else if state.failure != "fichiers", state.failure != "apps" { retry }
                     }
                 }
                 .padding(16)
@@ -497,6 +497,7 @@ private struct NearSendView: View {
         case "place": return L("Pas assez de place libre pour recevoir ces fichiers.")
         case "délai": return L("Pas de réponse à temps. Recommencez.")
         case "fichiers": return L("{n} fichier(s) n'ont pas pu être préparés pour l'envoi.", ["n": "\(state.skipped)"])
+        case "apps": return L("Ce sont des applications Android : un iPhone ne peut pas les installer. Envoyez-les à un Android.")
         case "réseau": return L("Impossible d'ouvrir l'envoi sur ce réseau. Vérifiez le Wi-Fi, puis réessayez.")
         default: return L("La connexion a été coupée. Les fichiers déjà reçus en entier sont gardés.")
         }

@@ -59,7 +59,7 @@ class TransferTest(unittest.TestCase):
         url = self.sender._url(self.sender._code[0])
         self.assertTrue(self.ask(url))
         state = self.receiver.status()
-        self.assertEqual((state["phase"], state["peer"], state["files"]), ("asking", "Ama", [{"title": "Mon film", "size": len(self.data), "photo": False, "audio": False, "path": ""}]))
+        self.assertEqual((state["phase"], state["peer"], state["files"]), ("asking", "Ama", [{"title": "Mon film", "size": len(self.data), "photo": False, "audio": False, "app": False, "path": ""}]))
         time.sleep(0.3)
         self.assertEqual((os.listdir(self.inbox), self.sender.status()["done"]), ([], 0), "rien ne part avant l'accord")
         Path(self.inbox, "film é.mp4").write_bytes(b"deja la")
@@ -139,6 +139,26 @@ class TransferTest(unittest.TestCase):
         self.assertTrue(wait(lambda: self.receiver.status()["phase"] == "done"))
         self.assertEqual((os.listdir(place), os.listdir(self.inbox)), (["plage.JPG"], ["film é.mp4"]))
         self.assertEqual(Path(place, "plage.JPG").read_bytes(), Path(photo).read_bytes())
+
+    def test_android_apps(self):
+        app = os.path.join(self.root, "Jeu 1.2.apks")
+        Path(app).write_bytes(os.urandom(9000))
+        offer = [{"path": app, "title": "Jeu"}, {"path": self.film, "title": "film"}]
+        # Un iPhone (sans APPS) refuse, et chacun des deux sait pourquoi.
+        self.assertTrue(self.sender.offer(offer))
+        self.assertTrue(self.ask(self.sender.status()["code"]))
+        self.assertEqual((self.receiver.status()["phase"], self.receiver.status()["failure"]), ("failed", "apps"))
+        self.assertTrue(wait(lambda: self.sender.status()["failure"] == "apps"))
+        self.assertEqual(os.listdir(self.inbox), [])
+        self.assertTrue(self.sender.offer(offer))
+        place = os.path.join(self.root, "applications")
+        self.receiver.receive(self.sender.status()["code"], self.inbox, ALLOWED | transfer.APPS, None, place)
+        self.assertTrue(wait(lambda: self.receiver.status()["phase"] == "asking"))
+        self.assertEqual([f["app"] for f in self.receiver.status()["files"]], [True, False])
+        self.receiver.reply(True)
+        self.assertTrue(wait(lambda: self.receiver.status()["phase"] == "done"))
+        self.assertEqual((os.listdir(place), os.listdir(self.inbox)), (["Jeu 1.2.apks"], ["film é.mp4"]))
+        self.assertEqual(Path(place, "Jeu 1.2.apks").read_bytes(), Path(app).read_bytes())
 
     def test_names(self):
         safe = transfer.safe_name

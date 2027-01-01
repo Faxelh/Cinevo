@@ -363,8 +363,8 @@ def op_transfer(args):
     « place » : dossier vide où l'app copie les photos choisies avant de les proposer."""
     import shutil
     from faxel.core import config
-    from faxel.core.transfer import PHOTOS, Transfer
-    staging = os.path.join(config.CACHE_DIR, "envoi")
+    from faxel.core.transfer import APPS, PHOTOS, Transfer
+    staging, received_apps = os.path.join(config.CACHE_DIR, "envoi"), os.path.join(config.DOCUMENTS_DIR, "Applications reçues")
     item, action = _link(), args.get("do")
     if args.get("device") and not os.path.isfile(item.path):
         item.configure(name=args["device"])
@@ -376,10 +376,12 @@ def op_transfer(args):
         files = [{"path": p, "title": known[p].get("title")} for p in args.get("paths") or []
                  if p in known and not _hidden(p) and os.path.splitext(p)[1].lower() in MEDIA_EXT]
         files += [{"path": p, "title": os.path.basename(p)} for p in picked
-                  if os.path.isabs(p) and not _hidden(os.path.realpath(p)) and os.path.splitext(p)[1].lower() in MEDIA_EXT | PHOTOS]
+                  if os.path.isabs(p) and not _hidden(os.path.realpath(p)) and os.path.splitext(p)[1].lower() in MEDIA_EXT | PHOTOS | APPS]
         transfer.offer(files, asked=max(int(args.get("asked") or 0), len(args.get("paths") or []) + len(picked)))
     elif action == "receive":
-        transfer.receive(args.get("code") or "", config.DOCUMENTS_DIR, MEDIA_EXT | PHOTOS, os.path.join(config.DOCUMENTS_DIR, "Photos reçues"))
+        # `apps` : l'appareil sait quoi faire d'une application Android (un Android, ou un PC qui la garde).
+        transfer.receive(args.get("code") or "", config.DOCUMENTS_DIR, MEDIA_EXT | PHOTOS | (APPS if args.get("apps") is True else set()),
+                         os.path.join(config.DOCUMENTS_DIR, "Photos reçues"), received_apps)
     elif action == "reply":
         transfer.reply(args.get("accept") is True)
     elif action == "cancel":
@@ -392,6 +394,8 @@ def op_transfer(args):
     state = transfer.status()
     # Les photos reçues : l'app les ajoute à la galerie du téléphone.
     state["photos"] = [p for p in transfer.saved if os.path.splitext(p)[1].lower() in PHOTOS] if state["phase"] in ("done", "failed") else []
+    state["apps"] = [p for p in transfer.saved if os.path.splitext(p)[1].lower() in APPS] if state["phase"] in ("done", "failed") else []
+    state["apps_folder"] = received_apps
     if state["phase"] in ("idle", "done", "failed", "refused") and not item.on and not (item.party and item.party.status()["code"]):
         item.stop()                     # l'écoute n'était ouverte que pour l'envoi
     if state["phase"] in ("done", "failed") and transfer.saved and not transfer.listed:

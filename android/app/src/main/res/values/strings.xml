@@ -1527,4 +1527,16 @@
     <string name="near_received_any">%1$d fichier(s) reçu(s).</string>
     <string name="near_photos_ok">%1$d photo(s) ajoutée(s) à la galerie.</string>
     <string name="near_photos_no">Certaines photos n\'ont pas pu être ajoutées à la galerie. Elles restent dans le dossier de Cinevo, « Photos reçues ».</string>
+    <string name="near_apps">Envoyer des applications</string>
+    <string name="near_apps_text">Les applications installées sur ce téléphone, vers un autre Android</string>
+    <string name="near_apps_note">L\'application seule est envoyée, jamais vos données ni vos comptes. Une application payante ou faite pour un autre modèle peut refuser de s\'ouvrir sur l\'autre téléphone.</string>
+    <string name="near_apps_received">Applications reçues</string>
+    <string name="near_apps_trust">N\'installez que ce qui vient d\'une personne de confiance. Android vous demandera de confirmer.</string>
+    <string name="near_apps_iphone">L\'autre appareil ne peut pas recevoir d\'applications Android (un iPhone, par exemple).</string>
+    <string name="near_app_install">Installer</string>
+    <string name="near_app_delete">Effacer le fichier</string>
+    <string name="near_app_done">Installée</string>
+    <string name="near_app_failed">Android n\'a pas pu installer cette application.</string>
+    <string name="near_app_incompatible">Cette application n\'est pas faite pour ce téléphone.</string>
+    <string name="near_app_conflict">Une autre version de cette application, signée différemment, est déjà installée.</string>
 </resources>

@@ -19,6 +19,7 @@ PIECE = 1024 * 1024
 MANY = 200
 SOUNDS = {".m4a", ".mp3", ".aac", ".wav", ".flac", ".ogg", ".opus", ".aif", ".aiff", ".m4b", ".wma"}
 PHOTOS = {".jpg", ".jpeg", ".png", ".webp", ".gif", ".heic", ".heif"}
+APPS = {".apk", ".apks"}            # applications Android ; « .apks » : une application livrée en plusieurs morceaux
 RESERVE = 300 * 1024 * 1024         # place toujours laissée au téléphone
 
 
@@ -76,7 +77,8 @@ class Transfer:
         """Ce que l'écran affiche. `path` : chez l'expéditeur seulement, pour la vignette ; il n'est jamais envoyé."""
         name = file.get("name") or file.get("path") or ""
         return {"title": file["title"], "size": file["size"], "audio": os.path.splitext(name)[1].lower() in SOUNDS,
-                "photo": os.path.splitext(name)[1].lower() in PHOTOS, "path": file.get("path") or ""}
+                "photo": os.path.splitext(name)[1].lower() in PHOTOS,
+                "app": os.path.splitext(name)[1].lower() in APPS, "path": file.get("path") or ""}
 
     def _progress(self):
         """Fichier en cours (à partir de 0), octets par seconde, secondes restantes, durée."""
@@ -176,8 +178,9 @@ class Transfer:
         try:
             channel.send({"name": self.link.name, "files": [{"name": os.path.basename(f["path"]), "title": f["title"], "size": f["size"]} for f in files]})
             sock.settimeout(THINK + 10)
-            if channel.receive().get("accept") is not True:
-                return self._end(turn, "refused")
+            reply = channel.receive()
+            if reply.get("accept") is not True:
+                return self._end(turn, *(("failed", "apps") if reply.get("why") == "apps" else ("refused",)))
             with self._lock:
                 if self._turn is not turn:
                     return None
@@ -206,9 +209,9 @@ class Transfer:
 
     # -- recevoir -------------------------------------------------------------------
 
-    def receive(self, text, folder, allowed, photos=None):
+    def receive(self, text, folder, allowed, photos=None, apps=None):
         """`text` : lien du QR code, ou code tapé. Demande la liste ; la suite dépend de reply().
-        `photos` : dossier des photos, à part de la bibliothèque."""
+        `photos`, `apps` : dossiers des photos et des applications, à part de la bibliothèque."""
         address, code = None, str(text)
         if "://" in code:
             values = parse_qs(urlsplit(code).query)
@@ -223,7 +226,7 @@ class Transfer:
                 self.phase, self.failure = "failed", "code"
                 return
             self.phase, turn = "looking", self._turn
-        threading.Thread(target=self._fetch, args=(turn, code, address, folder, allowed, photos or folder), daemon=True, name="cinevo-reception").start()
+        threading.Thread(target=self._fetch, args=(turn, code, address, folder, allowed, photos or folder, apps or folder), daemon=True, name="cinevo-reception").start()
 
     def reply(self, accept):
         with self._lock:
@@ -232,7 +235,7 @@ class Transfer:
                 self.phase = "receiving" if accept else "idle"
                 self._answer_ready.set()
 
-    def _fetch(self, turn, code, address, folder, allowed, photos):
+    def _fetch(self, turn, code, address, folder, allowed, photos, apps):
         key = link.Link._code_key(code)
 
         def greet(sock, fresh, _address, _port):
@@ -255,6 +258,9 @@ class Transfer:
         sock, channel, hello = found
         with sock:
             try:
+                if not allowed & APPS and self._has_apps(hello):        # un iPhone n'en fait rien : il le dit tout de suite
+                    channel.send({"accept": False, "why": "apps"})
+                    return self._end(turn, "failed", "apps")
                 files = self._listed(hello, allowed)
                 with self._lock:
                     if self._turn is not turn:
@@ -277,12 +283,18 @@ class Transfer:
                     self._start()
                 sock.settimeout(20)
                 for file in files:
-                    self._write(turn, channel, file, photos if os.path.splitext(file["name"])[1].lower() in PHOTOS else folder)
+                    kind = os.path.splitext(file["name"])[1].lower()
+                    self._write(turn, channel, file, photos if kind in PHOTOS else apps if kind in APPS else folder)
                 channel.send({"ok": True})
                 self._end(turn, "done")
             except (OSError, link.LinkError, ValueError):
                 self._end(turn, "failed", "coupé")
         return None
+
+    @staticmethod
+    def _has_apps(hello):
+        files = hello.get("files")
+        return isinstance(files, list) and any(isinstance(f, dict) and safe_name(f.get("name"), APPS) for f in files[:MANY])
 
     @staticmethod
     def _listed(hello, allowed):

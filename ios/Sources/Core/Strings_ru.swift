@@ -2014,4 +2014,6 @@ let RU: [String: String] = [
     "{n} photo(s) ajoutée(s) à l'app Photos.": "Добавлено в приложение «Фото»: {n}.",
     "Certaines photos n'ont pas pu être ajoutées à l'app Photos. Elles restent dans l'app Fichiers, dossier Cinevo › Photos reçues.": "Некоторые фото не удалось добавить в «Фото». Они остались в приложении «Файлы», папка Cinevo › Photos reçues.",
     "{n} fichier(s) n'ont pas pu être préparés pour l'envoi.": "Не удалось подготовить к отправке файлов: {n}.",
+    "Ce sont des applications Android : un iPhone ne peut pas les installer. Envoyez-les à un Android.": "Это приложения Android: iPhone не может их установить. Отправьте их на Android.",
+    "Facebook n’a pas donné cette vidéo : elle est peut-être privée, supprimée ou réservée à un groupe. Ouvrez-la dans l’onglet Navigateur, puis téléchargez-la de là.": "Facebook не отдал это видео: возможно, оно закрытое, удалено или доступно только группе. Откройте его во вкладке «Браузер» и скачайте оттуда.",
 ]

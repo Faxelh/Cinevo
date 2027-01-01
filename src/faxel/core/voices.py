@@ -144,6 +144,14 @@ def prepare():
                 log.info("Étiquettes des voix illisibles", exc_info=True)
                 return found
         FacebookIE._parse_mpd_formats = parse
+        # Compte connecté : yt-dlp exige alors d'imiter un navigateur, ce que les téléphones ne savent pas faire, et
+        # s'arrêtait net. La demande part quand même, sans l'imitation.
+        page = FacebookIE._download_webpage
+
+        def download(self, *args, **kwargs):
+            kwargs.pop("require_impersonation", None)
+            return page(self, *args, **kwargs)
+        FacebookIE._download_webpage = download
         _patched.set()
     except Exception:  # noqa: BLE001
         log.info("Lecture des voix de Facebook non préparée", exc_info=True)

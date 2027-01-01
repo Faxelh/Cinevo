@@ -127,6 +127,23 @@ object NearSend {
         }
     }
 
+    /** Applications installées : copiées à part (en un seul fichier chacune), puis proposées. */
+    fun offerApps(apps: List<PhoneApp>, step: (Int) -> Unit, ready: () -> Unit) {
+        Engine.fire("transfer", JSONObject().put("do", "place")) { result ->
+            val folder = result.optString("folder")
+            if (folder.isEmpty()) return@fire ready()
+            work.launch {
+                val paths = ArrayList<String>()
+                apps.forEachIndexed { k, app ->
+                    withContext(Dispatchers.IO) { NearApps.pack(app, java.io.File(folder)) }?.let { paths += it }
+                    step(k + 1)
+                }
+                ready()
+                offerFiles(paths, apps.size)
+            }
+        }
+    }
+
     private fun copy(context: Context, uri: android.net.Uri, k: Int, folder: java.io.File): String? = runCatching {
         val resolver = context.contentResolver
         val named = resolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)?.use { if (it.moveToFirst()) it.getString(0) else null }.orEmpty()
@@ -166,7 +183,7 @@ object NearSend {
         open()
         offered = emptyList()
         offeredFiles = emptyList()
-        send("receive") { put("code", code) }
+        send("receive") { put("code", code).put("apps", true) }
     }
 
     fun reply(accept: Boolean) = send("reply") { put("accept", accept) }
@@ -310,7 +327,8 @@ private fun NearSteps(state: JSONObject?, phase: String) {
             val received = state?.optInt("count") ?: 0
             val seconds = state?.optDouble("seconds", 0.0) ?: 0.0
             val photos = state?.optJSONArray("photos")?.length() ?: 0
-            NearResult(Icons.Rounded.CheckCircle, Color(0xFF22C55E), if (received > 0) stringResource(if (photos > 0) R.string.near_received_any else R.string.near_received, received) else stringResource(R.string.near_sent),
+            val apps = state?.optJSONArray("apps")?.length() ?: 0
+            NearResult(Icons.Rounded.CheckCircle, Color(0xFF22C55E), if (received > 0) stringResource(if (photos + apps > 0) R.string.near_received_any else R.string.near_received, received) else stringResource(R.string.near_sent),
                 formatSize(total) + if (seconds >= 1) " · " + formatTime(seconds) else "")
             if (photos > 0) Text(
                 when (NearSend.photosSaved) {
@@ -318,7 +336,8 @@ private fun NearSteps(state: JSONObject?, phase: String) {
                     false -> stringResource(R.string.near_photos_no)
                     null -> "…"
                 }, color = Muted, fontSize = 14.sp, lineHeight = 19.sp, textAlign = TextAlign.Center)
-            if (received > photos) NearButton(stringResource(R.string.near_see), Modifier.fillMaxWidth()) {
+            if (apps > 0) ReceivedApps(java.io.File(state?.optString("apps_folder").orEmpty()))
+            if (received > photos + apps) NearButton(stringResource(R.string.near_see), Modifier.fillMaxWidth()) {
                 NearSend.close()
                 SpaceNav.library = true
             }
@@ -331,11 +350,12 @@ private fun NearSteps(state: JSONObject?, phase: String) {
                 "introuvable" -> stringResource(R.string.near_missing)
                 "place" -> stringResource(R.string.near_room)
                 "délai" -> stringResource(R.string.near_late)
+                "apps" -> stringResource(R.string.near_apps_iphone)
                 "fichiers" -> stringResource(R.string.near_skipped, skipped)
                 "réseau" -> stringResource(R.string.near_network)
                 else -> stringResource(R.string.near_cut)
             }, "")
-            if (!NearSend.offering) ReceiveForm() else if (failure.isNotEmpty() && failure != "fichiers") NearRetry()
+            if (!NearSend.offering) ReceiveForm() else if (failure.isNotEmpty() && failure != "fichiers" && failure != "apps") NearRetry()
         }
     }
 }
@@ -399,9 +419,10 @@ private fun NearFiles(state: JSONObject?, phase: String) {
             val path = file.optString("path")
             val audio = file.optBoolean("audio")
             val photo = file.optBoolean("photo")
+            val app = file.optBoolean("app")
             val entry = if (path.isEmpty()) null else remember(path) { Engine.entries.firstOrNull { it.path == path } }
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Thumb(if (photo && path.isNotEmpty()) path else entry?.thumbnail, path.ifEmpty { file.optString("title") }, modifier = Modifier.width(if (audio || photo) 44.dp else 70.dp).height(44.dp), audio = audio)
+                if (app) AppSign() else Thumb(if (photo && path.isNotEmpty()) path else entry?.thumbnail, path.ifEmpty { file.optString("title") }, modifier = Modifier.width(if (audio || photo) 44.dp else 70.dp).height(44.dp), audio = audio)
                 Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
                     Text(file.optString("title"), color = Ink, fontSize = 15.sp, lineHeight = 19.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     Text(formatSize(file.optDouble("size", 0.0)), color = Muted, fontSize = 12.sp)
@@ -446,7 +467,14 @@ fun NearSetup() {
             NearChoice(Icons.Rounded.ArrowUpward, stringResource(R.string.near_send), stringResource(R.string.near_send_text), Modifier.weight(1f)) { choosing = true }
             NearChoice(Icons.Rounded.ArrowDownward, stringResource(R.string.near_receive), stringResource(R.string.near_receive_text), Modifier.weight(1f)) { NearSend.receiveForm() }
         }
-        if (Prefs.nearSend.value) NearPhotos()
+        if (Prefs.nearSend.value) {
+            NearPhotos()
+            NearAppsButton()
+            // Relu à la fermeture de la fenêtre d'envoi : des applications viennent peut-être d'arriver.
+            var inbox by remember { mutableStateOf("") }
+            LaunchedEffect(Unit) { Engine.fire("transfer", JSONObject().put("do", "status")) { inbox = it.optString("apps_folder") } }
+            if (inbox.isNotEmpty()) ReceivedApps(java.io.File(inbox), NearSend.shown)
+        }
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(R.string.near_title), color = Ink, fontSize = 16.sp, modifier = Modifier.weight(1f))
             Switch(checked = Prefs.nearSend.value, onCheckedChange = { Prefs.nearSend.value = it })

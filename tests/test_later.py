@@ -46,6 +46,15 @@ class Later(unittest.TestCase):
         with open(config.QUEUE_FILE, encoding="utf-8") as file:
             self.assertFalse(any(item["paused"] for item in json.load(file)))
 
+    def test_resume_starts_afresh(self):
+        manager = self.manager()
+        manager._closing = True
+        job = manager._jobs[manager.add_many([{"url": "https://example.com/neuf"}])[0]]
+        job.attempts, job.message = 3, "ancienne erreur"
+        manager.pause(job.id)
+        self.assertTrue(manager.resume(job.id))
+        self.assertEqual((job.status, job.attempts, job.message), ("queued", 0, ""))
+
     def test_plain_pause_kept_only_on_computer(self):
         for keep in (True, False):
             manager = self.manager(keep)

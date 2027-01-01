@@ -1525,4 +1525,16 @@
     <string name="near_received_any">Получено файлов: %1$d.</string>
     <string name="near_photos_ok">Добавлено в галерею: %1$d.</string>
     <string name="near_photos_no">Некоторые фото не удалось добавить в галерею. Они остались в папке Cinevo «Photos reçues».</string>
+    <string name="near_apps">Отправить приложения</string>
+    <string name="near_apps_text">Установленные приложения — на другой Android</string>
+    <string name="near_apps_note">Отправляется только приложение, без данных и аккаунтов. Платное приложение или версия для другой модели может не открыться на другом телефоне.</string>
+    <string name="near_apps_received">Полученные приложения</string>
+    <string name="near_apps_trust">Устанавливайте только то, что прислал человек, которому вы доверяете. Android попросит подтверждение.</string>
+    <string name="near_apps_iphone">Другое устройство не может принимать приложения Android (например, iPhone).</string>
+    <string name="near_app_install">Установить</string>
+    <string name="near_app_delete">Удалить файл</string>
+    <string name="near_app_done">Установлено</string>
+    <string name="near_app_failed">Android не смог установить это приложение.</string>
+    <string name="near_app_incompatible">Это приложение не подходит для этого телефона.</string>
+    <string name="near_app_conflict">Уже установлена другая версия этого приложения с другой подписью.</string>
 </resources>

@@ -1,12 +1,48 @@
 [
   {
-    "date": "2027-01-01T08:42:08Z",
+    "date": "2027-01-01T09:00:52Z",
     "titre": "Nouveautés du 1er janvier",
     "titre_en": "What's new on January 1",
     "titre_es": "Novedades del 1 de enero",
     "titre_de": "Neu am 1. Januar",
     "titre_ru": "Новое 1 января",
     "items": [
+      {
+        "plateforme": "tous",
+        "texte": "Correction : les vidéos Facebook mises en attente puis reprises n'échouent plus parce que vous êtes connecté à Facebook dans le Navigateur. Cinevo relit la page sans le compte si Facebook bloque",
+        "en": "Fix: Facebook videos put on hold then resumed no longer fail because you are signed in to Facebook in the Browser. Cinevo reads the page again without the account if Facebook blocks it",
+        "es": "Corrección: los vídeos de Facebook en espera que se reanudan ya no fallan por tener la sesión iniciada en el Navegador. Cinevo vuelve a leer la página sin la cuenta si Facebook la bloquea",
+        "de": "Behoben: Zurückgestellte Facebook-Videos schlagen beim Fortsetzen nicht mehr fehl, weil Sie im Browser bei Facebook angemeldet sind. Cinevo liest die Seite sonst ohne Konto erneut",
+        "ru": "Исправлено: отложенные видео Facebook больше не завершаются ошибкой из-за входа в Facebook в Браузере. Если Facebook блокирует, Cinevo читает страницу без аккаунта",
+        "date": "2027-01-01T09:00:52Z"
+      },
+      {
+        "plateforme": "tous",
+        "texte": "Correction : un téléchargement mis en pause repart de zéro essai quand on le reprend, sans garder l'ancienne erreur",
+        "en": "Fix: a paused download starts with fresh attempts when resumed, without keeping the old error",
+        "es": "Corrección: una descarga en pausa empieza con intentos nuevos al reanudarla, sin conservar el error anterior",
+        "de": "Behoben: Ein pausierter Download startet beim Fortsetzen mit neuen Versuchen und ohne alten Fehler",
+        "ru": "Исправлено: при возобновлении загрузка начинает попытки заново, без старой ошибки",
+        "date": "2027-01-01T09:00:52Z"
+      },
+      {
+        "plateforme": "android",
+        "texte": "Nouveau : envoyez les applications installées sur votre téléphone à un autre Android, en Wi-Fi et sans Internet. Réglages › De téléphone à téléphone › Envoyer des applications. L'autre téléphone les installe une par une",
+        "en": "New: send the apps installed on your phone to another Android, over Wi-Fi without Internet. Settings › Phone to phone › Send apps. The other phone installs them one by one",
+        "es": "Nuevo: envía las aplicaciones instaladas en tu teléfono a otro Android, por Wi-Fi y sin Internet. Ajustes › De teléfono a teléfono › Enviar aplicaciones. El otro teléfono las instala una a una",
+        "de": "Neu: Senden Sie installierte Apps per WLAN und ohne Internet an ein anderes Android-Gerät. Einstellungen › Von Telefon zu Telefon › Apps senden. Das andere Telefon installiert sie einzeln",
+        "ru": "Новое: отправляйте установленные приложения на другой Android по Wi-Fi без Интернета. Настройки › С телефона на телефон › Отправить приложения. Другой телефон устанавливает их по одному",
+        "date": "2027-01-01T09:00:52Z"
+      },
+      {
+        "plateforme": "windows",
+        "texte": "Nouveau : le PC peut garder une application Android reçue d'un téléphone, et la renvoyer à un autre Android",
+        "en": "New: the PC can keep an Android app received from a phone, and send it to another Android",
+        "es": "Nuevo: el PC puede guardar una aplicación Android recibida de un teléfono y enviarla a otro Android",
+        "de": "Neu: Der PC kann eine von einem Telefon empfangene Android-App aufbewahren und an ein anderes Android-Gerät senden",
+        "ru": "Новое: ПК может сохранить приложение Android, полученное с телефона, и отправить его на другой Android",
+        "date": "2027-01-01T09:00:52Z"
+      },
       {
         "plateforme": "ios",
         "texte": "Nouveau : envoyez les photos et vidéos de votre iPhone à un Android, un autre iPhone ou un PC. Réglages › De téléphone à téléphone › Envoyer des photos. Les photos HEIC partent en JPEG, pour s'ouvrir partout",

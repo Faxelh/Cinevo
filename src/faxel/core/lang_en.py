@@ -320,6 +320,8 @@ EN = {
     "L’hébergeur a refusé l’accès (403). Désactivez un éventuel VPN, puis réessayez.":
         "The host refused access (403). Turn off any VPN, then try again.",
     "La plateforme rencontre un problème temporaire (erreur serveur).": "The platform has a temporary problem (server error).",
+    "Facebook n’a pas donné cette vidéo : elle est peut-être privée, supprimée ou réservée à un groupe. Ouvrez-la dans l’onglet Navigateur, puis téléchargez-la de là.":
+        "Facebook did not provide this video: it may be private, deleted or limited to a group. Open it in the Browser tab, then download it from there.",
     "Ce site bloque les téléchargements hors navigateur pour ce contenu. Réessayez plus tard.":
         "This site blocks downloads outside the browser for this content. Try again later.",
     "Pas de connexion internet (adresse introuvable).": "No internet connection (address not found).",

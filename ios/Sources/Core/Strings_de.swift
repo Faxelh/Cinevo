@@ -2014,4 +2014,6 @@ let DE: [String: String] = [
     "{n} photo(s) ajoutée(s) à l'app Photos.": "{n} Foto(s) zur App „Fotos“ hinzugefügt.",
     "Certaines photos n'ont pas pu être ajoutées à l'app Photos. Elles restent dans l'app Fichiers, dossier Cinevo › Photos reçues.": "Einige Fotos konnten nicht zur App „Fotos“ hinzugefügt werden. Sie liegen weiter in der App „Dateien“ unter Cinevo › Photos reçues.",
     "{n} fichier(s) n'ont pas pu être préparés pour l'envoi.": "{n} Datei(en) konnten nicht zum Senden vorbereitet werden.",
+    "Ce sont des applications Android : un iPhone ne peut pas les installer. Envoyez-les à un Android.": "Das sind Android-Apps: Ein iPhone kann sie nicht installieren. Senden Sie sie an ein Android-Gerät.",
+    "Facebook n’a pas donné cette vidéo : elle est peut-être privée, supprimée ou réservée à un groupe. Ouvrez-la dans l’onglet Navigateur, puis téléchargez-la de là.": "Facebook hat dieses Video nicht geliefert: Es ist vielleicht privat, gelöscht oder einer Gruppe vorbehalten. Öffnen Sie es im Browser-Tab und laden Sie es von dort.",
 ]

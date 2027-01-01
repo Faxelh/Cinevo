@@ -36,6 +36,11 @@
     <queries>
         <package android:name="com.faxel.fremote" />
         <package android:name="com.faxel.music" />
+        <!-- Applications visibles sur l'écran d'accueil (« Envoyer des applications »). -->
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
         <!-- Recherche musicale du téléphone (« Demander à Google »). -->
         <intent>
             <action android:name="com.google.android.googlequicksearchbox.MUSIC_SEARCH" />

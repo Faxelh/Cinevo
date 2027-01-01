@@ -12,7 +12,7 @@ from ..i18n import L
 from ..util import clock, size
 from .library import reveal
 
-KINDS = "*.jpg *.jpeg *.png *.webp *.gif *.heic *.heif *.mp4 *.mov *.m4v *.3gp *.mp3 *.m4a *.aac *.wav *.flac"
+KINDS = "*.jpg *.jpeg *.png *.webp *.gif *.heic *.heif *.mp4 *.mov *.m4v *.3gp *.mp3 *.m4a *.aac *.wav *.flac *.apk *.apks"
 
 
 def rows_pixmap(rows, side=260):
@@ -65,7 +65,7 @@ class NearDialog(QDialog):
         self.yes.setObjectName("primary")
         self.no.clicked.connect(lambda: self._send("reply", accept=False))
         self.yes.clicked.connect(self._yes)
-        self.folder.clicked.connect(lambda: reveal((self.state.get("photos") or [""])[0]))
+        self.folder.clicked.connect(lambda: reveal((self.state.get("photos") or self.state.get("apps") or [""])[0]))
         self.leave.clicked.connect(self.reject)
         for button in (self.no, self.folder, self.yes, self.leave):
             button.setMinimumHeight(40)
@@ -91,7 +91,7 @@ class NearDialog(QDialog):
 
     def _receive(self):
         if len("".join(c for c in self.typed.text() if c.isalnum())) == 16:
-            self._send("receive", code=self.typed.text())
+            self._send("receive", code=self.typed.text(), apps=True)
 
     def _yes(self):
         phase = self.state.get("phase")
@@ -121,9 +121,9 @@ class NearDialog(QDialog):
         self.progress.setVisible(moving)
         self.progress.setValue(int(1000 * done / total) if total else 0)
         self.no.setVisible(phase == "asking")
-        self.yes.setVisible(phase == "asking" or (resting and (not self.paths or phase != "idle") and state.get("failure") != "fichiers"))
+        self.yes.setVisible(phase == "asking" or (resting and (not self.paths or phase != "idle") and state.get("failure") not in ("fichiers", "apps")))
         self.yes.setText(L("Accepter") if phase == "asking" else L("Réessayer") if self.paths else L("Recevoir"))
-        self.folder.setVisible(phase == "done" and bool(state.get("photos")))
+        self.folder.setVisible(phase == "done" and bool(state.get("photos") or state.get("apps")))
         self.leave.setText(L("Fermer") if resting or phase == "done" else L("Annuler"))
         received = state.get("count") or 0
         title, detail = {
@@ -141,6 +141,7 @@ class NearDialog(QDialog):
             title = {"code": L("Ce code n'est pas complet, ou il n'est plus valable."), "introuvable": L("Téléphone introuvable. Les deux doivent être sur le même Wi-Fi, avec le code encore affiché."),
                      "place": L("Pas assez de place libre pour recevoir ces fichiers."), "délai": L("Pas de réponse à temps. Recommencez."),
                      "fichiers": L("{n} fichier(s) n'ont pas pu être préparés pour l'envoi.", n=state.get("skipped") or 0),
+                     "apps": L("Ce sont des applications Android : un iPhone ne peut pas les installer. Envoyez-les à un Android."),
                      "réseau": L("Impossible d'ouvrir l'envoi sur ce réseau. Vérifiez le Wi-Fi, puis réessayez.")}.get(
                 state["failure"], L("La connexion a été coupée. Les fichiers déjà reçus en entier sont gardés."))
         self.title.setText(title)

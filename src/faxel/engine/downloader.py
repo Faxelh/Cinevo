@@ -118,6 +118,26 @@ def _in_right_voice(platform, choice, read):
     return info
 
 
+def _read_page(platform, options, read):
+    """Facebook montre une autre page à un compte connecté, et yt-dlp ne sait pas toujours la lire : une vidéo publique
+    échouait alors dès qu'on s'était connecté dans le Navigateur. Elle est relue comme un simple visiteur."""
+    try:
+        return read()
+    except Exception as error:  # noqa: BLE001 — classé ci-dessous
+        if platform != "facebook" or not options.get("cookiefile") or explain(error, platform)[1] in NOT_THE_ACCOUNT:
+            raise
+        log.info("Facebook illisible avec le compte connecté (%s) : nouvel essai sans compte", error)
+        cookies = options.pop("cookiefile")         # la relecture dans la bonne voix se fera aussi sans compte
+        try:
+            info = read()
+        except Exception:  # noqa: BLE001 — la première erreur est la plus parlante
+            info = None
+        if not info:
+            options["cookiefile"] = cookies
+            raise
+        return info
+
+
 def _new_ydl(options):
     import yt_dlp
     return yt_dlp.YoutubeDL(options)
@@ -347,7 +367,7 @@ def _analyze_info(real_url, playlist=True, details=False):
                 def work():
                     with _new_ydl({**options, "http_headers": voices.headers(voice)} if voice else options) as ydl:
                         return ydl.extract_info(real_url, download=False)
-                return _with_timeout(work, EXTRACT_TIMEOUT)
+                return _read_page(platform, options, lambda: _with_timeout(work, EXTRACT_TIMEOUT))
 
             info = _in_right_voice(platform, voices.wanted(config.get_settings()), read)
             if info is not None:
@@ -609,6 +629,9 @@ def _playable_formats(info):
 
 # Échecs pour lesquels un autre client (YouTube) ou une autre méthode
 # (TikTok) a une vraie chance de réussir.
+# Erreurs où le compte connecté n'y est pour rien.
+NOT_THE_ACCOUNT = {"cancelled", "network", "timeout", "rate_limit", "server", "live", "unsupported", "stalled"}
+
 ALTERNATIVE_CATEGORIES = {"js_runtime", "forbidden", "format", "parse", "stalled", "server", "unknown",
                           "mux", "auth", "impersonate", "crash"}
 
@@ -683,7 +706,7 @@ def _extract(url, settings, logger, client=None, stop=None, subtitles=False, voi
         def work():
             with _new_ydl({**options, "http_headers": voices.headers(language)} if language else options) as ydl:
                 return ydl.extract_info(url, download=False)
-        return _with_timeout(work, EXTRACT_TIMEOUT, stop)
+        return _read_page(platforms.detect_platform(url), options, lambda: _with_timeout(work, EXTRACT_TIMEOUT, stop))
 
     info = _in_right_voice(platforms.detect_platform(url), voice, read)
     if (info is not None and platforms.detect_platform(url) == "youtube"

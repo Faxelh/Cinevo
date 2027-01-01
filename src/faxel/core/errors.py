@@ -157,6 +157,13 @@ def explain(error, platform=None):
     if re.search(r"http error 5\d\d", lower):
         return ("La plateforme rencontre un problème temporaire (erreur serveur).", "server")
 
+    if has("no video found") and (platform == "facebook" or "facebook" in lower):
+        return (
+            "Facebook n’a pas donné cette vidéo : elle est peut-être privée, supprimée ou réservée à un groupe. "
+            "Ouvrez-la dans l’onglet Navigateur, puis téléchargez-la de là.",
+            "auth",
+        )
+
     if has("impersonat"):
         return (
             "Ce site bloque les téléchargements hors navigateur pour ce contenu. "
